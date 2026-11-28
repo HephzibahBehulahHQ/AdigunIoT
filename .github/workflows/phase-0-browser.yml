@@ -2020,9 +2020,11 @@ jobs:
                 await page.goto('https://adigun.test/#demo/home/play-now?q=internet+works&group=learn');
                 await frame.getByRole('link',{name:'How the Internet Works',exact:true}).click();
                 const returnToResults=page.getByRole('link',{name:/Back to results/});
-                await returnToResults.waitFor();
+                const lessonMenu=frame.getByRole('button',{name:'Menu',exact:true});
+                await lessonMenu.waitFor();
                 await page.reload();
-                await returnToResults.click();
+                await lessonMenu.click();
+                await frame.getByRole('button',{name:'Exit',exact:true}).click();
                 await page.waitForURL(/q=internet\+works&group=learn$/);
                 await frame.getByRole('link',{name:'How the Internet Works',exact:true}).waitFor();
                 assert.equal(await frame.getByRole('combobox',{name:'Activity group'}).inputValue(),'learn');
