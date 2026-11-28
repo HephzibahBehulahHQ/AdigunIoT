@@ -19,7 +19,7 @@ permissions:
 jobs:
   preview:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     outputs:
       pages_artifact_name: ${{ steps.stage.outputs.name }}
       pages_artifact_id: ${{ steps.package.outputs.artifact_id }}
@@ -129,16 +129,24 @@ jobs:
                 await frame.getByText('Blue, purple, yellow repeats twice.').waitFor();
                 assert.equal(page.url(), direct);
                 await withinViewport(frame.locator('html'));
+                const exitActivity=async()=>{
+                  await frame.getByRole('button',{name:'Menu'}).click();
+                  await frame.getByRole('link',{name:'Play Now',exact:true}).click();
+                  await page.waitForURL(/#demo\/home\/play-now$/);
+                };
+                await exitActivity();
                 await frame.getByRole('link', { name: /Play & Learn/ }).first().click();
                 await frame.getByRole('link', { name: 'Paper Moon Spinner' }).click();
                 await frame.getByRole('button', { name: 'Full', exact: true }).click();
                 await frame.getByText('The lit side faces Earth.').waitFor();
+                await exitActivity();
                 await frame.getByRole('link', { name: /Play & Learn/ }).first().click();
                 await frame.getByRole('link', { name: 'Mini Magnet March' }).click();
                 await frame.getByRole('button', { name: 'Iron nail' }).click();
                 await frame.getByText('The iron nail moves toward the magnet.').waitFor();
                 await frame.getByRole('button', { name: /Reset/ }).click();
                 await frame.getByText('Reset.', {exact:true}).waitFor();
+                await exitActivity();
                 await frame.getByRole('link', { name: 'Arcade', exact: true }).first().click();
                 await frame.getByRole('link', { name: 'All games', exact: true }).first().click();
                 await frame.getByRole('link', { name: 'Memory Grid', exact: true }).click();
@@ -1017,7 +1025,7 @@ jobs:
                 await withinViewport(frame.locator('html'));
                 await page.goto('https://adigun.test/#demo/home/play-now?q=rain+gauge');
                 await frame.getByRole('link',{name:'Make a Rain Gauge',exact:true}).click();
-                const rainGauge=frame.getByRole('region',{name:'Rain gauge experiment'});
+                const rainGauge=frame.locator('#studio');
                 const drizzle=rainGauge.getByRole('button',{name:/Add drizzle/});
                 if(name==='phone') await drizzle.tap(); else await drizzle.press('Enter');
                 await rainGauge.getByText(/Collected: 4 mm/).waitFor();
@@ -2412,7 +2420,7 @@ jobs:
                 const verifyNativeStudio=async(studio,slot)=>{
                   const layout=await studio.evaluate(el=>{
                     const field=el.querySelector('.playfield');
-                    const board=el.querySelector('.native-board').getBoundingClientRect();
+                    const board=el.querySelector('.native-board,.choice-board').getBoundingClientRect();
                     const hud=[...el.querySelectorAll('.hud button')];
                     const hudBoxes=hud.map(button=>button.getBoundingClientRect());
                     const fit=r=>r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight;
@@ -2423,7 +2431,7 @@ jobs:
                       fixed:hud.every(button=>[button,button.parentElement].some(zone=>getComputedStyle(zone).position==='fixed')),
                       coverage:hudBoxes.reduce((sum,r)=>sum+r.width*r.height,0)/(innerWidth*innerHeight),
                       clear:fit(board)&&hudBoxes.every((rect,index)=>fit(rect)&&!overlaps(rect,board)&&!hudBoxes.slice(index+1).some(other=>overlaps(rect,other))),
-                      touch:[...el.querySelectorAll('.native-board button')].every(button=>button.offsetHeight>=44),
+                      touch:[...el.querySelectorAll('.native-board button,.choice-board button')].every(button=>button.offsetHeight>=44),
                       pointer:getComputedStyle(el.querySelector('.hud')).pointerEvents==='none'
                     };
                   });
@@ -2540,6 +2548,79 @@ jobs:
                     await studio.getByRole('link',{name:'Play Now',exact:true}).click();
                     await page.waitForURL(/#demo\/home\/play-now$/);
                   }
+                }
+                const diyModels=[
+                  [2,[0,2,1,2],'Tall cup holds 80 cm³'],
+                  [11,[0,1,2],'8 cm tall'],
+                  [18,[0,1,2],'27× the power'],
+                  [21,[0,2,2,1,2,2,2,2,2],'Bridge buckled at 5 tokens'],
+                  [22,[0,1,2],'1.5× the cutout width'],
+                  [26,[1,0,1,2],'Packet closed!'],
+                  [29,[0,1,2],'longer shadow to the east'],
+                  [31,[0,3,2,3],/Travel time: .* at 30°/],
+                  [35,[0,1,2,1,0,1],'Weave complete!'],
+                  [37,[1,3],'A slower glide with more hang time'],
+                  [39,[0,2,1],'The bridge balances'],
+                  [45,[1,0],'Light reaches the eye'],
+                  [46,[0,1],'Lantern lit!'],
+                  [47,[0,3,2,3],'The tower stays up']
+                ];
+                const toyModels=[
+                  [21,[3,0,1,3],"Crumbs pressed into a stripe"],
+                  [27,[0,1,2,2],"Lamp on."],
+                  [20,[0,1,0,2],"Last print lifted"],
+                  [22,[0,1,2],"Night fell."],
+                  [15,[0,2],"Snow drifted left"],
+                  [16,[0,1,1,2],"Umbrella removed"],
+                  [9,[0,0,1,2],"Toast popped out"],
+                  [10,[0,1,2],"Jelly wobbles"],
+                  [7,[0,0,1,2],"Top pebble lifted"],
+                  [13,[0,1,2],"A ripple shifted the rainbow"],
+                  [5,[0,1,2],"The sparks spread apart"],
+                  [6,[0,0,0,0],"One full lap."],
+                  [4,[0,1,2],"Fresh clouds drift in"],
+                  [8,[0,1,2],"Mirrored row 3."],
+                  [3,[1,0,1,2,3,4,5],"Blue, purple, yellow repeats twice."],
+                  [11,[1,2,3],"We see the opposite half"],
+                  [24,[0,1,2,3],"The aluminum foil stays put"]
+                ];
+                for(const size of name==='phone'?[viewport,{width:320,height:360}]:[viewport]){
+                  await page.setViewportSize(size);
+                  const use=control=>name==='phone'?control.tap():control.press('Enter');
+                  const verifyModel=async(key,actions,ending)=>{
+                    await page.goto('https://adigun.test/#demo/home/concept/'+key);
+                    const studio=frame.locator('#studio');
+                    const result=studio.locator('#model-result');
+                    await studio.waitFor();
+                    await verifyNativeStudio(studio,key);
+                    for(const action of actions){
+                      await use(studio.locator('[data-model="'+action+'"]'));
+                      await verifyNativeStudio(studio,key);
+                    }
+                    await result.filter({hasText:ending}).waitFor();
+                    await use(studio.getByRole('button',{name:'Reset',exact:true}));
+                    await result.filter({hasText:'Reset.'}).waitFor();
+                    await verifyNativeStudio(studio,key);
+                    await use(studio.getByRole('button',{name:'Menu'}));
+                    await studio.getByRole('link',{name:'Play Now',exact:true}).click();
+                    await page.waitForURL(/#demo\/home\/play-now$/);
+                  };
+                  for(const [slot,actions,ending] of diyModels) await verifyModel('2/'+slot,actions,ending);
+                  for(const [slot,actions,ending] of toyModels) await verifyModel('19/'+slot,actions,ending);
+                  await page.goto('https://adigun.test/#demo/home/concept/2/25');
+                  const gauge=frame.locator('#studio');
+                  await gauge.waitFor();
+                  await verifyNativeStudio(gauge,'rain gauge');
+                  for(const [shower,total] of [['drizzle',4],['shower',16],['downpour',40]]){
+                    await use(gauge.getByRole('button',{name:'Add '+shower}));
+                    await gauge.getByRole('status').filter({hasText:'Collected: '+total+' mm'}).waitFor();
+                    await verifyNativeStudio(gauge,'rain gauge');
+                  }
+                  await use(gauge.getByRole('button',{name:'Empty gauge'}));
+                  await gauge.getByRole('status').filter({hasText:'Collected: 0 mm'}).waitFor();
+                  await use(gauge.getByRole('button',{name:'Menu'}));
+                  await gauge.getByRole('link',{name:'Play Now',exact:true}).click();
+                  await page.waitForURL(/#demo\/home\/play-now$/);
                 }
                 assert.deepEqual(errors, []);
                 await context.close();

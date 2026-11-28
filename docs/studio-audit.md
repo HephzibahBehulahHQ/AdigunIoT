@@ -206,4 +206,4 @@ Signal Catch passed its full round on laptop, phone, and 320 × 360. The live re
 ## Embedded Arcade release progress
 
 - Word Snake, Number River, Quick Compass, Shape Basket, Tiny Train Switch, and Clock Lock completed their live play, reset, and exit flows on `4fff7e0`. Shared text contrast is corrected in the follow-up candidate. [PR #177](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/177)
-- The rest of the embedded Arcade and Mini Sudoku passed their individual local play-throughs on laptop, phone, and 320 × 360. Their CI, deployment, and live checks are pending. [PR #178](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/178)
+- All 32 embedded Arcade routes and Mini Sudoku passed individual laptop, phone, and 320 × 360 play-throughs. The live page matched `68dfed0`. Every route passed live touch input, expected outcomes, replay/reset, and exit. This revision includes the six-game contrast correction. [PR #178](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/178)
