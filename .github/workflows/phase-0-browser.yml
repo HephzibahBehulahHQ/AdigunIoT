@@ -1728,19 +1728,37 @@ jobs:
                 await page.goto('https://adigun.test/#demo/home/play-now?q=paper+mirror&group=standalone');
                 await frame.getByRole('link',{name:'Paper Mirror',exact:true}).click();
                 await page.waitForURL('**/sites/paper-mirror/');
+                if(name==='phone')await page.setViewportSize({width:320,height:420});
                 const mirror=page.getByRole('region',{name:'Paper mirror puzzle'});
-                for(const point of ['Row 1, column 2','Row 2, column 1','Row 2, column 2','Row 3, column 1']){
-                  const tile=mirror.getByRole('button',{name:point,exact:true});
-                  if(name==='phone') await tile.tap(); else await tile.press('Enter');
+                const mirrorTiles=mirror.locator('#answer button');
+                const mirrorButton=label=>page.getByRole('button',{name:label,exact:true});
+                await checkStudioLayout();
+                assert.equal(await mirrorTiles.evaluateAll(tiles=>tiles.every(tile=>{
+                  const box=tile.getBoundingClientRect();
+                  return box.width>=44&&box.height>=44&&document.elementFromPoint(box.x+box.width/2,box.y+box.height/2)===tile;
+                })),true,'All six tiles receive pointer input');
+                await mirrorTiles.nth(0).click();
+                assert.equal(await mirrorTiles.nth(0).getAttribute('aria-pressed'),'true');
+                await mirrorButton('Reset').click();
+                assert.equal(await mirrorTiles.nth(0).getAttribute('aria-pressed'),'false');
+                for(const [round,solution] of [[1,[1,2,3,4]],[2,[0,3,4,5]],[3,[0,1,2,5]]]){
+                  assert.equal(await page.locator('#round-value').innerText(),round+' / 3');
+                  for(const index of solution){
+                    const tile=mirrorTiles.nth(index);
+                    if(name==='phone')await tile.tap();else await tile.press('Enter');
+                  }
+                  await page.getByRole('dialog',{name:'Mirror complete'}).waitFor();
+                  await page.keyboard.press('Escape');
+                  assert.equal(await page.locator('#match-value').innerText(),'6 / 6');
+                  await checkStudioLayout();
+                  await mirrorButton('Next pattern').click();
                 }
-                await mirror.getByRole('status').filter({hasText:'Mirror complete!'}).waitFor();
-                await mirror.getByRole('button',{name:/Reset/}).click();
-                await mirror.getByRole('status').filter({hasText:'Pattern 1 of 3'}).waitFor();
-                await mirror.getByRole('button',{name:/Next pattern/}).click();
-                await mirror.getByRole('status').filter({hasText:'Pattern 2 of 3'}).waitFor();
-                if(name==='phone') await page.setViewportSize({width:320,height:420});
-                await withinViewport(page.locator('html'));
-                assert.equal(await page.locator('body').evaluate(body=>body.getBoundingClientRect().bottom<=innerHeight),true,'Paper Mirror must fit on one screen');
+                assert.equal(await page.locator('#round-value').innerText(),'1 / 3');
+                await mirrorButton('Help').press('Enter');
+                await page.getByRole('dialog',{name:'How to play'}).waitFor();
+                await page.keyboard.press('Escape');
+                await checkStudioLayout();
+                await mirrorButton('Menu').click();
                 await page.getByRole('link',{name:'Back to results',exact:true}).click();
                 await page.waitForURL(/#demo\/home\/play-now\?q=/);
                 await page.goto('https://adigun.test/#demo/home/play-now?q=logic+gate&group=standalone');
