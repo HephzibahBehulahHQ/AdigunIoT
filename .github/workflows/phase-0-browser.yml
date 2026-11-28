@@ -69,6 +69,20 @@ jobs:
                   },selector);
                   assert.ok(metrics.locked&&metrics.fullBleed&&metrics.coverage<=0.15&&metrics.fits&&!metrics.overlaps&&metrics.clickThrough,JSON.stringify(metrics));
                 };
+                const checkStrictHUD=async()=>{
+                  await checkStudioLayout('.hud button,.hud .pill,.hud .dock label,.hud .dock select');
+                  const zones=await page.locator('#studio').evaluate(studio=>{
+                    const fixed=[...studio.querySelectorAll('.hud button,.hud .pill,.hud .dock label,.hud .dock select')].every(el=>{
+                      for(let zone=el;zone&&zone!==studio;zone=zone.parentElement){
+                        if(getComputedStyle(zone).position==='fixed')return true;
+                      }
+                      return false;
+                    });
+                    const tiles=[...studio.querySelectorAll('.dock button,.dock label,.dock select')].every(el=>el.offsetWidth===60&&el.offsetHeight===60);
+                    return {fixed,tiles,fieldLayer:getComputedStyle(studio.querySelector('.playfield')).zIndex,passThrough:getComputedStyle(studio.querySelector('.hud')).pointerEvents};
+                  });
+                  assert.deepEqual(zones,{fixed:true,tiles:true,fieldLayer:'1',passThrough:'none'});
+                };
                 const errors = [];
                 page.on('pageerror', error => errors.push(error.message));
                 await page.route('**/*', route => {
@@ -1198,21 +1212,24 @@ jobs:
                 await frame.getByRole('link',{name:'Palette Mixer',exact:true}).click();
                 await page.waitForURL('**/sites/palette-mixer/');
                 const rgbLab=page.getByRole('region',{name:'RGB color mixer'});
-                await checkStudioLayout();
+                await checkStrictHUD();
                 await rgbLab.getByText(/#8040C0/).waitFor();
-                const yellowPreset=rgbLab.getByRole('button',{name:/Yellow/});
+                const paletteHelp=rgbLab.getByRole('button',{name:'Help'});
+                await paletteHelp.click();
+                const yellowPreset=page.getByRole('dialog',{name:'Mix RGB light'}).getByRole('button',{name:'Yellow'});
                 if(name==='phone') await yellowPreset.tap(); else await yellowPreset.press('Enter');
                 await rgbLab.getByText(/#FFFF00/).waitFor();
                 await rgbLab.getByRole('slider',{name:'Green'}).press('Home');
                 await rgbLab.getByText(/#FF0000/).waitFor();
-                await rgbLab.getByRole('button',{name:/Cyan/}).click();
+                await paletteHelp.click();
+                await page.getByRole('dialog',{name:'Mix RGB light'}).getByRole('button',{name:'Cyan'}).click();
                 await rgbLab.getByText(/#00FFFF/).waitFor();
                 await rgbLab.getByRole('button',{name:/Reset/}).click();
                 await rgbLab.getByText(/#8040C0/).waitFor();
                 if(name==='phone') {
                   await page.setViewportSize({width:320,height:360});
-                  await checkStudioLayout();
-                  const controls=await rgbLab.locator('.channels, .actions').evaluateAll(elements=>elements.map(el=>el.getBoundingClientRect().toJSON()));
+                  await checkStrictHUD();
+                  const controls=await rgbLab.locator('.dock, .actions').evaluateAll(elements=>elements.map(el=>el.getBoundingClientRect().toJSON()));
                   assert.ok(controls[0].bottom<=controls[1].top,'RGB sliders clear the presets on short phones');
                   await rgbLab.getByRole('slider',{name:'Blue'}).press('End');
                   await rgbLab.getByText(/#8040FF/).waitFor();
@@ -1220,7 +1237,6 @@ jobs:
                   await rgbLab.getByText(/#8040C0/).waitFor();
                   await page.setViewportSize(viewport);
                 }
-                const paletteHelp=rgbLab.getByRole('button',{name:'Help'});
                 await paletteHelp.click();
                 await page.getByRole('dialog',{name:'Mix RGB light'}).waitFor();
                 await page.keyboard.press('Escape');
@@ -1552,7 +1568,7 @@ jobs:
                 const calibration=page.getByRole('region',{name:'Thermometer offset challenge'});
                 const offsetViewport=page.viewportSize();
                 if(name==='phone') await page.setViewportSize(viewport);
-                await checkStudioLayout();
+                await checkStrictHUD();
                 await calibration.getByRole('status').filter({hasText:'3 °C too high.'}).waitFor();
                 const lowerOffset=calibration.getByRole('button',{name:/Lower/});
                 for(let step=0;step<3;step++){
@@ -1571,7 +1587,7 @@ jobs:
                 await calibration.getByRole('status').filter({hasText:'2 °C too low.'}).waitFor();
                 if(name==='phone') {
                   await page.setViewportSize({width:320,height:360});
-                  await checkStudioLayout();
+                  await checkStrictHUD();
                   await raiseOffset.tap();
                   await raiseOffset.tap();
                   await calibration.getByRole('status').filter({hasText:'Calibrated.'}).waitFor();
@@ -1895,23 +1911,28 @@ jobs:
                 await frame.getByRole('link',{name:'Logic Gate Desk',exact:true}).click();
                 await page.waitForURL('**/sites/logic-gate-desk/');
                 const gateDesk=page.getByRole('region',{name:'Logic gate simulator'});
-                await checkStudioLayout();
-                for(const [label,feedback] of [[/Input A/,'Lamp off'],[/Input B/,'Lamp on'],[/XOR/,'Lamp off'],[/∨ OR/,'Lamp on']]){
-                  const gateControl=gateDesk.getByRole('button',{name:label});
+                const gateRule=gateDesk.getByRole('combobox',{name:'Gate rule'});
+                await checkStrictHUD();
+                for(const [label,feedback] of [['Input A','Lamp off'],['Input B','Lamp on']]){
+                  const gateControl=gateDesk.getByRole('button',{name:label,exact:true});
                   if(name==='phone') await gateControl.tap(); else await gateControl.press('Enter');
                   await gateDesk.getByRole('status').filter({hasText:feedback}).waitFor();
                   assert.equal(await page.locator('#lamp').evaluate(lamp=>lamp.classList.contains('active')),feedback==='Lamp on');
                 }
+                await gateRule.selectOption('xor');
+                await gateDesk.getByRole('status').filter({hasText:'Lamp off'}).waitFor();
+                await gateRule.selectOption('or');
+                await gateDesk.getByRole('status').filter({hasText:'Lamp on'}).waitFor();
                 await gateDesk.getByRole('button',{name:/Reset/}).click();
                 await gateDesk.getByRole('status').filter({hasText:'Lamp off'}).waitFor();
-                assert.equal(await gateDesk.getByRole('button',{name:/AND/}).getAttribute('aria-pressed'),'true');
+                assert.equal(await gateRule.inputValue(),'and');
                 assert.equal(await gateDesk.getByRole('button',{name:'Input A'}).getAttribute('aria-pressed'),'false');
                 assert.equal(await gateDesk.getByRole('button',{name:'Input B'}).getAttribute('aria-pressed'),'false');
                 if(name==='phone') {
                   await page.setViewportSize({width:320,height:360});
-                  await checkStudioLayout();
+                  await checkStrictHUD();
                   await gateDesk.getByRole('button',{name:'Input A'}).tap();
-                  await gateDesk.getByRole('button',{name:/XOR/}).tap();
+                  await gateRule.selectOption('xor');
                   await gateDesk.getByRole('status').filter({hasText:'Lamp on'}).waitFor();
                   await gateDesk.getByRole('button',{name:'Reset'}).tap();
                   await gateDesk.getByRole('status').filter({hasText:'Lamp off'}).waitFor();

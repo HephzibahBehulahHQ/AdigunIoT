@@ -195,3 +195,7 @@ The 320 × 360 inspection opened every embedded entry. Of the 142 embedded route
 - [Risk Dice](../sites/risk-dice/)
 - [Probability Bag](../sites/probability-bag/)
 - [Budget Builder](../sites/budget-builder/)
+
+## Verified against the fixed HUD rules
+
+- Pulley Lift Lab, Budget Builder, Solar Storage Lab, and Pendulum Playground passed laptop, phone, and 320 × 360 checks. Their four live routes and the shared stylesheet matched `c58fe06` and passed interaction and return checks. [PR #174](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/174)
