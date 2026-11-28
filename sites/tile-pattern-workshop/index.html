@@ -28,18 +28,18 @@ dialog::backdrop{background:#080c18a6}dialog h2{margin:0 0 12px}dialog p{color:v
 .playfield{background:radial-gradient(ellipse at center,#244e61,#101f28 75%)}
 .actions button:disabled{opacity:.5;cursor:default}
 .playfield{padding-bottom:110px;background:radial-gradient(ellipse at center,#24234a,#0b1220 74%)}
-.playfield{padding:62px 10px 137px}
-.palette button{display:grid;place-items:center}.palette .swatch{border-radius:8px;width:23px;height:23px;background:var(--swatch)}
-.palette button[aria-pressed=true]{border:2px solid var(--mint);box-shadow:inset 0 0 0 2px var(--mint)}
+.playfield{padding:62px 10px 80px}
+.palette select{width:60px;height:60px;padding:0;appearance:none;color:transparent;border:3px solid var(--swatch,var(--edge))}
+.palette option{color:var(--ink);background:var(--glass)}
+.palette::after{content:"🖌️";position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.palette.eraser::after{content:"◇"}
 .actions button{width:40px;padding:0}
-@media(max-width:700px){.actions{bottom:calc(max(var(--inset),env(safe-area-inset-bottom)) + 68px)}}
 .boards{display:grid;grid-template-columns:auto auto;align-items:center;gap:clamp(8px,3vw,28px)}
 .tile,.pattern{display:grid;aspect-ratio:1;overflow:hidden;border:1px solid #667ca0;border-radius:8px}
 .tile{width:min(44vw,30vh,240px);grid-template-columns:repeat(3,1fr)}
 .pattern{width:min(45vw,34vh,280px);grid-template-columns:repeat(6,1fr)}
 .tile button,.pattern span{padding:0;background:var(--paint);border:1px solid #526489;border-radius:0}
 .tile button:focus-visible{position:relative;z-index:1;outline-offset:-3px}
-.actions button.action-mode{width:auto;min-width:40px;padding:0 8px}
 @media(max-width:340px){.tile{width:min(45vw,140px)}}
 </style>
 </head>
@@ -53,13 +53,10 @@ dialog::backdrop{background:#080c18a6}dialog h2{margin:0 0 12px}dialog p{color:v
   <div class="hud">
     <div class="stats"><span class="pill" aria-label="Pattern mode">🧩 <span id="mode-value">Repeat</span></span></div>
     <div class="upper"><button type="button" id="help" aria-label="Help">?</button><button type="button" id="menu" aria-label="Menu">☰</button></div>
-    <div class="palette dock" role="group" aria-label="Paint colors">
-      <button type="button" data-color="1" aria-label="Violet"><span class="swatch" style="--swatch:#b49afa"></span></button>
-      <button type="button" data-color="2" aria-label="Teal"><span class="swatch" style="--swatch:#79dfcb"></span></button>
-      <button type="button" data-color="3" aria-label="Amber"><span class="swatch" style="--swatch:#ffd37c"></span></button>
-      <button type="button" data-color="0" aria-label="Eraser">◇</button>
+    <div class="palette dock">
+      <select id="paint" aria-label="Paint color"><option value="1">Violet</option><option value="2">Teal</option><option value="3">Amber</option><option value="0">Eraser</option></select>
     </div>
-    <div class="actions"><button type="button" class="action-mode" id="mode" aria-label="Mirror pattern">◫ Mirror</button><button type="button" id="reset" aria-label="Reset">⟳</button></div>
+    <div class="actions"><button type="button" id="mode" aria-label="Mirror pattern">◫</button><button type="button" id="reset" aria-label="Reset">⟳</button></div>
   </div>
   <p id="status" class="visually-hidden" role="status">Ready to paint.</p>
   <dialog id="studio-dialog" aria-labelledby="dialog-title">
@@ -74,7 +71,6 @@ dialog::backdrop{background:#080c18a6}dialog h2{margin:0 0 12px}dialog p{color:v
 const $=id=>document.getElementById(id);
 const names=['empty','violet','teal','amber'],colors=['#1a2540','#b49afa','#79dfcb','#ffd37c'],tile=Array(9).fill(0);
 let ink=1,mirror=false;
-const paints=[...document.querySelectorAll('[data-color]')];
 const dialog=$('studio-dialog');
 function openDialog(menu){
  $('dialog-title').textContent=menu?'Menu':'How to use';
@@ -84,8 +80,8 @@ function openDialog(menu){
 }
 $('help').addEventListener('click',()=>openDialog(false));
 $('menu').addEventListener('click',()=>openDialog(true));
-for(const button of paints)button.addEventListener('click',()=>{
- ink=Number(button.dataset.color);
+$('paint').addEventListener('change',event=>{
+ ink=Number(event.target.value);
  render(ink?names[ink]+' selected.':'Eraser selected.');
 });
 const cells=tile.map((_,index)=>{
@@ -102,10 +98,12 @@ const preview=Array.from({length:36},()=>{
 function render(message){
  const mode=mirror?'Mirror':'Repeat';
  $('mode-value').textContent=mode;
- $('mode').textContent=mirror?'▦ Repeat':'◫ Mirror';
+ $('mode').textContent=mirror?'▦':'◫';
  $('mode').setAttribute('aria-label',mirror?'Repeat pattern':'Mirror pattern');
  $('pattern').setAttribute('aria-label',mode+' pattern preview');
- for(const button of paints)button.setAttribute('aria-pressed',String(Number(button.dataset.color)===ink));
+ $('paint').value=ink;
+ $('paint').style.setProperty('--swatch',colors[ink]);
+ $('paint').parentElement.classList.toggle('eraser',ink===0);
  cells.forEach((cell,index)=>{
   const ink=tile[index];cell.style.setProperty('--paint',colors[ink]);
   if(cell.dataset.ink!==String(ink))cell.dataset.ink=ink;
