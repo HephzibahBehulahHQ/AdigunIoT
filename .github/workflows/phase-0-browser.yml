@@ -54,9 +54,9 @@ jobs:
               for (const [name, viewport] of [['phone', {width: 390, height: 844}], ['laptop', {width: 1366, height: 768}]]) {
                 const context = await browser.newContext({ viewport, reducedMotion: name === 'phone' ? 'reduce' : 'no-preference', hasTouch: name === 'phone' });
                 const page = await context.newPage();
-                const checkStudioLayout=async()=>{
-                  const metrics=await page.locator('#studio').evaluate(studio=>{
-                    const elements=[...studio.querySelectorAll('.hud button,.pill')];
+                const checkStudioLayout=async(selector='.hud button,.pill')=>{
+                  const metrics=await page.locator('#studio').evaluate((studio,selector)=>{
+                    const elements=[...studio.querySelectorAll(selector)];
                     const boxes=elements.map(el=>el.getBoundingClientRect());
                     return {
                       locked:[document.documentElement,document.body,studio].every(el=>getComputedStyle(el).overflow==='hidden'&&el.scrollWidth<=innerWidth&&el.scrollHeight<=innerHeight),
@@ -66,7 +66,7 @@ jobs:
                       overlaps:boxes.some((box,i)=>boxes.slice(i+1).some(other=>box.left<other.right&&box.right>other.left&&box.top<other.bottom&&box.bottom>other.top)),
                       clickThrough:!!document.elementFromPoint(innerWidth/2,innerHeight/2).closest('.playfield')
                     };
-                  });
+                  },selector);
                   assert.ok(metrics.locked&&metrics.fullBleed&&metrics.coverage<=0.15&&metrics.fits&&!metrics.overlaps&&metrics.clickThrough,JSON.stringify(metrics));
                 };
                 const errors = [];
@@ -329,6 +329,11 @@ jobs:
                 await page.getByRole('link',{name:/Physics Playgrounds 100 slots/}).first().click();
                 await page.getByRole('link',{name:/Open preview/}).click();
                 await page.waitForURL('**/sites/pendulum-playground/');
+                const checkPendulumLayout=async()=>{
+                  await checkStudioLayout('.hud button,.hud select,.hud input');
+                  assert.ok(await page.locator('#studio').evaluate(studio=>studio.querySelector('.stage').getBoundingClientRect().bottom<=studio.querySelector('.dock').getBoundingClientRect().top));
+                };
+                await checkPendulumLayout();
                 await page.getByText('One full swing: 2.01 s').waitFor();
                 await page.getByRole('slider',{name:'Length'}).press('End');
                 await page.getByText('One full swing: 2.84 s').waitFor();
@@ -340,9 +345,7 @@ jobs:
                 await page.getByRole('button',{name:/Pause/}).click();
                 await page.getByRole('button',{name:/Reset/}).click();
                 await page.getByText('One full swing: 2.01 s').waitFor();
-                await withinViewport(page.locator('html'));
-                const bounds=await page.locator('.bench').evaluate(el=>({bottom:el.getBoundingClientRect().bottom+scrollY,height:innerHeight}));
-                assert.ok(bounds.bottom<=bounds.height, 'pendulum controls fit: '+JSON.stringify(bounds));
+                await checkPendulumLayout();
                 const pendulumChallenge=page.getByRole('region',{name:'Swing time challenge'});
                 await pendulumChallenge.getByText(/1.42 s on Earth/).waitFor();
                 const pendulumCheck=pendulumChallenge.getByRole('button',{name:/Check swing/});
@@ -360,13 +363,20 @@ jobs:
                 await pendulumLength.press('ArrowRight');
                 await pendulumCheck.click();
                 await pendulumChallenge.getByText(/Target matched!/).waitFor();
-                if (name==='phone') await page.setViewportSize({width:360,height:640});
-                await page.evaluate(()=>scrollTo(0,0));
-                const pendulumPanel=await page.locator('.bench').boundingBox();
-                assert.ok(pendulumPanel.y+pendulumPanel.height<=page.viewportSize().height,'Pendulum challenge fits on screen');
-                await withinViewport(page.locator('html'));
+                await checkPendulumLayout();
+                if (name==='phone') {
+                  await page.setViewportSize({width:320,height:360});
+                  await checkPendulumLayout();
+                  await pendulumChallenge.getByRole('button',{name:'Reset'}).tap();
+                  await pendulumLength.press('Home');
+                  await pendulumLength.press('ArrowRight');
+                  await pendulumCheck.tap();
+                  await pendulumChallenge.getByText(/Target matched!/).waitFor();
+                  await checkPendulumLayout();
+                }
                 await page.screenshot({path:name+'-pendulum.png'});
                 if (name==='phone') await page.setViewportSize(viewport);
+                await page.getByRole('button',{name:'Menu'}).click();
                 await page.getByRole('link',{name:/Portfolio/}).click();
                 await page.waitForURL(/#category\/physics-playgrounds$/);
                 await page.getByRole('link',{name:'Home',exact:true}).click();
@@ -1547,7 +1557,8 @@ jobs:
                 }
                 await builder.getByRole('status').filter({hasText:'All three goals funded.'}).waitFor();
                 await checkStudioLayout();
-                await builder.getByRole('button',{name:/Undo/}).click();
+                await builder.getByRole('button',{name:'Menu'}).click();
+                await page.getByRole('button',{name:'Undo',exact:true}).click();
                 await builder.getByText('1 token left',{exact:true}).waitFor();
                 await builder.getByRole('button',{name:/Reset/}).click();
                 await initialTokens.waitFor();

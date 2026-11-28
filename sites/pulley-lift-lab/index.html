@@ -13,13 +13,14 @@
 .rope[data-lines="4"] { box-shadow:-8px 0 var(--accent),8px 0 var(--accent),16px 0 var(--accent); }
 .load { width:76px; margin:auto; padding:7px 0; border:2px solid #abc0cd; border-radius:8px; background:var(--panel); transition:transform .2s ease; }
 .load.lifted { transform:translateY(-12px); }
+.actions button { width:40px; height:40px; }
 @media(prefers-reduced-motion:reduce) { .load { transition:none; } }
 </style>
 </head>
 <body>
 <main id="studio" role="region" aria-label="Ideal pulley model">
 <div class="playfield"><div class="stage"><div class="diagram" aria-hidden="true"><div class="rope" data-lines="1"></div><div class="load">120 N</div></div><p id="result" role="status">120 N pull · 1 m of rope</p></div></div>
-<div class="hud"><div class="pill"><span id="force">🪝 120 N</span></div>
+<div class="hud">
 <div class="toolbar"><button id="help" aria-label="Help" title="Help">?</button><button id="menu" aria-label="Menu" title="Menu">☰</button></div>
 <div class="dock" role="group" aria-label="Supporting rope segments"><button data-lines="1" aria-pressed="true" aria-label="1 rope">🪢<small>1</small></button><button data-lines="2" aria-pressed="false" aria-label="2 ropes">🪢<small>2</small></button><button data-lines="4" aria-pressed="false" aria-label="4 ropes">🪢<small>4</small></button></div>
 <div class="actions"><button id="lift" aria-label="Lift load" title="Lift load">⬆</button><button id="reset" aria-label="Reset" title="Reset">↺</button></div></div>
@@ -41,7 +42,6 @@ let lines=1;
 function setRig(count){
  lines=count;
  rope.dataset.lines=count;
- document.getElementById('force').textContent='🪝 '+120/count+' N';
  buttons.forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.lines)===count)));
  load.classList.remove('lifted');
  result.textContent=(120/count)+' N pull · '+count+' m of rope';
