@@ -54,9 +54,9 @@ jobs:
               for (const [name, viewport] of [['phone', {width: 390, height: 844}], ['laptop', {width: 1366, height: 768}]]) {
                 const context = await browser.newContext({ viewport, reducedMotion: name === 'phone' ? 'reduce' : 'no-preference', hasTouch: name === 'phone' });
                 const page = await context.newPage();
-                const checkStudioLayout=async()=>{
-                  const metrics=await page.locator('#studio').evaluate(studio=>{
-                    const elements=[...studio.querySelectorAll('.hud button,.pill')];
+                const checkStudioLayout=async(selector='.hud button,.pill')=>{
+                  const metrics=await page.locator('#studio').evaluate((studio,selector)=>{
+                    const elements=[...studio.querySelectorAll(selector)];
                     const boxes=elements.map(el=>el.getBoundingClientRect());
                     return {
                       locked:[document.documentElement,document.body,studio].every(el=>getComputedStyle(el).overflow==='hidden'&&el.scrollWidth<=innerWidth&&el.scrollHeight<=innerHeight),
@@ -66,7 +66,7 @@ jobs:
                       overlaps:boxes.some((box,i)=>boxes.slice(i+1).some(other=>box.left<other.right&&box.right>other.left&&box.top<other.bottom&&box.bottom>other.top)),
                       clickThrough:!!document.elementFromPoint(innerWidth/2,innerHeight/2).closest('.playfield')
                     };
-                  });
+                  },selector);
                   assert.ok(metrics.locked&&metrics.fullBleed&&metrics.coverage<=0.15&&metrics.fits&&!metrics.overlaps&&metrics.clickThrough,JSON.stringify(metrics));
                 };
                 const errors = [];
@@ -75,6 +75,7 @@ jobs:
                   const url = new URL(route.request().url());
                   if (url.origin !== 'https://adigun.test') return route.abort();
                   if(url.pathname==='/sites/play-return.js')return route.fulfill({contentType:'text/javascript; charset=utf-8',body:fs.readFileSync('sites/play-return.js','utf8')});
+                  if(url.pathname==='/sites/studio-layout.css')return route.fulfill({contentType:'text/css; charset=utf-8',body:fs.readFileSync('sites/studio-layout.css','utf8')});
                   const body = url.pathname === '/' ? entry :
                     url.pathname === '/docs/preview/AdigunIoT-portfolio-preview.html' ? html :
                     standalone[url.pathname];
@@ -328,6 +329,11 @@ jobs:
                 await page.getByRole('link',{name:/Physics Playgrounds 100 slots/}).first().click();
                 await page.getByRole('link',{name:/Open preview/}).click();
                 await page.waitForURL('**/sites/pendulum-playground/');
+                const checkPendulumLayout=async()=>{
+                  await checkStudioLayout('.hud button,.hud select,.hud input');
+                  assert.ok(await page.locator('#studio').evaluate(studio=>studio.querySelector('.stage').getBoundingClientRect().bottom<=studio.querySelector('.dock').getBoundingClientRect().top));
+                };
+                await checkPendulumLayout();
                 await page.getByText('One full swing: 2.01 s').waitFor();
                 await page.getByRole('slider',{name:'Length'}).press('End');
                 await page.getByText('One full swing: 2.84 s').waitFor();
@@ -339,9 +345,7 @@ jobs:
                 await page.getByRole('button',{name:/Pause/}).click();
                 await page.getByRole('button',{name:/Reset/}).click();
                 await page.getByText('One full swing: 2.01 s').waitFor();
-                await withinViewport(page.locator('html'));
-                const bounds=await page.locator('.bench').evaluate(el=>({bottom:el.getBoundingClientRect().bottom+scrollY,height:innerHeight}));
-                assert.ok(bounds.bottom<=bounds.height, 'pendulum controls fit: '+JSON.stringify(bounds));
+                await checkPendulumLayout();
                 const pendulumChallenge=page.getByRole('region',{name:'Swing time challenge'});
                 await pendulumChallenge.getByText(/1.42 s on Earth/).waitFor();
                 const pendulumCheck=pendulumChallenge.getByRole('button',{name:/Check swing/});
@@ -359,13 +363,20 @@ jobs:
                 await pendulumLength.press('ArrowRight');
                 await pendulumCheck.click();
                 await pendulumChallenge.getByText(/Target matched!/).waitFor();
-                if (name==='phone') await page.setViewportSize({width:360,height:640});
-                await page.evaluate(()=>scrollTo(0,0));
-                const pendulumPanel=await page.locator('.bench').boundingBox();
-                assert.ok(pendulumPanel.y+pendulumPanel.height<=page.viewportSize().height,'Pendulum challenge fits on screen');
-                await withinViewport(page.locator('html'));
+                await checkPendulumLayout();
+                if (name==='phone') {
+                  await page.setViewportSize({width:320,height:360});
+                  await checkPendulumLayout();
+                  await pendulumChallenge.getByRole('button',{name:'Reset'}).tap();
+                  await pendulumLength.press('Home');
+                  await pendulumLength.press('ArrowRight');
+                  await pendulumCheck.tap();
+                  await pendulumChallenge.getByText(/Target matched!/).waitFor();
+                  await checkPendulumLayout();
+                }
                 await page.screenshot({path:name+'-pendulum.png'});
                 if (name==='phone') await page.setViewportSize(viewport);
+                await page.getByRole('button',{name:'Menu'}).click();
                 await page.getByRole('link',{name:/Portfolio/}).click();
                 await page.waitForURL(/#category\/physics-playgrounds$/);
                 await page.getByRole('link',{name:'Home',exact:true}).click();
@@ -1463,20 +1474,31 @@ jobs:
                 await frame.getByRole('link',{name:'Pulley Lift Lab',exact:true}).click();
                 await page.waitForURL('**/sites/pulley-lift-lab/');
                 const pulley=page.getByRole('region',{name:'Ideal pulley model'});
+                if(name==='phone') await page.setViewportSize(viewport);
+                await checkStudioLayout();
                 await pulley.getByText('120 N pull · 1 m of rope',{exact:true}).waitFor();
                 const fourRopes=pulley.getByRole('button',{name:/4 ropes/});
                 if(name==='phone') await fourRopes.tap(); else await fourRopes.press('Enter');
                 await pulley.getByText('30 N pull · 4 m of rope',{exact:true}).waitFor();
                 await pulley.getByRole('button',{name:/Lift load/}).click();
                 await pulley.getByText(/30 N × 4 m = 120 J/).waitFor();
+                await checkStudioLayout();
                 await pulley.getByRole('button',{name:/Reset/}).click();
                 await pulley.getByText('120 N pull · 1 m of rope',{exact:true}).waitFor();
-                if(name==='phone') await page.setViewportSize({width:320,height:420});
-                await withinViewport(page.locator('html'));
-                assert.equal(await page.locator('body').evaluate(body=>body.getBoundingClientRect().bottom<=innerHeight),true,'Pulley Lab must fit on one screen');
+                if(name==='phone') {
+                  await page.setViewportSize({width:320,height:360});
+                  await checkStudioLayout();
+                  await fourRopes.tap();
+                  await pulley.getByRole('button',{name:'Lift load'}).tap();
+                  await pulley.getByText(/30 N × 4 m = 120 J/).waitFor();
+                  await checkStudioLayout();
+                  await pulley.getByRole('button',{name:'Reset'}).tap();
+                }
                 await page.screenshot({path:name+'-pulley-lift-lab.png'});
+                await pulley.getByRole('button',{name:'Menu'}).click();
                 await page.getByRole('link',{name:'Back to results',exact:true}).click();
                 await page.waitForURL(/#demo\/home\/play-now\?q=/);
+                if(name==='phone') await page.setViewportSize({width:320,height:420});
                 await frame.getByRole('link',{name:'Pulley Lift Lab',exact:true}).waitFor();
                 await page.goto('https://adigun.test/#demo/home/play-now?q=offset');
                 await frame.getByRole('link',{name:'Offset & Check',exact:true}).click();
@@ -1525,6 +1547,8 @@ jobs:
                 await frame.getByRole('link',{name:'Budget Builder',exact:true}).click();
                 await page.waitForURL('**/sites/budget-builder/');
                 const builder=page.getByRole('region',{name:'Town budget challenge'});
+                if(name==='phone') await page.setViewportSize(viewport);
+                await checkStudioLayout();
                 const initialTokens=builder.getByText('6 tokens left',{exact:true});
                 await initialTokens.waitFor();
                 for(const project of ['Library','Library','Park','Bus','Bus','Bus']){
@@ -1532,25 +1556,39 @@ jobs:
                   if(name==='phone') await allocate.tap(); else await allocate.press('Enter');
                 }
                 await builder.getByRole('status').filter({hasText:'All three goals funded.'}).waitFor();
-                await builder.getByRole('button',{name:/Undo/}).click();
+                await checkStudioLayout();
+                await builder.getByRole('button',{name:'Menu'}).click();
+                await page.getByRole('button',{name:'Undo',exact:true}).click();
                 await builder.getByText('1 token left',{exact:true}).waitFor();
                 await builder.getByRole('button',{name:/Reset/}).click();
                 await initialTokens.waitFor();
-                await withinViewport(page.locator('html'));
-                assert.equal(await page.locator('body').evaluate(body=>body.getBoundingClientRect().bottom<=innerHeight),true,'Budget Builder must fit on one screen');
+                if(name==='phone') {
+                  await page.setViewportSize({width:320,height:360});
+                  await checkStudioLayout();
+                  for(const project of ['Library','Library','Park','Bus','Bus','Bus']) {
+                    await builder.getByRole('button',{name:new RegExp(project)}).tap();
+                  }
+                  await builder.getByRole('status').filter({hasText:'All three goals funded.'}).waitFor();
+                  await checkStudioLayout();
+                  await builder.getByRole('button',{name:'Reset'}).tap();
+                }
                 await page.screenshot({path:name+'-budget-builder.png'});
+                await builder.getByRole('button',{name:'Menu'}).click();
                 await page.getByRole('link',{name:'Back to results',exact:true}).click();
                 await page.waitForURL(/#demo\/home\/play-now\?q=/);
                 await page.goto('https://adigun.test/#demo/home/play-now?q=solar+storage');
                 await frame.getByRole('link',{name:'Solar Storage Lab',exact:true}).click();
                 await page.waitForURL('**/sites/solar-storage-lab/');
                 const solarLab=page.getByRole('region',{name:'Solar storage simulation'});
+                if(name==='phone') await page.setViewportSize(viewport);
+                await checkStudioLayout();
                 const runPeriod=solarLab.getByRole('button',{name:/Run period/});
                 for(const feedback of [/4 kWh stored · 1 kWh unused/,/3 kWh supplied.*0 kWh unmet/,/1 kWh supplied.*1 kWh unmet/]){
                   if(name==='phone') await runPeriod.tap(); else await runPeriod.press('Enter');
                   await solarLab.getByRole('status').filter({hasText:feedback}).waitFor();
                 }
                 await solarLab.getByText(/Day complete · 1 kWh unmet/).waitFor();
+                await checkStudioLayout();
                 const resetSolar=solarLab.getByRole('button',{name:/Reset/});
                 await resetSolar.click();
                 await solarLab.getByRole('button',{name:/Battery on/}).click();
@@ -1558,10 +1596,18 @@ jobs:
                 await solarLab.getByRole('status').filter({hasText:/0 kWh stored · 5 kWh unused/}).waitFor();
                 await resetSolar.click();
                 await solarLab.getByText('0 / 4 kWh stored',{exact:true}).waitFor();
-                await withinViewport(page.locator('html'));
-                assert.equal(await page.locator('body').evaluate(body=>body.getBoundingClientRect().bottom<=innerHeight),true,'Solar Storage Lab must fit on one screen');
+                if(name==='phone') {
+                  await page.setViewportSize({width:320,height:360});
+                  await checkStudioLayout();
+                  for(let period=0;period<3;period++) await runPeriod.tap();
+                  await solarLab.getByText(/Day complete · 1 kWh unmet/).waitFor();
+                  await checkStudioLayout();
+                  await resetSolar.tap();
+                }
+                await solarLab.getByRole('button',{name:'Menu'}).click();
                 await page.getByRole('link',{name:'Back to results',exact:true}).click();
                 await page.waitForURL(/#demo\/home\/play-now\?q=/);
+                if(name==='phone') await page.setViewportSize({width:320,height:420});
                 await page.goto('https://adigun.test/#demo/home/play-now?q=probability+bag');
                 await frame.getByRole('link',{name:'Probability Bag',exact:true}).click();
                 await page.waitForURL('**/sites/probability-bag/');

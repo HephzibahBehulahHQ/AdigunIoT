@@ -1,0 +1,37 @@
+* { box-sizing:border-box; }
+:root { color-scheme:dark; }
+html,body,#studio { width:100vw; height:100vh; height:100dvh; margin:0; overflow:hidden; }
+body { background:var(--back); color:#f3fbff; font:16px/1.4 system-ui,sans-serif; }
+#studio { position:relative; }
+.playfield { position:absolute; inset:0; z-index:1; display:grid; place-items:center; background:radial-gradient(ellipse at center,var(--light),var(--back) 72%); }
+.stage { width:min(460px,100% - 32px); text-align:center; }
+.stage p { margin:6px 0 0; }
+.hud { position:absolute; inset:0; z-index:2; pointer-events:none; }
+.pill,button,dialog { border:1px solid #94a9b9; border-radius:12px; background:var(--panel); color:inherit; }
+.pill,.toolbar,.dock,.actions { position:fixed; display:flex; gap:6px; align-items:center; }
+.pill,.toolbar { top:max(16px,env(safe-area-inset-top)); }
+.pill { left:max(16px,env(safe-area-inset-left)); margin:0; white-space:nowrap; padding:5px 8px; font-size:14px; }
+.toolbar,.actions { right:max(16px,env(safe-area-inset-right)); }
+.dock,.actions { bottom:max(16px,env(safe-area-inset-bottom)); }
+.dock { left:50%; transform:translateX(-50%); }
+button { width:44px; height:44px; padding:0; cursor:pointer; font:inherit; }
+button[aria-pressed=true] { background:var(--accent); color:#18202b; }
+button:disabled,button[aria-disabled=true] { opacity:.6; cursor:default; }
+.hud button { pointer-events:auto; }
+.toolbar button { width:40px; height:40px; }
+.dock button { width:60px; height:60px; }
+.dock small { display:block; font-size:11px; }
+:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+dialog { z-index:20; width:min(360px,100% - 32px); max-height:calc(100dvh - 32px); padding:16px; }
+dialog::backdrop { background:#091321c9; }
+dialog h2 { margin:0 0 8px; font-size:1.2rem; }
+dialog p { margin:0 0 10px; }
+header { display:flex; gap:8px; align-items:center; margin-bottom:12px; }
+header img { width:36px; height:36px; object-fit:contain; border-radius:5px; background:white; }
+header small { display:block; }
+header a { margin-left:auto; color:var(--accent); }
+.sr-only { position:absolute; width:1px; height:1px; clip-path:inset(50%); white-space:nowrap; overflow:hidden; }
+@media(max-width:600px) {
+ .dock { bottom:calc(max(16px,env(safe-area-inset-bottom)) + 50px); }
+ .stage { transform:translateY(-22px); }
+}
