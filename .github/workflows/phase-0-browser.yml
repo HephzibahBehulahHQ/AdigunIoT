@@ -372,19 +372,38 @@ jobs:
                 await page.getByRole('link',{name:/Signals & Wireless 100 slots/}).first().click();
                 await page.getByRole('link',{name:/Open preview/}).click();
                 await page.waitForURL('**/sites/signal-path-finder/');
-                await page.getByText('Studio: equal signal.').waitFor();
-                await page.getByRole('button',{name:/West wall/}).press('Enter');
-                await page.getByText('Studio: East hub is stronger.').waitFor();
-                await page.getByRole('button',{name:/East wall/}).click();
-                await page.getByText('Studio: equal signal.').waitFor();
-                await page.getByRole('button',{name:'East hub',exact:true}).click();
-                await page.getByText('East hub: East hub is stronger.').waitFor();
-                await page.getByRole('button',{name:/Reset/}).click();
-                await page.getByText('Studio: equal signal.').waitFor();
-                await withinViewport(page.locator('html'));
-                const mapBounds=await page.locator('.board').evaluate(el=>({bottom:el.getBoundingClientRect().bottom+scrollY,height:innerHeight}));
-                assert.ok(mapBounds.bottom<=mapBounds.height);
+                const signalSize=page.viewportSize();
+                if(name==='phone')await page.setViewportSize({width:390,height:500});
+                const signalButton=label=>page.getByRole('button',{name:label,exact:true});
+                const strengths=async(a,b)=>{
+                  assert.equal(await page.locator('#a').innerText(),String(a));
+                  assert.equal(await page.locator('#b').innerText(),String(b));
+                };
+                await checkStudioLayout();
+                await strengths(76,76);
+                await signalButton('West wall').press('Enter');
+                await strengths(51,76);
+                if(name==='phone')await signalButton('East wall').tap();else await signalButton('East wall').click();
+                await strengths(51,51);
+                for(const [room,west,east] of [['Workshop',88,14],['East hub',26,100],['Lab',14,88]]){
+                  await signalButton(room).click();
+                  await strengths(west,east);
+                  assert.equal(await signalButton(room).getAttribute('aria-pressed'),'true');
+                  await checkStudioLayout();
+                }
+                await signalButton('Reset').click();
+                await strengths(76,76);
+                await signalButton('Help').press('Enter');
+                await page.getByRole('dialog',{name:'How to play'}).waitFor();
+                await page.keyboard.press('Escape');
+                assert.equal(await page.locator('#map button').evaluateAll(rooms=>rooms.every(room=>{
+                  const box=room.getBoundingClientRect();
+                  return box.width>=44&&box.height>=44&&room.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2));
+                })),true,'All rooms receive pointer input');
+                await page.setViewportSize(signalSize);
                 await page.screenshot({path:name+'-signal-path.png'});
+                await signalButton('Menu').click();
+                await page.getByRole('dialog',{name:'Menu'}).getByText('Studio: equal signal.',{exact:true}).waitFor();
                 await page.getByRole('link',{name:/Portfolio/}).click();
                 await page.waitForURL(/#category\/signals-wireless$/);
                 await page.getByRole('link',{name:'Home',exact:true}).click();
