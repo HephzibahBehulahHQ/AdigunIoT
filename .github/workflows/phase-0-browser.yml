@@ -1141,6 +1141,7 @@ jobs:
                 await frame.getByRole('link',{name:'Palette Mixer',exact:true}).click();
                 await page.waitForURL('**/sites/palette-mixer/');
                 const rgbLab=page.getByRole('region',{name:'RGB color mixer'});
+                await checkStudioLayout();
                 await rgbLab.getByText(/#8040C0/).waitFor();
                 const yellowPreset=rgbLab.getByRole('button',{name:/Yellow/});
                 if(name==='phone') await yellowPreset.tap(); else await yellowPreset.press('Enter');
@@ -1151,9 +1152,26 @@ jobs:
                 await rgbLab.getByText(/#00FFFF/).waitFor();
                 await rgbLab.getByRole('button',{name:/Reset/}).click();
                 await rgbLab.getByText(/#8040C0/).waitFor();
-                const paletteBounds=await rgbLab.boundingBox();
-                assert.ok(paletteBounds.y+paletteBounds.height<=page.viewportSize().height,'Palette Mixer fits onscreen');
-                await withinViewport(page.locator('html'));
+                if(name==='phone') {
+                  await page.setViewportSize({width:320,height:360});
+                  await checkStudioLayout();
+                  const controls=await rgbLab.locator('.channels, .actions').evaluateAll(elements=>elements.map(el=>el.getBoundingClientRect().toJSON()));
+                  assert.ok(controls[0].bottom<=controls[1].top,'RGB sliders clear the presets on short phones');
+                  await rgbLab.getByRole('slider',{name:'Blue'}).press('End');
+                  await rgbLab.getByText(/#8040FF/).waitFor();
+                  await rgbLab.getByRole('button',{name:'Reset'}).tap();
+                  await rgbLab.getByText(/#8040C0/).waitFor();
+                  await page.setViewportSize(viewport);
+                }
+                const paletteHelp=rgbLab.getByRole('button',{name:'Help'});
+                await paletteHelp.click();
+                await page.getByRole('dialog',{name:'Mix RGB light'}).waitFor();
+                await page.keyboard.press('Escape');
+                assert.ok(await paletteHelp.evaluate(el=>document.activeElement===el));
+                await rgbLab.getByRole('button',{name:'Menu'}).click();
+                await page.getByRole('link',{name:'Back to results'}).click();
+                await frame.getByRole('link',{name:'Palette Mixer',exact:true}).waitFor();
+                assert.equal(new URL(page.url()).hash,'#demo/home/play-now?q=palette+mixer');
                 await page.goto('https://adigun.test/#demo/home/play-now?q=error+correction');
                 await frame.getByRole('link',{name:'How Error Correction Recovers a Message',exact:true}).click();
                 const insertZero=frame.getByRole('button',{name:'Insert 0',exact:true});
