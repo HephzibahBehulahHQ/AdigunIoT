@@ -22,12 +22,13 @@ button[aria-disabled=true]{opacity:.5}button:hover{border-color:var(--mint)}
 dialog{z-index:20;width:min(360px,calc(100vw - 32px));border:1px solid var(--edge);border-radius:14px;background:var(--glass);color:var(--ink);padding:18px}
 dialog::backdrop{background:#080c18a6}dialog h2{margin:0 0 12px}dialog p{color:var(--muted)}dialog button,dialog select{min-height:40px;padding:0 10px}dialog a{color:var(--mint)}.identity{display:flex;gap:8px;align-items:center;margin:0 0 12px}.identity img{width:36px;height:36px;object-fit:contain;border-radius:6px}
 .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media(max-width:600px){.actions{bottom:calc(max(var(--inset),env(safe-area-inset-bottom)) + 69px)}.playfield{padding-bottom:132px}}
+@media(max-width:600px){.dock{bottom:calc(max(var(--inset),env(safe-area-inset-bottom)) + 48px)}.playfield{padding-bottom:132px}}
 @media(max-width:390px){.dock{gap:0}}
 
 @keyframes step{from{transform:scale(.78)}to{transform:scale(1)}}@media(prefers-reduced-motion:reduce){.chain li:last-child{animation:none}}
 .dice{display:flex;gap:clamp(16px,6vw,56px);color:var(--mint);font-size:clamp(72px,24vmin,220px);line-height:1}
-.dice.rolling span{animation:dice-roll .25s ease-out}.actions button{width:auto;min-width:40px;padding:0 8px}.dock button{font:700 15px system-ui}
+.dice.rolling span{animation:dice-roll .25s ease-out}.dock button{font:700 15px system-ui}
+@media(max-width:420px) and (max-height:460px){.stats .pill{padding:3px 5px;font-size:12px}}
 @keyframes dice-roll{from{opacity:.55;transform:rotate(-15deg) scale(.8)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.dice.rolling span{animation:none}}
 </style>
 </head>
@@ -38,10 +39,10 @@ dialog::backdrop{background:#080c18a6}dialog h2{margin:0 0 12px}dialog p{color:v
     <div id="dice" class="dice" aria-hidden="true"><span>⚀</span><span>⚀</span></div>
   </section>
   <div class="hud">
-    <div class="stats"><span class="pill">🎯 <span id="target-pill">7</span></span><span class="pill">🎲 <span id="roll-count">0</span></span><span class="pill">📊 <span id="observed-pill">—</span></span></div>
+    <div class="stats"><span class="pill">🎯 <span id="target-pill">7</span></span><span class="pill">🎲 <span id="roll-count">0</span></span></div>
     <div class="upper"><button type="button" id="help" aria-label="Help">?</button><button type="button" id="menu" aria-label="Menu">☰</button></div>
     <div class="dock" aria-label="Target controls"><button type="button" id="previous" aria-label="Lower target">🎯−</button><button type="button" id="next" aria-label="Raise target">🎯+</button></div>
-    <div class="actions"><button type="button" data-roll="1" aria-label="Roll once">🎲 Roll</button><button type="button" data-roll="20" aria-label="Roll 20">⏩ 20</button><button type="button" id="reset" aria-label="Reset">⟳</button></div>
+    <div class="actions"><button type="button" data-roll="1" aria-label="Roll once" title="Roll once">🎲</button><button type="button" data-roll="20" aria-label="Roll 20" title="Roll 20">⏩</button><button type="button" id="reset" aria-label="Reset" title="Reset">⟳</button></div>
   </div>
   <p id="status" class="visually-hidden" role="status">Ready to roll.</p>
   <dialog id="studio-dialog" aria-labelledby="dialog-title">
@@ -60,6 +61,7 @@ dialog::backdrop{background:#080c18a6}dialog h2{margin:0 0 12px}dialog p{color:v
 'use strict';
 const $=id=>document.getElementById(id),faces=['⚀','⚁','⚂','⚃','⚄','⚅'];
 const counts=Array(13).fill(0);
+const compactRolls=new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:0});
 let rolls=0;
 const dialog=$('studio-dialog');
 function openStudioDialog(menu){
@@ -83,8 +85,7 @@ for(let sum=2;sum<=12;sum++){
 function draw(){
  const sum=Number($('target').value),ways=6-Math.abs(7-sum);
  $('target-pill').textContent=sum;
- $('roll-count').textContent=rolls;
- $('observed-pill').textContent=rolls?Math.round(100*counts[sum]/rolls)+'%':'—';
+ $('roll-count').textContent=compactRolls.format(rolls);
  $('previous').disabled=sum===2;
  $('next').disabled=sum===12;
  $('expected').textContent=ways+' / 36 · '+(100*ways/36).toFixed(1)+'%';
