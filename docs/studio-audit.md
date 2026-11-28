@@ -4,15 +4,9 @@ Reconciled the Play Now directory against the embedded activity registry and the
 
 A route stays pending until laptop, phone, and short-phone interaction checks pass and its live release is verified. A fixed viewport at entry alone does not qualify.
 
-The 320 × 360 inspection opened every embedded entry. Of the 142 embedded routes, 113 had overflow at entry and 141 lacked a studio after the Signal Catch retrofit. The entry scan identifies work to do and does not replace interaction checks.
+The baseline 320 × 360 inspection found overflow at entry on 113 of 142 embedded routes. The browser workflow exercises individual routes through their relevant play, completion, reset, and exit states.
 
-## Published retrofits awaiting strict recheck
-
-- Palette Mixer, [PR #171](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/171), `2865660`.
-- Logic Gate Desk, [PR #172](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/172), `fdc3f9b`.
-- Offset & Check, [PR #173](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/173), `d3d576b`. Live calibration, reset, and result navigation passed. Fixed HUD positioning and 60 × 60 dock tiles still need verification against the strict rules on short phones.
-
-Signal Catch passed its full round on laptop, phone, and 320 × 360. The live release `13e20e7` matched the candidate and passed touch scoring, pause, replay, and return to search. [PR #175](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/175)
+The full studio candidate opened all 142 embedded routes at 320 × 360 with zero entry overflow. The workflow also checks that every embedded Play Now destination resolves to a registered studio.
 
 ## Route inventory
 
@@ -203,9 +197,12 @@ Signal Catch passed its full round on laptop, phone, and 320 × 360. The live re
 - Pulley Lift Lab, Budget Builder, Solar Storage Lab, and Pendulum Playground passed laptop, phone, and 320 × 360 checks. Their four live routes and the shared stylesheet matched `c58fe06` and passed interaction and return checks. [PR #174](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/174)
 - Offset & Check, Logic Gate Desk, and Palette Mixer passed the measured fixed HUD, 60 × 60 dock, and touch checks. The three live routes matched `1f66ad7` and passed their interaction, reset, and exit checks. [PR #176](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/176)
 - Risk Dice and Shape Sorter passed the fixed HUD and 320 × 360 interaction checks. Both live routes matched `8795299` and passed play, reset, and exit. [PR #179](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/179)
+- Pixel Sprite Studio, Tile Pattern Workshop, and Word Ladder Lab passed the short-phone HUD and touch checks. The three live routes matched `ec35ac5` and passed play, reset, and exit. [PR #180](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/180)
 - Signal Path Finder, Lantern Grid, Number Bridge, Terrain Trek, Probability Bag, and Paper Mirror passed the existing laptop and phone suites plus individual 320 × 360 play-throughs. The six live pages matched their local files and passed play, reset, and menu exit.
 
-## Embedded Arcade release progress
+## Embedded releases
 
-- Word Snake, Number River, Quick Compass, Shape Basket, Tiny Train Switch, and Clock Lock completed their live play, reset, and exit flows on `4fff7e0`. Shared text contrast is corrected in the follow-up candidate. [PR #177](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/177)
+- Signal Catch passed its full round on laptop, phone, and 320 × 360. Live release `13e20e7` matched the candidate and passed touch scoring, pause, replay, and return to search. [PR #175](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/175)
 - All 32 embedded Arcade routes and Mini Sudoku passed individual laptop, phone, and 320 × 360 play-throughs. The live page matched `68dfed0`. Every route passed live touch input, expected outcomes, replay/reset, and exit. This revision includes the six-game contrast correction. [PR #178](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/178)
+- Twelve quizzes and three short toys passed individual laptop and phone play-throughs, including 320 × 360. Live release `f3b9de0` matched the candidate and passed answers or toy results, reset, and exit for all 15 routes. [PR #181](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/181)
+- Fifteen DIY activities and seventeen additional toys passed individual laptop and phone play-throughs, including 320 × 360. Live release `5adbbb5` matched the candidate and passed all 32 activity outcomes, reset, and exit flows. [PR #182](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/182)

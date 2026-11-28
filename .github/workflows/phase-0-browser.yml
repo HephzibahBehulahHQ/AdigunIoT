@@ -196,10 +196,18 @@ jobs:
                 }else await page.getByRole('link', { name: 'Back to portfolio' }).click();
                 await page.locator('.samples').getByRole('link', { name: /Protocol Explorer/ }).click();
                 const openProtocolMenu=()=>frame.getByRole('button',{name:'Menu',exact:true}).click();
-                const closeProtocolMenu=()=>frame.getByRole('button',{name:'Close menu',exact:true}).click();
+                const closeProtocolMenu=async()=>{
+                  await frame.getByRole('button',{name:'Close menu',exact:true}).click();
+                  await frame.getByRole('dialog',{name:'Menu',exact:true}).waitFor({state:'hidden'});
+                };
                 await openProtocolMenu();
                 await frame.getByRole('heading', { name: 'Packet timeline' }).waitFor();
                 await closeProtocolMenu();
+                const protocolHelp=frame.getByRole('button',{name:'Help',exact:true});
+                await protocolHelp.click();
+                await frame.getByRole('button',{name:'Close help',exact:true}).click();
+                await frame.getByRole('dialog',{name:'How to play',exact:true}).waitFor({state:'hidden'});
+                assert.ok(await protocolHelp.evaluate(button=>button===document.activeElement));
                 await frame.getByRole('button', { name: 'Next', exact: true }).click();
                 await frame.locator('#event-title').filter({hasText:'0.000 s'}).waitFor({state:'attached'});
                 await openProtocolMenu();
@@ -218,7 +226,7 @@ jobs:
                 await page.getByRole('link', { name: /Open preview/ }).click();
                 await frame.getByRole('heading', { name: /Relay Race Board/ }).waitFor();
                 await frame.getByRole('button',{name:'Menu',exact:true}).click();
-                await frame.getByText('BY HB ELEKTRONIKER').waitFor();
+                await frame.getByRole('dialog',{name:'Menu',exact:true}).getByText('BY HB ELEKTRONIKER',{exact:true}).waitFor();
                 await frame.getByRole('button',{name:'Close menu',exact:true}).click();
                 const guard = frame.getByRole('button', { name: 'Guard' });
                 const demand = frame.getByRole('button', { name: 'Demand' });
@@ -239,7 +247,7 @@ jobs:
                 await page.getByRole('link', {name: /Open preview/}).click();
                 await frame.getByRole('heading', {name: /Public Budget Table/}).waitFor();
                 await frame.getByRole('button',{name:'Menu',exact:true}).click();
-                await frame.getByText('BY HB POLITICS').waitFor();
+                await frame.getByRole('dialog',{name:'Menu',exact:true}).getByText('BY HB POLITICS',{exact:true}).waitFor();
                 await frame.getByRole('button',{name:'Close menu',exact:true}).click();
                 const addLibrary = frame.getByRole('button', {name: 'Add one point to Libraries'});
                 const addTransit = frame.getByRole('button', {name: 'Add one point to Transit'});
@@ -2947,6 +2955,7 @@ jobs:
                     await use(first);
                     await studio.locator('#progress').filter({hasText:'Step 1 of '+total}).waitFor();
                     await use(button('Close menu'));
+                    await studio.getByRole('dialog',{name:'Menu',exact:true}).waitFor({state:'hidden'});
                     await verifyProtocolLayout(studio);
                     assert.ok(await button('Menu').evaluate(control=>document.activeElement===control));
                     await use(button('Restart'));
