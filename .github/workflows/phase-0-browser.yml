@@ -151,6 +151,7 @@ jobs:
                 await frame.getByRole('button', { name: /Replay/ }).click();
                 await frame.getByText('New game.').waitFor();
                 await withinViewport(frame.locator('html'));
+                await frame.getByRole('button',{name:'Menu'}).click();
                 await frame.getByRole('link', { name: 'Arcade', exact: true }).first().click();
                 await frame.getByRole('link', { name: 'All games', exact: true }).first().click();
                 await frame.getByRole('link', { name: 'Color Match', exact: true }).click();
@@ -160,6 +161,7 @@ jobs:
                 await frame.getByText('All five colors matched. Misses: 1.').waitFor();
                 await withinViewport(frame.locator('html'));
                 await page.screenshot({ path: name + '-arcade.png' });
+                await frame.getByRole('button',{name:'Menu'}).click();
                 await frame.getByRole('link', { name: 'Arcade', exact: true }).click();
                 await frame.getByRole('link', { name: 'Play Now', exact: true }).click();
                 await page.waitForURL(/#demo\/home\/play-now$/);
@@ -285,14 +287,13 @@ jobs:
                 for(const [game,title] of [['signal','Signal Catch'],['home/concept/1/1','Memory Grid'],['home/concept/1/2','Word Snake'],['home/concept/1/4','Mini Sudoku'],['home/concept/1/6','Color Match']]){
                   await page.evaluate(hash=>location.hash=hash,'#demo/'+game);
                   await frame.getByRole('heading',{name:new RegExp(title)}).first().waitFor();
-                  const hasStudio=game==='signal'||game==='home/concept/1/2';
-                  if(hasStudio) await frame.getByRole('button',{name:'Menu'}).click();
+                  await frame.getByRole('button',{name:'Menu'}).click();
                   await frame.getByRole('link',{name:'Arcade',exact:true}).waitFor();
                   const gameFits=await frame.locator('html').evaluate(e=>e.scrollHeight <= e.clientHeight + 2 && e.scrollWidth <= e.clientWidth + 2);
                   assert.equal(gameFits,true, name+' game fits: '+game);
                   const exitVisible=await frame.getByRole('link',{name:'Arcade',exact:true}).evaluate(e=>e.getBoundingClientRect().bottom<=innerHeight);
                   assert.equal(exitVisible,true);
-                  if(hasStudio) await frame.getByRole('button',{name:'Close menu'}).click();
+                  await frame.getByRole('button',{name:'Close menu'}).click();
                 }
                 const signalViewport=page.viewportSize();
                 for(const size of name==='phone'?[viewport,{width:320,height:360}]:[viewport]){
@@ -2214,11 +2215,12 @@ jobs:
                 await marbleReset.click();
                 await frame.getByText('Reset.',{exact:true}).waitFor();
                 await withinViewport(frame.locator('html'));
+                await frame.getByRole('button',{name:'Menu'}).click();
                 await frame.getByRole('link',{name:'Arcade',exact:true}).click();
                 await frame.getByRole('link',{name:'Glyph Sprint',exact:true}).click();
                 await frame.getByRole('heading',{name:/Glyph Sprint/}).waitFor();
-                const glyphControls=frame.locator('[data-model],.game-exit');
-                assert.equal(await glyphControls.evaluateAll(controls=>controls.length===6&&controls.every(control=>{
+                const glyphControls=frame.locator('[data-model]');
+                assert.equal(await glyphControls.evaluateAll(controls=>controls.length===5&&controls.every(control=>{
                   const rect=control.getBoundingClientRect();
                   return rect.height>=44&&rect.top>=0&&rect.bottom<=innerHeight;
                 })),true,'Glyph Sprint actions fit without scrolling');
@@ -2278,7 +2280,29 @@ jobs:
                   [27,[2,1,1,2,0,0,0,2,0,0,0,2],/All 3 bearings matched/],
                   [38,[1,0,3,2,1],/All 4 shapes sorted/],
                   [39,[2,0,2,0,1,2,0,2],/All 3 trains delivered/],
-                  [42,[2,3,0,1,0,2],/Both locks open/]
+                  [42,[2,3,0,1,0,2],/Both locks open/],
+                  [8,[0,3],"Pattern complete!"],
+                  [13,[0,1,2,3,1],"Round complete!"],
+                  [21,[1,0,2,1],"Bridge complete!"],
+                  [23,[0,1,0],"All 3 patterns solved."],
+                  [24,[1,2,0,0,2,0,2],"All rings crossed!"],
+                  [26,[1,2,0],"All targets hit!"],
+                  [28,[2,1,1,2],"Flag reached!"],
+                  [30,[1,2,3,0,2,3,0,1,3],"Vault open!"],
+                  [31,[0,2,0,1,2,0,2],"All bins hit!"],
+                  [32,[2,0,3,1,2,3],"Six in a row!"],
+                  [33,[0,0,1,0,1,0,0,0,1],"Signal delivered!"],
+                  [34,[0,1,0,1,1],"Summit reached!"],
+                  [35,[1,1,2,2],"Path complete!"],
+                  [36,[1,1,2,0,0,2,1,2],"All lanterns found!"],
+                  [37,[0,1],"Best miss:"],
+                  [40,[0,1,0,0,1],"Tower balanced!"],
+                  [41,[0,1,2],"Canopy complete!"],
+                  [44,[0,1,0,1,1],"All three matched!"],
+                  [45,[1,2,0],"All clouds sorted!"],
+                  [46,[3,2,1,2,1,3,0],"Both words rescued!"],
+                  [48,[0,0,2,2],"Postcard complete!"],
+                  [49,[0,2,1],"All bumpers hit!"]
                 ];
                 for(const size of name==='phone'?[viewport,{width:320,height:360}]:[viewport]){
                   await page.setViewportSize(size);
@@ -2309,6 +2333,7 @@ jobs:
                     };
                     await verifyChoiceLayout();
                     for(const action of actions){
+                      if(slot===37&&action===1) await page.waitForTimeout(3000);
                       const control=studio.locator('[data-model="'+action+'"]');
                       if(name==='phone') await control.tap(); else await control.press('Enter');
                       await verifyChoiceLayout();
@@ -2323,6 +2348,85 @@ jobs:
                     await studio.getByText('Reset.',{exact:true}).waitFor();
                     await verifyChoiceLayout();
                     await studio.getByRole('button',{name:'Menu'}).click();
+                    await studio.getByRole('link',{name:'Arcade',exact:true}).click();
+                    await page.waitForURL(/#demo\/home\/menus\/arcade\/0$/);
+                  }
+                }
+                const nativeGames=[
+                  [1,'Replay',/all four pairs/],
+                  [3,'Reset',/Reaction: \d+ ms/],
+                  [4,'Reset',/the missing number is 3/],
+                  [6,'Replay',/All five colors matched/],
+                  [19,'Replay',/All 3 decoded/]
+                ];
+                for(const size of name==='phone'?[viewport,{width:320,height:360}]:[viewport]){
+                  await page.setViewportSize(size);
+                  for(const [slot,reset,ending] of nativeGames){
+                    await page.goto('https://adigun.test/#demo/home/concept/1/'+slot);
+                    const studio=frame.locator('#studio');
+                    await studio.waitFor();
+                    const verifyNative=async()=>{
+                      const layout=await studio.evaluate(el=>{
+                        const field=el.querySelector('.playfield');
+                        const board=el.querySelector('.native-board').getBoundingClientRect();
+                        const hud=[...el.querySelectorAll('.hud button')];
+                        const hudBoxes=hud.map(button=>button.getBoundingClientRect());
+                        const fit=r=>r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight;
+                        const overlaps=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+                        return {
+                          locked:[document.documentElement,document.body,el].every(node=>getComputedStyle(node).overflow==='hidden'&&node.scrollWidth<=innerWidth&&node.scrollHeight<=innerHeight),
+                          full:field.offsetWidth===innerWidth&&field.offsetHeight===innerHeight&&getComputedStyle(field).zIndex==='1',
+                          fixed:hud.every(button=>[button,button.parentElement].some(zone=>getComputedStyle(zone).position==='fixed')),
+                          coverage:hudBoxes.reduce((sum,r)=>sum+r.width*r.height,0)/(innerWidth*innerHeight),
+                          clear:fit(board)&&hudBoxes.every((rect,index)=>fit(rect)&&!overlaps(rect,board)&&!hudBoxes.slice(index+1).some(other=>overlaps(rect,other))),
+                          touch:[...el.querySelectorAll('.native-board button')].every(button=>button.offsetHeight>=44),
+                          pointer:getComputedStyle(el.querySelector('.hud')).pointerEvents==='none'
+                        };
+                      });
+                      assert.ok(layout.locked&&layout.full&&layout.fixed&&layout.coverage<=.15&&layout.clear&&layout.touch&&layout.pointer,'Native studio '+slot+' '+JSON.stringify(layout));
+                      assert.ok(await page.locator('iframe').evaluate(el=>el.clientWidth===innerWidth&&el.clientHeight===innerHeight));
+                    };
+                    const use=control=>name==='phone'?control.tap():control.press('Enter');
+                    await verifyNative();
+                    if(slot===1){
+                      for(const card of [0,1,2,5,0,3,1,6,4,7]){
+                        await use(studio.locator('[data-arcade="'+card+'"]'));
+                        await verifyNative();
+                      }
+                    }else if(slot===3){
+                      const pad=studio.locator('.reaction-pad');
+                      await use(pad);
+                      await use(pad);
+                      await studio.getByText('Too early! Wait for GO.').waitFor();
+                      await use(pad);
+                      await studio.getByRole('button',{name:/GO!/}).waitFor();
+                      await verifyNative();
+                      await use(pad);
+                    }else if(slot===4){
+                      await use(studio.getByRole('button',{name:'1',exact:true}));
+                      await verifyNative();
+                      await use(studio.getByRole('button',{name:'3',exact:true}));
+                    }else{
+                      const options=slot===6?['Blue','Amber','Purple','Rose','Teal','Blue']:['Raindrop','Rainbow','Starfish','Moonlight'];
+                      for(const option of options){
+                        await use(studio.getByRole('button',{name:option,exact:true}));
+                        await verifyNative();
+                      }
+                    }
+                    await studio.locator('.native-board').getByText(ending).waitFor();
+                    await verifyNative();
+                    await use(studio.getByRole('button',{name:reset,exact:true}));
+                    if(slot===1||slot===6) await studio.getByText('New game.',{exact:true}).waitFor();
+                    if(slot===3) await studio.getByText('Best: —',{exact:true}).waitFor();
+                    if(slot===4) assert.equal(await studio.locator('#learning-result').textContent(),'');
+                    if(slot===19) await studio.getByText('Puzzle 1 of 3',{exact:true}).waitFor();
+                    await verifyNative();
+                    const help=studio.getByRole('button',{name:'Help'});
+                    await help.press('Enter');
+                    await studio.getByRole('dialog',{name:'How to play'}).waitFor();
+                    await page.keyboard.press('Escape');
+                    assert.ok(await help.evaluate(button=>button===document.activeElement));
+                    await use(studio.getByRole('button',{name:'Menu'}));
                     await studio.getByRole('link',{name:'Arcade',exact:true}).click();
                     await page.waitForURL(/#demo\/home\/menus\/arcade\/0$/);
                   }
