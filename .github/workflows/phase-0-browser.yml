@@ -353,7 +353,7 @@ jobs:
                 await page.waitForURL('**/sites/shape-sorter/');
                 assert.equal(await page.locator('iframe').count(),0);
                 const sortSize=page.viewportSize();
-                if(name==='phone')await page.setViewportSize({width:390,height:500});
+                if(name==='phone')await page.setViewportSize(viewport);
                 const sortButton=name=>page.getByRole('button',{name,exact:true});
                 const choose=async prediction=>{
                   if(name==='phone')await sortButton('Predict').tap();else await sortButton('Predict').press('Enter');
@@ -381,6 +381,14 @@ jobs:
                 assert.equal(await page.locator('#score').innerText(),'2 / 2');
                 await sortButton('Reset').click();
                 assert.equal(await page.locator('#score').innerText(),'0 / 0');
+                if(name==='phone'){
+                  await page.setViewportSize({width:320,height:360});
+                  await checkStrictHUD();
+                  await sortButton('Train').tap();
+                  await choose('Predicted triangle. Actual square.');
+                  await sortButton('Reset').tap();
+                  assert.equal(await page.locator('#score').innerText(),'0 / 0');
+                }
                 await sortButton('Help').press('Enter');
                 await page.getByRole('dialog',{name:'How to play'}).waitFor();
                 await page.keyboard.press('Escape');
@@ -657,7 +665,7 @@ jobs:
                 await frame.getByRole('link',{name:'Risk Dice',exact:true}).click();
                 await page.waitForURL('**/sites/risk-dice/');
                 const riskSize=page.viewportSize();
-                if(name==='phone')await page.setViewportSize({width:390,height:500});
+                if(name==='phone')await page.setViewportSize(viewport);
                 const riskMenu=page.getByRole('button',{name:'Menu'});
                 const closeRisk=()=>page.getByRole('button',{name:'Close'}).click();
                 await checkStudioLayout();
@@ -682,6 +690,14 @@ jobs:
                 assert.equal(await page.locator('#target-pill').innerText(),'3');
                 await page.getByRole('button',{name:'Reset'}).click();
                 assert.equal(await page.locator('#roll-count').innerText(),'0');
+                if(name==='phone'){
+                  await page.setViewportSize({width:320,height:360});
+                  await checkStrictHUD();
+                  await fastRoll.tap();
+                  assert.equal(await page.locator('#roll-count').innerText(),'20');
+                  await checkStrictHUD();
+                  await page.getByRole('button',{name:'Reset'}).tap();
+                }
                 await page.getByRole('button',{name:'Help'}).press('Enter');
                 await page.getByRole('dialog',{name:'How to play'}).waitFor();
                 await page.keyboard.press('Escape');
