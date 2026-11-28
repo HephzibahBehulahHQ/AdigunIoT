@@ -508,7 +508,8 @@ jobs:
                 await spriteButton('Row 1, column 1: Violet').waitFor();
                 await spriteButton('Frame 2').click();
                 await spriteButton('Row 1, column 1: Empty').waitFor();
-                await spriteButton('Teal').click();
+                const spritePaint=page.getByRole('combobox',{name:'Paint color'});
+                await spritePaint.selectOption('2');
                 await pixel.press('ArrowRight');
                 await page.keyboard.press('Space');
                 await spriteButton('Row 1, column 2: Teal').waitFor();
@@ -522,15 +523,18 @@ jobs:
                   await spriteButton('Row 1, column 1: Violet').waitFor();
                   await spriteButton('Pause').click();
                 }
+                await spriteButton('Menu').click();
                 await spriteButton('Undo').click();
                 await spriteButton('Row 1, column 2: Empty').waitFor();
-                await spriteButton('Rose').click();
+                await spritePaint.selectOption('4');
                 await pixel.click();
                 await spriteButton('Row 1, column 1: Rose').waitFor();
-                await spriteButton('Eraser').click();
+                await spritePaint.selectOption('0');
                 await pixel.click();
                 await spriteButton('Row 1, column 1: Empty').waitFor();
+                await spriteButton('Menu').click();
                 await spriteButton('Undo').click();
+                await spriteButton('Menu').click();
                 await spriteButton('Clear frame').click();
                 await spriteButton('Row 1, column 1: Empty').waitFor();
                 await spriteButton('Help').press('Enter');
@@ -541,6 +545,20 @@ jobs:
                   const box=cell.getBoundingClientRect();
                   return box.width>=44&&box.height>=44&&document.elementFromPoint(box.x+box.width/2,box.y+box.height/2)===cell;
                 })),true,'All 36 pixels receive pointer input');
+                if(name==='phone'){
+                  await page.setViewportSize({width:320,height:360});
+                  await checkStrictHUD();
+                  assert.ok(await page.locator('.pixel').evaluateAll(cells=>cells.every(cell=>{
+                    const r=cell.getBoundingClientRect();
+                    return r.width>=36&&r.height>=36&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===cell;
+                  })));
+                  await spritePaint.selectOption('1');
+                  await spriteButton('Row 1, column 1: Empty').tap();
+                  await spriteButton('Row 1, column 1: Violet').waitFor();
+                  await spriteButton('Menu').tap();
+                  await spriteButton('Clear frame').tap();
+                  await spriteButton('Row 1, column 1: Empty').waitFor();
+                }
                 await page.setViewportSize(pixelSize);
                 await page.screenshot({path:name+'-pixel.png'});
                 await spriteButton('Menu').click();
@@ -568,10 +586,11 @@ jobs:
                 assert.equal(await previewInk(5),'1');
                 assert.equal(await previewInk(30),'1');
                 assert.equal(await previewInk(35),'1');
-                await tileButton('Teal').click();
+                const tilePaint=page.getByRole('combobox',{name:'Paint color'});
+                await tilePaint.selectOption('2');
                 await tileCell(3,2,'empty').click();
                 await tileCell(3,2,'teal').waitFor();
-                await tileButton('Eraser').click();
+                await tilePaint.selectOption('0');
                 await tileCell(3,2,'teal').click();
                 await tileCell(3,2,'empty').waitFor();
                 await tileButton('Repeat pattern').click();
@@ -586,6 +605,16 @@ jobs:
                   const box=cell.getBoundingClientRect();
                   return box.width>=44&&box.height>=44&&document.elementFromPoint(box.x+box.width/2,box.y+box.height/2)===cell;
                 })),true,'All nine paint cells receive pointer input');
+                if(name==='phone'){
+                  await page.setViewportSize({width:320,height:360});
+                  await checkStrictHUD();
+                  await tilePaint.selectOption('2');
+                  await tileCell(1,1,'empty').tap();
+                  await tileButton('Mirror pattern').tap();
+                  assert.equal(await previewInk(5),'2');
+                  await tileButton('Reset').tap();
+                  assert.equal(await page.locator('.pattern span[data-ink="0"]').count(),36);
+                }
                 await page.setViewportSize(tileSize);
                 await page.screenshot({path:name+'-tile-pattern.png'});
                 await tileButton('Menu').click();
@@ -601,7 +630,7 @@ jobs:
                   return button;
                 };
                 const ladderSize=page.viewportSize();
-                if(name==='phone')await page.setViewportSize({width:390,height:500});
+                if(name==='phone')await page.setViewportSize(viewport);
                 const checkLadder=async()=>{
                   const layout=await page.locator('#studio').evaluate(studio=>{
                     const area=innerWidth*innerHeight;
@@ -641,6 +670,18 @@ jobs:
                 await checkLadder();
                 await page.getByRole('button',{name:'Reset'}).click();
                 assert.equal(await page.locator('#moves').innerText(),'0');
+                if(name==='phone'){
+                  await page.setViewportSize({width:320,height:360});
+                  await checkStrictHUD();
+                  for(const choice of ['COT','DOT','DOG']){
+                    await (await word(choice)).tap();
+                    if(choice!=='DOG')await checkLadder();
+                  }
+                  await page.getByText('Ladder complete in 3 moves!').waitFor();
+                  await page.getByRole('button',{name:'Close'}).tap();
+                  await page.getByRole('button',{name:'Reset'}).tap();
+                  assert.equal(await page.locator('#moves').innerText(),'0');
+                }
                 await page.getByRole('button',{name:'Help'}).click();
                 await page.getByRole('dialog',{name:'How to play'}).waitFor();
                 await page.keyboard.press('Escape');
