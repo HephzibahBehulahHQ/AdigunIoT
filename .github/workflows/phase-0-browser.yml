@@ -410,29 +410,55 @@ jobs:
                 await page.getByRole('link',{name:/Pixel Art & Sprites 100 slots/}).first().click();
                 await page.getByRole('link',{name:/Open preview/}).click();
                 await page.waitForURL('**/sites/pixel-sprite-studio/');
-                const pixel = page.getByRole('button',{name:/Row 1, column 1:/});
-                await pixel.press('Enter');
-                await page.getByRole('button',{name:'Row 1, column 1: Violet'}).waitFor();
-                await page.getByRole('button',{name:/Frame 2/}).click();
-                await page.getByRole('button',{name:'Row 1, column 1: Empty'}).waitFor();
-                await page.getByRole('button',{name:/Teal/}).click();
+                const pixelSize=page.viewportSize();
+                if(name==='phone'){
+                  await page.setViewportSize({width:360,height:480});
+                  await checkStudioLayout();
+                  await page.setViewportSize({width:390,height:500});
+                }
+                const spriteButton=label=>page.getByRole('button',{name:label,exact:true});
+                await checkStudioLayout();
+                const pixel=page.getByRole('button',{name:/Row 1, column 1:/});
+                if(name==='phone')await pixel.tap();else await pixel.press('Enter');
+                await spriteButton('Row 1, column 1: Violet').waitFor();
+                await spriteButton('Frame 2').click();
+                await spriteButton('Row 1, column 1: Empty').waitFor();
+                await spriteButton('Teal').click();
                 await pixel.press('ArrowRight');
                 await page.keyboard.press('Space');
-                await page.getByRole('button',{name:'Row 1, column 2: Teal'}).waitFor();
+                await spriteButton('Row 1, column 2: Teal').waitFor();
                 if(name==='phone'){
-                  await page.getByRole('button',{name:/Step frame/}).click();
-                  await page.getByRole('button',{name:'Row 1, column 1: Violet'}).waitFor();
-                  await page.getByRole('button',{name:/Step frame/}).click();
+                  await spriteButton('Step frame').click();
+                  await spriteButton('Row 1, column 1: Violet').waitFor();
+                  await spriteButton('Step frame').click();
                 }else{
-                  await page.getByRole('button',{name:/Play/,exact:false}).click();
-                  await page.getByRole('button',{name:/Pause/}).click();
+                  await spriteButton('Play').click();
+                  await spriteButton('Pause').waitFor();
+                  await spriteButton('Row 1, column 1: Violet').waitFor();
+                  await spriteButton('Pause').click();
                 }
-                await page.getByRole('button',{name:/Undo/}).click();
-                await page.getByRole('button',{name:'Row 1, column 2: Empty'}).waitFor();
-                const studio = await page.locator('.studio').evaluate(el=>({bottom:el.getBoundingClientRect().bottom+scrollY,height:innerHeight}));
-                assert.ok(studio.bottom<=studio.height,'sprite controls fit: '+JSON.stringify(studio));
-                await withinViewport(page.locator('html'));
+                await spriteButton('Undo').click();
+                await spriteButton('Row 1, column 2: Empty').waitFor();
+                await spriteButton('Rose').click();
+                await pixel.click();
+                await spriteButton('Row 1, column 1: Rose').waitFor();
+                await spriteButton('Eraser').click();
+                await pixel.click();
+                await spriteButton('Row 1, column 1: Empty').waitFor();
+                await spriteButton('Undo').click();
+                await spriteButton('Clear frame').click();
+                await spriteButton('Row 1, column 1: Empty').waitFor();
+                await spriteButton('Help').press('Enter');
+                await page.getByRole('dialog',{name:'How to use'}).waitFor();
+                await page.keyboard.press('Escape');
+                await checkStudioLayout();
+                assert.equal(await page.locator('.pixel').evaluateAll(cells=>cells.every(cell=>{
+                  const box=cell.getBoundingClientRect();
+                  return box.width>=44&&box.height>=44&&document.elementFromPoint(box.x+box.width/2,box.y+box.height/2)===cell;
+                })),true,'All 36 pixels receive pointer input');
+                await page.setViewportSize(pixelSize);
                 await page.screenshot({path:name+'-pixel.png'});
+                await spriteButton('Menu').click();
                 await page.getByRole('link',{name:/Portfolio/}).click();
                 await page.waitForURL(/#category\/pixel-art-sprites$/);
                 await page.getByText('100 website slots · 2 playable · 98 open').waitFor();
