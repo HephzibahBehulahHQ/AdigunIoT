@@ -201,3 +201,9 @@ Signal Catch passed its full round on laptop, phone, and 320 × 360. The live re
 ## Verified against the fixed HUD rules
 
 - Pulley Lift Lab, Budget Builder, Solar Storage Lab, and Pendulum Playground passed laptop, phone, and 320 × 360 checks. Their four live routes and the shared stylesheet matched `c58fe06` and passed interaction and return checks. [PR #174](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/174)
+- Offset & Check, Logic Gate Desk, and Palette Mixer passed the measured fixed HUD, 60 × 60 dock, and touch checks. The three live routes matched `1f66ad7` and passed their interaction, reset, and exit checks. [PR #176](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/176)
+
+## Embedded Arcade release progress
+
+- Word Snake, Number River, Quick Compass, Shape Basket, Tiny Train Switch, and Clock Lock completed their live play, reset, and exit flows on `4fff7e0`. Shared text contrast is corrected in the follow-up candidate. [PR #177](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/177)
+- The rest of the embedded Arcade and Mini Sudoku passed their individual local play-throughs on laptop, phone, and 320 × 360. Their CI, deployment, and live checks are pending. [PR #178](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/178)
