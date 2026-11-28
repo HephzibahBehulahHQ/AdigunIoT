@@ -2557,27 +2557,48 @@ jobs:
                   [46,[0,1],'Lantern lit!'],
                   [47,[0,3,2,3],'The tower stays up']
                 ];
+                const toyModels=[
+                  [21,[3,0,1,3],"Crumbs pressed into a stripe"],
+                  [27,[0,1,2,2],"Lamp on."],
+                  [20,[0,1,0,2],"Last print lifted"],
+                  [22,[0,1,2],"Night fell."],
+                  [15,[0,2],"Snow drifted left"],
+                  [16,[0,1,1,2],"Umbrella removed"],
+                  [9,[0,0,1,2],"Toast popped out"],
+                  [10,[0,1,2],"Jelly wobbles"],
+                  [7,[0,0,1,2],"Top pebble lifted"],
+                  [13,[0,1,2],"A ripple shifted the rainbow"],
+                  [5,[0,1,2],"The sparks spread apart"],
+                  [6,[0,0,0,0],"One full lap."],
+                  [4,[0,1,2],"Fresh clouds drift in"],
+                  [8,[0,1,2],"Mirrored row 3."],
+                  [3,[1,0,1,2,3,4,5],"Blue, purple, yellow repeats twice."],
+                  [11,[1,2,3],"We see the opposite half"],
+                  [24,[0,1,2,3],"The aluminum foil stays put"]
+                ];
                 for(const size of name==='phone'?[viewport,{width:320,height:360}]:[viewport]){
                   await page.setViewportSize(size);
                   const use=control=>name==='phone'?control.tap():control.press('Enter');
-                  for(const [slot,actions,ending] of diyModels){
-                    await page.goto('https://adigun.test/#demo/home/concept/2/'+slot);
+                  const verifyModel=async(key,actions,ending)=>{
+                    await page.goto('https://adigun.test/#demo/home/concept/'+key);
                     const studio=frame.locator('#studio');
                     const result=studio.locator('#model-result');
                     await studio.waitFor();
-                    await verifyNativeStudio(studio,'DIY '+slot);
+                    await verifyNativeStudio(studio,key);
                     for(const action of actions){
                       await use(studio.locator('[data-model="'+action+'"]'));
-                      await verifyNativeStudio(studio,'DIY '+slot);
+                      await verifyNativeStudio(studio,key);
                     }
                     await result.filter({hasText:ending}).waitFor();
                     await use(studio.getByRole('button',{name:'Reset',exact:true}));
                     await result.filter({hasText:'Reset.'}).waitFor();
-                    await verifyNativeStudio(studio,'DIY '+slot);
+                    await verifyNativeStudio(studio,key);
                     await use(studio.getByRole('button',{name:'Menu'}));
                     await studio.getByRole('link',{name:'Play Now',exact:true}).click();
                     await page.waitForURL(/#demo\/home\/play-now$/);
-                  }
+                  };
+                  for(const [slot,actions,ending] of diyModels) await verifyModel('2/'+slot,actions,ending);
+                  for(const [slot,actions,ending] of toyModels) await verifyModel('19/'+slot,actions,ending);
                   await page.goto('https://adigun.test/#demo/home/concept/2/25');
                   const gauge=frame.locator('#studio');
                   await gauge.waitFor();
