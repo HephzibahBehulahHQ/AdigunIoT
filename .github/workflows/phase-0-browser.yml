@@ -1482,12 +1482,17 @@ jobs:
                 await frame.getByRole('link',{name:'Offset & Check',exact:true}).click();
                 await page.waitForURL('**/sites/offset-and-check/');
                 const calibration=page.getByRole('region',{name:'Thermometer offset challenge'});
+                const offsetViewport=page.viewportSize();
+                if(name==='phone') await page.setViewportSize(viewport);
+                await checkStudioLayout();
                 await calibration.getByRole('status').filter({hasText:'3 °C too high.'}).waitFor();
                 const lowerOffset=calibration.getByRole('button',{name:/Lower/});
                 for(let step=0;step<3;step++){
                   if(name==='phone') await lowerOffset.tap(); else await lowerOffset.press('Enter');
                 }
                 await calibration.getByRole('status').filter({hasText:'Calibrated.'}).waitFor();
+                assert.equal(await page.locator('#reference').textContent(),await page.locator('#reading').textContent());
+                await checkStudioLayout();
                 await calibration.getByRole('button',{name:/Next sensor/}).click();
                 await calibration.getByRole('status').filter({hasText:'2 °C too low.'}).waitFor();
                 const raiseOffset=calibration.getByRole('button',{name:/Raise/});
@@ -1496,11 +1501,26 @@ jobs:
                 await calibration.getByRole('status').filter({hasText:'Calibrated.'}).waitFor();
                 await calibration.getByRole('button',{name:/Reset/}).click();
                 await calibration.getByRole('status').filter({hasText:'2 °C too low.'}).waitFor();
-                await withinViewport(page.locator('html'));
-                assert.equal(await page.locator('body').evaluate(body=>body.getBoundingClientRect().bottom<=innerHeight),true,'Offset & Check must fit on one screen');
+                if(name==='phone') {
+                  await page.setViewportSize({width:320,height:360});
+                  await checkStudioLayout();
+                  await raiseOffset.tap();
+                  await raiseOffset.tap();
+                  await calibration.getByRole('status').filter({hasText:'Calibrated.'}).waitFor();
+                  await checkStudioLayout();
+                  await calibration.getByRole('button',{name:'Reset'}).tap();
+                }
+                await checkStudioLayout();
                 await page.screenshot({path:name+'-offset-and-check.png'});
+                const offsetHelp=calibration.getByRole('button',{name:'Help'});
+                await offsetHelp.press('Enter');
+                await page.getByRole('dialog',{name:'Calibrate a thermometer'}).waitFor();
+                await page.keyboard.press('Escape');
+                assert.ok(await offsetHelp.evaluate(button=>button===document.activeElement));
+                await calibration.getByRole('button',{name:'Menu'}).click();
                 await page.getByRole('link',{name:'Back to results',exact:true}).click();
-                await page.waitForURL(/#demo\/home\/play-now\?q=/);
+                await page.waitForURL(/#demo\/home\/play-now\?q=offset$/);
+                await page.setViewportSize(offsetViewport);
                 await page.goto('https://adigun.test/#demo/home/play-now?q=budget+builder');
                 await frame.getByRole('link',{name:'Budget Builder',exact:true}).click();
                 await page.waitForURL('**/sites/budget-builder/');
