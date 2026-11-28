@@ -267,19 +267,65 @@ jobs:
                 for(const [game,title] of [['signal','Signal Catch'],['home/concept/1/1','Memory Grid'],['home/concept/1/2','Word Snake'],['home/concept/1/4','Mini Sudoku'],['home/concept/1/6','Color Match']]){
                   await page.evaluate(hash=>location.hash=hash,'#demo/'+game);
                   await frame.getByRole('heading',{name:new RegExp(title)}).first().waitFor();
+                  if(game==='signal') await frame.getByRole('button',{name:'Menu'}).click();
                   await frame.getByRole('link',{name:'Arcade',exact:true}).waitFor();
                   const gameFits=await frame.locator('html').evaluate(e=>e.scrollHeight <= e.clientHeight + 2 && e.scrollWidth <= e.clientWidth + 2);
                   assert.equal(gameFits,true, name+' game fits: '+game);
                   const exitVisible=await frame.getByRole('link',{name:'Arcade',exact:true}).evaluate(e=>e.getBoundingClientRect().bottom<=innerHeight);
                   assert.equal(exitVisible,true);
+                  if(game==='signal') await frame.getByRole('button',{name:'Close menu'}).click();
                 }
-                await page.evaluate(()=>location.hash='#demo/signal');
-                await frame.getByRole('button',{name:/Start round/}).click();
-                await frame.getByRole('button',{name:/Pause/}).click();
-                await frame.getByText(/Paused · Score/).waitFor();
-                await frame.getByRole('button',{name:/Resume/}).click();
-                await frame.getByRole('button',{name:/Pause/}).waitFor();
-                await page.screenshot({path:name+'-one-screen-game.png'});
+                const signalViewport=page.viewportSize();
+                for(const size of name==='phone'?[viewport,{width:320,height:360}]:[viewport]){
+                  await page.setViewportSize(size);
+                  await page.evaluate(()=>location.hash='#demo/signal');
+                  const signalLayout=async()=>{
+                    const layout=await frame.locator('#studio').evaluate(studio=>{
+                      const field=studio.querySelector('.playfield');
+                      const rects=[...studio.querySelectorAll('.hud button,.hud .pill')].map(el=>el.getBoundingClientRect());
+                      return {
+                        locked:[document.documentElement,document.body,studio].every(el=>getComputedStyle(el).overflow==='hidden'&&el.scrollWidth<=innerWidth&&el.scrollHeight<=innerHeight),
+                        full:field.offsetWidth===innerWidth&&field.offsetHeight===innerHeight,
+                        fits:rects.every(r=>r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight),
+                        overlap:rects.some((r,i)=>rects.slice(i+1).some(s=>r.left<s.right&&r.right>s.left&&r.top<s.bottom&&r.bottom>s.top)),
+                        coverage:rects.reduce((sum,r)=>sum+r.width*r.height,0)/(innerWidth*innerHeight),
+                        clear:!!document.elementFromPoint(innerWidth/2,innerHeight/2).closest('.playfield')
+                      };
+                    });
+                    assert.ok(layout.locked&&layout.full&&layout.fits&&!layout.overlap&&layout.clear&&layout.coverage<=.15,JSON.stringify(layout));
+                    assert.equal(await page.locator('iframe').evaluate(el=>el.clientWidth===innerWidth&&el.clientHeight===innerHeight),true);
+                  };
+                  await signalLayout();
+                  const signalHelp=frame.getByRole('button',{name:'Help'});
+                  await signalHelp.press('Enter');
+                  await frame.getByRole('dialog',{name:'How to play'}).waitFor();
+                  await page.keyboard.press('Escape');
+                  assert.ok(await signalHelp.evaluate(el=>el===document.activeElement));
+                  const startSignal=frame.getByRole('button',{name:'Start round'});
+                  if(name==='phone') await startSignal.tap(); else await startSignal.press('Enter');
+                  const hotPad=frame.locator('.pad.hot');
+                  const signalScore=frame.getByRole('status');
+                  for(let attempt=0;attempt<3&&await signalScore.textContent()==='Score: 0';attempt++){
+                    if(name==='phone') await hotPad.tap();
+                    else await hotPad.press(String(Number(await hotPad.getAttribute('data-pad'))+1));
+                  }
+                  await signalScore.filter({hasText:'Score: 1'}).waitFor();
+                  await frame.getByRole('button',{name:/Pause/}).click();
+                  await frame.getByText(/Paused · Score/).waitFor();
+                  await frame.getByRole('button',{name:/Resume/}).click();
+                  await frame.getByRole('button',{name:/Pause/}).waitFor();
+                  await signalLayout();
+                  await page.screenshot({path:name+'-one-screen-game.png'});
+                  await frame.getByRole('status').filter({hasText:'Round complete'}).waitFor({timeout:23500});
+                  await signalLayout();
+                  await frame.getByRole('button',{name:'Restart round'}).press('Enter');
+                  await frame.getByRole('status').filter({hasText:'Score: 0'}).waitFor();
+                  await frame.getByRole('button',{name:'Menu'}).click();
+                  assert.ok(await frame.getByRole('dialog',{name:'Menu'}).getByRole('img',{name:'Hephzibah Behulah'}).evaluate(img=>img.complete&&img.naturalWidth>0));
+                  await frame.getByRole('button',{name:'Exit',exact:true}).click();
+                  await page.waitForURL(/^https:\/\/adigun\.test\/.*#(?:home|category\/[^/]+|collection\/[^/]+|slot\/[^/]+)$/);
+                }
+                await page.setViewportSize(signalViewport);
                 await page.goto('https://adigun.test/');
                 await page.waitForURL('**/AdigunIoT-portfolio-preview.html');
                 await page.getByRole('link', {name:/AI Foundations 100 slots/}).first().click();

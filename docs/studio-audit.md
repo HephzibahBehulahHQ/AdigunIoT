@@ -4,10 +4,13 @@ Reconciled the Play Now directory against the embedded activity registry and the
 
 A route stays pending until laptop, phone, and short-phone interaction checks pass and its live release is verified. A fixed viewport at entry alone does not qualify.
 
-## Verified releases
+The 320 × 360 inspection opened every embedded entry. Of the 142 embedded routes, 113 had overflow at entry and 141 lacked a studio after the Signal Catch retrofit. The entry scan identifies work to do and does not replace interaction checks.
+
+## Published retrofits awaiting strict recheck
 
 - Palette Mixer, [PR #171](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/171), `2865660`.
 - Logic Gate Desk, [PR #172](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/172), `fdc3f9b`.
+- Offset & Check, [PR #173](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/173), `d3d576b`. Live calibration, reset, and result navigation passed. Fixed HUD positioning and 60 × 60 dock tiles still need verification against the strict rules on short phones.
 
 ## Route inventory
 
