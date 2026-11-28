@@ -1783,18 +1783,36 @@ jobs:
                 await frame.getByRole('link',{name:'Logic Gate Desk',exact:true}).click();
                 await page.waitForURL('**/sites/logic-gate-desk/');
                 const gateDesk=page.getByRole('region',{name:'Logic gate simulator'});
+                await checkStudioLayout();
                 for(const [label,feedback] of [[/Input A/,'Lamp off'],[/Input B/,'Lamp on'],[/XOR/,'Lamp off'],[/∨ OR/,'Lamp on']]){
                   const gateControl=gateDesk.getByRole('button',{name:label});
                   if(name==='phone') await gateControl.tap(); else await gateControl.press('Enter');
                   await gateDesk.getByRole('status').filter({hasText:feedback}).waitFor();
+                  assert.equal(await page.locator('#lamp').evaluate(lamp=>lamp.classList.contains('active')),feedback==='Lamp on');
                 }
                 await gateDesk.getByRole('button',{name:/Reset/}).click();
-                await gateDesk.getByRole('status').filter({hasText:'Lamp off. Both inputs'}).waitFor();
-                if(name==='phone') await page.setViewportSize({width:320,height:420});
-                await withinViewport(page.locator('html'));
-                assert.equal(await page.locator('body').evaluate(body=>body.getBoundingClientRect().bottom<=innerHeight),true,'Logic Gate Desk must fit on one screen');
+                await gateDesk.getByRole('status').filter({hasText:'Lamp off'}).waitFor();
+                assert.equal(await gateDesk.getByRole('button',{name:/AND/}).getAttribute('aria-pressed'),'true');
+                assert.equal(await gateDesk.getByRole('button',{name:'Input A'}).getAttribute('aria-pressed'),'false');
+                assert.equal(await gateDesk.getByRole('button',{name:'Input B'}).getAttribute('aria-pressed'),'false');
+                if(name==='phone') {
+                  await page.setViewportSize({width:320,height:360});
+                  await checkStudioLayout();
+                  await gateDesk.getByRole('button',{name:'Input A'}).tap();
+                  await gateDesk.getByRole('button',{name:/XOR/}).tap();
+                  await gateDesk.getByRole('status').filter({hasText:'Lamp on'}).waitFor();
+                  await gateDesk.getByRole('button',{name:'Reset'}).tap();
+                  await gateDesk.getByRole('status').filter({hasText:'Lamp off'}).waitFor();
+                }
+                const gateHelp=gateDesk.getByRole('button',{name:'Help'});
+                await gateHelp.press('Enter');
+                await page.getByRole('dialog',{name:'How the gates work'}).waitFor();
+                await page.keyboard.press('Escape');
+                assert.ok(await gateHelp.evaluate(button=>button===document.activeElement));
+                await gateDesk.getByRole('button',{name:'Menu'}).click();
                 await page.getByRole('link',{name:'Back to results',exact:true}).click();
                 await page.waitForURL(/#demo\/home\/play-now\?q=/);
+                if(name==='phone') await page.setViewportSize({width:320,height:420});
                 await page.goto('https://adigun.test/#demo/home/play-now?q=internet+works&group=learn');
                 await frame.getByRole('link',{name:'How the Internet Works',exact:true}).click();
                 const returnToResults=page.getByRole('link',{name:/Back to results/});
@@ -1811,10 +1829,12 @@ jobs:
                 await frame.getByRole('link',{name:'Logic Gate Desk',exact:true}).click();
                 await page.waitForURL('**/sites/logic-gate-desk/');
                 await page.reload();
+                await gateDesk.getByRole('button',{name:'Menu'}).click();
                 await page.getByRole('link',{name:'Back to results',exact:true}).click();
                 await page.waitForURL(/q=logic\+gate&group=standalone$/);
                 await frame.getByRole('link',{name:'Logic Gate Desk',exact:true}).waitFor();
                 await page.goto('https://adigun.test/sites/logic-gate-desk/');
+                await gateDesk.getByRole('button',{name:'Menu'}).click();
                 await page.getByRole('link',{name:/Portfolio/}).waitFor();
                 assert.equal(await page.getByRole('link',{name:'Back to results',exact:true}).count(),0);
                 await page.goto('https://adigun.test/#demo/home/play-now?group=learn');
