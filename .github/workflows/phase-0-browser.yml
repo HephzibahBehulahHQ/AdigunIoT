@@ -951,6 +951,8 @@ jobs:
                 await playableResults.getByRole('link',{name:'Terrain Trek',exact:true}).click();
                 await page.waitForURL('**/sites/terrain-trek/');
                 await page.goto('https://adigun.test/#demo/home/concept/13/17');
+                await frame.getByRole('button',{name:'Menu'}).click();
+                await frame.getByRole('button',{name:/Explore Moon phases/}).click();
                 const moon=frame.getByRole('region',{name:'Moon phase explorer'});
                 await moon.getByText('New Moon · 1 of 8').waitFor();
                 const previousPhase=moon.getByRole('button',{name:/Previous phase/});
@@ -2422,8 +2424,8 @@ jobs:
                 const verifyNativeStudio=async(studio,slot)=>{
                   const layout=await studio.evaluate(el=>{
                     const field=el.querySelector('.playfield');
-                    const board=el.querySelector('.native-board,.choice-board').getBoundingClientRect();
-                    const hud=[...el.querySelectorAll('.hud button')];
+                    const board=el.querySelector('.native-board,.choice-board,.art-board').getBoundingClientRect();
+                    const hud=[...el.querySelectorAll('.hud button,.hud select,.hud input')];
                     const hudBoxes=hud.map(button=>button.getBoundingClientRect());
                     const fit=r=>r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight;
                     const overlaps=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
@@ -2433,7 +2435,7 @@ jobs:
                       fixed:hud.every(button=>[button,button.parentElement].some(zone=>getComputedStyle(zone).position==='fixed')),
                       coverage:hudBoxes.reduce((sum,r)=>sum+r.width*r.height,0)/(innerWidth*innerHeight),
                       clear:fit(board)&&hudBoxes.every((rect,index)=>fit(rect)&&!overlaps(rect,board)&&!hudBoxes.slice(index+1).some(other=>overlaps(rect,other))),
-                      touch:[...el.querySelectorAll('.native-board button,.choice-board button')].every(button=>button.offsetHeight>=44),
+                      touch:[...el.querySelectorAll('.native-board button,.choice-board button,.art-board button')].every(button=>button.offsetHeight>=(button.matches('[data-cell]')?36:44)),
                       pointer:getComputedStyle(el.querySelector('.hud')).pointerEvents==='none'
                     };
                   });
@@ -2695,6 +2697,112 @@ jobs:
                     await studio.getByRole('link',{name:'Play Now',exact:true}).click();
                     await page.waitForURL(/#demo\/home\/play-now$/);
                   }
+                }
+                const artStudios=[['12/0','pixel'],['12/1','sprite'],['12/11','pattern'],['12/3','spirograph'],['12/4','kaleidoscope']];
+                for(const size of name==='phone'?[viewport,{width:320,height:360}]:[viewport]){
+                  await page.setViewportSize(size);
+                  const use=control=>name==='phone'?control.tap():control.press('Enter');
+                  for(const [key,kind] of artStudios){
+                    await page.goto('https://adigun.test/#demo/home/concept/'+key);
+                    const studio=frame.locator('#studio');
+                    await studio.waitFor();
+                    await verifyNativeStudio(studio,key);
+                    assert.ok(await studio.locator('.art-dock select,.art-dock input').evaluateAll(tiles=>tiles.length>0&&tiles.every(tile=>tile.offsetWidth===60&&tile.offsetHeight===60)));
+                    const button=label=>studio.getByRole('button',{name:label,exact:true});
+                    if(kind==='spirograph'||kind==='kaleidoscope'){
+                      const canvas=studio.locator('canvas');
+                      const image=()=>canvas.evaluate(el=>el.toDataURL());
+                      const original=await image();
+                      const shape=studio.getByRole('combobox');
+                      await shape.selectOption({index:1});
+                      const offset=studio.getByRole('slider');
+                      await offset.press('End');
+                      assert.notEqual(await image(),original,key+' responds to its controls');
+                      if(kind==='kaleidoscope'){
+                        const before=await image();
+                        if(name==='phone') await canvas.tap({position:{x:30,y:60}});
+                        else await canvas.press('ArrowRight');
+                        assert.notEqual(await image(),before);
+                      }
+                      await verifyNativeStudio(studio,key);
+                      await use(button('Reset pattern'));
+                      assert.equal(await image(),original);
+                    }else{
+                      const paint=studio.getByRole('combobox',{name:'Paint color'});
+                      const cell=studio.locator('[data-cell="0"]');
+                      await paint.selectOption('2');
+                      await use(cell);
+                      assert.match(await cell.getAttribute('aria-label'),/Teal$/);
+                      if(kind==='sprite'){
+                        await use(button('Frame 2'));
+                        assert.match(await cell.getAttribute('aria-label'),/empty$/);
+                        await paint.selectOption('1');
+                        await use(cell);
+                        assert.match(await cell.getAttribute('aria-label'),/Purple$/);
+                        await use(button('Play loop'));
+                        await studio.getByRole('button',{name:/Row 1, column 1: Teal/}).waitFor();
+                        if(name!=='phone') await use(button('Pause loop'));
+                        await use(button('Menu'));
+                        await use(studio.getByRole('button',{name:/Clear frame/}));
+                      }else{
+                        if(kind==='pattern'){
+                          const sample=()=>studio.locator('#tile-preview').evaluate(canvas=>[...canvas.getContext('2d').getImageData(66,8,1,1).data]);
+                          assert.deepEqual(await sample(),[18,132,107,255]);
+                          await use(button('Mirror alternating columns'));
+                          assert.notDeepEqual(await sample(),[18,132,107,255]);
+                        }else{
+                          await paint.selectOption('-1');
+                          await use(cell);
+                          assert.match(await cell.getAttribute('aria-label'),/empty$/);
+                        }
+                        await use(button('Clear canvas'));
+                      }
+                      assert.match(await cell.getAttribute('aria-label'),/empty$/);
+                    }
+                    await verifyNativeStudio(studio,key);
+                    const help=button('Help');
+                    await help.press('Enter');
+                    await studio.getByRole('dialog',{name:'How to play'}).waitFor();
+                    await page.keyboard.press('Escape');
+                    assert.ok(await help.evaluate(el=>el===document.activeElement));
+                    await use(button('Menu'));
+                    await studio.getByRole('link',{name:'Play Now',exact:true}).click();
+                    await page.waitForURL(/#demo\/home\/play-now$/);
+                  }
+                }
+                for(const size of name==='phone'?[viewport,{width:320,height:360}]:[viewport]){
+                  await page.setViewportSize(size);
+                  await page.goto('https://adigun.test/#demo/home/concept/13/17');
+                  const studio=frame.locator('#studio');
+                  const use=control=>name==='phone'?control.tap():control.press('Enter');
+                  await studio.waitFor();
+                  await verifyNativeStudio(studio,'Moon quiz');
+                  await use(studio.locator('[data-learn="0"]'));
+                  await studio.getByText('Try another answer.',{exact:true}).waitFor();
+                  await use(studio.locator('[data-learn="1"]'));
+                  await studio.getByText(/we see different portions of its sunlit half/).waitFor();
+                  await use(studio.getByRole('button',{name:'Menu'}));
+                  await use(studio.getByRole('button',{name:/Explore Moon phases/}));
+                  const phases=frame.getByRole('region',{name:'Moon phase explorer'});
+                  await phases.getByText('New Moon · 1 of 8').waitFor();
+                  await verifyNativeStudio(studio,'Moon explorer');
+                  await use(phases.getByRole('button',{name:'Previous phase'}));
+                  await phases.getByText('Waning Crescent · 8 of 8').waitFor();
+                  await use(phases.getByRole('button',{name:'Next phase'}));
+                  await phases.getByText('New Moon · 1 of 8').waitFor();
+                  for(let step=0;step<4;step++)await use(phases.getByRole('button',{name:'Next phase'}));
+                  await phases.getByText('Full Moon · 5 of 8').waitFor();
+                  await verifyNativeStudio(studio,'Moon explorer');
+                  await use(phases.getByRole('button',{name:'Reset phase'}));
+                  await phases.getByText('New Moon · 1 of 8').waitFor();
+                  await use(phases.getByRole('button',{name:'Menu'}));
+                  await use(phases.getByRole('button',{name:/Return to quiz/}));
+                  await studio.getByText(/we see different portions of its sunlit half/).waitFor();
+                  await use(studio.getByRole('button',{name:'Reset',exact:true}));
+                  assert.equal(await studio.locator('#learning-result').textContent(),'');
+                  await use(studio.getByRole('button',{name:'Menu'}));
+                  await studio.getByRole('link',{name:'Play Now',exact:true}).click();
+                  await page.waitForURL(/#demo\/home\/play-now$/);
                 }
                 assert.deepEqual(errors, []);
                 await context.close();

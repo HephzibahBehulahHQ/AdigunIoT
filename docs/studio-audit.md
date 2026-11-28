@@ -202,6 +202,8 @@ Signal Catch passed its full round on laptop, phone, and 320 × 360. The live re
 
 - Pulley Lift Lab, Budget Builder, Solar Storage Lab, and Pendulum Playground passed laptop, phone, and 320 × 360 checks. Their four live routes and the shared stylesheet matched `c58fe06` and passed interaction and return checks. [PR #174](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/174)
 - Offset & Check, Logic Gate Desk, and Palette Mixer passed the measured fixed HUD, 60 × 60 dock, and touch checks. The three live routes matched `1f66ad7` and passed their interaction, reset, and exit checks. [PR #176](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/176)
+- Risk Dice and Shape Sorter passed the fixed HUD and 320 × 360 interaction checks. Both live routes matched `8795299` and passed play, reset, and exit. [PR #179](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/179)
+- Signal Path Finder, Lantern Grid, Number Bridge, Terrain Trek, Probability Bag, and Paper Mirror passed the existing laptop and phone suites plus individual 320 × 360 play-throughs. The six live pages matched their local files and passed play, reset, and menu exit.
 
 ## Embedded Arcade release progress
 
