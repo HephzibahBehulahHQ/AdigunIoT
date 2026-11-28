@@ -19,7 +19,7 @@ permissions:
 jobs:
   preview:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     outputs:
       pages_artifact_name: ${{ steps.stage.outputs.name }}
       pages_artifact_id: ${{ steps.package.outputs.artifact_id }}
@@ -129,16 +129,24 @@ jobs:
                 await frame.getByText('Blue, purple, yellow repeats twice.').waitFor();
                 assert.equal(page.url(), direct);
                 await withinViewport(frame.locator('html'));
+                const exitActivity=async()=>{
+                  await frame.getByRole('button',{name:'Menu'}).click();
+                  await frame.getByRole('link',{name:'Play Now',exact:true}).click();
+                  await page.waitForURL(/#demo\/home\/play-now$/);
+                };
+                await exitActivity();
                 await frame.getByRole('link', { name: /Play & Learn/ }).first().click();
                 await frame.getByRole('link', { name: 'Paper Moon Spinner' }).click();
                 await frame.getByRole('button', { name: 'Full', exact: true }).click();
                 await frame.getByText('The lit side faces Earth.').waitFor();
+                await exitActivity();
                 await frame.getByRole('link', { name: /Play & Learn/ }).first().click();
                 await frame.getByRole('link', { name: 'Mini Magnet March' }).click();
                 await frame.getByRole('button', { name: 'Iron nail' }).click();
                 await frame.getByText('The iron nail moves toward the magnet.').waitFor();
                 await frame.getByRole('button', { name: /Reset/ }).click();
                 await frame.getByText('Reset.', {exact:true}).waitFor();
+                await exitActivity();
                 await frame.getByRole('link', { name: 'Arcade', exact: true }).first().click();
                 await frame.getByRole('link', { name: 'All games', exact: true }).first().click();
                 await frame.getByRole('link', { name: 'Memory Grid', exact: true }).click();
