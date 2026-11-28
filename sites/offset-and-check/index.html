@@ -19,7 +19,7 @@ body { background:#0e222d; color:var(--ink); font:16px/1.4 system-ui,sans-serif;
 .readings.matched div:last-child .meter::after { background:var(--accent); }
 .hud { position:absolute; inset:0; z-index:2; pointer-events:none; }
 .pill,button,dialog { border:1px solid #7596a1; border-radius:12px; background:var(--panel); color:var(--ink); }
-.pill,.toolbar,.dock,.actions { position:absolute; display:flex; gap:6px; align-items:center; }
+.pill,.toolbar,.dock,.actions { position:fixed; display:flex; gap:6px; align-items:center; }
 .pill,.toolbar { top:max(16px,env(safe-area-inset-top)); }
 .pill { left:max(16px,env(safe-area-inset-left)); white-space:nowrap; padding:5px 8px; font-size:14px; }
 .toolbar,.actions { right:max(16px,env(safe-area-inset-right)); }
@@ -44,7 +44,6 @@ header a { margin-left:auto; color:var(--accent); }
  .dock { bottom:calc(max(16px,env(safe-area-inset-bottom)) + 50px); }
  .readings { transform:translateY(-20px); }
 }
-@media(max-width:420px) and (max-height:460px) { .dock button { width:44px; height:44px; } }
 @media(prefers-reduced-motion:reduce) { .meter::after { transition:none; } }
 </style>
 </head>
@@ -57,7 +56,7 @@ header a { margin-left:auto; color:var(--accent); }
 </div>
 </div>
 <section class="hud" aria-label="Thermometer offset challenge">
-<div class="pill" title="Offset and calibration status"><span aria-hidden="true">🌡️</span><span class="sr-only">Offset </span><span id="offset"></span><span id="result-icon" aria-hidden="true"></span><span id="result" class="sr-only" role="status"></span></div>
+<div class="pill"><span aria-hidden="true">🌡️</span><span class="sr-only">Offset </span><span id="offset"></span><span id="result" class="sr-only" role="status"></span></div>
 <div class="toolbar"><button id="help" aria-label="Help" title="Help">?</button><button id="menu" aria-label="Menu" title="Menu">☰</button></div>
 <div class="dock"><button id="lower" aria-label="Lower 1 °C" title="Lower 1 °C">−</button><button id="raise" aria-label="Raise 1 °C" title="Raise 1 °C">＋</button></div>
 <div class="actions"><button id="reset" aria-label="Reset" title="Reset">↺</button><button id="next" aria-label="Next sensor" title="Next sensor">⇥</button></div>
@@ -82,7 +81,6 @@ const reference=document.querySelector('#reference'),reading=document.querySelec
 const offset=document.querySelector('#offset'),result=document.querySelector('#result');
 const readings=document.querySelector('.readings');
 const meters=readings.querySelectorAll('.meter');
-const resultIcon=document.getElementById('result-icon');
 const lower=document.querySelector('#lower'),raise=document.querySelector('#raise');
 let sensor=0,correction=0;
 function render(){
@@ -97,7 +95,6 @@ function render(){
  meters[0].style.setProperty('--level',target*2+'%');
  meters[1].style.setProperty('--level',adjusted*2+'%');
  readings.classList.toggle('matched',error===0);
- resultIcon.textContent=error===0?'✓':error>0?'↑':'↓';
 }
 lower.addEventListener('click',()=>{correction--;render();});
 raise.addEventListener('click',()=>{correction++;render();});

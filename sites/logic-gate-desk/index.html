@@ -24,18 +24,17 @@ body { background:#101927; color:var(--ink); font:16px/1.4 system-ui,sans-serif;
 .lamp.active { filter:none; box-shadow:0 0 28px #ffdc8790; }
 .hud { position:absolute; inset:0; z-index:2; pointer-events:none; }
 .pill,button,dialog { background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:12px; }
-.pill,.toolbar,.gates,.controls { position:absolute; }
+.pill,.toolbar,.dock,.controls { position:fixed; }
 .pill,.toolbar { top:max(16px,env(safe-area-inset-top)); }
 .pill { left:max(16px,env(safe-area-inset-left)); margin:0; padding:5px 10px; white-space:nowrap; }
 .toolbar,.controls { right:max(16px,env(safe-area-inset-right)); }
-.toolbar,.gates,.controls { display:flex; gap:6px; }
-.gates,.controls { bottom:max(16px,env(safe-area-inset-bottom)); }
-.gates { left:50%; transform:translateX(-50%); }
+.toolbar,.dock,.controls { display:flex; gap:6px; }
+.dock,.controls { bottom:max(16px,env(safe-area-inset-bottom)); }
+.dock { left:50%; transform:translateX(-50%); }
 button { width:44px; height:44px; padding:0; font:inherit; cursor:pointer; }
-.hud button { pointer-events:auto; }
+.hud button,.dock select { pointer-events:auto; }
 .toolbar button { width:40px; height:40px; }
-.gates button { width:60px; height:60px; }
-.gates button span { display:block; font-size:12px; }
+.dock select { width:60px; height:60px; border:1px solid var(--line); border-radius:12px; background:var(--panel); color:var(--ink); font:inherit; text-align:center; }
 button[aria-pressed=true] { background:var(--accent); color:#151e30; }
 :focus-visible { outline:3px solid #baf5f5; outline-offset:2px; }
 dialog { z-index:20; width:min(360px,100% - 32px); max-height:calc(100dvh - 32px); padding:16px; }
@@ -47,11 +46,10 @@ header img { width:36px; height:36px; object-fit:contain; border-radius:5px; bac
 header small { display:block; }
 header a { margin-left:auto; color:var(--accent); }
 @media(max-width:680px) {
- .gates { bottom:calc(max(16px,env(safe-area-inset-bottom)) + 50px); }
+ .dock { bottom:calc(max(16px,env(safe-area-inset-bottom)) + 50px); }
  .circuit { transform:translateY(-22px); }
 }
 @media(max-width:420px) and (max-height:460px) {
- .gates button { width:44px; height:44px; }
  .pill-text { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
 }
 @media(prefers-reduced-motion:reduce) { .lamp { transition:none; } }
@@ -77,10 +75,12 @@ header a { margin-left:auto; color:var(--accent); }
 <button id="help" aria-label="Help" title="Help">?</button>
 <button id="menu" aria-label="Menu" title="Menu">☰</button>
 </div>
-<div class="gates" role="group" aria-label="Gate rule">
-<button data-gate="and" aria-pressed="true">∧ <span>AND</span></button>
-<button data-gate="or" aria-pressed="false">∨ <span>OR</span></button>
-<button data-gate="xor" aria-pressed="false">⊕ <span>XOR</span></button>
+<div class="dock">
+<select id="gate" aria-label="Gate rule" title="Gate rule">
+<option value="and">AND</option>
+<option value="or">OR</option>
+<option value="xor">XOR</option>
+</select>
 </div>
 <div class="controls" role="group" aria-label="Input switches and reset">
 <button id="input-a" aria-label="Input A" aria-pressed="false">A</button>
@@ -111,7 +111,7 @@ const rules={
  or:{symbol:'∨',test:(a,b)=>a||b},
  xor:{symbol:'⊕',test:(a,b)=>a!==b}
 };
-const gates=[...document.querySelectorAll('[data-gate]')];
+const gate=document.getElementById('gate');
 const inputs=['input-a','input-b'].map(id=>document.getElementById(id));
 const wires=['wire-a','wire-b'].map(id=>document.getElementById(id));
 const terminals=document.querySelectorAll('.terminal');
@@ -120,10 +120,9 @@ const lamp=document.getElementById('lamp');
 const symbol=document.getElementById('gate-symbol');
 const resultIcon=document.getElementById('result-icon');
 const resultText=document.getElementById('result-text');
-let gate='and',values=[false,false];
+let values=[false,false];
 function render(){
- const rule=rules[gate],lit=rule.test(...values);
- gates.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.gate===gate)));
+ const rule=rules[gate.value],lit=rule.test(...values);
  inputs.forEach((button,index)=>{
   button.setAttribute('aria-pressed',String(values[index]));
   wires[index].classList.toggle('active',values[index]);
@@ -135,9 +134,9 @@ function render(){
  resultIcon.textContent=lit?'💡':'○';
  resultText.textContent=lit?' Lamp on':' Lamp off';
 }
-gates.forEach(button=>button.addEventListener('click',()=>{gate=button.dataset.gate;render();}));
+gate.addEventListener('change',render);
 inputs.forEach((button,index)=>button.addEventListener('click',()=>{values[index]=!values[index];render();}));
-document.getElementById('reset').addEventListener('click',()=>{gate='and';values=[false,false];render();});
+document.getElementById('reset').addEventListener('click',()=>{gate.value='and';values=[false,false];render();});
 render();
 </script>
 <script src="../play-return.js"></script>
