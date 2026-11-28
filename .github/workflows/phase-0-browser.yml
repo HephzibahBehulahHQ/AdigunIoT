@@ -2020,9 +2020,11 @@ jobs:
                 await page.goto('https://adigun.test/#demo/home/play-now?q=internet+works&group=learn');
                 await frame.getByRole('link',{name:'How the Internet Works',exact:true}).click();
                 const returnToResults=page.getByRole('link',{name:/Back to results/});
-                await returnToResults.waitFor();
+                const lessonMenu=frame.getByRole('button',{name:'Menu',exact:true});
+                await lessonMenu.waitFor();
                 await page.reload();
-                await returnToResults.click();
+                await lessonMenu.click();
+                await frame.getByRole('button',{name:'Exit',exact:true}).click();
                 await page.waitForURL(/q=internet\+works&group=learn$/);
                 await frame.getByRole('link',{name:'How the Internet Works',exact:true}).waitFor();
                 assert.equal(await frame.getByRole('combobox',{name:'Activity group'}).inputValue(),'learn');
@@ -2621,6 +2623,78 @@ jobs:
                   await use(gauge.getByRole('button',{name:'Menu'}));
                   await gauge.getByRole('link',{name:'Play Now',exact:true}).click();
                   await page.waitForURL(/#demo\/home\/play-now$/);
+                }
+                const lessonModels=[
+                  ["0/0",[2,0,1],"Message reassembled in order: HELLO WORLD."],
+                  ["0/2",[3,0,2,0,1,3],"HTTPS request sent through the protected channel."],
+                  ["0/3",[1,0,1,2],"Retry delivered. Receiver sent an acknowledgement."],
+                  ["0/4",[1,2,0],"Execute complete. Sequence complete!"],
+                  ["0/6",[1,0],"Both demo checks passed. Full block validation checks additional rules."],
+                  ["0/7",[0,1],"The Orchard Guide leads with 3 matches and 4 incoming links."],
+                  ["0/8",[0,2,1],"Matching key: HELLO."],
+                  ["0/10",[1,2,0],"Open inbox complete. Sequence complete!"],
+                  ["0/11",[0,1],"Row 2, column 2 detected. A finger changes the capacitance near that point."],
+                  ["0/12",[0,0,0,0,0],"Prediction 7.75 · error 0.25."],
+                  ["0/14",[0,0,0,1,1,1],"Balanced supply and demand."],
+                  ["0/15",[0,1,1,0],"West cache hit. Nearby copy served in 20 ms."],
+                  ["0/16",[1,2,0],"Paint complete. Sequence complete!"],
+                  ["0/17",[0,1,2,1,0,1],"The site reads the cookie and restores the dark theme."],
+                  ["0/18",[0,2,1],"The derived value matches. Demo sign-in accepted."],
+                  ["0/19",[0,2],"Key B matches. The recipient can read the message."],
+                  ["0/20",[0,2],"The scanner follows a zigzag through available modules to recover encoded data and error-correction information."],
+                  ["0/21",[1,0],"Both messages recovered!"],
+                  ["0/22",[1,1],"Primary path restored."],
+                  ["0/23",[1,0,0,0,1],"Played one second."],
+                  ["0/24",[0,1],"Codes match. The simulated devices finish pairing."],
+                  ["0/27",[0,0,0],"Shading computes a color for each covered pixel."],
+                  ["0/28",[0,0,1],"Yellow ink absorbs much of the blue light."],
+                  ["0/29",[2],"Code accepted. Next code: 685."],
+                  ["0/31",[0,1],"Equal and opposite waves cancel in this model."],
+                  ["0/32",[1,2,0],"Grouped row: four blue, then two yellow."],
+                  ["0/33",[0,1],"Aligned! The reply took 40 ms to arrive, so the clock was 80 ms ahead."],
+                  ["0/34",[0,1,2],"All calls served. Traveled 6 floors. Shortest route!"],
+                  ["0/35",[0,0,0,0,0,1],"16 °C · Heater on. At or below the lower threshold, the heater is on."],
+                  ["0/36",[0,1,2],"Clockwise rotation."],
+                  ["0/37",[0,1],"45° away from facing the Sun · 71% of the direct light at 0°. Light falls across less projected area when the panel tilts."],
+                  ["0/38",[0,1,0,1,1],"Tick 3: North 0 waiting · East 2 waiting."],
+                  ["0/39",[0,1],"The simulated issuer approved the request."],
+                  ["0/40",[0,1,0],"Change detected: level 5 to 2."],
+                  ["0/41",[0,1],"🌧️ 0.6 ms round trip · 90 km away."],
+                  ["0/42",[0,1],"Power limited. The steeper blades catch less wind."],
+                  ["0/43",[0,0,0,0],"Expansion valve: pressure and temperature drop."],
+                  ["0/45",[0,1],"3 matches: Solar garden · Solar roof · Rain garden."],
+                  ["0/46",[2,0,1],"3 file names · 3 stored copies · 12 bytes of content. The edited contents need their own copy."],
+                  ["0/47",[0,1],"Transposition: T and A swapped places."],
+                  ["0/48",[1,2,0],"Town road · Slow traffic · 15 km/h · 24 min estimated."],
+                  ["0/49",[0,0,0,1,0],"1 second elapsed · 0 pulses toward the next second."],
+                  ["13/3",[0,1,2,3,0],"Glucose is available."],
+                  ["13/14",[0,1],"Less water above you reduces pressure."],
+                  ["13/1",[1,3,0],"Neutral atom selected. Protons and electrons balance."],
+                  ["13/11",[0,1,2,1,2,1,2],"🌼 Plant grown!"],
+                  ["13/4",[0,0,1],"The parcel reached saturation. Vapor condenses into droplets."],
+                  ["13/5",[0,0,1,1,2,0],"Light supports algae growth."]
+                ];
+                for(const size of name==='phone'?[viewport,{width:320,height:360}]:[viewport]){
+                  await page.setViewportSize(size);
+                  const use=control=>name==='phone'?control.tap():control.press('Enter');
+                  for(const [key,actions,ending] of lessonModels){
+                    await page.goto('https://adigun.test/#demo/home/concept/'+key);
+                    const studio=frame.locator('#studio');
+                    const result=studio.locator('#model-result');
+                    await studio.waitFor();
+                    await verifyNativeStudio(studio,key);
+                    for(const action of actions){
+                      await use(studio.locator('[data-model="'+action+'"]'));
+                      await verifyNativeStudio(studio,key);
+                    }
+                    assert.equal(await result.textContent(),ending,'Final feedback for '+key);
+                    await use(studio.getByRole('button',{name:'Reset',exact:true}));
+                    await result.filter({hasText:'Reset.'}).waitFor();
+                    await verifyNativeStudio(studio,key);
+                    await use(studio.getByRole('button',{name:'Menu'}));
+                    await studio.getByRole('link',{name:'Play Now',exact:true}).click();
+                    await page.waitForURL(/#demo\/home\/play-now$/);
+                  }
                 }
                 assert.deepEqual(errors, []);
                 await context.close();
