@@ -28,6 +28,7 @@ module.exports = [
   ['C05-027','Bridge Common-Mode Desk','bridge-common-mode-desk',verifyBridgeCommonMode,'Sensors & Measurement'],
   ['C05-028','Load Cell Gain Desk','load-cell-gain-desk',verifyLoadCellGain,'Sensors & Measurement'],
   ['C05-029','Load Cell Capacity Desk','load-cell-capacity-desk',verifyLoadCellCapacity,'Sensors & Measurement'],
+  ['C05-030','Weighing System Design Lab','weighing-system-design-lab',verifyWeighingSystemDesign,'Sensors & Measurement'],
 ];
 
 async function verifySensitivity(page,activate,heading) {
@@ -526,6 +527,26 @@ async function verifyLoadCellCapacity(page,activate,heading) {
     await activate('Test capacity');
     await heading('Capacity matched');
     assert.equal(await page.locator('#result-detail').textContent(),gross+' N gross · '+required+' N required.');
+    await activate(next);
+  }
+}
+
+async function verifyWeighingSystemDesign(page,activate,heading) {
+  await activate('Test setup');
+  await heading('Choose a setup');
+  await activate('Back to desk');
+  for(const choice of ['64 N / 128 bins','128 N / 64 bins']){
+    await activate(choice);
+    await activate('Test setup');
+    await heading('Design missed a limit');
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [choice,gross,step,next] of [['128 N / 128 bins',80,1,'Next test'],['256 N / 256 bins',160,1,'Next test'],['64 N / 128 bins',45,0.5,'Replay tests']]){
+    await activate(choice);
+    await activate('Test setup');
+    await heading('Design passed');
+    assert.equal(await page.locator('#result-detail').textContent(),'Gross · '+gross+' N. Step · '+step+' N per bin.');
     await activate(next);
   }
 }
