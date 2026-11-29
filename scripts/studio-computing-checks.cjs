@@ -92,6 +92,7 @@ module.exports = [
   ['C03-090','Performance Diagnosis Lab','performance-diagnosis-lab',verifyPerformanceDiagnosis,'Computers & Operating Systems'],
   ['C03-091','Restore Point Desk','restore-point-desk',verifyRestorePoint,'Computers & Operating Systems'],
   ['C03-092','Replica Failover Desk','replica-failover-desk',verifyReplicaFailover,'Computers & Operating Systems'],
+  ['C03-093','Recovery Objective Desk','recovery-objective-desk',verifyRecoveryObjectives,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -2076,6 +2077,29 @@ async function verifyReplicaFailover(page,activate,heading) {
     await activate('Promote');
     await heading(result);
     assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyRecoveryObjectives(page,activate,heading) {
+  await activate('Check plans');
+  await heading('Choose a recovery plan');
+  await activate('Back to desk');
+  await activate('A · 8 / 3 min');
+  await activate('B · 5 / 4 min');
+  await activate('Check plans');
+  await heading('Check both objectives');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [choices,plans,next] of [
+    [['A · 8 / 3 min'],'A','Next test'],
+    [['A · 4 / 2 min','B · 5 / 1 min'],'A, B','Next test'],
+    [['C · 6 / 0 min'],'C','Replay tests']
+  ]){
+    for(const choice of choices) await activate(choice);
+    await activate('Check plans');
+    await heading('Objectives met');
+    assert.equal(await page.locator('#result-detail').textContent(),'Qualifying plans · '+plans+'.');
     await activate(next);
   }
 }
