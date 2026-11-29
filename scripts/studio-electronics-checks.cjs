@@ -40,6 +40,7 @@ module.exports = [
   ['C04-037','Dead-Time Switch Desk','dead-time-switch-desk',verifyDeadTimeSwitch,'Electronics & Circuits'],
   ['C04-038','Open-Drain Bus Desk','open-drain-bus-desk',verifyOpenDrainBus,'Electronics & Circuits'],
   ['C04-039','Pull-Up Resistor Desk','pull-up-resistor-desk',verifyPullUpResistor,'Electronics & Circuits'],
+  ['C04-040','Switching Design Lab','switching-design-lab',verifySwitchingDesign,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -817,6 +818,30 @@ async function verifyPullUpResistor(page,activate,heading) {
     await activate('Test pull-up');
     await heading('Pull-up matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Sink · '+current+' mA. Rise · '+time+' ns.');
+    await activate(next);
+  }
+}
+
+async function verifySwitchingDesign(page,activate,heading) {
+  await activate('Apply');
+  await heading('Choose an option');
+  await activate('Back to desk');
+  await activate('50%');
+  await activate('Apply');
+  await heading('Review your choice');
+  assert.equal(await page.locator('#task').textContent(),'Set the PWM duty cycle');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [choices,next] of [
+    [['25%','30 ns','25 mΩ'],'Next test'],
+    [['50%','60 ns','10 mΩ'],'Next test'],
+    [['75%','90 ns','15 mΩ'],'Replay tests']
+  ]){
+    for(const choice of choices){
+      await activate(choice);
+      await activate('Apply');
+    }
+    await heading('Switching design matched');
     await activate(next);
   }
 }

@@ -545,3 +545,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-037 | Dead-Time Switch Desk | Find the shortest switch transition delay that prevents overlapping conduction. |
 | C04-038 | Open-Drain Bus Desk | Predict a shared line’s logic level from its sinks and pull-up resistor. |
 | C04-039 | Pull-Up Resistor Desk | Choose a pull-up that satisfies both sink current and bus rise time limits. |
+| C04-040 | Switching Design Lab | Match duty cycle, dead time, and conduction loss requirements across three designs. |
