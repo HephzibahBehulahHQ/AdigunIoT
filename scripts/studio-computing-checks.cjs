@@ -80,6 +80,26 @@ module.exports = [
   ['C03-078','Command Lookup Desk','command-lookup-desk',verifyCommandLookup,'Computers & Operating Systems'],
   ['C03-079','Background Wait Desk','background-wait-desk',verifyBackgroundWait,'Computers & Operating Systems'],
   ['C03-080','Shell Workflow Lab','shell-workflow-lab',verifyShellWorkflow,'Computers & Operating Systems'],
+  ['C03-081','Bottleneck Trace Desk','bottleneck-trace-desk',verifyBottleneckTrace,'Computers & Operating Systems'],
+  ['C03-082','Throughput Window Desk','throughput-window-desk',verifyThroughputWindow,'Computers & Operating Systems'],
+  ['C03-083','Tail Latency Desk','tail-latency-desk',verifyTailLatency,'Computers & Operating Systems'],
+  ['C03-084','Cache Hit Rate Desk','cache-hit-rate-desk',verifyCacheHitRate,'Computers & Operating Systems'],
+  ['C03-085','Profiler Sample Desk','profiler-sample-desk',verifyProfilerSample,'Computers & Operating Systems'],
+  ['C03-086','Memory Retention Desk','memory-retention-desk',verifyMemoryRetention,'Computers & Operating Systems'],
+  ['C03-087','Benchmark Speedup Desk','benchmark-speedup-desk',verifyBenchmarkSpeedup,'Computers & Operating Systems'],
+  ['C03-088','Error Budget Desk','error-budget-desk',verifyErrorBudget,'Computers & Operating Systems'],
+  ['C03-089','Queue Capacity Desk','queue-capacity-desk',verifyQueueCapacity,'Computers & Operating Systems'],
+  ['C03-090','Performance Diagnosis Lab','performance-diagnosis-lab',verifyPerformanceDiagnosis,'Computers & Operating Systems'],
+  ['C03-091','Restore Point Desk','restore-point-desk',verifyRestorePoint,'Computers & Operating Systems'],
+  ['C03-092','Replica Failover Desk','replica-failover-desk',verifyReplicaFailover,'Computers & Operating Systems'],
+  ['C03-093','Recovery Objective Desk','recovery-objective-desk',verifyRecoveryObjectives,'Computers & Operating Systems'],
+  ['C03-094','Safe Retry Desk','safe-retry-desk',verifySafeRetry,'Computers & Operating Systems'],
+  ['C03-095','Backup Chain Desk','backup-chain-desk',verifyBackupChain,'Computers & Operating Systems'],
+  ['C03-096','Write Quorum Desk','write-quorum-desk',verifyWriteQuorum,'Computers & Operating Systems'],
+  ['C03-097','Circuit Breaker Desk','circuit-breaker-desk',verifyCircuitBreaker,'Computers & Operating Systems'],
+  ['C03-098','Checkpoint Recovery Desk','checkpoint-recovery-desk',verifyCheckpointRecovery,'Computers & Operating Systems'],
+  ['C03-099','Canary Rollout Desk','canary-rollout-desk',verifyCanaryRollout,'Computers & Operating Systems'],
+  ['C03-100','Service Recovery Lab','service-recovery-lab',verifyServiceRecovery,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1797,6 +1817,461 @@ async function verifyShellWorkflow(page,activate,heading) {
       await activate('Apply');
     }
     await heading('Workflow complete');
+    await activate(next);
+  }
+}
+
+async function verifyBottleneckTrace(page,activate,heading) {
+  await activate('Check stage');
+  await heading('Choose a stage');
+  await activate('Back to desk');
+  await activate('Reply · 21–24 ms');
+  await activate('Check stage');
+  await heading('Compare stage durations');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [choice,detail,next] of [
+    ['Read · 4–16 ms','Read took 12 ms.','Next test'],
+    ['Compute · 16–27 ms','Compute took 11 ms.','Next test'],
+    ['Queue · 20–29 ms','Queue took 9 ms.','Replay tests']
+  ]){
+    await activate(choice);
+    await activate('Check stage');
+    await heading('Bottleneck found');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyThroughputWindow(page,activate,heading) {
+  await activate('Check rate');
+  await heading('Choose a window');
+  await activate('Back to desk');
+  await activate('A · 12 jobs / 4 s');
+  await activate('Check rate');
+  await heading('Compare all rates');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [choices,detail,next] of [
+    [['A · 12 jobs / 4 s','B · 15 jobs / 5 s'],'A and B reached 3 jobs/s.','Next test'],
+    [['B · 10 jobs / 2 s'],'B reached 5 jobs/s.','Next test'],
+    [['C · 10 jobs / 2 s'],'C reached 5 jobs/s.','Replay tests']
+  ]){
+    for(const choice of choices) await activate(choice);
+    await activate('Check rate');
+    await heading('Throughput confirmed');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyTailLatency(page,activate,heading) {
+  await activate('Check p95');
+  await heading('Choose a latency');
+  await activate('Back to desk');
+  await activate('90 ms × 1');
+  await activate('Check p95');
+  await heading('Check the nearest rank');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [choice,detail,next] of [
+    ['40 ms × 1','Rank 19 of 20 is 40 ms.','Next test'],
+    ['8 ms × 19','Rank 19 of 20 is 8 ms.','Next test'],
+    ['60 ms × 1','Rank 10 of 10 is 60 ms.','Replay tests']
+  ]){
+    await activate(choice);
+    await activate('Check p95');
+    await heading('Tail latency confirmed');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyCacheHitRate(page,activate,heading) {
+  await activate('Check threshold');
+  await heading('Choose a verdict');
+  await activate('Back to desk');
+  await activate('Above target');
+  await activate('Check threshold');
+  await heading('Check the hit rate');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [verdict,detail,next] of [
+    ['At target','18 hits out of 24 lookups gives 75%.','Next test'],
+    ['Below target','32 hits out of 40 lookups gives 80%.','Next test'],
+    ['Above target','45 hits out of 50 lookups gives 90%.','Replay tests']
+  ]){
+    await activate(verdict);
+    await activate('Check threshold');
+    await heading('Hit rate confirmed');
+    assert.equal(await page.locator('#result-detail').textContent(),detail+' '+verdict+'.');
+    await activate(next);
+  }
+}
+
+async function verifyProfilerSample(page,activate,heading) {
+  await activate('Check profile');
+  await heading('Choose a function');
+  await activate('Back to desk');
+  await activate('Main');
+  await activate('Check profile');
+  await heading('Check sample attribution');
+  await activate('Back to desk');
+  for(const [name,detail,next] of [
+    ['Parse','Parse has 5 self samples.','Next test'],
+    ['Main','Main has 9 inclusive samples.','Next test'],
+    ['Encode','Encode has 4 self samples.','Replay tests']
+  ]){
+    await activate(name);
+    await activate('Check profile');
+    await heading('Profile confirmed');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyMemoryRetention(page,activate,heading) {
+  await activate('Check trend');
+  await heading('Choose a trend');
+  await activate('Back to desk');
+  await activate('Stable');
+  await activate('Check trend');
+  await heading('Review the baseline');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [trend,detail,next] of [
+    ['Rising','Retained memory grew by 17 MiB. Investigate which allocations remain.','Next test'],
+    ['Stable','Retained memory held at 28 MiB.','Next test'],
+    ['Falling','Retained memory fell by 16 MiB.','Replay tests']
+  ]){
+    await activate(trend);
+    await activate('Check trend');
+    await heading('Trend confirmed');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyBenchmarkSpeedup(page,activate,heading) {
+  await activate('Check speedup');
+  await heading('Choose a speedup');
+  await activate('Back to desk');
+  await activate('3×');
+  await activate('Check speedup');
+  await heading('Check the whole workload');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [choice,detail,next] of [
+    ['2×','80 ms before, 40 ms after. Overall speedup · 2×.','Next test'],
+    ['1.33×','80 ms before, 60 ms after. Overall speedup · 1.33×.','Next test'],
+    ['2.5×','50 ms before, 20 ms after. Overall speedup · 2.5×.','Replay tests']
+  ]){
+    await activate(choice);
+    await activate('Check speedup');
+    await heading('Speedup confirmed');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyErrorBudget(page,activate,heading) {
+  await activate('Check budget');
+  await heading('Choose a verdict');
+  await activate('Back to desk');
+  await activate('Over budget');
+  await activate('Check budget');
+  await heading('Review the failure budget');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [verdict,usage,next] of [
+    ['Budget remains','8 of 10','Next test'],
+    ['Budget exhausted','7 of 7','Next test'],
+    ['Over budget','10 of 8','Replay tests']
+  ]){
+    await activate(verdict);
+    await activate('Check budget');
+    await heading('Budget confirmed');
+    assert.equal(await page.locator('#result-detail').textContent(),usage+' failures. '+verdict+'.');
+    await activate(next);
+  }
+}
+
+async function verifyQueueCapacity(page,activate,heading) {
+  await activate('Run queue');
+  await heading('Choose a capacity');
+  await activate('Back to desk');
+  for(const [capacity,result] of [[2,'Jobs still queued'],[5,'Lower capacity works']]){
+    await activate(capacity+' jobs/tick');
+    await activate('Run queue');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [capacity,trace,next] of [[3,'4 → 1 → 0','Next test'],[5,'0 → 0 → 0','Next test'],[4,'0 → 3 → 0','Replay tests']]){
+    await activate(capacity+' jobs/tick');
+    await activate('Run queue');
+    await heading('Queue cleared');
+    assert.equal(await page.locator('#result-detail').textContent(),'Backlog · '+trace+'. Minimum capacity · '+capacity+' jobs/tick.');
+    await activate(next);
+  }
+}
+
+async function verifyPerformanceDiagnosis(page,activate,heading) {
+  await activate('Apply');
+  await heading('Choose an option');
+  await activate('Back to desk');
+  await activate('Compute delay');
+  await activate('Apply');
+  await heading('Review your choice');
+  assert.equal(await page.locator('#task').textContent(),'Find the slow request stage');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [choices,next] of [
+    [['Queue delay','Backlog grows','Retention grows'],'Next test'],
+    [['Compute delay','Capacity matched','Retention stable'],'Next test'],
+    [['Stages tied','Spare capacity','Retention falls'],'Replay tests']
+  ]){
+    for(const choice of choices){
+      await activate(choice);
+      await activate('Apply');
+    }
+    await heading('Diagnosis complete');
+    await activate(next);
+  }
+}
+
+async function verifyRestorePoint(page,activate,heading) {
+  await activate('Restore');
+  await heading('Choose a backup');
+  await activate('Back to desk');
+  for(const [choice,result] of [
+    ['T8 · Verified','Newer backup available'],
+    ['T15 · Failed check','Verification failed'],
+    ['T17 · Verified','Snapshot too late']
+  ]){
+    await activate(choice);
+    await activate('Restore');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [tick,distance,next] of [[12,4,'Next test'],[6,4,'Next test'],[5,15,'Replay tests']]){
+    await activate('T'+tick+' · Verified');
+    await activate('Restore');
+    await heading('Restore point confirmed');
+    assert.equal(await page.locator('#result-detail').textContent(),'T'+tick+' is the newest verified point before the incident. '+distance+' ticks separate it from the incident.');
+    await activate(next);
+  }
+}
+
+async function verifyReplicaFailover(page,activate,heading) {
+  await activate('Promote');
+  await heading('Choose a failover action');
+  await activate('Back to desk');
+  for(const choice of ['A · 1 s · Offline','C · 4 s · Healthy']){
+    await activate(choice);
+    await activate('Promote');
+    await heading('Review replica eligibility');
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [choice,result,detail,next] of [
+    ['B · 3 s · Healthy','Replica promoted','B is healthy and 3 s behind the primary.','Next test'],
+    ['C · 2 s · Healthy','Replica promoted','C is healthy and 2 s behind the primary.','Next test'],
+    ['Hold failover','Failover held','No healthy replica meets the 1 s lag limit.','Replay tests']
+  ]){
+    await activate(choice);
+    await activate('Promote');
+    await heading(result);
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyRecoveryObjectives(page,activate,heading) {
+  await activate('Check plans');
+  await heading('Choose a recovery plan');
+  await activate('Back to desk');
+  await activate('A · 8 / 3 min');
+  await activate('B · 5 / 4 min');
+  await activate('Check plans');
+  await heading('Check both objectives');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [choices,plans,next] of [
+    [['A · 8 / 3 min'],'A','Next test'],
+    [['A · 4 / 2 min','B · 5 / 1 min'],'A, B','Next test'],
+    [['C · 6 / 0 min'],'C','Replay tests']
+  ]){
+    for(const choice of choices) await activate(choice);
+    await activate('Check plans');
+    await heading('Objectives met');
+    assert.equal(await page.locator('#result-detail').textContent(),'Qualifying plans · '+plans+'.');
+    await activate(next);
+  }
+}
+
+async function verifySafeRetry(page,activate,heading) {
+  await activate('Apply action');
+  await heading('Choose a retry action');
+  await activate('Back to desk');
+  for(const [choice,detail,next] of [
+    ['Replay unchanged','Volume remains at 40.','Next test'],
+    ['Replay with same key','The stored result was returned. No duplicate item was added.','Next test'],
+    ['Check operation record','The record confirms the original increment.','Replay tests']
+  ]){
+    if(choice==='Replay with same key'){
+      await activate('Replay unchanged');
+      await activate('Apply action');
+      await heading('Review retry safety');
+      assert.equal(await page.locator('#result-detail').textContent(),'A second item was added.');
+      await activate('Back to desk');
+    }
+    await activate(choice);
+    await activate('Apply action');
+    await heading('Result recovered');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyBackupChain(page,activate,heading) {
+  await activate('Apply backup');
+  await heading('Choose a backup');
+  await activate('Back to desk');
+  await activate('T3 · Needs T2');
+  await activate('Apply backup');
+  await heading('Parent backup needed');
+  await activate('Back to desk');
+  assert.equal(await page.locator('#state').textContent(),'Restored · None');
+  for(const [steps,target,next] of [
+    [['T1 · Full','T2 · Needs T1','T3 · Needs T2'],'T3','Next test'],
+    [['T4 · Full','T5 · Needs T4'],'T5','Next test'],
+    [['T4 · Full','T7 · Needs T4','T8 · Needs T7'],'T8','Replay tests']
+  ]){
+    for(const step of steps){
+      await activate(step);
+      await activate('Apply backup');
+    }
+    await heading('Restore chain complete');
+    assert.equal(await page.locator('#state').textContent(),'Restored · '+target);
+    await activate(next);
+  }
+}
+
+async function verifyWriteQuorum(page,activate,heading) {
+  await activate('Hold write');
+  await activate('Check write');
+  await heading('Quorum available');
+  await activate('Back to desk');
+  await activate('C · Offline');
+  await activate('Check write');
+  await heading('Offline replica selected');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [choices,result,next] of [
+    [['A · Reachable','B · Reachable'],'Write quorum formed','Next test'],
+    [['A · Reachable','C · Reachable','E · Reachable'],'Write quorum formed','Next test'],
+    [['Hold write'],'Write held','Replay tests']
+  ]){
+    for(const choice of choices) await activate(choice);
+    await activate('Check write');
+    await heading(result);
+    await activate(next);
+  }
+}
+
+async function verifyCircuitBreaker(page,activate,heading) {
+  const failure='Closed · Request failed';
+  const opened='Open · Request failed';
+  const blocked='Open · Request blocked';
+  const half='Half-open · Request blocked';
+  const success='Closed · Request succeeded';
+  const probe='Closed · Probe succeeded';
+  for(const [states,next] of [
+    [[failure,opened,blocked,half,probe,success],'Next test'],
+    [[failure,success,failure,success],'Next test'],
+    [[failure,opened,blocked,half,'Open · Probe failed',blocked,half,probe],'Replay tests']
+  ]){
+    for(const [tick,state] of states.entries()){
+      await activate('Advance');
+      assert.equal(await page.locator('#state').textContent(),'T'+(tick+1)+' · '+state);
+    }
+    await heading('Trace complete');
+    await activate(next);
+  }
+  await activate('Advance');
+  await activate('Reset activity');
+  assert.equal(await page.locator('#state').textContent(),'T0 · Closed · Ready');
+}
+
+async function verifyCheckpointRecovery(page,activate,heading) {
+  await activate('Run recovery');
+  await heading('Choose an interval');
+  await activate('Back to desk');
+  for(const [interval,result] of [[4,'Replay limit exceeded'],[2,'Fewer checkpoints possible']]){
+    await activate('Every '+interval+' steps');
+    await activate('Run recovery');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [interval,step,replay,writes,next] of [
+    [3,9,2,3,'Next test'],
+    [4,12,1,3,'Next test'],
+    [5,15,0,3,'Replay tests']
+  ]){
+    await activate('Every '+interval+' steps');
+    await activate('Run recovery');
+    await heading('Recovery plan confirmed');
+    assert.equal(await page.locator('#result-detail').textContent(),'Resume from step '+step+'. Replay · '+replay+' steps. Checkpoints written · '+writes+'.');
+    await activate(next);
+  }
+}
+
+async function verifyCanaryRollout(page,activate,heading) {
+  await activate('Apply decision');
+  await heading('Choose a rollout decision');
+  await activate('Back to desk');
+  await activate('Hold');
+  await activate('Apply decision');
+  await heading('Review the rollout evidence');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [decision,detail,next] of [
+    ['Advance','Both metrics met their limits with enough samples.','Next test'],
+    ['Hold','Collect 20 more samples before advancing.','Next test'],
+    ['Roll back','p95 latency exceeded the limit.','Next test'],
+    ['Roll back','Error rate exceeded the limit.','Replay tests']
+  ]){
+    await activate(decision);
+    await activate('Apply decision');
+    await heading('Rollout decision confirmed');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyServiceRecovery(page,activate,heading) {
+  await activate('Apply');
+  await heading('Choose an option');
+  await activate('Back to desk');
+  await activate('T7');
+  await activate('Apply');
+  await heading('Review your choice');
+  assert.equal(await page.locator('#result-detail').textContent(),'T4 is the latest verified point before the incident.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [choices,next] of [
+    [['T4','Replay with same key','Advance'],'Next test'],
+    [['T10','Check records','Hold'],'Next test'],
+    [['T18','Repeat the set','Roll back'],'Replay tests']
+  ]){
+    for(const choice of choices){
+      await activate(choice);
+      await activate('Apply');
+    }
+    await heading('Recovery complete');
     await activate(next);
   }
 }

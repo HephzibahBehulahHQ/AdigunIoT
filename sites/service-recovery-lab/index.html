@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Service Recovery Lab · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#14281e; --light:#356b4c; --panel:#244433f5; --accent:#b9ffd1; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 7px; font-size:clamp(15px,4vw,22px); }
+.board p { margin:0 0 10px; color:var(--accent); }
+.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.choices button { width:100%; min-height:34px; height:auto; padding:3px; overflow-wrap:anywhere; font-size:clamp(12px,3.5vw,16px); }
+dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+.choices button[aria-pressed=true] { border-color:var(--accent); background:#2c5840; }
+#check { padding:0 8px; width:auto; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Service Recovery Lab">
+ <section class="playfield" aria-label="Service recovery simulation">
+  <div class="board"><h1 id="task"></h1><p id="state" aria-live="polite"></p><div class="choices"></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress"></p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="check">Apply</button><button id="reset" aria-label="Reset activity">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title"><h2 id="help-title">Service Recovery Lab</h2><p>Work through each incident in order. Choose the latest verified restore point before the incident. Prevent duplicate effects when recovering a lost reply. Advance the recovery rollout only when the stated checks pass.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title"><h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C03-100">Return to Computers &amp; Operating Systems</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to desk</button></form><button id="next">Next test</button></div>
+ </dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const choices=document.querySelector('.choices');
+const result=$('result');
+let index=0;
+function show(title,detail,success){
+ $('result-title').textContent=title;
+ $('result-detail').textContent=detail;
+ $('next').hidden=!success;
+ $('next').textContent=index===cases.length-1?'Replay tests':'Next test';
+ result.showModal();
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',()=>{index=0;stage=0;restart();});
+$('next').addEventListener('click',()=>{
+ stage=0;
+ index=(index+1)%cases.length;
+ restart();
+ result.close();
+ choices.firstElementChild.focus();
+});
+
+
+
+
+
+
+const cases=[
+ [
+  {task:'Restore before T8',context:'T4 verified · T7 failed · T9 verified',answer:'T4',hint:'T4 is the latest verified point before the incident.',options:['T4','T7','T9']},
+  {task:'Recover the lost reply',context:'Operation has a stored request key',answer:'Replay with same key',hint:'The stored key returns the original result.',options:['Replay with same key','Repeat as new','Hold indefinitely']},
+  {task:'Review the canary',context:'Enough samples · All limits met',answer:'Advance',hint:'The rollout cleared its sample and metric checks.',options:['Advance','Hold','Roll back']}
+ ],
+ [
+  {task:'Restore before T12',context:'T4 verified · T10 verified · T12 verified',answer:'T10',hint:'Pick the latest verified point strictly before T12.',options:['T4','T10','T12']},
+  {task:'Recover the lost reply',context:'Counter increment · No stored key',answer:'Check records',hint:'Check whether the first increment took effect.',options:['Repeat as new','Check records','Advance']},
+  {task:'Review the canary',context:'Metrics in limits · Sample minimum unmet',answer:'Hold',hint:'Collect enough samples before advancing.',options:['Advance','Hold','Roll back']}
+ ],
+ [
+  {task:'Restore before T20',context:'T16 failed · T18 verified · T21 verified',answer:'T18',hint:'T18 passed verification and precedes the incident.',options:['T16','T18','T21']},
+  {task:'Recover the lost reply',context:'Set a fixed value · No stored key',answer:'Repeat the set',hint:'Setting the same value again leaves the state unchanged.',options:['Repeat the set','Increment instead','Advance']},
+  {task:'Review the canary',context:'Enough samples · Latency exceeds limit',answer:'Roll back',hint:'The rollout breached its latency limit.',options:['Advance','Hold','Roll back']}
+ ]
+];
+let stage=0;
+let selected=null;
+function restart(){
+ selected=null;
+ render();
+}
+function render(){
+ const incident=cases[index][stage];
+ $('task').textContent=incident.task;
+ $('state').textContent=incident.context;
+ $('progress').textContent='🖥️ '+(index+1)+'/'+cases.length+' · '+(stage+1)+'/3';
+ const labels=incident.options;
+ choices.replaceChildren(...labels.map((label,position)=>{
+  const button=document.createElement('button');
+  button.textContent=label;
+  button.setAttribute('aria-pressed','false');
+  button.onclick=()=>{
+   selected=position;
+   for(const choice of choices.children) choice.setAttribute('aria-pressed',String(choice===button));
+  };
+  return button;
+ }));
+}
+$('check').addEventListener('click',()=>{
+ if(selected===null){
+  show('Choose an option','Select one item on the desk.',false);
+  return;
+ }
+ const incident=cases[index][stage];
+ if(incident.options[selected]!==incident.answer){
+  show('Review your choice',incident.hint,false);
+  return;
+ }
+ if(stage+1<cases[index].length){
+  stage+=1;
+  restart();
+  choices.firstElementChild.focus();
+  return;
+ }
+ show('Recovery complete','The restore, retry, and rollout decisions match the incident evidence.',true);
+});
+restart();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>

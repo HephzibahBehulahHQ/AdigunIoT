@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Backup Chain Desk · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#14281e; --light:#356b4c; --panel:#244433f5; --accent:#b9ffd1; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 7px; font-size:clamp(15px,4vw,22px); }
+.board p { margin:0 0 10px; color:var(--accent); }
+.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.choices button { width:100%; min-height:34px; height:auto; padding:3px; overflow-wrap:anywhere; font-size:clamp(12px,3.5vw,16px); }
+dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+.choices button[aria-pressed=true] { border-color:var(--accent); background:#2c5840; }
+#check { padding:0 8px; width:auto; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Backup Chain Desk">
+ <section class="playfield" aria-label="Incremental backup simulation">
+  <div class="board"><h1 id="task"></h1><p id="state" aria-live="polite"></p><div class="choices"></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress"></p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="check">Apply backup</button><button id="reset" aria-label="Reset activity">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title"><h2 id="help-title">Backup Chain Desk</h2><p>Start from a full backup. Each incremental backup applies only after its listed parent has been restored. Apply backups in order until the requested restore point is reached.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title"><h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C03-095">Return to Computers &amp; Operating Systems</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to desk</button></form><button id="next">Next test</button></div>
+ </dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const choices=document.querySelector('.choices');
+const result=$('result');
+let index=0;
+function show(title,detail,success){
+ $('result-title').textContent=title;
+ $('result-detail').textContent=detail;
+ $('next').hidden=!success;
+ $('next').textContent=index===traces.length-1?'Replay tests':'Next test';
+ result.showModal();
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',()=>{index=0;restart();});
+$('next').addEventListener('click',()=>{
+ index=(index+1)%traces.length;
+ restart();
+ result.close();
+ choices.firstElementChild.focus();
+});
+
+
+
+
+
+const traces=[
+ {target:'T3',backups:[['T1',null],['T2','T1'],['T3','T2'],['T4','T3']]},
+ {target:'T5',backups:[['T1',null],['T2','T1'],['T4',null],['T5','T4']]},
+ {target:'T8',backups:[['T4',null],['T6','T4'],['T7','T4'],['T8','T7']]}
+];
+let restored;
+let selection;
+let completed;
+function restart(){
+ restored=null;
+ completed=false;
+ $('task').textContent='Restore target · '+traces[index].target;
+ $('progress').textContent='💾 '+(index+1)+'/'+traces.length;
+ render();
+}
+function render(){
+ selection=null;
+ $('state').textContent='Restored · '+(restored??'None');
+ $('check').disabled=completed;
+ choices.replaceChildren(...traces[index].backups.map(backup=>{
+  const [point,parent]=backup;
+  const button=document.createElement('button');
+  button.textContent=point+' · '+(parent?'Needs '+parent:'Full');
+  button.disabled=completed;
+  button.setAttribute('aria-pressed','false');
+  button.onclick=()=>{
+   selection=backup;
+   for(const choice of choices.children) choice.setAttribute('aria-pressed',String(choice===button));
+  };
+  return button;
+ }));
+}
+$('check').addEventListener('click',()=>{
+ if(!selection){
+  show('Choose a backup','Select a full or incremental backup.',false);
+  return;
+ }
+ const [point,parent]=selection;
+ if(parent&&parent!==restored){
+  show('Parent backup needed','Restore '+parent+' before applying '+point+'.',false);
+  return;
+ }
+ restored=point;
+ completed=point===traces[index].target;
+ render();
+ if(completed) show('Restore chain complete','The data is restored to '+point+'.',true);
+ else choices.firstElementChild.focus();
+});
+restart();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>

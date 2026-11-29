@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Replica Failover Desk · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#14281e; --light:#356b4c; --panel:#244433f5; --accent:#b9ffd1; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 7px; font-size:clamp(15px,4vw,22px); }
+.board p { margin:0 0 10px; color:var(--accent); }
+.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.choices button { width:100%; min-height:34px; height:auto; padding:3px; overflow-wrap:anywhere; font-size:clamp(12px,3.5vw,16px); }
+dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+.choices button[aria-pressed=true] { border-color:var(--accent); background:#2c5840; }
+#check { padding:0 8px; width:auto; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Replica Failover Desk">
+ <section class="playfield" aria-label="Replica failover simulation">
+  <div class="board"><h1 id="task"></h1><p id="state" aria-live="polite"></p><div class="choices"></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress"></p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="check">Promote</button><button id="reset" aria-label="Reset activity">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title"><h2 id="help-title">Replica Failover Desk</h2><p>When the primary is offline, promote the healthy replica with the lowest lag within the allowed limit. If no replica qualifies, hold failover.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title"><h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C03-092">Return to Computers &amp; Operating Systems</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to desk</button></form><button id="next">Next test</button></div>
+ </dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const choices=document.querySelector('.choices');
+const result=$('result');
+let index=0;
+function show(title,detail,success){
+ $('result-title').textContent=title;
+ $('result-detail').textContent=detail;
+ $('next').hidden=!success;
+ $('next').textContent=index===traces.length-1?'Replay tests':'Next test';
+ result.showModal();
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',()=>{index=0;restart();});
+$('next').addEventListener('click',()=>{
+ index=(index+1)%traces.length;
+ restart();
+ result.close();
+ choices.firstElementChild.focus();
+});
+
+
+
+
+
+
+const traces=[
+ {limit:4,candidates:[['A',1,false],['B',3,true],['C',4,true]]},
+ {limit:2,candidates:[['A',4,true],['B',1,false],['C',2,true]]},
+ {limit:1,candidates:[['A',2,true],['B',1,false],['C',5,true]]}
+];
+let selected;
+function restart(){
+ selected=null;
+ const {limit,candidates}=traces[index];
+ $('task').textContent='Primary offline · Max lag '+limit+' s';
+ $('state').textContent='Choose a failover action';
+ $('progress').textContent='💾 '+(index+1)+'/'+traces.length;
+ const labels=candidates.map(([name,lag,healthy])=>name+' · '+lag+' s · '+(healthy?'Healthy':'Offline'));
+ labels.push('Hold failover');
+ choices.replaceChildren(...labels.map((label,position)=>{
+  const button=document.createElement('button');
+  button.textContent=label;
+  button.setAttribute('aria-pressed','false');
+  button.onclick=()=>{
+   selected=position;
+   for(const choice of choices.children) choice.setAttribute('aria-pressed',String(choice===button));
+  };
+  return button;
+ }));
+}
+$('check').addEventListener('click',()=>{
+ if(selected===null){
+  show('Choose a failover action','Select a replica or hold failover.',false);
+  return;
+ }
+ const {limit,candidates}=traces[index];
+ const eligible=candidates.filter(([,lag,healthy])=>healthy&&lag<=limit).sort((a,b)=>a[1]-b[1]);
+ const best=eligible[0];
+ const expected=best?candidates.indexOf(best):candidates.length;
+ const success=selected===expected;
+ const detail=best?best[0]+' is healthy and '+best[1]+' s behind the primary.':'No healthy replica meets the '+limit+' s lag limit.';
+ show(success?(best?'Replica promoted':'Failover held'):'Review replica eligibility',detail,success);
+});
+restart();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>

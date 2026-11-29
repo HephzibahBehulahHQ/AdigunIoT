@@ -1,0 +1,909 @@
+const assert = require('node:assert/strict');
+
+module.exports = [
+  ['C04-001','Ohm’s Law Desk','ohms-law-desk',verifyOhmsLaw,'Electronics & Circuits'],
+  ['C04-002','Series Resistor Desk','series-resistor-desk',verifySeriesResistor,'Electronics & Circuits'],
+  ['C04-003','Parallel Resistor Desk','parallel-resistor-desk',verifyParallelResistor,'Electronics & Circuits'],
+  ['C04-004','Voltage Divider Desk','voltage-divider-desk',verifyVoltageDivider,'Electronics & Circuits'],
+  ['C04-005','Resistor Power Desk','resistor-power-desk',verifyResistorPower,'Electronics & Circuits'],
+  ['C04-006','Current Junction Desk','current-junction-desk',verifyCurrentJunction,'Electronics & Circuits'],
+  ['C04-007','Voltage Loop Desk','voltage-loop-desk',verifyVoltageLoop,'Electronics & Circuits'],
+  ['C04-008','Divider Load Desk','divider-load-desk',verifyDividerLoad,'Electronics & Circuits'],
+  ['C04-009','LED Current Desk','led-current-desk',verifyLedCurrent,'Electronics & Circuits'],
+  ['C04-010','Mixed Resistor Lab','mixed-resistor-lab',verifyMixedResistor,'Electronics & Circuits'],
+  ['C04-011','RC Time Constant Desk','rc-time-constant-desk',verifyRcTimeConstant,'Electronics & Circuits'],
+  ['C04-012','Capacitor Discharge Desk','capacitor-discharge-desk',verifyCapacitorDischarge,'Electronics & Circuits'],
+  ['C04-013','Parallel Capacitor Desk','parallel-capacitor-desk',verifyParallelCapacitor,'Electronics & Circuits'],
+  ['C04-014','Series Capacitor Desk','series-capacitor-desk',verifySeriesCapacitor,'Electronics & Circuits'],
+  ['C04-015','Capacitor Energy Desk','capacitor-energy-desk',verifyCapacitorEnergy,'Electronics & Circuits'],
+  ['C04-016','Charge Threshold Desk','charge-threshold-desk',verifyChargeThreshold,'Electronics & Circuits'],
+  ['C04-017','Low-Pass Cutoff Desk','low-pass-cutoff-desk',verifyLowPassCutoff,'Electronics & Circuits'],
+  ['C04-018','High-Pass Signal Desk','high-pass-signal-desk',verifyHighPassSignal,'Electronics & Circuits'],
+  ['C04-019','Pulse Filter Desk','pulse-filter-desk',verifyPulseFilter,'Electronics & Circuits'],
+  ['C04-020','Two-Tone Filter Lab','two-tone-filter-lab',verifyTwoToneFilter,'Electronics & Circuits'],
+  ['C04-021','Diode Bias Desk','diode-bias-desk',verifyDiodeBias,'Electronics & Circuits'],
+  ['C04-022','Half-Wave Rectifier Desk','half-wave-rectifier-desk',verifyHalfWave,'Electronics & Circuits'],
+  ['C04-023','Bridge Rectifier Desk','bridge-rectifier-desk',verifyBridgeRectifier,'Electronics & Circuits'],
+  ['C04-024','Ripple Smoothing Desk','ripple-smoothing-desk',verifyRippleSmoothing,'Electronics & Circuits'],
+  ['C04-025','Zener Regulation Desk','zener-regulation-desk',verifyZenerRegulation,'Electronics & Circuits'],
+  ['C04-026','Diode Clipper Desk','diode-clipper-desk',verifyDiodeClipper,'Electronics & Circuits'],
+  ['C04-027','Diode Steering Desk','diode-steering-desk',verifyDiodeSteering,'Electronics & Circuits'],
+  ['C04-028','Diode Clamper Desk','diode-clamper-desk',verifyDiodeClamper,'Electronics & Circuits'],
+  ['C04-029','Flyback Diode Desk','flyback-diode-desk',verifyFlybackDiode,'Electronics & Circuits'],
+  ['C04-030','Diode Circuit Lab','diode-circuit-lab',verifyDiodeCircuit,'Electronics & Circuits'],
+  ['C04-031','Transistor Switch Desk','transistor-switch-desk',verifyTransistorSwitch,'Electronics & Circuits'],
+  ['C04-032','Transistor Region Desk','transistor-region-desk',verifyTransistorRegion,'Electronics & Circuits'],
+  ['C04-033','MOSFET Gate Desk','mosfet-gate-desk',verifyMosfetGate,'Electronics & Circuits'],
+  ['C04-034','MOSFET Loss Desk','mosfet-loss-desk',verifyMosfetLoss,'Electronics & Circuits'],
+  ['C04-035','Push-Pull Switch Desk','push-pull-switch-desk',verifyPushPullSwitch,'Electronics & Circuits'],
+  ['C04-036','PWM Duty Desk','pwm-duty-desk',verifyPwmDuty,'Electronics & Circuits'],
+  ['C04-037','Dead-Time Switch Desk','dead-time-switch-desk',verifyDeadTimeSwitch,'Electronics & Circuits'],
+  ['C04-038','Open-Drain Bus Desk','open-drain-bus-desk',verifyOpenDrainBus,'Electronics & Circuits'],
+  ['C04-039','Pull-Up Resistor Desk','pull-up-resistor-desk',verifyPullUpResistor,'Electronics & Circuits'],
+  ['C04-040','Switching Design Lab','switching-design-lab',verifySwitchingDesign,'Electronics & Circuits'],
+  ['C04-041','Inverting Amplifier Desk','inverting-amplifier-desk',verifyInvertingAmplifier,'Electronics & Circuits'],
+  ['C04-042','Non-Inverting Amplifier Desk','non-inverting-amplifier-desk',verifyNonInvertingAmplifier,'Electronics & Circuits'],
+  ['C04-043','Amplifier Rail Desk','amplifier-rail-desk',verifyAmplifierRail,'Electronics & Circuits'],
+];
+
+async function verifyOhmsLaw(page,activate,heading) {
+  await activate('Power circuit');
+  await heading('Choose a resistor');
+  await activate('Back to desk');
+  for(const [resistance,result] of [[150,'Current too high'],[600,'Current too low']]){
+    await activate(resistance+' Ω');
+    await activate('Power circuit');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [voltage,resistance,current,next] of [[6,300,20,'Next test'],[9,900,10,'Next test'],[12,300,40,'Replay tests']]){
+    await activate(resistance+' Ω');
+    await activate('Power circuit');
+    await heading('Target current reached');
+    assert.equal(await page.locator('#result-detail').textContent(),voltage+' V across '+resistance+' Ω gives '+current+' mA.');
+    await activate(next);
+  }
+}
+
+async function verifySeriesResistor(page,activate,heading) {
+  await activate('Check pair');
+  await heading('Choose two resistors');
+  await activate('Back to desk');
+  await activate('100 Ω');
+  await activate('220 Ω');
+  await activate('Check pair');
+  await heading('Resistance differs');
+  await activate('Back to desk');
+  await activate('220 Ω');
+  assert.equal(await page.locator('#state').textContent(),'1/2 resistors selected');
+  for(const [first,second,next] of [[100,370,'Next test'],[220,440,'Next test'],[330,670,'Replay tests']]){
+    if(first!==100) await activate(first+' Ω');
+    await activate(second+' Ω');
+    await activate('Check pair');
+    await heading('Series target reached');
+    assert.equal(await page.locator('#result-detail').textContent(),first+' Ω + '+second+' Ω = '+(first+second)+' Ω.');
+    await activate(next);
+  }
+}
+
+async function verifyParallelResistor(page,activate,heading) {
+  await activate('Check branches');
+  await heading('Choose a resistor');
+  await activate('Back to desk');
+  for(const [resistor,result] of [[100,'Resistance too low'],[400,'Resistance too high']]){
+    await activate(resistor+' Ω');
+    await activate('Check branches');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [fixed,resistor,equivalent,next] of [[200,200,100,'Next test'],[300,600,200,'Next test'],[120,240,80,'Replay tests']]){
+    await activate(resistor+' Ω');
+    await activate('Check branches');
+    await heading('Parallel target reached');
+    assert.equal(await page.locator('#result-detail').textContent(),fixed+' Ω ∥ '+resistor+' Ω = '+equivalent+' Ω.');
+    await activate(next);
+  }
+}
+
+async function verifyVoltageDivider(page,activate,heading) {
+  await activate('Check voltage');
+  await heading('Choose a resistor');
+  await activate('Back to desk');
+  for(const [resistor,result] of [[500,'Voltage too low'],[2000,'Voltage too high']]){
+    await activate(resistor+' Ω');
+    await activate('Check voltage');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [supply,upper,lower,output,next] of [[12,1000,1000,6,'Next test'],[9,2000,1000,3,'Next test'],[5,1000,4000,4,'Replay tests']]){
+    await activate(lower+' Ω');
+    await activate('Check voltage');
+    await heading('Output target reached');
+    assert.equal(await page.locator('#result-detail').textContent(),supply+' V × '+lower+' / ('+upper+' + '+lower+') = '+output+' V.');
+    await activate(next);
+  }
+}
+
+async function verifyResistorPower(page,activate,heading) {
+  await activate('Check rating');
+  await heading('Choose a rating');
+  await activate('Back to desk');
+  for(const [rating,result] of [[0.125,'Rating too low'],[0.5,'Smaller rating fits']]){
+    await activate(rating+' W');
+    await activate('Check rating');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [power,rating,next] of [[0.25,0.25,'Next test'],[0.5,0.5,'Next test'],[0.8,1,'Replay tests']]){
+    await activate(rating+' W');
+    await activate('Check rating');
+    await heading('Rating matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Dissipation · '+power+' W. Smallest matching rating · '+rating+' W.');
+    await activate(next);
+  }
+}
+
+async function verifyCurrentJunction(page,activate,heading) {
+  await activate('Check junction');
+  await heading('Choose a branch current');
+  await activate('Back to desk');
+  await activate('5 mA in');
+  await activate('Check junction');
+  await heading('Current does not balance');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [current,next] of [['5 mA out','Next test'],['6 mA in','Next test'],['0 mA','Replay tests']]){
+    await activate(current);
+    await activate('Check junction');
+    await heading('Junction balanced');
+    assert.equal(await page.locator('#result-detail').textContent(),'The missing branch carries '+current+'.');
+    await activate(next);
+  }
+}
+
+async function verifyVoltageLoop(page,activate,heading) {
+  await activate('Check loop');
+  await heading('Choose a voltage change');
+  await activate('Back to desk');
+  await activate('5 V rise');
+  await activate('Check loop');
+  await heading('Voltage sum differs');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [change,next] of [['5 V drop','Next test'],['6 V rise','Next test'],['0 V','Replay tests']]){
+    await activate(change);
+    await activate('Check loop');
+    await heading('Loop balanced');
+    assert.equal(await page.locator('#result-detail').textContent(),'Missing change · '+change+'.');
+    await activate(next);
+  }
+}
+
+async function verifyDividerLoad(page,activate,heading) {
+  await activate('Measure output');
+  await heading('Choose a voltage');
+  await activate('Back to desk');
+  await activate('6 V');
+  await activate('Measure output');
+  await heading('Check the loaded divider');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [output,resistance,next] of [[4,500,'Next test'],[5,1000,'Next test'],[2.25,333.33,'Replay tests']]){
+    await activate(output+' V');
+    await activate('Measure output');
+    await heading('Output measured');
+    assert.equal(await page.locator('#result-detail').textContent(),'Loaded output · '+output+' V. Lower leg · '+resistance+' Ω.');
+    await activate(next);
+  }
+}
+
+async function verifyLedCurrent(page,activate,heading) {
+  await activate('Power circuit');
+  await heading('Choose a resistor');
+  await activate('Back to desk');
+  for(const [resistor,result] of [[150,'Current too high'],[600,'Current too low']]){
+    await activate(resistor+' Ω');
+    await activate('Power circuit');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [drop,resistor,current,next] of [[3,300,10,'Next test'],[6,300,20,'Next test'],[1.2,240,5,'Replay tests']]){
+    await activate(resistor+' Ω');
+    await activate('Power circuit');
+    await heading('Target current reached');
+    assert.equal(await page.locator('#result-detail').textContent(),drop+' V across '+resistor+' Ω gives '+current+' mA.');
+    await activate(next);
+  }
+}
+
+async function verifyMixedResistor(page,activate,heading) {
+  await activate('Check network');
+  await heading('Choose a resistance');
+  await activate('Back to desk');
+  await activate('500 Ω');
+  await activate('Check network');
+  await heading('Check the network reduction');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [total,parallel,next] of [[200,100,'Next test'],[320,200,'Next test'],[550,80,'Replay tests']]){
+    await activate(total+' Ω');
+    await activate('Check network');
+    await heading('Network reduced');
+    assert.equal(await page.locator('#result-detail').textContent(),'Parallel pair · '+parallel+' Ω. Total · '+total+' Ω.');
+    await activate(next);
+  }
+}
+
+async function verifyRcTimeConstant(page,activate,heading) {
+  await activate('Check timing');
+  await heading('Choose a capacitor');
+  await activate('Back to desk');
+  for(const [capacitance,result] of [[5,'Time constant too short'],[20,'Time constant too long']]){
+    await activate(capacitance+' µF');
+    await activate('Check timing');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [resistance,capacitance,next] of [[2,10,'Next test'],[5,5,'Next test'],[10,20,'Replay tests']]){
+    await activate(capacitance+' µF');
+    await activate('Check timing');
+    await heading('Timing matched');
+    assert.equal(await page.locator('#result-detail').textContent(),resistance+' kΩ × '+capacitance+' µF = '+(resistance*capacitance)+' ms.');
+    await activate(next);
+  }
+}
+
+async function verifyCapacitorDischarge(page,activate,heading) {
+  await activate('Check voltage');
+  await heading('Choose a voltage');
+  await activate('Back to desk');
+  await activate('0 V');
+  await activate('Check voltage');
+  await heading('Check the decay');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [elapsed,voltage,next] of [[0,10,'Next test'],[1,3.68,'Next test'],[2,0.68,'Replay tests']]){
+    await activate(voltage+' V');
+    await activate('Check voltage');
+    await heading('Discharge matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'After '+elapsed+' τ, '+voltage+' V remains.');
+    await activate(next);
+  }
+}
+
+async function verifyParallelCapacitor(page,activate,heading) {
+  await activate('Check pair');
+  await heading('Choose two capacitors');
+  await activate('Back to desk');
+  await activate('10 µF');
+  await activate('15 µF');
+  await activate('Check pair');
+  await heading('Capacitance differs');
+  await activate('Back to desk');
+  await activate('15 µF');
+  assert.equal(await page.locator('#state').textContent(),'1/2 capacitors selected');
+  await activate('Reset activity');
+  for(const [first,second,next] of [[10,22,'Next test'],[16,47,'Next test'],[47,100,'Replay tests']]){
+    await activate(first+' µF');
+    await activate(second+' µF');
+    await activate('Check pair');
+    await heading('Capacitance matched');
+    assert.equal(await page.locator('#result-detail').textContent(),first+' µF + '+second+' µF = '+(first+second)+' µF.');
+    await activate(next);
+  }
+}
+
+async function verifySeriesCapacitor(page,activate,heading) {
+  await activate('Check capacitance');
+  await heading('Choose a capacitor');
+  await activate('Back to desk');
+  for(const [value,result] of [[20,'Capacitance too low'],[80,'Capacitance too high']]){
+    await activate(value+' µF');
+    await activate('Check capacitance');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [fixed,selected,total,next] of [[40,40,20,'Next test'],[30,60,20,'Next test'],[60,20,15,'Replay tests']]){
+    await activate(selected+' µF');
+    await activate('Check capacitance');
+    await heading('Series capacitance matched');
+    assert.equal(await page.locator('#result-detail').textContent(),fixed+' µF in series with '+selected+' µF = '+total+' µF.');
+    await activate(next);
+  }
+}
+
+async function verifyCapacitorEnergy(page,activate,heading) {
+  await activate('Check energy');
+  await heading('Choose an energy');
+  await activate('Back to desk');
+  await activate('100 µJ');
+  await activate('Check energy');
+  await heading('Check the voltage squared');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [stored,next] of [[200,'Next test'],[800,'Next test'],[1600,'Replay tests']]){
+    await activate(stored+' µJ');
+    await activate('Check energy');
+    await heading('Energy matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Stored energy · '+stored+' µJ.');
+    await activate(next);
+  }
+}
+
+async function verifyChargeThreshold(page,activate,heading) {
+  await activate('Check timing');
+  await heading('Choose a time');
+  await activate('Back to desk');
+  for(const [time,result] of [[0,'Threshold still ahead'],[2,'Threshold reached earlier']]){
+    await activate(time+' τ');
+    await activate('Check timing');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [time,voltage,next] of [[1,6.32,'Next test'],[2,4.32,'Next test'],[3,11.4,'Replay tests']]){
+    await activate(time+' τ');
+    await activate('Check timing');
+    await heading('Threshold reached');
+    assert.equal(await page.locator('#result-detail').textContent(),'At '+time+' τ · '+voltage+' V. First crossing · '+time+' τ.');
+    await activate(next);
+  }
+}
+
+async function verifyLowPassCutoff(page,activate,heading) {
+  await activate('Measure cutoff');
+  await heading('Choose a capacitor');
+  await activate('Back to desk');
+  await activate('1 µF');
+  await activate('Measure cutoff');
+  await heading('Cutoff too high');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [capacitance,cutoff,next] of [[10,'15.92','Next test'],[2,'39.79','Next test'],[5,'6.37','Replay tests']]){
+    await activate(capacitance+' µF');
+    await activate('Measure cutoff');
+    await heading('Cutoff in range');
+    assert.equal(await page.locator('#result-detail').textContent(),'Measured cutoff · '+cutoff+' Hz.');
+    await activate(next);
+  }
+}
+
+async function verifyHighPassSignal(page,activate,heading) {
+  await activate('Measure signal');
+  await heading('Choose a voltage');
+  await activate('Back to desk');
+  await activate('10 V');
+  await activate('Measure signal');
+  await heading('Check the frequency ratio');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [amplitude,next] of [[0,'Next test'],[7.07,'Next test'],[4.47,'Replay tests']]){
+    await activate(amplitude+' V');
+    await activate('Measure signal');
+    await heading('Signal measured');
+    assert.equal(await page.locator('#result-detail').textContent(),'Output amplitude · '+amplitude+' V.');
+    await activate(next);
+  }
+}
+
+async function verifyPulseFilter(page,activate,heading) {
+  await activate('0.2 τ');
+  await activate('Test pulses');
+  await heading('Review the pulse peaks');
+  await activate('Back to desk');
+  await activate('0.2 τ');
+  assert.equal(await page.getByRole('button',{name:'0.2 τ',exact:true}).getAttribute('aria-pressed'),'false');
+  for(const [widths,detail,next] of [
+    [[1,2],'0.2 τ → 0.91 V · 1 τ → 3.16 V · 2 τ → 4.32 V.','Next test'],
+    [[2],'0.5 τ → 3.93 V · 1 τ → 6.32 V · 2 τ → 8.65 V.','Next test'],
+    [[2.5],'1 τ → 3.16 V · 1.5 τ → 3.88 V · 2.5 τ → 4.59 V.','Replay tests']
+  ]){
+    for(const width of widths) await activate(width+' τ');
+    await activate('Test pulses');
+    await heading('Pulses classified');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyTwoToneFilter(page,activate,heading) {
+  await activate('Test filter');
+  await heading('Choose a cutoff');
+  await activate('Back to desk');
+  for(const [cutoff,result] of [[10,'Wanted signal too weak'],[40,'Too much interference']]){
+    await activate(cutoff+' Hz cutoff');
+    await activate('Test filter');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [cutoff,wanted,interference,next] of [
+    [20,'89.4','19.6','Next test'],[35,'86.8','21.4','Next test'],[100,'89.4','16.4','Replay tests']
+  ]){
+    await activate(cutoff+' Hz cutoff');
+    await activate('Test filter');
+    await heading('Filter tuned');
+    assert.equal(await page.locator('#result-detail').textContent(),'Wanted · '+wanted+'%. Interference · '+interference+'%.');
+    await activate(next);
+  }
+}
+
+async function verifyDiodeBias(page,activate,heading) {
+  await activate('Check diode');
+  await heading('Choose a diode state');
+  await activate('Back to desk');
+  await activate('Below threshold');
+  await activate('Check diode');
+  await heading('Check the terminal voltages');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [state,difference,next] of [
+    ['Conducting',0.7,'Next test'],
+    ['Reverse biased',-0.7,'Next test'],
+    ['Below threshold',0.3,'Next test'],
+    ['Conducting',0.7,'Replay tests']
+  ]){
+    await activate(state);
+    await activate('Check diode');
+    await heading('Diode state matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Anode minus cathode · '+difference+' V. '+state+'.');
+    await activate(next);
+  }
+}
+
+async function verifyHalfWave(page,activate,heading) {
+  await activate('Check trace');
+  await heading('Choose an output');
+  await activate('Back to desk');
+  await activate('0, 4, 0, 4 V');
+  await activate('Check trace');
+  await heading('Check the negative samples');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [output,next] of [['0, 4, 0, 0','Next test'],['0, 0, 3, 0','Next test'],['1, 2, 0, 0','Replay tests']]){
+    await activate(output+' V');
+    await activate('Check trace');
+    await heading('Trace matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Output · '+output+' V.');
+    await activate(next);
+  }
+}
+
+async function verifyBridgeRectifier(page,activate,heading) {
+  await activate('Check trace');
+  await heading('Choose an output');
+  await activate('Back to desk');
+  await activate('0, 4, 0, 4 V');
+  await activate('Check trace');
+  await heading('Check the two diode drops');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [output,next] of [['0, 2.6, 0, 2.6','Next test'],['1.6, 0, 0, 1.6','Next test'],['0, 1, 0, 2','Replay tests']]){
+    await activate(output+' V');
+    await activate('Check trace');
+    await heading('Bridge trace matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Output · '+output+' V.');
+    await activate(next);
+  }
+}
+
+async function verifyRippleSmoothing(page,activate,heading) {
+  await activate('Check ripple');
+  await heading('Choose a capacitor');
+  await activate('Back to desk');
+  for(const [value,result] of [[220,'Ripple too high'],[1000,'Smaller capacitor fits']]){
+    await activate(value+' µF');
+    await activate('Check ripple');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [value,ripple,next] of [[470,'0.43','Next test'],[220,'0.45','Next test'],[1000,'0.25','Replay tests']]){
+    await activate(value+' µF');
+    await activate('Check ripple');
+    await heading('Ripple within budget');
+    assert.equal(await page.locator('#result-detail').textContent(),'Ripple · '+ripple+' V. Smallest fit · '+value+' µF.');
+    await activate(next);
+  }
+}
+
+async function verifyZenerRegulation(page,activate,heading) {
+  await activate('Check regulation');
+  await heading('Choose a regulation state');
+  await activate('Back to desk');
+  await activate('Too little current');
+  await activate('Check regulation');
+  await heading('Check the current budget');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [state,current,next] of [
+    ['Regulates',2,'Next test'],['Too little current',1,'Next test'],
+    ['Too much current',17,'Next test'],['Regulates',15,'Replay tests']
+  ]){
+    await activate(state);
+    await activate('Check regulation');
+    await heading('Regulation state matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Current available to Zener at 5 V · '+current+' mA. '+state+'.');
+    await activate(next);
+  }
+}
+
+async function verifyDiodeClipper(page,activate,heading) {
+  await activate('Check trace');
+  await heading('Choose an output');
+  await activate('Back to desk');
+  await activate('-4, -1, 1, 2 V');
+  await activate('Check trace');
+  await heading('Check both voltage limits');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [output,next] of [['-2, -1, 1, 2','Next test'],['-1, -1, 3, 3','Next test'],['0, 0, 1, 2','Replay tests']]){
+    await activate(output+' V');
+    await activate('Check trace');
+    await heading('Clipped trace matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Output · '+output+' V.');
+    await activate(next);
+  }
+}
+
+async function verifyDiodeSteering(page,activate,heading) {
+  await activate('Check source');
+  await heading('Choose a source');
+  await activate('Back to desk');
+  await activate('Source A');
+  await activate('Check source');
+  await heading('Compare after the diode drops');
+  await activate('Back to desk');
+  for(const [source,detail,next] of [
+    ['Source B','4.5 V. Source B supplies the load.','Next test'],
+    ['Source A','4.7 V. Source A supplies the load.','Next test'],
+    ['Neither','0 V. Neither source conducts.','Replay tests']
+  ]){
+    await activate(source);
+    await activate('Check source');
+    await heading('Source matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Output · '+detail);
+    await activate(next);
+  }
+}
+
+async function verifyDiodeClamper(page,activate,heading) {
+  await activate('Check trace');
+  await heading('Choose an output');
+  await activate('Back to desk');
+  await activate('-3, 0, 3, 0 V');
+  await activate('Check trace');
+  await heading('Check the waveform shift');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [output,next] of [
+    ['0, 3, 6, 3','Next test'],['-6, -3, 0, -3','Next test'],['1, 3, 5, 3','Replay tests']
+  ]){
+    await activate(output+' V');
+    await activate('Check trace');
+    await heading('Clamped trace matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Output · '+output+' V.');
+    await activate(next);
+  }
+}
+
+async function verifyFlybackDiode(page,activate,heading) {
+  await activate('Switch off');
+  await heading('Choose a diode placement');
+  await activate('Back to desk');
+  for(const [choice,result] of [['No diode','No flyback path'],['Cathode at B','Diode reversed']]){
+    await activate(choice);
+    await activate('Switch off');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [terminal,next] of [['A','Next test'],['Right','Next test'],['2','Replay tests']]){
+    await activate('Cathode at '+terminal);
+    await activate('Switch off');
+    await heading('Switch protected');
+    assert.equal(await page.locator('#result-detail').textContent(),'The coil current recirculates through the diode after switch-off.');
+    await activate(next);
+  }
+}
+
+async function verifyDiodeCircuit(page,activate,heading) {
+  await activate('Apply');
+  await heading('Choose an option');
+  await activate('Back to desk');
+  await activate('Clipper');
+  await activate('Apply');
+  await heading('Review your choice');
+  assert.equal(await page.locator('#task').textContent(),'Convert AC to one polarity');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [choices,next] of [
+    [['Bridge rectifier','Smoothing capacitor','Zener regulator'],'Next test'],
+    [['Clipper','Clamper','Steering diodes'],'Next test'],
+    [['Flyback diode','Half-wave rectifier','Series resistor'],'Replay tests']
+  ]){
+    for(const choice of choices){
+      await activate(choice);
+      await activate('Apply');
+    }
+    await heading('Circuit selection complete');
+    await activate(next);
+  }
+}
+
+async function verifyTransistorSwitch(page,activate,heading) {
+  await activate('Test switch');
+  await heading('Choose a base resistor');
+  await activate('Back to desk');
+  for(const [resistance,result] of [[470,'Base current too high'],[4700,'Base current too low']]){
+    await activate(resistance+' Ω');
+    await activate('Test switch');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [resistance,current,next] of [[1000,'2.60','Next test'],[2200,'1.95','Next test'],[470,'3.83','Replay tests']]){
+    await activate(resistance+' Ω');
+    await activate('Test switch');
+    await heading('Switch drive matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Base current · '+current+' mA.');
+    await activate(next);
+  }
+}
+
+async function verifyTransistorRegion(page,activate,heading) {
+  await activate('Check region');
+  await heading('Choose a region');
+  await activate('Back to desk');
+  await activate('Active');
+  await activate('Check region');
+  await heading('Check the load limit');
+  await activate('Back to desk');
+  for(const [region,current,next] of [
+    ['Cutoff',0,'Next test'],['Active',10,'Next test'],['Saturation',20,'Next test'],['Saturation',25,'Replay tests']
+  ]){
+    await activate(region);
+    await activate('Check region');
+    await heading('Region matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Collector current · '+current+' mA. '+region+'.');
+    await activate(next);
+  }
+}
+
+async function verifyMosfetGate(page,activate,heading) {
+  await activate('Check drive');
+  await heading('Choose a drive state');
+  await activate('Back to desk');
+  await activate('Weak drive');
+  await activate('Check drive');
+  await heading('Check gate-to-source voltage');
+  await activate('Back to desk');
+  for(const [state,drive,next] of [
+    ['Off',1,'Next test'],['Weak drive',3,'Next test'],['Ready',4,'Next test'],['Weak drive',2,'Replay tests']
+  ]){
+    await activate(state);
+    await activate('Check drive');
+    await heading('Drive state matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'VGS · '+drive+' V. '+state+'.');
+    await activate(next);
+  }
+}
+
+async function verifyMosfetLoss(page,activate,heading) {
+  await activate('Measure loss');
+  await heading('Choose an on-resistance');
+  await activate('Back to desk');
+  for(const [value,result] of [[50,'Loss too high'],[10,'Higher resistance fits']]){
+    await activate(value+' mΩ');
+    await activate('Measure loss');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [value,loss,next] of [[25,100,'Next test'],[10,90,'Next test'],[15,240,'Replay tests']]){
+    await activate(value+' mΩ');
+    await activate('Measure loss');
+    await heading('Loss within budget');
+    assert.equal(await page.locator('#result-detail').textContent(),'Conduction loss · '+loss+' mW. Largest fit · '+value+' mΩ.');
+    await activate(next);
+  }
+}
+
+async function verifyPushPullSwitch(page,activate,heading) {
+  await activate('Test output');
+  await heading('Output differs');
+  await activate('Back to desk');
+  await activate('Upper switch · Off');
+  await activate('Lower switch · Off');
+  await activate('Test output');
+  await heading('Supply short');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [choice,output,next] of [
+    ['Upper switch · Off','High','Next test'],
+    ['Lower switch · Off','Low','Next test'],
+    [null,'High impedance','Replay tests']
+  ]){
+    if(choice) await activate(choice);
+    await activate('Test output');
+    await heading('Output matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Output · '+output+'.');
+    await activate(next);
+  }
+}
+
+async function verifyPwmDuty(page,activate,heading) {
+  await activate('Measure average');
+  await heading('Choose a duty cycle');
+  await activate('Back to desk');
+  for(const [duty,result] of [[0,'Average too low'],[100,'Average too high']]){
+    await activate(duty+'%');
+    await activate('Measure average');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [duty,voltage,next] of [[25,2,'Next test'],[50,5,'Next test'],[75,9,'Replay tests']]){
+    await activate(duty+'%');
+    await activate('Measure average');
+    await heading('Average matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Average · '+voltage+' V at '+duty+'% duty.');
+    await activate(next);
+  }
+}
+
+async function verifyDeadTimeSwitch(page,activate,heading) {
+  await activate('Test transition');
+  await heading('Choose a delay');
+  await activate('Back to desk');
+  for(const [delay,result] of [[0,'Switches overlap'],[90,'Shorter delay fits']]){
+    await activate(delay+' ns');
+    await activate('Test transition');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [delay,starts,stops,next] of [[60,80,80,'Next test'],[30,55,50,'Next test'],[90,100,90,'Replay tests']]){
+    await activate(delay+' ns');
+    await activate('Test transition');
+    await heading('Transition matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Incoming starts at '+starts+' ns. Outgoing stops at '+stops+' ns.');
+    await activate(next);
+  }
+}
+
+async function verifyOpenDrainBus(page,activate,heading) {
+  await activate('Read bus');
+  await heading('Choose a bus level');
+  await activate('Back to desk');
+  await activate('High');
+  await activate('Read bus');
+  await heading('Check the active paths');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  const cases=[
+    ['Low','At least one device pulls the bus low.','Next test'],
+    ['High','Both devices release the bus and the resistor pulls it high.','Next test'],
+    ['Floating','Both devices release the bus and there is no pull-up.','Next test'],
+    ['Low','At least one device pulls the bus low.','Replay tests']
+  ];
+  for(const [level,reason,next] of cases){
+    await activate(level);
+    await activate('Read bus');
+    await heading('Bus level matched');
+    assert.equal(await page.locator('#result-detail').textContent(),reason);
+    await activate(next);
+  }
+}
+
+async function verifyPullUpResistor(page,activate,heading) {
+  await activate('Test pull-up');
+  await heading('Choose a pull-up');
+  await activate('Back to desk');
+  for(const [resistance,result] of [[1,'Sink current too high'],[4.7,'Rise too slow']]){
+    await activate(resistance+' kΩ');
+    await activate('Test pull-up');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [resistance,current,time,next] of [
+    [2.2,'1.50',483,'Next test'],[4.7,'0.70',516,'Next test'],[1,'5.00',439,'Replay tests']
+  ]){
+    await activate(resistance+' kΩ');
+    await activate('Test pull-up');
+    await heading('Pull-up matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Sink · '+current+' mA. Rise · '+time+' ns.');
+    await activate(next);
+  }
+}
+
+async function verifySwitchingDesign(page,activate,heading) {
+  await activate('Apply');
+  await heading('Choose an option');
+  await activate('Back to desk');
+  await activate('50%');
+  await activate('Apply');
+  await heading('Review your choice');
+  assert.equal(await page.locator('#task').textContent(),'Set the PWM duty cycle');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [choices,next] of [
+    [['25%','30 ns','25 mΩ'],'Next test'],
+    [['50%','60 ns','10 mΩ'],'Next test'],
+    [['75%','90 ns','15 mΩ'],'Replay tests']
+  ]){
+    for(const choice of choices){
+      await activate(choice);
+      await activate('Apply');
+    }
+    await heading('Switching design matched');
+    await activate(next);
+  }
+}
+
+async function verifyInvertingAmplifier(page,activate,heading) {
+  await activate('Measure output');
+  await heading('Choose a feedback resistor');
+  await activate('Back to desk');
+  await activate('2 kΩ');
+  await activate('Measure output');
+  await heading('Output differs');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [resistance,gain,output,next] of [
+    [6,-3,-3,'Next test'],[4,-4,2,'Next test'],[2,-0.5,-1,'Replay tests']
+  ]){
+    await activate(resistance+' kΩ');
+    await activate('Measure output');
+    await heading('Output matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Gain · '+gain+'×. Output · '+output+' V.');
+    await activate(next);
+  }
+}
+
+async function verifyNonInvertingAmplifier(page,activate,heading) {
+  await activate('Measure output');
+  await heading('Choose a feedback resistor');
+  await activate('Back to desk');
+  await activate('4 kΩ');
+  await activate('Measure output');
+  await heading('Output differs');
+  assert.equal(await page.locator('#result-detail').textContent(),'Gain · 3×. Output · 3 V.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [resistance,gain,output,next] of [
+    [6,4,4,'Next test'],[4,5,-2.5,'Next test'],[2,1.5,3,'Replay tests']
+  ]){
+    await activate(resistance+' kΩ');
+    await activate('Measure output');
+    await heading('Output matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Gain · '+gain+'×. Output · '+output+' V.');
+    await activate(next);
+  }
+}
+
+async function verifyAmplifierRail(page,activate,heading) {
+  await activate('Measure output');
+  await heading('Choose an output');
+  await activate('Back to desk');
+  await activate('6 V');
+  await activate('Measure output');
+  await heading('Check the rail limits');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [ideal,output,next] of [[6,5,'Next test'],[-8,-6,'Next test'],[-2,-2,'Replay tests']]){
+    await activate(output+' V');
+    await activate('Measure output');
+    await heading('Output matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Ideal · '+ideal+' V. Output · '+output+' V.');
+    await activate(next);
+  }
+}

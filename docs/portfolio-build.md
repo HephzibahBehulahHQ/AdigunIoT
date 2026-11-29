@@ -481,3 +481,71 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-078 | Command Lookup Desk | Resolve simulated commands using PATH order and executable permissions. |
 | C03-079 | Background Wait Desk | Predict when a shell wait returns and which exit status it reports. |
 | C03-080 | Shell Workflow Lab | Assemble workflows with pipelines, stream redirection, and conditional execution. |
+| C03-081 | Bottleneck Trace Desk | Compare stage durations in a sequential request trace. |
+| C03-082 | Throughput Window Desk | Compare jobs per second across unequal windows and identify ties. |
+| C03-083 | Tail Latency Desk | Calculate nearest-rank p95 from grouped request durations. |
+| C03-084 | Cache Hit Rate Desk | Compare cache hit rates against performance targets. |
+| C03-085 | Profiler Sample Desk | Attribute sampled call stacks to self and inclusive CPU counts. |
+| C03-086 | Memory Retention Desk | Interpret retained memory baselines after repeated cleanup cycles. |
+| C03-087 | Benchmark Speedup Desk | Calculate whole-workload speedup when only one stage improves. |
+| C03-088 | Error Budget Desk | Compare recorded and projected failures with a service error budget. |
+| C03-089 | Queue Capacity Desk | Find the lowest service capacity that clears a bursty queue by the final tick. |
+| C03-090 | Performance Diagnosis Lab | Diagnose request delay, queue growth, and memory retention from measured traces. |
+| C03-091 | Restore Point Desk | Select the newest verified snapshot captured before an incident. |
+| C03-092 | Replica Failover Desk | Promote the freshest eligible replica or hold failover. |
+| C03-093 | Recovery Objective Desk | Identify recovery plans that meet downtime and data-loss objectives. |
+| C03-094 | Safe Retry Desk | Recover a lost response without duplicating the operation’s effect. |
+| C03-095 | Backup Chain Desk | Apply a full backup and its incremental chain in dependency order. |
+| C03-096 | Write Quorum Desk | Form a majority of reachable replicas or hold the write. |
+| C03-097 | Circuit Breaker Desk | Step through failures, cooldown, and recovery probes. |
+| C03-098 | Checkpoint Recovery Desk | Minimize checkpoint writes while keeping replay within the recovery limit. |
+| C03-099 | Canary Rollout Desk | Advance, hold, or roll back a rollout using sample count, errors, and p95 latency. |
+| C03-100 | Service Recovery Lab | Combine restore point selection, safe retries, and staged rollout decisions. |
+
+### C04 Electronics & Circuits
+
+| Position | Concept | Visitor action and result |
+| --- | --- | --- |
+| C04-001 | Ohm’s Law Desk | Choose a resistor to reach a target current at a fixed supply voltage. |
+| C04-002 | Series Resistor Desk | Select two series resistors to reach a target equivalent resistance. |
+| C04-003 | Parallel Resistor Desk | Choose a branch resistor to reach a target parallel resistance. |
+| C04-004 | Voltage Divider Desk | Set an unloaded divider’s output voltage by choosing its lower resistor. |
+| C04-005 | Resistor Power Desk | Calculate resistor dissipation and select the smallest matching power rating. |
+| C04-006 | Current Junction Desk | Balance incoming and outgoing branch currents at a junction. |
+| C04-007 | Voltage Loop Desk | Balance signed voltage rises and drops around a closed loop. |
+| C04-008 | Divider Load Desk | Predict how a parallel load changes a voltage divider’s output. |
+| C04-009 | LED Current Desk | Account for LED forward voltage when choosing a series resistor. |
+| C04-010 | Mixed Resistor Lab | Reduce a parallel pair and combine it with the series resistor. |
+| C04-011 | RC Time Constant Desk | Choose a capacitor to reach a target time constant with a fixed resistor. |
+| C04-012 | Capacitor Discharge Desk | Predict remaining capacitor voltage from the elapsed number of time constants. |
+| C04-013 | Parallel Capacitor Desk | Choose two capacitors whose parallel capacitances add to the target. |
+| C04-014 | Series Capacitor Desk | Choose a second capacitor to reach a target series capacitance. |
+| C04-015 | Capacitor Energy Desk | Calculate stored energy and compare how voltage and capacitance affect it. |
+| C04-016 | Charge Threshold Desk | Find the first whole time constant at which an RC circuit reaches a target voltage. |
+| C04-017 | Low-Pass Cutoff Desk | Select capacitance to bring an RC filter cutoff into a requested band. |
+| C04-018 | High-Pass Signal Desk | Predict output amplitude at DC, cutoff, and above cutoff. |
+| C04-019 | Pulse Filter Desk | Identify which input pulses charge an RC filter past a switching threshold. |
+| C04-020 | Two-Tone Filter Lab | Set a low-pass cutoff that passes the wanted tone while attenuating interference. |
+| C04-021 | Diode Bias Desk | Predict conduction from anode and cathode voltages in a threshold model. |
+| C04-022 | Half-Wave Rectifier Desk | Predict the output samples of an ideal diode rectifier. |
+| C04-023 | Bridge Rectifier Desk | Predict full-wave output while accounting for two conducting diode drops. |
+| C04-024 | Ripple Smoothing Desk | Choose the smallest capacitor that keeps estimated rectifier ripple within a limit. |
+| C04-025 | Zener Regulation Desk | Check whether a shunt regulator’s Zener current falls within its allowed range. |
+| C04-026 | Diode Clipper Desk | Predict the output of a diode limiter with fixed upper and lower bounds. |
+| C04-027 | Diode Steering Desk | Identify the source that supplies a shared output after diode voltage drops. |
+| C04-028 | Diode Clamper Desk | Shift a waveform to a reference voltage while preserving its swing. |
+| C04-029 | Flyback Diode Desk | Orient a diode to give coil current a path after switch-off. |
+| C04-030 | Diode Circuit Lab | Match rectification, signal conditioning, and protection circuits to their requirements. |
+| C04-031 | Transistor Switch Desk | Choose a base resistor that meets the base current range of a simulated NPN switch. |
+| C04-032 | Transistor Region Desk | Identify cutoff, active operation, and saturation from base drive and load limit. |
+| C04-033 | MOSFET Gate Desk | Use gate-to-source voltage to distinguish cutoff, weak drive, and adequate load drive. |
+| C04-034 | MOSFET Loss Desk | Choose the largest on-resistance that fits a conduction loss budget. |
+| C04-035 | Push-Pull Switch Desk | Drive high, low, or high impedance without shorting the supply. |
+| C04-036 | PWM Duty Desk | Set the duty cycle of a fixed-height pulse to reach a target average voltage. |
+| C04-037 | Dead-Time Switch Desk | Find the shortest switch transition delay that prevents overlapping conduction. |
+| C04-038 | Open-Drain Bus Desk | Predict a shared line’s logic level from its sinks and pull-up resistor. |
+| C04-039 | Pull-Up Resistor Desk | Choose a pull-up that satisfies both sink current and bus rise time limits. |
+| C04-040 | Switching Design Lab | Match duty cycle, dead time, and conduction loss requirements across three designs. |
+| C04-041 | Inverting Amplifier Desk | Choose the feedback resistor to reach a signed output voltage. |
+| C04-042 | Non-Inverting Amplifier Desk | Set a feedback ratio that amplifies an input while preserving its polarity. |
+| C04-043 | Amplifier Rail Desk | Predict the actual output of an amplifier limited by its supply rails. |
