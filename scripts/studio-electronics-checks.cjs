@@ -4,6 +4,7 @@ module.exports = [
   ['C04-001','Ohm’s Law Desk','ohms-law-desk',verifyOhmsLaw,'Electronics & Circuits'],
   ['C04-002','Series Resistor Desk','series-resistor-desk',verifySeriesResistor,'Electronics & Circuits'],
   ['C04-003','Parallel Resistor Desk','parallel-resistor-desk',verifyParallelResistor,'Electronics & Circuits'],
+  ['C04-004','Voltage Divider Desk','voltage-divider-desk',verifyVoltageDivider,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -63,6 +64,26 @@ async function verifyParallelResistor(page,activate,heading) {
     await activate('Check branches');
     await heading('Parallel target reached');
     assert.equal(await page.locator('#result-detail').textContent(),fixed+' Ω ∥ '+resistor+' Ω = '+equivalent+' Ω.');
+    await activate(next);
+  }
+}
+
+async function verifyVoltageDivider(page,activate,heading) {
+  await activate('Check voltage');
+  await heading('Choose a resistor');
+  await activate('Back to desk');
+  for(const [resistor,result] of [[500,'Voltage too low'],[2000,'Voltage too high']]){
+    await activate(resistor+' Ω');
+    await activate('Check voltage');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [supply,upper,lower,output,next] of [[12,1000,1000,6,'Next test'],[9,2000,1000,3,'Next test'],[5,1000,4000,4,'Replay tests']]){
+    await activate(lower+' Ω');
+    await activate('Check voltage');
+    await heading('Output target reached');
+    assert.equal(await page.locator('#result-detail').textContent(),supply+' V × '+lower+' / ('+upper+' + '+lower+') = '+output+' V.');
     await activate(next);
   }
 }
