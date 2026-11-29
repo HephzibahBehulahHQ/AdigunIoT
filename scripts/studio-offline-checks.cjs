@@ -3,6 +3,8 @@ const assert = require('node:assert/strict');
 module.exports = [
  ['C01-091','Offline Route Finder','offline-route-finder',verifyOfflineRoute],
  ['C01-092','Offline Draft Queue','offline-draft-queue',verifyOfflineDraft],
+ ['C01-093','Reconnect Conflict Desk','reconnect-conflict-desk',verifyConflictDesk],
+ ['C01-094','Download Resume Marker','download-resume-marker',verifyResumeMarker],
 ];
 
 async function verifyOfflineRoute(page,activate,heading) {
@@ -38,6 +40,40 @@ async function verifyOfflineDraft(page,activate,heading) {
       }
     }
     await heading('Draft queue sent');
+    await activate(next);
+  }
+}
+
+async function verifyConflictDesk(page,activate,heading) {
+  await activate('Map A · trail · field');
+  await heading('Check the recovery choice');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [merge,next] of [
+    ['Map B · trail · field','Next response'],
+    ['Guide A · draft · team','Next response'],
+    ['Notes B · draft · print','Replay responses'],
+  ]) {
+    await activate(merge);
+    await heading('Recovery choice matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Merged: '+merge+'.');
+    await activate(next);
+  }
+}
+
+async function verifyResumeMarker(page,activate,heading) {
+  await activate('Restart from byte 0');
+  await heading('Check the recovery choice');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [choice,detail,next] of [
+    ['Resume at byte 256','Request Range: bytes=256- with the matching version validator.','Next response'],
+    ['Restart from byte 0','Discard the partial copy and request the new representation.','Next response'],
+    ['Keep complete copy','The saved representation is complete.','Replay responses'],
+  ]) {
+    await activate(choice);
+    await heading('Recovery choice matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
 }
