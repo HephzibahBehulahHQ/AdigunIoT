@@ -53,6 +53,7 @@ module.exports = [
   ['C03-051','Thread Interleaving Desk','thread-interleaving-desk',verifyThreadInterleaving,'Computers & Operating Systems'],
   ['C03-052','Mutex Lock Desk','mutex-lock-desk',verifyMutexLock,'Computers & Operating Systems'],
   ['C03-053','Semaphore Permit Desk','semaphore-permit-desk',verifySemaphore,'Computers & Operating Systems'],
+  ['C03-054','Deadlock Order Desk','deadlock-order-desk',verifyDeadlockOrder,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1183,4 +1184,21 @@ async function verifySemaphore(page,activate,heading) {
   await heading('Permit schedule complete');
   assert.equal(await page.locator('#result-detail').textContent(),'Peak permits in use · 2/2. No worker waited.');
   await activate('Replay tests');
+}
+
+async function verifyDeadlockOrder(page,activate,heading) {
+  await activate('Run');
+  await heading('Choose a lock order');
+  await activate('Retry round');
+  await activate('Y → X');
+  await activate('Run');
+  await heading('Deadlock detected');
+  assert.equal(await page.locator('#result-detail').textContent(),'A holds X and waits for Y. B holds Y and waits for X.');
+  await activate('Retry round');
+  for(const [order,next] of [['X → Y','Next test'],['Cache → Log','Next test'],['Disk → Bus','Replay tests']]){
+    await activate(order);
+    await activate('Run');
+    await heading('Both threads finished');
+    await activate(next);
+  }
 }

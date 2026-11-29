@@ -454,3 +454,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-051 | Thread Interleaving Desk | Schedule individual reads and writes to preserve increments or reproduce a lost update. |
 | C03-052 | Mutex Lock Desk | Schedule two threads through a mutex and observe blocking and lock handoff. |
 | C03-053 | Semaphore Permit Desk | Schedule three workers against a permit limit and observe FIFO handoff. |
+| C03-054 | Deadlock Order Desk | Choose a common lock order to prevent two threads from waiting on each other. |
