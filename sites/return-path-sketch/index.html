@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Return Path Sketch · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#19222e; --light:#3c4d66; --panel:#27364df5; --accent:#bad7ff; }
+.board { width:min(585px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 8px; font-size:clamp(15px,4vw,22px); }
+.direction { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; margin:0 0 7px; padding:0; border:0; }
+.direction legend { padding:0 0 4px; font-weight:700; }
+.direction button { width:100%; height:43px; font:600 clamp(11px,3.4vw,15px) ui-monospace,monospace; }
+.direction small { display:block; font:11px system-ui,sans-serif; }
+.actions button:first-child,dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Return Path Sketch">
+ <section class="playfield" aria-label="Round-trip path selection">
+  <div class="board">
+   <h1 id="goal"></h1>
+   <fieldset class="direction"><legend>Send · Client → Server</legend><button></button><button></button><button></button></fieldset>
+   <fieldset class="direction"><legend>Return · Server → Client</legend><button></button><button></button><button></button></fieldset>
+  </div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress">↔️ 1/3</p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="run">Run</button><button id="reset" aria-label="Reset paths">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title">
+  <h2 id="help-title">Return Path Sketch</h2>
+  <p>Choose one outbound lane and one return lane. Each direction has its own delay and available lanes. Blocked lanes stop delivery.</p>
+  <p>Run completes both legs and checks their total against the round-trip budget.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title">
+  <h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C01-036">Return to Internet &amp; Protocols</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to lanes</button></form><button id="next">Next exchange</button></div>
+ </dialog>
+</main>
+<script>
+const lanes = ['Amber','Blue','Green'];
+const directions = ['Send','Return'];
+const rounds = [
+ { delays:[[2,null,4],[null,2,3]], budget:4 },
+ { delays:[[null,1,3],[1,null,2]], budget:2 },
+ { delays:[[1,3,null],[5,null,2]], budget:3 },
+];
+const $ = id => document.getElementById(id);
+const result = $('result');
+const controls = [...document.querySelectorAll('.direction')].map(group=>[...group.querySelectorAll('button')]);
+let index=0;
+let picks;
+const current = () => rounds[index];
+for (const [direction,buttons] of controls.entries()) {
+ for (const [lane,button] of buttons.entries()) button.addEventListener('click',()=>{
+  picks[direction]=lane;
+  render();
+ });
+}
+function render() {
+ $('goal').textContent = 'Round trip ≤ '+current().budget+' ticks';
+ $('progress').textContent = '↔️ '+(index+1)+'/'+rounds.length;
+ for (const [direction,buttons] of controls.entries()) {
+  for (const [lane,button] of buttons.entries()) {
+   const delay = current().delays[direction][lane];
+   const status = delay===null?'Blocked':delay+(delay===1?' tick':' ticks');
+   const detail = document.createElement('small');
+   detail.textContent=status;
+   button.replaceChildren(lanes[lane],detail);
+   button.setAttribute('aria-label',directions[direction]+' via '+lanes[lane]+', '+status);
+   button.setAttribute('aria-pressed',String(picks[direction]===lane));
+  }
+ }
+}
+function reset() { picks=[null,null]; render(); }
+function evaluate() {
+ if (picks.includes(null)) return ['Choose both paths','Select an outbound and a return lane.'];
+ const delays=picks.map((lane,direction)=>current().delays[direction][lane]);
+ if (delays[0]===null) return ['Request blocked','The request stopped at the outbound '+lanes[picks[0]]+' lane.'];
+ if (delays[1]===null) return ['Reply blocked','The request reached the server. The reply stopped at the return '+lanes[picks[1]]+' lane.'];
+ const total=delays[0]+delays[1];
+ return [total<=current().budget?'Round trip complete':'Round trip too slow',
+  'Outbound via '+lanes[picks[0]]+'. Return via '+lanes[picks[1]]+'. Total '+total+' ticks.'];
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',reset);
+$('run').addEventListener('click',()=>{
+ const [title,detail]=evaluate();
+ $('result-title').textContent=title;
+ $('result-detail').textContent=detail;
+ $('next').hidden=title!=='Round trip complete';
+ $('next').textContent=index===rounds.length-1?'Replay exchanges':'Next exchange';
+ result.showModal();
+});
+$('next').addEventListener('click',()=>{
+ index=(index+1)%rounds.length;
+ reset();
+ result.close();
+ controls[0][0].focus();
+});
+reset();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>

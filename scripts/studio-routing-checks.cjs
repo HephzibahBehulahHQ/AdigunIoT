@@ -5,6 +5,8 @@ module.exports = [
  ['C01-032','Hop Limit Trail','hop-limit-trail',verifyHopLimit],
  ['C01-033','Weighted Path Workshop','weighted-path-workshop',verifyWeightedPath],
  ['C01-034','Detour Control Room','detour-control-room',verifyDetour],
+ ['C01-035','Loop Stop Board','loop-stop-board',verifyLoopStop],
+ ['C01-036','Return Path Sketch','return-path-sketch',verifyReturnPath],
 ];
 
 async function verifyPrefixRoute(page,activate,heading) {
@@ -96,6 +98,62 @@ async function verifyDetour(page,activate,heading) {
     await activate('Send');
     await heading('Detour restored');
     assert.equal(await page.locator('#result-detail').textContent(),trace);
+    await activate(next);
+  }
+}
+async function verifyLoopStop(page,activate,heading) {
+  await activate('Visit 2, B');
+  await activate('Check');
+  await heading('Check the visit');
+  await activate('Back to trace');
+  await activate('Visit 4, B');
+  await activate('Check');
+  await heading('Select the forwarding router');
+  await activate('Visit 1, A');
+  await activate('Repair');
+  await heading('Check the forwarding hop');
+  await activate('Back to trace');
+  await activate('Reset diagnosis');
+  for (const [repeat,router,detail,next] of [
+    ['Visit 4, B','Visit 3, C','A → B → C → Host.','Next trace'],
+    ['Visit 4, A','Visit 3, C','A → B → C → Host.','Next trace'],
+    ['Visit 5, C','Visit 4, D','A → B → C → D → Host.','Replay traces'],
+  ]) {
+    await activate(repeat);
+    await activate('Check');
+    await heading('Select the forwarding router');
+    await activate(router);
+    await activate('Repair');
+    await heading('Loop broken');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+async function verifyReturnPath(page,activate,heading) {
+  await activate('Run');
+  await heading('Choose both paths');
+  await activate('Back to lanes');
+  await activate('Send via Amber, 2 ticks');
+  await activate('Return via Amber, Blocked');
+  await activate('Run');
+  await heading('Reply blocked');
+  await activate('Back to lanes');
+  await activate('Send via Green, 4 ticks');
+  await activate('Return via Blue, 2 ticks');
+  await activate('Run');
+  await heading('Round trip too slow');
+  await activate('Back to lanes');
+  await activate('Reset paths');
+  for (const [send,reply,detail,next] of [
+    ['Amber, 2 ticks','Blue, 2 ticks','Outbound via Amber. Return via Blue. Total 4 ticks.','Next exchange'],
+    ['Blue, 1 tick','Amber, 1 tick','Outbound via Blue. Return via Amber. Total 2 ticks.','Next exchange'],
+    ['Amber, 1 tick','Green, 2 ticks','Outbound via Amber. Return via Green. Total 3 ticks.','Replay exchanges'],
+  ]) {
+    await activate('Send via '+send);
+    await activate('Return via '+reply);
+    await activate('Run');
+    await heading('Round trip complete');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
 }
