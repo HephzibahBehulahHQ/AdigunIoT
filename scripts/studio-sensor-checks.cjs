@@ -20,6 +20,7 @@ module.exports = [
   ['C05-019','Temperature Current Loop Desk','temperature-current-loop-desk',verifyTemperatureCurrentLoop,'Sensors & Measurement'],
   ['C05-020','Sensor Excitation Design Lab','sensor-excitation-design-lab',verifySensorExcitation,'Sensors & Measurement'],
   ['C05-021','Load Cell Force Desk','load-cell-force-desk',verifyLoadCellForce,'Sensors & Measurement'],
+  ['C05-022','Load Cell Tare Desk','load-cell-tare-desk',verifyLoadCellTare,'Sensors & Measurement'],
 ];
 
 async function verifySensitivity(page,activate,heading) {
@@ -364,6 +365,30 @@ async function verifyLoadCellForce(page,activate,heading) {
     await activate('Check force');
     await heading('Force matched');
     assert.equal(await page.locator('#result-detail').textContent(),fullLoad+' mV at 100 N · '+force+' N measured.');
+    await activate(next);
+  }
+}
+
+async function verifyLoadCellTare(page,activate,heading) {
+  await activate('Check force');
+  await heading('Capture the tare');
+  await activate('Back to desk');
+  await activate('Tare');
+  await activate('42 N');
+  await activate('Check force');
+  await heading('Subtract the tare');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  await activate('Check force');
+  await heading('Capture the tare');
+  await activate('Back to desk');
+  for(const [empty,gross,net,next] of [[12,42,30,'Next test'],[25,65,40,'Next test'],[18,18,0,'Replay tests']]){
+    await activate('Tare');
+    assert.equal(await page.locator('#tare').isDisabled(),true);
+    await activate(net+' N');
+    await activate('Check force');
+    await heading('Net force matched');
+    assert.equal(await page.locator('#result-detail').textContent(),gross+' N − '+empty+' N = '+net+' N net.');
     await activate(next);
   }
 }
