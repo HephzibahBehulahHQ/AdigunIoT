@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Priority Aging Desk · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#14281e; --light:#356b4c; --panel:#244433f5; --accent:#b9ffd1; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 7px; font-size:clamp(15px,4vw,22px); }
+.board p { margin:0 0 10px; color:var(--accent); }
+.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.choices button { width:100%; min-height:34px; height:auto; padding:3px; overflow-wrap:anywhere; font-size:clamp(12px,3.5vw,16px); }
+dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+.choices button[aria-pressed=true] { border-color:var(--accent); background:#2c5840; }
+#check { padding:0 8px; width:auto; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Priority Aging Desk">
+ <section class="playfield" aria-label="CPU scheduling simulation">
+  <div class="board"><h1 id="task"></h1><p id="state" aria-live="polite"></p><div class="choices"></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress"></p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="check">Dispatch</button><button id="reset" aria-label="Reset activity">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title"><h2 id="help-title">Priority Aging Desk</h2><p>Add one priority point for each full two ticks a job has waited. Dispatch the job with the highest adjusted priority. If adjusted priorities tie, dispatch the job that has waited longer.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title"><h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C03-008">Return to Computers &amp; Operating Systems</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to desk</button></form><button id="next">Next test</button></div>
+ </dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const choices=document.querySelector('.choices');
+const result=$('result');
+let index=0;
+function show(title,detail,success){
+ $('result-title').textContent=title;
+ $('result-detail').textContent=detail;
+ $('next').hidden=!success;
+ $('next').textContent=index===rounds.length-1?'Replay tests':'Next test';
+ result.showModal();
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',()=>{index=0;restart();});
+$('next').addEventListener('click',()=>{
+ index=(index+1)%rounds.length;
+ restart();
+ result.close();
+ choices.firstElementChild.focus();
+});
+const rounds=[
+ [['A',4,0],['B',2,8],['C',3,3]],
+ [['D',2,6],['E',4,2],['F',3,3]],
+ [['G',1,7],['H',3,3],['I',2,2]]
+];
+let selected=null;
+function restart(){
+ selected=null;
+ render();
+}
+function render(){
+ $('task').textContent='Dispatch by adjusted priority';
+ $('state').textContent='Base priority · Wait';
+ $('progress').textContent='🖥️ '+(index+1)+'/'+rounds.length;
+ choices.replaceChildren(...rounds[index].map(([id,base,wait],job)=>{
+  const button=document.createElement('button');
+  button.textContent=id+' · P'+base+' · '+wait+'t';
+  button.setAttribute('aria-pressed','false');
+  button.addEventListener('click',()=>{
+   selected=job;
+   for(const choice of choices.children) choice.setAttribute('aria-pressed',String(choice===button));
+  });
+  return button;
+ }));
+}
+function adjustedPriority([,base,wait]){
+ return base+Math.floor(wait/2);
+}
+$('check').addEventListener('click',()=>{
+ if(selected===null){
+  show('Choose a job','Select a ready job.',false);
+  return;
+ }
+ const jobs=rounds[index];
+ const chosen=jobs[selected];
+ const priority=adjustedPriority(chosen);
+ const best=Math.max(...jobs.map(adjustedPriority));
+ const longest=Math.max(...jobs.filter(job=>adjustedPriority(job)===best).map(([, ,wait])=>wait));
+ const success=priority===best&&chosen[2]===longest;
+ show(success?'Dispatch matched':'Check the aging boost',
+  chosen[0]+' has adjusted priority '+priority+'. Best: '+best+' with '+longest+' ticks waiting.',success);
+});
+restart();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>

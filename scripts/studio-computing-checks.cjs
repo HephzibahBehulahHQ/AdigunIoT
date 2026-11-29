@@ -1,0 +1,234 @@
+const assert = require('node:assert/strict');
+module.exports = [
+  ['C03-001','Process Dispatch Desk','process-dispatch-desk',verifyProcessDispatch,'Computers & Operating Systems'],
+  ['C03-002','Short Job Scheduler','short-job-scheduler',verifyShortJob,'Computers & Operating Systems'],
+  ['C03-003','Round Robin Queue','round-robin-queue',verifyRoundRobin,'Computers & Operating Systems'],
+  ['C03-004','Priority Dispatch Desk','priority-dispatch-desk',verifyPriorityDispatch,'Computers & Operating Systems'],
+  ['C03-005','Preemption Timeline','preemption-timeline',verifyPreemption,'Computers & Operating Systems'],
+  ['C03-006','Waiting Time Meter','waiting-time-meter',verifyWaitingTime,'Computers & Operating Systems'],
+  ['C03-007','CPU Utilization Trace','cpu-utilization-trace',verifyCpuUtilization,'Computers & Operating Systems'],
+  ['C03-008','Priority Aging Desk','priority-aging-desk',verifyPriorityAging,'Computers & Operating Systems'],
+  ['C03-009','Time Slice Tuner','time-slice-tuner',verifyTimeSlice,'Computers & Operating Systems'],
+  ['C03-010','Scheduling Policy Lab','scheduling-policy-lab',verifySchedulingPolicy,'Computers & Operating Systems'],
+];
+
+async function verifyProcessDispatch(page,activate,heading) {
+  await activate('Dispatch');
+  await heading('Choose a process');
+  await activate('Back to desk');
+  assert.equal(await page.getByRole('button',{name:/^A ·/}).isDisabled(),true);
+  await activate(/^B ·/);
+  await activate('Dispatch');
+  await activate(/^A ·/);
+  await activate('Dispatch');
+  await heading('An earlier job is ready');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [order,timeline,next] of [
+    ['BCA','B T0–4 → C T4–6 → A T6–9','Next test'],
+    ['ZYX','Z T0–3 → Y T3–5 → X T5–6','Next test'],
+    ['MKL','M T0–3 → K T3–5 → L T5–6','Replay tests'],
+  ]) {
+    for (const id of order) {
+      await activate(new RegExp('^'+id+' ·'));
+      await activate('Dispatch');
+    }
+    await heading('Dispatch complete');
+    assert.equal(await page.locator('#result-detail').textContent(),timeline);
+    await activate(next);
+  }
+}
+
+async function verifyShortJob(page,activate,heading) {
+  assert.equal(await page.getByRole('button',{name:/^A ·/}).isDisabled(),true);
+  await activate(/^B ·/);
+  await activate('Dispatch');
+  await activate(/^C ·/);
+  await activate('Dispatch');
+  await heading('Check the ready queue');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [order,timeline,next] of [
+    ['BAC','B T0–4 → A T4–5 → C T5–8','Next test'],
+    ['ZYX','Z T0–3 → Y T3–5 → X T5–7','Next test'],
+    ['MLK','M T0–2 → L T2–3 → K T3–6','Replay tests'],
+  ]) {
+    for (const id of order) {
+      await activate(new RegExp('^'+id+' ·'));
+      await activate('Dispatch');
+    }
+    await heading('Dispatch complete');
+    assert.equal(await page.locator('#result-detail').textContent(),timeline);
+    await activate(next);
+  }
+}
+
+async function verifyRoundRobin(page,activate,heading) {
+  await activate(/^A ·/);
+  await activate('Dispatch');
+  await heading('Check queue order');
+  await activate('Back to desk');
+  await activate(/^B ·/);
+  await activate('Dispatch');
+  assert.equal(await page.locator('#state').textContent(),'Queue A → C → B');
+  assert.equal(await page.getByRole('button',{name:'B · 1 ticks left'}).count(),1);
+  await activate('Reset activity');
+  for (const [order,timeline,next] of [
+    ['BACB','B 2 → A 2 → C 1 → B 1 ticks.','Next test'],
+    ['YXY','Y 1 → X 1 → Y 1 ticks.','Next test'],
+    ['MKLM','M 3 → K 2 → L 3 → M 1 ticks.','Replay tests'],
+  ]) {
+    for (const id of order) {
+      await activate(new RegExp('^'+id+' ·'));
+      await activate('Dispatch');
+    }
+    await heading('Queue complete');
+    assert.equal(await page.locator('#result-detail').textContent(),timeline);
+    await activate(next);
+  }
+}
+
+async function verifyPriorityDispatch(page,activate,heading) {
+  assert.equal(await page.getByRole('button',{name:/^C ·/}).isDisabled(),true);
+  await activate(/^B ·/);
+  await activate('Dispatch');
+  await activate(/^A ·/);
+  await activate('Dispatch');
+  await heading('Check dispatch priority');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [order,timeline,next] of [
+    ['BCA','B T0–4 → C T4–7 → A T7–8','Next test'],
+    ['ZYX','Z T0–3 → Y T3–6 → X T6–8','Next test'],
+    ['MLK','M T0–2 → L T2–3 → K T3–6','Replay tests'],
+  ]) {
+    for (const id of order) {
+      await activate(new RegExp('^'+id+' ·'));
+      await activate('Dispatch');
+    }
+    await heading('Dispatch complete');
+    assert.equal(await page.locator('#result-detail').textContent(),timeline);
+    await activate(next);
+  }
+}
+
+async function verifyPreemption(page,activate,heading) {
+  await activate(/^A ·/);
+  await activate('Run segment');
+  assert.equal(await page.locator('#task').textContent(),'CPU · T2');
+  await activate('A · T0 / 2t · P1');
+  await activate('Run segment');
+  await heading('Recheck priority');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [order,timeline,next] of [
+    ['ABA','A T0–2 → B T2–3 → A T3–5','Next test'],
+    ['CCD','C T0–1 → C T1–3 → D T3–5','Next test'],
+    ['EFGFE','E T0–1 → F T1–2 → G T2–3 → F T3–4 → E T4–7','Replay tests'],
+  ]) {
+    for (const id of order) {
+      await activate(new RegExp('^'+id+' ·'));
+      await activate('Run segment');
+    }
+    await heading('Timeline complete');
+    assert.equal(await page.locator('#result-detail').textContent(),timeline);
+    await activate(next);
+  }
+}
+
+async function verifyWaitingTime(page,activate,heading) {
+  await activate('T5 · B');
+  await activate('Check wait');
+  await heading('Check the ready intervals');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [ticks,detail,next] of [
+    [['T0 · B','T3 · C'],'A waits 2 ticks at T0, T3.','Next test'],
+    [['T1 · C','T3 · A'],'B waits 2 ticks at T1, T3.','Next test'],
+    [['T3 · B','T4 · B'],'C waits 2 ticks at T3, T4.','Replay tests'],
+  ]) {
+    for (const tick of ticks) await activate(tick);
+    await activate('Check wait');
+    await heading('Waiting time matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyCpuUtilization(page,activate,heading) {
+  await activate('T2 · Idle');
+  await activate('Check usage');
+  await heading('Check busy and idle ticks');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [ticks,usage,next] of [
+    [[0,1,4,5,6],62.5,'Next test'],
+    [[1,2,6],37.5,'Next test'],
+    [[0,1,2,4,5,6,7],87.5,'Replay tests'],
+  ]) {
+    for (const tick of ticks) await activate(new RegExp('^T'+tick+' ·'));
+    await activate('Check usage');
+    await heading('Utilization matched');
+    assert.equal(await page.locator('#result-detail').textContent(),ticks.length+' of 8 ticks busy · '+usage+'% utilization.');
+    await activate(next);
+  }
+}
+
+async function verifyPriorityAging(page,activate,heading) {
+  await activate(/^A ·/);
+  await activate('Dispatch');
+  await heading('Check the aging boost');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [job,priority,wait,next] of [['B',6,8,'Next test'],['D',5,6,'Next test'],['G',4,7,'Replay tests']]) {
+    await activate(new RegExp('^'+job+' ·'));
+    await activate('Dispatch');
+    await heading('Dispatch matched');
+    assert.equal(await page.locator('#result-detail').textContent(),job+' has adjusted priority '+priority+'. Best: '+priority+' with '+wait+' ticks waiting.');
+    await activate(next);
+  }
+}
+
+async function verifyTimeSlice(page,activate,heading) {
+  await activate('Run test');
+  await heading('Choose a slice');
+  await activate('Back to desk');
+  await activate('1 tick');
+  await activate('Run test');
+  await heading('Check both limits');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [slice,response,switches,next] of [
+    ['2 ticks',4,4,'Next test'],
+    ['1 tick',2,8,'Next test'],
+    ['3 ticks',6,3,'Replay tests'],
+  ]) {
+    await activate(slice);
+    await activate('Run test');
+    await heading('Time slice matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Max response '+response+'t · '+switches+' switches.');
+    await activate(next);
+  }
+}
+
+async function verifySchedulingPolicy(page,activate,heading) {
+  await activate('Run test');
+  await heading('Choose a policy');
+  await activate('Back to desk');
+  await activate('Arrival order');
+  await activate('Run test');
+  await heading('Compare all three limits');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [policy,detail,next] of [
+    ['Round robin','Response 2t · Total 16t · A ends T8.','Next test'],
+    ['Shortest job','Response 3t · Total 12t · A ends T8.','Next test'],
+    ['Arrival order','Response 7t · Total 20t · A ends T5.','Replay tests'],
+  ]) {
+    await activate(policy);
+    await activate('Run test');
+    await heading('Policy matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}

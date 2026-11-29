@@ -370,3 +370,34 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | C02-098 | Signal & Noise Diagnosis | Separate signal drops from noise-floor rises by comparing both measurements with baseline. |
 | C02-099 | Directional Link Test | Compare independent uplink and downlink probe delivery against the same threshold. |
 | C02-100 | Wireless Acceptance Lab | Qualify the fastest channel and profile combination within SNR and latency limits. |
+
+
+All 100 Signals & Wireless positions are published. The live catalog, shared assets, and all 100 studio files matched commit `9578d51`. Browser checks passed at 1366 × 768, 390 × 844, and 320 × 360, including the original Signal Path Finder route and the standalone studios. [Pages deployment](https://github.com/HephzibahBehulahHQ/AdigunIoT/actions/runs/46246632196)
+
+### C03 Computers & Operating Systems
+
+| Positions | Topic family |
+| --- | --- |
+| 001–010 | Process scheduling |
+| 011–020 | Memory and address translation |
+| 021–030 | Files and storage |
+| 031–040 | Boot and service management |
+| 041–050 | Input, output, and interrupts |
+| 051–060 | Threads and synchronization |
+| 061–070 | Permissions and resource isolation |
+| 071–080 | Shells and job control |
+| 081–090 | Performance and diagnostics |
+| 091–100 | Recovery and reliability |
+
+| Position | Concept | Visitor action and result |
+| --- | --- | --- |
+| C03-001 | Process Dispatch Desk | Dispatch ready processes in arrival order and watch the simulated CPU timeline. |
+| C03-002 | Short Job Scheduler | Select the shortest ready job each time the CPU becomes free. |
+| C03-003 | Round Robin Queue | Rotate runnable jobs after each time slice and remove jobs when they finish. |
+| C03-004 | Priority Dispatch Desk | Dispatch the highest-priority ready process and apply the tie-break rule. |
+| C03-005 | Preemption Timeline | Switch the running process when a higher-priority task arrives. |
+| C03-006 | Waiting Time Meter | Use a dispatch trace to find how long a process spent in the ready queue. |
+| C03-007 | CPU Utilization Trace | Identify the busy ticks and compute CPU utilization. |
+| C03-008 | Priority Aging Desk | Apply waiting-time boosts and choose the next process to dispatch. |
+| C03-009 | Time Slice Tuner | Select a time slice that satisfies response and context-switch limits. |
+| C03-010 | Scheduling Policy Lab | Compare dispatch policies against response-time and completion goals. |
