@@ -73,6 +73,7 @@ module.exports = [
   ['C03-071','Shell Pipeline Desk','shell-pipeline-desk',verifyShellPipeline,'Computers & Operating Systems'],
   ['C03-072','Stream Redirection Desk','stream-redirection-desk',verifyStreamRedirection,'Computers & Operating Systems'],
   ['C03-073','Exit Status Desk','exit-status-desk',verifyExitStatus,'Computers & Operating Systems'],
+  ['C03-074','Shell Job Control Desk','shell-job-control-desk',verifyShellJobControl,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1645,6 +1646,24 @@ async function verifyExitStatus(page,activate,heading) {
     await activate('Run chain');
     await heading('Chain matched');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyShellJobControl(page,activate,heading) {
+  await activate('bg');
+  await heading('Command unavailable');
+  await activate('Back to desk');
+  assert.equal(await page.locator('#state').textContent(),'Job · Foreground');
+  await activate('Reset activity');
+  for(const [moves,trace,next] of [
+    [['Ctrl+Z','bg'],'Foreground → Stopped → Background','Next test'],
+    [['fg'],'Stopped → Foreground','Next test'],
+    [['fg','Ctrl+Z'],'Background → Foreground → Stopped','Replay tests']
+  ]){
+    for(const move of moves) await activate(move);
+    await heading('Job state matched');
+    assert.equal(await page.locator('#result-detail').textContent(),trace+'.');
     await activate(next);
   }
 }

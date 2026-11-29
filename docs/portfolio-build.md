@@ -474,3 +474,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-071 | Shell Pipeline Desk | Chain simulated shell commands to match a target output. |
 | C03-072 | Stream Redirection Desk | Route normal output and errors to their requested destinations. |
 | C03-073 | Exit Status Desk | Use conditional shell operators to run or skip a command based on exit status. |
+| C03-074 | Shell Job Control Desk | Suspend and resume simulated jobs using foreground and background controls. |
