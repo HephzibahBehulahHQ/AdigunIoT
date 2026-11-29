@@ -5,6 +5,8 @@ module.exports = [
  ['C01-042','Acknowledgment Window','acknowledgment-window',verifyAcknowledgment],
  ['C01-043','Retry Timer Bench','retry-timer-bench',verifyRetryTimer],
  ['C01-044','Duplicate Receipt Desk','duplicate-receipt-desk',verifyReceipts],
+ ['C01-045','Receive Credit Dock','receive-credit-dock',verifyCredit],
+ ['C01-046','Congestion Pacing Track','congestion-pacing-track',verifyPacing],
 ];
 
 async function verifySequence(page,activate,heading) {
@@ -90,4 +92,50 @@ async function verifyReceipts(page,activate,heading) {
   assert.equal(await page.locator('#result-detail').textContent(),'4 unique messages delivered.');
   await activate('Replay receipts');
   assert.equal(await page.locator('#progress').textContent(),'🧾 0/7');
+}
+async function verifyCredit(page,activate,heading) {
+  await activate('Burst 5');
+  await activate('Send');
+  await heading('Burst exceeds credit');
+  await activate('Back to buffer');
+  await activate('Burst 1');
+  await activate('Send');
+  await heading('Credit remains');
+  await activate('Back to buffer');
+  await activate('Reset burst');
+  for (const [burst,outcome,next] of [
+    [3,'Burst accepted','Next credit'],[0,'Sender waits','Next credit'],[4,'Burst accepted','Replay credits'],
+  ]) {
+    await activate('Burst '+burst);
+    await activate('Send');
+    await heading(outcome);
+    assert.equal(await page.locator('.buffer [data-held]').count(),5);
+    assert.equal(await page.locator('#credit').textContent(),'Advertised credit 0');
+    await activate(next);
+  }
+}
+
+async function verifyPacing(page,activate,heading) {
+  const fill = async plan => {
+    for (const [tick,count] of plan.entries()) {
+      for (let sent=0;sent<count;sent++) await activate(new RegExp('^Tick '+(tick+1)+', send '+sent+','));
+    }
+  };
+  await activate('Run');
+  await heading('Schedule incomplete');
+  await activate('Back to ticks');
+  await fill([3]);
+  await activate('Run');
+  await heading('Queue overflow');
+  await activate('Back to ticks');
+  await activate('Reset schedule');
+  for (const [plan,goal,next] of [
+    [[1,2,0,1],4,'Next track'],[[2,0,1,1],4,'Next track'],[[2,1,1,1],5,'Replay tracks'],
+  ]) {
+    await fill(plan);
+    await activate('Run');
+    await heading('Schedule delivered');
+    assert.equal(await page.locator('#result-detail').textContent(),goal+' delivered. 0 dropped. 0 queued.');
+    await activate(next);
+  }
 }
