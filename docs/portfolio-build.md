@@ -202,3 +202,11 @@ The remaining browser-request positions use these proposed actions for editorial
 - C01-004 through C01-006 passed live Chrome at all three sizes. The deployed studios and preview matched `a451fa5`. Verified address assembly, relative paths, history branching, reset, replay, and both entry and exit paths. [PR #188](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/188)
 
 - C01-007 through C01-010 passed live Chrome at all three sizes. The deployed preview and four studios matched `719eb32`. Verified outcomes, HUD and focus, reset, replay, and both route exits. [PR #189](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/189)
+
+- C01-041 through C01-050 passed live gameplay and navigation checks at all three sizes on release `787baeb`. [PR #194](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/194)
+
+- C01-051 through C01-060 passed live browser checks at all three sizes. The deployed catalog and ten studios matched `186b9a1`. [PR #195](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/195)
+
+- C01-061 through C01-070 passed live browser checks at all three sizes. The deployed catalog and ten studios matched `179a24c`. [PR #196](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/196)
+
+- C01-071 through C01-080 passed live browser checks at all three sizes. The deployed catalog and ten studios matched `3d012b6`. [PR #197](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/197)
