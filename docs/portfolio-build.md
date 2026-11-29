@@ -481,3 +481,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-078 | Command Lookup Desk | Resolve simulated commands using PATH order and executable permissions. |
 | C03-079 | Background Wait Desk | Predict when a shell wait returns and which exit status it reports. |
 | C03-080 | Shell Workflow Lab | Assemble workflows with pipelines, stream redirection, and conditional execution. |
+| C03-081 | Bottleneck Trace Desk | Compare stage durations in a sequential request trace. |

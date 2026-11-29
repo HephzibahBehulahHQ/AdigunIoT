@@ -80,6 +80,7 @@ module.exports = [
   ['C03-078','Command Lookup Desk','command-lookup-desk',verifyCommandLookup,'Computers & Operating Systems'],
   ['C03-079','Background Wait Desk','background-wait-desk',verifyBackgroundWait,'Computers & Operating Systems'],
   ['C03-080','Shell Workflow Lab','shell-workflow-lab',verifyShellWorkflow,'Computers & Operating Systems'],
+  ['C03-081','Bottleneck Trace Desk','bottleneck-trace-desk',verifyBottleneckTrace,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1797,6 +1798,28 @@ async function verifyShellWorkflow(page,activate,heading) {
       await activate('Apply');
     }
     await heading('Workflow complete');
+    await activate(next);
+  }
+}
+
+async function verifyBottleneckTrace(page,activate,heading) {
+  await activate('Check stage');
+  await heading('Choose a stage');
+  await activate('Back to desk');
+  await activate('Reply · 21–24 ms');
+  await activate('Check stage');
+  await heading('Compare stage durations');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [choice,detail,next] of [
+    ['Read · 4–16 ms','Read took 12 ms.','Next test'],
+    ['Compute · 16–27 ms','Compute took 11 ms.','Next test'],
+    ['Queue · 20–29 ms','Queue took 9 ms.','Replay tests']
+  ]){
+    await activate(choice);
+    await activate('Check stage');
+    await heading('Bottleneck found');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
 }
