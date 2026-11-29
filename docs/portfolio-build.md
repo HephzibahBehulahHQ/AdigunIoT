@@ -615,3 +615,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C05-002 | Offset & Check | Compare a thermostat reading with a reference. |
 | C05-003 | Sensor Sensitivity Desk | Find signed sensitivity from two temperature readings. |
 | C05-004 | Sensor Display Resolution Desk | Predict whether a temperature change crosses a display rounding boundary. |
+| C05-005 | Sensor Repeatability Desk | Check the spread of repeated measurements against a tolerance. |

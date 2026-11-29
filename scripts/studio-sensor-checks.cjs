@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 module.exports = [
   ['C05-003','Sensor Sensitivity Desk','sensor-sensitivity-desk',verifySensitivity,'Sensors & Measurement'],
   ['C05-004','Sensor Display Resolution Desk','sensor-display-resolution-desk',verifyDisplayResolution,'Sensors & Measurement'],
+  ['C05-005','Sensor Repeatability Desk','sensor-repeatability-desk',verifyRepeatability,'Sensors & Measurement'],
 ];
 
 async function verifySensitivity(page,activate,heading) {
@@ -37,6 +38,24 @@ async function verifyDisplayResolution(page,activate,heading) {
     await activate('Check display');
     await heading('Display change matched');
     assert.equal(await page.locator('#result-detail').textContent(),display+' °C displayed.');
+    await activate(next);
+  }
+}
+
+async function verifyRepeatability(page,activate,heading) {
+  await activate('Check repeatability');
+  await heading('Choose a verdict');
+  await activate('Back to desk');
+  await activate('Over limit');
+  await activate('Check repeatability');
+  await heading('Compare the spread');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [verdict,spread,limit,next] of [['Within limit',3,5,'Next test'],['Over limit',8,5,'Next test'],['Within limit',4,4,'Replay tests']]){
+    await activate(verdict);
+    await activate('Check repeatability');
+    await heading('Verdict matched');
+    assert.equal(await page.locator('#result-detail').textContent(),spread+' mV spread · '+limit+' mV limit.');
     await activate(next);
   }
 }
