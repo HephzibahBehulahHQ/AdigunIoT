@@ -71,6 +71,7 @@ module.exports = [
   ['C03-069','File Descriptor Desk','file-descriptor-desk',verifyFileDescriptors,'Computers & Operating Systems'],
   ['C03-070','Workspace Policy Lab','workspace-policy-lab',verifyWorkspacePolicy,'Computers & Operating Systems'],
   ['C03-071','Shell Pipeline Desk','shell-pipeline-desk',verifyShellPipeline,'Computers & Operating Systems'],
+  ['C03-072','Stream Redirection Desk','stream-redirection-desk',verifyStreamRedirection,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1598,6 +1599,28 @@ async function verifyShellPipeline(page,activate,heading) {
     for(const command of [first,second,'Run pipeline']) await activate(command);
     await heading('Pipeline matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Output · '+output+'.');
+    await activate(next);
+  }
+}
+
+async function verifyStreamRedirection(page,activate,heading) {
+  await activate('Run command');
+  await heading('Routing differs');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [output,errors,next] of [
+    ['Output file','Terminal','Next test'],
+    ['Terminal','Error log','Next test'],
+    ['Output file','Error log','Replay tests']
+  ]){
+    if(output==='Output file') await activate('stdout · Terminal');
+    if(errors==='Error log'){
+      await activate('stderr · Terminal');
+      await activate('stderr · Output file');
+    }
+    await activate('Run command');
+    await heading('Streams routed');
+    assert.equal(await page.locator('#result-detail').textContent(),'Normal output → '+output+'. Errors → '+errors+'.');
     await activate(next);
   }
 }
