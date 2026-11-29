@@ -93,6 +93,7 @@ module.exports = [
  ['C02-091','Packet Delivery Bench','packet-delivery-bench',verifyPacketDelivery,'Signals & Wireless'],
  ['C02-092','Latency Median Desk','latency-median-desk',verifyLatencyMedian,'Signals & Wireless'],
  ['C02-093','Delay Variation Trace','delay-variation-trace',verifyDelayVariation,'Signals & Wireless'],
+ ['C02-094','Burst Loss Trace','burst-loss-trace',verifyBurstLoss,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1695,6 +1696,26 @@ async function verifyDelayVariation(page,activate,heading) {
     await activate('Check pair');
     await heading('Delay change matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Selected change: '+change+' ms. Largest: '+change+' ms.');
+    await activate(next);
+  }
+}
+
+async function verifyBurstLoss(page,activate,heading) {
+  await activate('Packet 2 missing');
+  await activate('Packet 4 missing');
+  await activate('Check burst');
+  await heading('Check consecutive losses');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [packets,detail,next] of [
+    [[4,5],'Packets 4–5 form a burst of 2.','Next test'],
+    [[1,2,3],'Packets 1–3 form a burst of 3.','Next test'],
+    [[5,6,7,8],'Packets 5–8 form a burst of 4.','Replay tests'],
+  ]) {
+    for (const packet of packets) await activate('Packet '+packet+' missing');
+    await activate('Check burst');
+    await heading('Loss burst matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
 }
