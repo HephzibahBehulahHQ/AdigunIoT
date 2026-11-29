@@ -84,6 +84,7 @@ module.exports = [
   ['C04-081','SAR Conversion Desk','sar-conversion-desk',verifySarConversion,'Electronics & Circuits'],
   ['C04-082','Flash ADC Desk','flash-adc-desk',verifyFlashAdc,'Electronics & Circuits'],
   ['C04-083','R–2R Ladder DAC Desk','r-2r-ladder-dac-desk',verifyLadderDac,'Electronics & Circuits'],
+  ['C04-084','ADC Code Step Desk','adc-code-step-desk',verifyAdcCodeStep,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1680,6 +1681,24 @@ async function verifyLadderDac(page,activate,heading) {
     await activate('Measure voltage');
     await heading('Voltage matched');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyAdcCodeStep(page,activate,heading) {
+  await activate('Measure code step');
+  await heading('Choose a code width');
+  await activate('Back to desk');
+  await activate('5 mV');
+  await activate('Measure code step');
+  await heading('Check the bin count');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [width,bins,next] of [[10,256,'Next test'],[2.5,1024,'Next test'],[1,4096,'Replay tests']]){
+    await activate(width+' mV');
+    await activate('Measure code step');
+    await heading('Code width matched');
+    assert.equal(await page.locator('#result-detail').textContent(),bins+' bins · '+width+' mV per bin.');
     await activate(next);
   }
 }

@@ -589,3 +589,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-081 | SAR Conversion Desk | Trace the bit trials of a three-bit successive approximation ADC. |
 | C04-082 | Flash ADC Desk | Encode the parallel results of three comparators into a two-bit code. |
 | C04-083 | R–2R Ladder DAC Desk | Add binary-weighted contributions to find the voltage produced by a three-bit ladder. |
+| C04-084 | ADC Code Step Desk | Calculate the voltage width of an ideal ADC code bin from input span and bit depth. |
