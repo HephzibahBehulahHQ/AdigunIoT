@@ -30,6 +30,16 @@ module.exports = [
   ['C03-028','Disk Seek Scheduler','disk-seek-scheduler',verifyDiskSeek,'Computers & Operating Systems'],
   ['C03-029','Snapshot Block Desk','snapshot-block-desk',verifySnapshotBlocks,'Computers & Operating Systems'],
   ['C03-030','Filesystem Recovery Lab','filesystem-recovery-lab',verifyFilesystemRecovery,'Computers & Operating Systems'],
+  ['C03-031','Boot Sequence Desk','boot-sequence-desk',verifyBootSequence,'Computers & Operating Systems'],
+  ['C03-032','Service Dependency Desk','service-dependency-desk',verifyServiceDependencies,'Computers & Operating Systems'],
+  ['C03-033','Service Restart Desk','service-restart-desk',verifyServiceRestart,'Computers & Operating Systems'],
+  ['C03-034','Service Startup Timing','service-startup-timing',verifyStartupTiming,'Computers & Operating Systems'],
+  ['C03-035','Service Watchdog Desk','service-watchdog-desk',verifyWatchdog,'Computers & Operating Systems'],
+  ['C03-036','Service Shutdown Desk','service-shutdown-desk',verifyShutdown,'Computers & Operating Systems'],
+  ['C03-037','Boot Log Triage','boot-log-triage',verifyBootTriage,'Computers & Operating Systems'],
+  ['C03-038','Boot Target Desk','boot-target-desk',verifyBootTarget,'Computers & Operating Systems'],
+  ['C03-039','Restart Backoff Desk','restart-backoff-desk',verifyBackoff,'Computers & Operating Systems'],
+  ['C03-040','Boot Recovery Lab','boot-recovery-lab',verifyBootRecovery,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -664,6 +674,211 @@ async function verifyFilesystemRecovery(page,activate,heading) {
     await activate('Check recovery');
     await heading('Filesystem reconciled');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+
+async function verifyBootSequence(page,activate,heading) {
+  await activate('Kernel');
+  await heading('Check the boot order');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [stages,next] of [
+    [['Firmware','Bootloader','Kernel','Service manager'],'Next test'],
+    [['Bootloader','Kernel','Initramfs','Root filesystem'],'Next test'],
+    [['Kernel','Root filesystem','Service manager','Login service'],'Replay tests'],
+  ]){
+    for(const stage of stages) await activate(stage);
+    await heading('Boot sequence matched');
+    assert.equal(await page.locator('#result-detail').textContent(),stages.join(' → ')+'.');
+    await activate(next);
+  }
+}
+
+
+async function verifyServiceDependencies(page,activate,heading) {
+  await activate(/^Dashboard ·/);
+  await heading('Dependency offline');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [sequence,next] of [
+    [['Network','Disk','Database','Dashboard'],'Next test'],
+    [['Disk','Network','Backup'],'Next test'],
+    [['Disk','Accounts','Login'],'Replay tests'],
+  ]){
+    for(const service of sequence) await activate(new RegExp('^'+service+' ·'));
+    await heading('Services online');
+    assert.equal(await page.locator('#result-detail').textContent(),sequence.join(' → ')+'.');
+    await activate(next);
+  }
+}
+
+
+async function verifyServiceRestart(page,activate,heading) {
+  await activate('Check action');
+  await heading('Choose an action');
+  await activate('Back to desk');
+  await activate('Leave stopped');
+  await activate('Check action');
+  await heading('Check the exit and retry budget');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [action,detail,next] of [
+    ['Retry','Failure detected. Retry 1 of 2.','Next test'],
+    ['Leave stopped','Clean exit. Leave the service stopped.','Next test'],
+    ['Retry','Failure detected. Retry 2 of 2.','Next test'],
+    ['Leave stopped','Retry limit reached. Leave the service stopped.','Replay tests'],
+  ]){
+    await activate(action);
+    await activate('Check action');
+    await heading('Restart policy matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+
+async function verifyStartupTiming(page,activate,heading) {
+  await activate('Check timing');
+  await heading('Choose a finish time');
+  await activate('Back to desk');
+  await activate('Ready at T10');
+  await activate('Check timing');
+  await heading('Check the last dependency');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [start,finish,next] of [[5,8,'Next test'],[6,8,'Next test'],[4,5,'Replay tests']]){
+    await activate('Ready at T'+finish);
+    await activate('Check timing');
+    await heading('Startup time matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Start T'+start+' · Finish T'+finish+'.');
+    await activate(next);
+  }
+}
+
+
+async function verifyWatchdog(page,activate,heading) {
+  await activate('Check action');
+  await heading('Choose an action');
+  await activate('Back to desk');
+  await activate('Restart service');
+  await activate('Check action');
+  await heading('Check the heartbeat age');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [action,age,timeout,next] of [
+    ['Keep running',3,4,'Next test'],
+    ['Restart service',4,4,'Next test'],
+    ['Restart service',8,5,'Replay tests'],
+  ]){
+    await activate(action);
+    await activate('Check action');
+    await heading('Watchdog response matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Heartbeat age '+age+'t · Timeout '+timeout+'t · '+action+'.');
+    await activate(next);
+  }
+}
+
+
+async function verifyShutdown(page,activate,heading) {
+  await activate(/^Disk ·/);
+  await heading('A dependent is still online');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [sequence,next] of [
+    [['Dashboard','Database','Disk','Network'],'Next test'],
+    [['Backup','Network','Disk'],'Next test'],
+    [['Login','Accounts','Disk'],'Replay tests'],
+  ]){
+    for(const service of sequence) await activate(new RegExp('^'+service+' ·'));
+    await heading('Shutdown complete');
+    assert.equal(await page.locator('#result-detail').textContent(),sequence.join(' → ')+'.');
+    await activate(next);
+  }
+}
+
+
+async function verifyBootTriage(page,activate,heading) {
+  await activate('Check event');
+  await heading('Choose an event');
+  await activate('Back to desk');
+  await activate('T2 · Services skipped');
+  await activate('Check event');
+  await heading('Check events in order');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [tick,event,next] of [[1,'Root mount refused','Next test'],[1,'Network timeout','Next test'],[2,'Login config invalid','Replay tests']]){
+    await activate('T'+tick+' · '+event);
+    await activate('Check event');
+    await heading('Failure isolated');
+    assert.equal(await page.locator('#result-detail').textContent(),'First failure at T'+tick+' · '+event+'.');
+    await activate(next);
+  }
+}
+
+async function verifyBootTarget(page,activate,heading) {
+  await activate('Boot target');
+  await heading('Choose a target');
+  await activate('Back to desk');
+  await activate('Rescue · Console');
+  await activate('Boot target');
+  await heading('Required service missing');
+  assert.equal(await page.locator('#result-detail').textContent(),'Disk would stay offline.');
+  await activate('Back to desk');
+  await activate('Desktop · Console, Disk, Link, Display');
+  await activate('Boot target');
+  await heading('Extra services online');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [profile,next] of [['Local · Console, Disk','Next test'],['Rescue · Console','Next test'],['Network · Console, Disk, Link','Replay tests']]){
+    await activate(profile);
+    await activate('Boot target');
+    await heading('Target ready');
+    await activate(next);
+  }
+}
+
+async function verifyBackoff(page,activate,heading) {
+  await activate('Check retry');
+  await heading('Choose a retry time');
+  await activate('Back to desk');
+  for(const [choice,title] of [['16 s','Too early'],['28 s','Retry could start sooner']]){
+    await activate(choice);
+    await activate('Check retry');
+    await heading(title);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [choice,wait,next] of [['20 s',8,'Next test'],['40 s',10,'Next test'],['59 s',4,'Replay tests']]){
+    await activate(choice);
+    await activate('Check retry');
+    await heading('Retry scheduled');
+    assert.match(await page.locator('#result-detail').textContent(),new RegExp('^Wait '+wait+' s'));
+    await activate(next);
+  }
+}
+
+async function verifyBootRecovery(page,activate,heading) {
+  await activate('Apply');
+  await heading('Choose an option');
+  await activate('Back to desk');
+  await activate('Link skipped');
+  await activate('Apply');
+  await heading('Review your choice');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [event,profile,time,next] of [
+    ['Disk mount failed','Local · Disk','14 s','Next test'],
+    ['Link timed out','Network · Disk, Link','27 s','Next test'],
+    ['Display config failed','Desktop · Disk, Link, Display','41 s','Replay tests']
+  ]){
+    for(const choice of [event,profile,time]){
+      await activate(choice);
+      await activate('Apply');
+    }
+    await heading('Service recovered');
+    assert.match(await page.locator('#result-detail').textContent(),new RegExp('at '+time));
     await activate(next);
   }
 }

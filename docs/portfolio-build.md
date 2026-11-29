@@ -428,3 +428,16 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-028 | Disk Seek Scheduler | Serve the nearest pending disk request and track total head movement. |
 | C03-029 | Snapshot Block Desk | Identify the first writes that allocate private blocks while a snapshot retains the original data. |
 | C03-030 | Filesystem Recovery Lab | Replay the committed file map and reclaim allocations it no longer references. |
+
+| Position | Concept | Visitor action and result |
+| --- | --- | --- |
+| C03-031 | Boot Sequence Desk | Advance firmware, kernel, and userspace stages in the correct order. |
+| C03-032 | Service Dependency Desk | Start a set of services while respecting their dependency graph. |
+| C03-033 | Service Restart Desk | Apply a restart-on-failure policy and respect its retry limit. |
+| C03-034 | Service Startup Timing | Find the finish time of a service with parallel dependencies. |
+| C03-035 | Service Watchdog Desk | Compare heartbeat age with the watchdog timeout to decide whether to restart a service. |
+| C03-036 | Service Shutdown Desk | Stop running services before stopping the dependencies they still need. |
+| C03-037 | Boot Log Triage | Isolate the first failure in a boot trace with warnings and skipped steps. |
+| C03-038 | Boot Target Desk | Choose the smallest boot target supplying the services required by a mission. |
+| C03-039 | Restart Backoff Desk | Schedule the earliest retry after consecutive failures using a capped exponential delay. |
+| C03-040 | Boot Recovery Lab | Diagnose a boot failure, choose a recovery profile, and schedule the retry. |
