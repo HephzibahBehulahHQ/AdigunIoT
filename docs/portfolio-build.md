@@ -620,3 +620,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C05-007 | Sensor Drift Desk | Separate a fixed offset from a change over time at a stable reference. |
 | C05-008 | Sensor Linearity Desk | Locate the largest absolute deviation from a specified linear calibration. |
 | C05-009 | Sensor Response Time Desk | Find the first sampled crossing of a 90% step-response threshold. |
+| C05-010 | Sensor Selection Lab | Choose a sensor that meets input resolution and response time requirements. |
