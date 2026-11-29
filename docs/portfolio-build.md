@@ -617,3 +617,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C05-004 | Sensor Display Resolution Desk | Predict whether a temperature change crosses a display rounding boundary. |
 | C05-005 | Sensor Repeatability Desk | Check the spread of repeated measurements against a tolerance. |
 | C05-006 | Sensor Hysteresis Desk | Locate the largest output gap between matched upward and downward temperature sweeps. |
+| C05-007 | Sensor Drift Desk | Separate a fixed offset from a change over time at a stable reference. |

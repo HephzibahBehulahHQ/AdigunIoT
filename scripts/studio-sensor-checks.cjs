@@ -5,6 +5,7 @@ module.exports = [
   ['C05-004','Sensor Display Resolution Desk','sensor-display-resolution-desk',verifyDisplayResolution,'Sensors & Measurement'],
   ['C05-005','Sensor Repeatability Desk','sensor-repeatability-desk',verifyRepeatability,'Sensors & Measurement'],
   ['C05-006','Sensor Hysteresis Desk','sensor-hysteresis-desk',verifySensorHysteresis,'Sensors & Measurement'],
+  ['C05-007','Sensor Drift Desk','sensor-drift-desk',verifySensorDrift,'Sensors & Measurement'],
 ];
 
 async function verifySensitivity(page,activate,heading) {
@@ -75,6 +76,24 @@ async function verifySensorHysteresis(page,activate,heading) {
     await activate('Check sweeps');
     await heading('Hysteresis matched');
     assert.equal(await page.locator('#result-detail').textContent(),gap+' mV maximum gap at '+temperature+' °C.');
+    await activate(next);
+  }
+}
+
+async function verifySensorDrift(page,activate,heading) {
+  await activate('Check drift');
+  await heading('Choose a drift rate');
+  await activate('Back to desk');
+  await activate('6 mV/h');
+  await activate('Check drift');
+  await heading('Compare both readings');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [change,hours,rate,next] of [[6,3,2,'Next test'],[-6,2,-3,'Next test'],[0,5,0,'Replay tests']]){
+    await activate(rate+' mV/h');
+    await activate('Check drift');
+    await heading('Drift rate matched');
+    assert.equal(await page.locator('#result-detail').textContent(),change+' mV ÷ '+hours+' h = '+rate+' mV/h.');
     await activate(next);
   }
 }
