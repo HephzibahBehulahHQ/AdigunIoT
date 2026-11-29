@@ -470,3 +470,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-067 | Process Limit Desk | Fill the available process slots of an isolated group without exceeding its limit. |
 | C03-068 | Mount Namespace Desk | Resolve identical paths against isolated workspace mount tables. |
 | C03-069 | File Descriptor Desk | Free the minimum number of spare handles required to open a job’s files. |
+| C03-070 | Workspace Policy Lab | Review workspace operations against file rights, mount policy, quotas, and descriptor limits. |
