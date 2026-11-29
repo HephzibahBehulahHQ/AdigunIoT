@@ -72,6 +72,7 @@ module.exports = [
  ['C02-070','Wi-Fi Roaming Lab','wifi-roaming-lab',verifyWifiRoamingLab,'Signals & Wireless'],
  ['C02-071','Bluetooth Discovery Desk','bluetooth-discovery-desk',verifyBluetoothDiscovery,'Signals & Wireless'],
  ['C02-072','Pairing Decision Bench','pairing-decision-bench',verifyPairingDecision,'Signals & Wireless'],
+ ['C02-073','Bluetooth Transfer Mode Desk','bluetooth-transfer-mode-desk',verifyBluetoothMode,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1273,6 +1274,23 @@ async function verifyPairingDecision(page,activate,heading) {
   ]) {
     await activate(action);
     await heading('Pairing decision matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyBluetoothMode(page,activate,heading) {
+  await activate('Notify');
+  await heading('Review the delivery requirement');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [action,detail,next] of [
+    ['Read','A read returns a value on request.','Next test'],
+    ['Notify','Notifications send updates without an application confirmation.','Next test'],
+    ['Indicate','The client confirms each indication.','Replay tests'],
+  ]) {
+    await activate(action);
+    await heading('Transfer method matched');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
