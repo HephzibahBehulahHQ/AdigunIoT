@@ -38,6 +38,7 @@ module.exports = [
   ['C04-035','Push-Pull Switch Desk','push-pull-switch-desk',verifyPushPullSwitch,'Electronics & Circuits'],
   ['C04-036','PWM Duty Desk','pwm-duty-desk',verifyPwmDuty,'Electronics & Circuits'],
   ['C04-037','Dead-Time Switch Desk','dead-time-switch-desk',verifyDeadTimeSwitch,'Electronics & Circuits'],
+  ['C04-038','Open-Drain Bus Desk','open-drain-bus-desk',verifyOpenDrainBus,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -769,6 +770,30 @@ async function verifyDeadTimeSwitch(page,activate,heading) {
     await activate('Test transition');
     await heading('Transition matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Incoming starts at '+starts+' ns. Outgoing stops at '+stops+' ns.');
+    await activate(next);
+  }
+}
+
+async function verifyOpenDrainBus(page,activate,heading) {
+  await activate('Read bus');
+  await heading('Choose a bus level');
+  await activate('Back to desk');
+  await activate('High');
+  await activate('Read bus');
+  await heading('Check the active paths');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  const cases=[
+    ['Low','At least one device pulls the bus low.','Next test'],
+    ['High','Both devices release the bus and the resistor pulls it high.','Next test'],
+    ['Floating','Both devices release the bus and there is no pull-up.','Next test'],
+    ['Low','At least one device pulls the bus low.','Replay tests']
+  ];
+  for(const [level,reason,next] of cases){
+    await activate(level);
+    await activate('Read bus');
+    await heading('Bus level matched');
+    assert.equal(await page.locator('#result-detail').textContent(),reason);
     await activate(next);
   }
 }
