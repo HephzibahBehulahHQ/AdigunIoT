@@ -58,6 +58,7 @@ module.exports = [
  ['C02-056','Guard Band Planner','guard-band-planner',verifyGuardBand,'Signals & Wireless'],
  ['C02-057','Fair Airtime Meter','fair-airtime-meter',verifyFairAirtime,'Signals & Wireless'],
  ['C02-058','Channel Switch Planner','channel-switch-planner',verifyChannelSwitch,'Signals & Wireless'],
+ ['C02-059','Burst Budget Desk','burst-budget-desk',verifyBurstBudget,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1031,6 +1032,19 @@ async function verifyChannelSwitch(page,activate,heading) {
     await activate(plan);
     await heading('Channel plan matched');
     assert.equal(await page.locator('#result-detail').textContent(),plan+' takes '+time+' ticks. Fastest plan: '+time+' ticks.');
+    await activate(next);
+  }
+}
+
+async function verifyBurstBudget(page,activate,heading) {
+  await activate('3 bursts · 2 packets each');
+  await heading('Compare payload and overhead');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [bursts,packets,next] of [[2,5,'Next test'],[2,4,'Next test'],[3,2,'Replay tests']]) {
+    await activate(bursts+' bursts · '+packets+' packets each');
+    await heading('Budget met');
+    assert.equal(await page.locator('#result-detail').textContent(),bursts*packets+' packets use '+bursts*(1+packets)+' ticks.');
     await activate(next);
   }
 }
