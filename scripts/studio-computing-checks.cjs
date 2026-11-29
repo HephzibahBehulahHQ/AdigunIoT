@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 module.exports = [
   ['C03-001','Process Dispatch Desk','process-dispatch-desk',verifyProcessDispatch,'Computers & Operating Systems'],
+  ['C03-002','Short Job Scheduler','short-job-scheduler',verifyShortJob,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -19,6 +20,30 @@ async function verifyProcessDispatch(page,activate,heading) {
     ['BCA','B T0–4 → C T4–6 → A T6–9','Next test'],
     ['ZYX','Z T0–3 → Y T3–5 → X T5–6','Next test'],
     ['MKL','M T0–3 → K T3–5 → L T5–6','Replay tests'],
+  ]) {
+    for (const id of order) {
+      await activate(new RegExp('^'+id+' ·'));
+      await activate('Dispatch');
+    }
+    await heading('Dispatch complete');
+    assert.equal(await page.locator('#result-detail').textContent(),timeline);
+    await activate(next);
+  }
+}
+
+async function verifyShortJob(page,activate,heading) {
+  assert.equal(await page.getByRole('button',{name:/^A ·/}).isDisabled(),true);
+  await activate(/^B ·/);
+  await activate('Dispatch');
+  await activate(/^C ·/);
+  await activate('Dispatch');
+  await heading('Check the ready queue');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [order,timeline,next] of [
+    ['BAC','B T0–4 → A T4–5 → C T5–8','Next test'],
+    ['ZYX','Z T0–3 → Y T3–5 → X T5–7','Next test'],
+    ['MLK','M T0–2 → L T2–3 → K T3–6','Replay tests'],
   ]) {
     for (const id of order) {
       await activate(new RegExp('^'+id+' ·'));
