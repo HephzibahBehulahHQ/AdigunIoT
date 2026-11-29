@@ -17,6 +17,7 @@ module.exports = [
   ['C03-015','Least Recently Used Desk','least-recently-used-desk',verifyLeastRecentlyUsed,'Computers & Operating Systems'],
   ['C03-016','Clock Replacement Desk','clock-replacement-desk',verifyClockReplacement,'Computers & Operating Systems'],
   ['C03-017','Contiguous Allocation Desk','contiguous-allocation-desk',verifyContiguousAllocation,'Computers & Operating Systems'],
+  ['C03-018','Page Write-Back Desk','page-write-back-desk',verifyWriteBack,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -397,6 +398,30 @@ async function verifyContiguousAllocation(page,activate,heading) {
     await activate(choice);
     await activate('Check allocation');
     await heading('Allocation matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+
+async function verifyWriteBack(page,activate,heading) {
+  await activate('Check eviction');
+  await heading('Choose an eviction action');
+  await activate('Back to desk');
+  await activate('Evict directly');
+  await activate('Check eviction');
+  await heading('Check the last write and sync');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [choice,detail,next] of [
+    ['Write back','Page A has unsaved changes. Write it back first.','Next test'],
+    ['Evict directly','Page B is clean. Evict it directly.','Next test'],
+    ['Write back','Page C has unsaved changes. Write it back first.','Next test'],
+    ['Evict directly','Page D is clean. Evict it directly.','Replay tests'],
+  ]) {
+    await activate(choice);
+    await activate('Check eviction');
+    await heading('Eviction matched');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
