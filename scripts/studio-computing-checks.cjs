@@ -33,6 +33,7 @@ module.exports = [
   ['C03-031','Boot Sequence Desk','boot-sequence-desk',verifyBootSequence,'Computers & Operating Systems'],
   ['C03-032','Service Dependency Desk','service-dependency-desk',verifyServiceDependencies,'Computers & Operating Systems'],
   ['C03-033','Service Restart Desk','service-restart-desk',verifyServiceRestart,'Computers & Operating Systems'],
+  ['C03-034','Service Startup Timing','service-startup-timing',verifyStartupTiming,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -727,6 +728,25 @@ async function verifyServiceRestart(page,activate,heading) {
     await activate('Check action');
     await heading('Restart policy matched');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+
+async function verifyStartupTiming(page,activate,heading) {
+  await activate('Check timing');
+  await heading('Choose a finish time');
+  await activate('Back to desk');
+  await activate('Ready at T10');
+  await activate('Check timing');
+  await heading('Check the last dependency');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [start,finish,next] of [[5,8,'Next test'],[6,8,'Next test'],[4,5,'Replay tests']]){
+    await activate('Ready at T'+finish);
+    await activate('Check timing');
+    await heading('Startup time matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Start T'+start+' · Finish T'+finish+'.');
     await activate(next);
   }
 }
