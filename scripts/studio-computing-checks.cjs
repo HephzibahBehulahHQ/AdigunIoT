@@ -8,6 +8,7 @@ module.exports = [
   ['C03-006','Waiting Time Meter','waiting-time-meter',verifyWaitingTime,'Computers & Operating Systems'],
   ['C03-007','CPU Utilization Trace','cpu-utilization-trace',verifyCpuUtilization,'Computers & Operating Systems'],
   ['C03-008','Priority Aging Desk','priority-aging-desk',verifyPriorityAging,'Computers & Operating Systems'],
+  ['C03-009','Time Slice Tuner','time-slice-tuner',verifyTimeSlice,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -183,6 +184,28 @@ async function verifyPriorityAging(page,activate,heading) {
     await activate('Dispatch');
     await heading('Dispatch matched');
     assert.equal(await page.locator('#result-detail').textContent(),job+' has adjusted priority '+priority+'. Best: '+priority+' with '+wait+' ticks waiting.');
+    await activate(next);
+  }
+}
+
+async function verifyTimeSlice(page,activate,heading) {
+  await activate('Run test');
+  await heading('Choose a slice');
+  await activate('Back to desk');
+  await activate('1 tick');
+  await activate('Run test');
+  await heading('Check both limits');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [slice,response,switches,next] of [
+    ['2 ticks',4,4,'Next test'],
+    ['1 tick',2,8,'Next test'],
+    ['3 ticks',6,3,'Replay tests'],
+  ]) {
+    await activate(slice);
+    await activate('Run test');
+    await heading('Time slice matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Max response '+response+'t · '+switches+' switches.');
     await activate(next);
   }
 }
