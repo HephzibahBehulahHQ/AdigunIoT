@@ -8,6 +8,8 @@ module.exports = [
  ['C01-085','Live Sequence Inspector','live-sequence-inspector',verifySequenceGap],
  ['C01-086','Update Coalescing Desk','update-coalescing-desk',verifyCoalescing],
  ['C01-087','Subscriber Pace Valve','subscriber-pace-valve',verifySubscriberPace],
+ ['C01-088','Clock Skew Mixer','clock-skew-mixer',verifyClockSkew],
+ ['C01-089','Replay Window Rack','replay-window-rack',verifyReplayWindow],
 ];
 
 async function verifyPlaybackBuffer(page,activate,heading) {
@@ -119,6 +121,39 @@ async function verifySubscriberPace(page,activate,heading) {
     await activate('Publish '+rate+' / tick');
     await heading('Pace matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Highest safe pace: '+rate+' per tick.');
+    await activate(next);
+  }
+}
+async function verifyClockSkew(page,activate,heading) {
+  await activate('B first');
+  await heading('Check the offsets');
+  await activate('Back to feed');
+  await activate('Reset activity');
+  for (const [choice,detail,next] of [
+    ['A first','Shared clock: A 9 · B 11.','Next response'],
+    ['Same time','Shared clock: A 30 · B 30.','Next response'],
+    ['B first','Shared clock: A 54 · B 51.','Replay responses'],
+  ]) {
+    await activate(choice);
+    await heading('Clocks aligned');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyReplayWindow(page,activate,heading) {
+  await activate('Load snapshot');
+  await heading('Check retention');
+  await activate('Back to feed');
+  await activate('Reset activity');
+  for (const [choice,detail,next] of [
+    ['Replay retained events','Replay 43–47.','Next response'],
+    ['Load snapshot','Event 31 is outside retention.','Next response'],
+    ['Already current','No later events exist.','Replay responses'],
+  ]) {
+    await activate(choice);
+    await heading('Recovery matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
 }
