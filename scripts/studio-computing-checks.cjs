@@ -12,6 +12,7 @@ module.exports = [
   ['C03-010','Scheduling Policy Lab','scheduling-policy-lab',verifySchedulingPolicy,'Computers & Operating Systems'],
   ['C03-011','Virtual Address Split','virtual-address-split',verifyAddressSplit,'Computers & Operating Systems'],
   ['C03-012','Page Table Lookup','page-table-lookup',verifyPageTable,'Computers & Operating Systems'],
+  ['C03-013','Physical Address Builder','physical-address-builder',verifyPhysicalAddress,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -274,6 +275,28 @@ async function verifyPageTable(page,activate,heading) {
     await activate(answer);
     await activate('Check lookup');
     await heading('Lookup matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyPhysicalAddress(page,activate,heading) {
+  await activate('Check address');
+  await heading('Choose an address');
+  await activate('Back to desk');
+  await activate('Address 48');
+  await activate('Check address');
+  await heading('Check the frame and offset');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [address,detail,next] of [
+    [51,'Frame 6: 6 × 8 + 3 = 51.','Next test'],
+    [48,'Frame 3: 3 × 16 + 0 = 48.','Next test'],
+    [7,'Frame 0: 0 × 8 + 7 = 7.','Replay tests'],
+  ]) {
+    await activate('Address '+address);
+    await activate('Check address');
+    await heading('Physical address matched');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }

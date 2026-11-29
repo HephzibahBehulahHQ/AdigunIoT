@@ -407,3 +407,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | --- | --- | --- |
 | C03-011 | Virtual Address Split | Split a byte address into its virtual page number and page offset. |
 | C03-012 | Page Table Lookup | Resolve a virtual page to its frame or identify a nonresident page. |
+| C03-013 | Physical Address Builder | Combine a mapped physical frame with the original byte offset. |
