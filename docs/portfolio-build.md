@@ -145,6 +145,22 @@ The remaining browser-request positions use these proposed actions for editorial
 | C01-070 | Secure Session Receipt | Read an offline connection summary and identify the evidence supporting the displayed identity. |
 
 
+### Email and message delivery
+
+| Position | Concept | Visitor action and result |
+| --- | --- | --- |
+| C01-071 | Mail Envelope Table | Read a fictional mail log and route the message to its envelope recipient. |
+| C01-072 | Delivery Status Desk | Classify SMTP replies and decide which deliveries to accept, retry, or close. |
+| C01-073 | Mail Queue Clock | Schedule queued mail retries around temporary failures and a delivery deadline. |
+| C01-074 | Delivery Trace Board | Sort simulated trace hops into the order a message actually traveled. |
+| C01-075 | Mailbox Sync Desk | Reconcile read and unread states across two devices using a fictional shared mailbox. |
+| C01-076 | Message Parts Studio | Arrange encoded attachments and text as parts of an offline message preview. |
+| C01-077 | Conversation Thread Loom | Rebuild message threading from fictional reply references. |
+| C01-078 | Receipt Notice Rack | Match delivered, delayed, and failed notices to their fictional envelope recipients. |
+| C01-079 | Subscription Lane Planner | Route fictional topic events only to opted-in subscriptions. |
+| C01-080 | Inbox Delivery Ledger | Compare accepted deliveries with an offline inbox ledger and resolve duplicates or missing entries. |
+
+
 ## Verified releases
 
 - C01-002 Redirect Route Planner passed every map, Help focus return, reset, replay, and both exit routes on the live release `387cb51`. Checks covered laptop, phone, and 320 × 360. [PR #186](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/186)
