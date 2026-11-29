@@ -22,6 +22,7 @@ module.exports = [
  ['C02-020','Clock Window Lab','clock-window-lab',verifyClockWindow,'Signals & Wireless'],
  ['C02-021','Signal-to-Noise Match','signal-to-noise-match',verifySignalToNoise,'Signals & Wireless'],
  ['C02-022','Impulse Noise Filter','impulse-noise-filter',verifyImpulseFilter,'Signals & Wireless'],
+ ['C02-023','Moving Average Window','moving-average-window',verifyMovingAverage,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -396,6 +397,22 @@ async function verifyImpulseFilter(page,activate,heading) {
     await activate('Check output');
     await heading('Sample recovered');
     assert.equal(await page.locator('#result-detail').textContent(),'Median output: '+target+'. Target: '+target+'.');
+    await activate(next);
+  }
+}
+
+async function verifyMovingAverage(page,activate,heading) {
+  await activate('Last 3');
+  await activate('Check window');
+  await heading('Adjust the window');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  assert.equal(await page.getByRole('button',{name:'Last 2',exact:true}).getAttribute('aria-pressed'),'true');
+  for (const [size,target,next] of [[4,6,'Next test'],[3,4,'Next test'],[2,6,'Replay tests']]) {
+    await activate('Last '+size);
+    await activate('Check window');
+    await heading('Smoothed value matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Last '+size+' samples average '+target.toFixed(1)+'.');
     await activate(next);
   }
 }
