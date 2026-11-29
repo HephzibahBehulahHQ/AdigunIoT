@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sensor Sensitivity Desk · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#1d302d; --light:#47796e; --panel:#2b4c44f5; --accent:#c3ffe9; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 7px; font-size:clamp(15px,4vw,22px); }
+.board p { margin:0 0 10px; color:var(--accent); }
+.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.choices button { width:100%; min-height:34px; height:auto; padding:3px; overflow-wrap:anywhere; font-size:clamp(12px,3.5vw,16px); }
+dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+.choices button[aria-pressed=true] { border-color:var(--accent); background:#386554; }
+#check { padding:0 8px; width:auto; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Sensor Sensitivity Desk">
+ <section class="playfield" aria-label="Sensor sensitivity measurement">
+  <div class="board"><h1 id="task"></h1><p id="state" aria-live="polite"></p><div class="choices"></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress"></p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="check">Check sensitivity</button><button id="reset" aria-label="Reset activity">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title"><h2 id="help-title">Sensor Sensitivity Desk</h2><p>Sensitivity is the change in sensor output divided by the change in the measured quantity. Compare the two outputs in millivolts and divide by the temperature interval in degrees Celsius. A negative sensitivity means the output decreases as temperature rises.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title"><h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C05-003">Return to Sensors &amp; Measurement</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to desk</button></form><button id="next">Next test</button></div>
+ </dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const choices=document.querySelector('.choices');
+const result=$('result');
+let index=0;
+function show(title,detail,success){
+ $('result-title').textContent=title;
+ $('result-detail').textContent=detail;
+ $('next').hidden=!success;
+ $('next').textContent=index===traces.length-1?'Replay tests':'Next test';
+ result.showModal();
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',()=>{index=0;restart();});
+$('next').addEventListener('click',()=>{
+ index=(index+1)%traces.length;
+ restart();
+ result.close();
+ choices.firstElementChild.focus();
+});
+
+const traces=[
+ {start:120,end:180,interval:20,options:[2,3,6]},
+ {start:200,end:150,interval:10,options:[-5,5,10]},
+ {start:80,end:100,interval:40,options:[0.5,2,20]}
+];
+let selected;
+function restart(){
+ selected=null;
+ const {start,end,interval,options}=traces[index];
+ $('task').textContent=start+' → '+end+' mV';
+ $('state').textContent='Temperature rise '+interval+' °C';
+ $('progress').textContent='⚡ '+(index+1)+'/'+traces.length;
+ choices.replaceChildren(...options.map(sensitivity=>{
+  const button=document.createElement('button');
+  button.textContent=sensitivity+' mV/°C';
+  button.setAttribute('aria-pressed','false');
+  button.onclick=()=>{
+   selected=sensitivity;
+   for(const choice of choices.children) choice.setAttribute('aria-pressed',String(choice===button));
+  };
+  return button;
+ }));
+}
+$('check').addEventListener('click',()=>{
+ if(selected===null){
+  show('Choose a sensitivity','Select the signed change in voltage per degree.',false);
+  return;
+ }
+ const {start,end,interval}=traces[index];
+ const change=end-start;
+ const sensitivity=change/interval;
+ const success=selected===sensitivity;
+ show(success?'Sensitivity matched':'Check the output change',change+' mV ÷ '+interval+' °C = '+sensitivity+' mV/°C.',success);
+});
+restart();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>
