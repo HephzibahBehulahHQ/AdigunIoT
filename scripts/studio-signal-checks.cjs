@@ -10,6 +10,16 @@ module.exports = [
  ['C02-008','Relay Placement Board','relay-placement-board',verifyRelay,'Signals & Wireless'],
  ['C02-009','Fade Recovery Track','fade-recovery-track',verifyFade,'Signals & Wireless'],
  ['C02-010','Coverage Handoff Lab','coverage-handoff-lab',verifyHandoff,'Signals & Wireless'],
+ ['C02-011','Wave Period Scope','wave-period-scope',verifyPeriod,'Signals & Wireless'],
+ ['C02-012','Phase Alignment Desk','phase-alignment-desk',verifyPhase,'Signals & Wireless'],
+ ['C02-013','Wave Interference Mixer','wave-interference-mixer',verifyInterference,'Signals & Wireless'],
+ ['C02-014','Pulse Timing Gate','pulse-timing-gate',verifyTiming,'Signals & Wireless'],
+ ['C02-015','Echo Distance Scope','echo-distance-scope',verifyEcho,'Signals & Wireless'],
+ ['C02-016','Cycle Rate Divider','cycle-rate-divider',verifyDivider,'Signals & Wireless'],
+ ['C02-017','Pulse Width Bench','pulse-width-bench',verifyPulseWidth,'Signals & Wireless'],
+ ['C02-018','Sampling Rate Scope','sampling-rate-scope',verifySampling,'Signals & Wireless'],
+ ['C02-019','Rising Edge Timeline','rising-edge-timeline',verifyEdges,'Signals & Wireless'],
+ ['C02-020','Clock Window Lab','clock-window-lab',verifyClockWindow,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -190,5 +200,168 @@ async function verifyHandoff(page,activate,heading) {
     assert.equal(await page.locator('#result-detail').textContent(),'The receiver reached '+destination+' on access point B.');
     await activate(next);
     assert.equal(await page.locator('#state').textContent(),'Connected to A');
+  }
+}
+
+async function verifyPeriod(page,activate,heading) {
+  await activate('4 ticks');
+  await heading('Check the peak spacing');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [period,peaks,next] of [
+    [3,'2, 5, 8, 11','Next test'],[4,'1, 5, 9','Next test'],[5,'0, 5, 10','Replay tests'],
+  ]) {
+    assert.ok(await page.getByRole('img',{name:'Wave peaks at ticks '+peaks}).isVisible());
+    await activate(period+' ticks');
+    await heading('Period measured');
+    assert.equal(await page.locator('#result-detail').textContent(),'Matching peaks are '+period+' ticks apart.');
+    await activate(next);
+  }
+}
+
+async function verifyPhase(page,activate,heading) {
+  await activate('Check phase');
+  await heading('Adjust the phase');
+  await activate('Back to desk');
+  await activate('Advance blue wave');
+  await activate('Reset activity');
+  assert.ok(await page.getByRole('img',{name:'Blue wave peak at tick 3'}).isVisible());
+  for (const [steps,peak,next] of [
+    [2,1,'Next test'],[3,3,'Next test'],[1,2,'Replay tests'],
+  ]) {
+    for (let step=0;step<steps;step++) await activate('Advance blue wave');
+    assert.ok(await page.getByRole('img',{name:'Blue wave peak at tick '+peak}).isVisible());
+    await activate('Check phase');
+    await heading('Peaks aligned');
+    await activate(next);
+  }
+}
+
+async function verifyInterference(page,activate,heading) {
+  await activate('Set wave B to 4');
+  await activate('Check mix');
+  await heading('Adjust wave B');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [value,target,next] of [[-2,1,'Next test'],[2,4,'Next test'],[-4,0,'Replay tests']]) {
+    await activate('Set wave B to '+value);
+    await activate('Check mix');
+    await heading('Target matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Combined amplitude '+target+'. Target '+target+'.');
+    await activate(next);
+  }
+}
+
+async function verifyTiming(page,activate,heading) {
+  await activate('Open at tick 2');
+  await activate('Open gate');
+  await heading('Gate missed the pulse');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [tick,next] of [[4,'Next test'],[5,'Next test'],[3,'Replay tests']]) {
+    await activate('Open at tick '+tick);
+    await activate('Open gate');
+    await heading('Pulse received');
+    assert.equal(await page.locator('#result-detail').textContent(),'Gate at tick '+tick+'. Pulse arrived at tick '+tick+'.');
+    await activate(next);
+  }
+}
+
+async function verifyEcho(page,activate,heading) {
+  await activate('68 m');
+  await heading('Check the round trip');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [elapsed,metres,next] of [
+    [200,34,'Next test'],[400,68,'Next test'],[100,17,'Next test'],[300,51,'Replay tests'],
+  ]) {
+    assert.ok(await page.getByRole('img',{name:'Pulse sent at 0 milliseconds and returned at '+elapsed+' milliseconds'}).isVisible());
+    await activate(metres+' m');
+    await heading('Reflector located');
+    assert.equal(await page.locator('#result-detail').textContent(),'One-way time: '+(elapsed/2)+' ms. Reflector: '+metres+' m.');
+    await activate(next);
+  }
+}
+
+async function verifyDivider(page,activate,heading) {
+  await activate('Divide by 5');
+  await activate('Check rate');
+  await heading('Adjust the divider');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  assert.equal(await page.getByRole('button',{name:'Divide by 2',exact:true}).getAttribute('aria-pressed'),'true');
+  for (const [input,divisor,output,next] of [[12,4,3,'Next test'],[18,3,6,'Next test'],[20,2,10,'Replay tests']]) {
+    await activate('Divide by '+divisor);
+    await activate('Check rate');
+    await heading('Rate matched');
+    assert.equal(await page.locator('#result-detail').textContent(),input+' Hz ÷ '+divisor+' = '+output.toFixed(1)+' Hz.');
+    await activate(next);
+  }
+}
+
+async function verifyPulseWidth(page,activate,heading) {
+  assert.ok(await page.getByRole('button',{name:'9 ticks',exact:true}).isDisabled());
+  await activate('4 ticks');
+  await activate('Check pulse');
+  await heading('Adjust the pulse width');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  assert.ok(await page.getByRole('img',{name:'High ticks: 1 of 8'}).isVisible());
+  for (const [width,period,duty,next] of [
+    [2,8,25,'Next test'],[6,10,60,'Next test'],[9,12,75,'Replay tests'],
+  ]) {
+    await activate(width+' ticks');
+    assert.ok(await page.getByRole('img',{name:'High ticks: '+width+' of '+period}).isVisible());
+    await activate('Check pulse');
+    await heading('Duty cycle matched');
+    assert.equal(await page.locator('#result-detail').textContent(),width+' of '+period+' ticks high · '+duty.toFixed(1)+'%.');
+    await activate(next);
+  }
+}
+
+async function verifySampling(page,activate,heading) {
+  await activate('6 samples/s');
+  await activate('Check sampling');
+  await heading('Check the sample rate');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  assert.match(await page.locator('#state').textContent(),/4 samples\/s selected/);
+  for (const [rate,boundary,next] of [[8,6,'Next test'],[10,8,'Next test'],[12,10,'Replay tests']]) {
+    await activate(rate+' samples/s');
+    await activate('Check sampling');
+    await heading('Sampling rate matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'The lowest available rate above '+boundary+' samples/s is '+rate+' samples/s.');
+    await activate(next);
+  }
+}
+
+async function verifyEdges(page,activate,heading) {
+  await activate('T3 · High');
+  await activate('Check edges');
+  await heading('Check the transitions');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [ticks,next] of [[[2,5],'Next test'],[[2],'Next test'],[[1,3,5],'Replay tests']]) {
+    for (const tick of ticks) await activate('T'+tick+' · High');
+    await activate('Check edges');
+    await heading('Edges matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Rising ticks: '+ticks.join(', ')+'.');
+    await activate(next);
+  }
+}
+
+async function verifyClockWindow(page,activate,heading) {
+  await activate('Read at tick 2');
+  await activate('Check window');
+  await heading('Adjust the read tick');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [tick,next] of [[3,'Next test'],[4,'Next test'],[2,'Replay tests']]) {
+    await activate('Read at tick '+tick);
+    await activate('Check window');
+    await heading('Read window matched');
+    const range='T'+(tick-1)+'–T'+(tick+1);
+    assert.equal(await page.locator('#result-detail').textContent(),'Possible read range '+range+'. Stable range '+range+'.');
+    await activate(next);
   }
 }

@@ -253,3 +253,16 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | C02-008 | Relay Placement Board | Position a relay so both legs of a link clear their receive thresholds. |
 | C02-009 | Fade Recovery Track | Pick a link that remains usable through a series of short fades. |
 | C02-010 | Coverage Handoff Lab | Choose a continuous walking route across two coverage areas and verify each handoff. |
+
+| Position | Concept | Visitor action and result |
+| --- | --- | --- |
+| C02-011 | Wave Period Scope | Count ticks between matching peaks to measure an unknown period. |
+| C02-012 | Phase Alignment Desk | Shift a repeating cycle and align its peaks with a reference. |
+| C02-013 | Wave Interference Mixer | Adjust a second wave to reach a target combined amplitude. |
+| C02-014 | Pulse Timing Gate | Open the receive gate at the pulse arrival tick. |
+| C02-015 | Echo Distance Scope | Convert a simulated pulse round trip to reflector distance. |
+| C02-016 | Cycle Rate Divider | Select a divider to convert an input cycle rate to the required output. |
+| C02-017 | Pulse Width Bench | Set the high portion of a pulse train to match a target duty cycle. |
+| C02-018 | Sampling Rate Scope | Find the lowest available sample rate above the aliasing boundary. |
+| C02-019 | Rising Edge Timeline | Mark each low-to-high transition in a sampled waveform. |
+| C02-020 | Clock Window Lab | Choose a read tick that tolerates a one-tick error in either direction. |
