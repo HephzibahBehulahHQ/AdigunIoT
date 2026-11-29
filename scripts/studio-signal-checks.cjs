@@ -92,6 +92,7 @@ module.exports = [
  ['C02-090','Telemetry Planning Lab','telemetry-planning-lab',verifyTelemetryPlan,'Signals & Wireless'],
  ['C02-091','Packet Delivery Bench','packet-delivery-bench',verifyPacketDelivery,'Signals & Wireless'],
  ['C02-092','Latency Median Desk','latency-median-desk',verifyLatencyMedian,'Signals & Wireless'],
+ ['C02-093','Delay Variation Trace','delay-variation-trace',verifyDelayVariation,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1671,6 +1672,29 @@ async function verifyLatencyMedian(page,activate,heading) {
     await activate('Check median');
     await heading('Median matched');
     assert.equal(await page.locator('#result-detail').textContent(),sorted+' ms. Median: '+median+' ms.');
+    await activate(next);
+  }
+}
+
+async function verifyDelayVariation(page,activate,heading) {
+  await activate('Check pair');
+  await heading('Choose a pair');
+  await activate('Back to desk');
+  await activate('38 → 22 ms');
+  await activate('Check pair');
+  await heading('Compare absolute changes');
+  assert.equal(await page.locator('#result-detail').textContent(),'Selected change: 16 ms. Largest: 23 ms.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [pair,change,next] of [
+    ['15 → 38 ms',23,'Next test'],
+    ['29 → 10 ms',19,'Next test'],
+    ['24 → 9 ms',15,'Replay tests'],
+  ]) {
+    await activate(pair);
+    await activate('Check pair');
+    await heading('Delay change matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Selected change: '+change+' ms. Largest: '+change+' ms.');
     await activate(next);
   }
 }

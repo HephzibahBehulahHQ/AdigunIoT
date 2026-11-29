@@ -362,3 +362,4 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | --- | --- | --- |
 | C02-091 | Packet Delivery Bench | Compare distinct packet delivery ratios across measured links. |
 | C02-092 | Latency Median Desk | Sort probe measurements to find the middle round-trip time. |
+| C02-093 | Delay Variation Trace | Find the biggest absolute change between consecutive one-way delay measurements. |
