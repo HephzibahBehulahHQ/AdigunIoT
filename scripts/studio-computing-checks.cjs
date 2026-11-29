@@ -6,6 +6,7 @@ module.exports = [
   ['C03-004','Priority Dispatch Desk','priority-dispatch-desk',verifyPriorityDispatch,'Computers & Operating Systems'],
   ['C03-005','Preemption Timeline','preemption-timeline',verifyPreemption,'Computers & Operating Systems'],
   ['C03-006','Waiting Time Meter','waiting-time-meter',verifyWaitingTime,'Computers & Operating Systems'],
+  ['C03-007','CPU Utilization Trace','cpu-utilization-trace',verifyCpuUtilization,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -147,6 +148,25 @@ async function verifyWaitingTime(page,activate,heading) {
     await activate('Check wait');
     await heading('Waiting time matched');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyCpuUtilization(page,activate,heading) {
+  await activate('T2 · Idle');
+  await activate('Check usage');
+  await heading('Check busy and idle ticks');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [ticks,usage,next] of [
+    [[0,1,4,5,6],62.5,'Next test'],
+    [[1,2,6],37.5,'Next test'],
+    [[0,1,2,4,5,6,7],87.5,'Replay tests'],
+  ]) {
+    for (const tick of ticks) await activate(new RegExp('^T'+tick+' ·'));
+    await activate('Check usage');
+    await heading('Utilization matched');
+    assert.equal(await page.locator('#result-detail').textContent(),ticks.length+' of 8 ticks busy · '+usage+'% utilization.');
     await activate(next);
   }
 }
