@@ -48,6 +48,7 @@ module.exports = [
   ['C04-045','Amplifier Offset Desk','amplifier-offset-desk',verifyAmplifierOffset,'Electronics & Circuits'],
   ['C04-046','Differential Amplifier Desk','differential-amplifier-desk',verifyDifferentialAmplifier,'Electronics & Circuits'],
   ['C04-047','Common-Mode Rejection Desk','common-mode-rejection-desk',verifyCommonModeRejection,'Electronics & Circuits'],
+  ['C04-048','Amplifier Bandwidth Desk','amplifier-bandwidth-desk',verifyAmplifierBandwidth,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -980,6 +981,24 @@ async function verifyCommonModeRejection(page,activate,heading) {
     await activate('Check leakage');
     await heading('Leakage matched');
     assert.equal(await page.locator('#result-detail').textContent(),common+' mV ÷ '+ratio+' = '+error+' mV.');
+    await activate(next);
+  }
+}
+
+async function verifyAmplifierBandwidth(page,activate,heading) {
+  await activate('Check bandwidth');
+  await heading('Choose a bandwidth');
+  await activate('Back to desk');
+  await activate('10 kHz');
+  await activate('Check bandwidth');
+  await heading('Check the gain');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [product,gain,bandwidth,next] of [[1000,10,100,'Next test'],[2400,40,60,'Next test'],[500,4,125,'Replay tests']]){
+    await activate(bandwidth+' kHz');
+    await activate('Check bandwidth');
+    await heading('Bandwidth matched');
+    assert.equal(await page.locator('#result-detail').textContent(),product+' kHz ÷ '+gain+' = '+bandwidth+' kHz.');
     await activate(next);
   }
 }

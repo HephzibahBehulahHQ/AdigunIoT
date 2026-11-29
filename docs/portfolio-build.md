@@ -553,3 +553,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-045 | Amplifier Offset Desk | Calculate how a small input offset changes the amplified output. |
 | C04-046 | Differential Amplifier Desk | Amplify the difference between two inputs and see how a shared signal cancels. |
 | C04-047 | Common-Mode Rejection Desk | Calculate the input-equivalent signal that leaks through a finite rejection ratio. |
+| C04-048 | Amplifier Bandwidth Desk | Estimate small-signal bandwidth as the amplifier gain changes. |
