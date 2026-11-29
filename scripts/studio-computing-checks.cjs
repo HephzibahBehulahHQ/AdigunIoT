@@ -50,6 +50,7 @@ module.exports = [
   ['C03-048','Interrupt Latency Trace','interrupt-latency-trace',verifyInterruptLatency,'Computers & Operating Systems'],
   ['C03-049','Interrupt Coalescing Desk','interrupt-coalescing-desk',verifyInterruptCoalescing,'Computers & Operating Systems'],
   ['C03-050','Device I/O Lab','device-io-lab',verifyDeviceIo,'Computers & Operating Systems'],
+  ['C03-051','Thread Interleaving Desk','thread-interleaving-desk',verifyThreadInterleaving,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1123,4 +1124,23 @@ async function verifyDeviceIo(page,activate,heading) {
     assert.equal(await page.locator('#result-detail').textContent(),length+' delivered to '+output+' after '+line+' signaled completion.');
     await activate(next);
   }
+}
+
+async function verifyThreadInterleaving(page,activate,heading) {
+  for(const move of ['A · Read','B · Read','A · Write 1','B · Write 1']) await activate(move);
+  await heading('Target missed');
+  assert.equal(await page.locator('#result-detail').textContent(),'Final counter 1. One increment was lost.');
+  await activate('Retry round');
+  for(const [moves,counter,next] of [
+    [['A · Read','A · Write 1','B · Read','B · Write 2'],2,'Next test'],
+    [['B · Read','A · Read','B · Write 5','A · Write 5'],5,'Next test'],
+    [['B · Read','B · Write 9','A · Read','A · Write 10'],10,'Replay tests']
+  ]){
+    for(const move of moves) await activate(move);
+    await heading('Target reached');
+    assert.equal(await page.locator('#state').textContent(),'Shared counter · '+counter);
+    await activate(next);
+  }
+  await activate('Reset activity');
+  assert.equal(await page.locator('#state').textContent(),'Shared counter · 0');
 }
