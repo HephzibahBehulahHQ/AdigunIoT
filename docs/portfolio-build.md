@@ -314,3 +314,4 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | C02-054 | Channel Bonding Desk | Select the widest clear aligned block that contains a primary channel. |
 | C02-055 | Radio Airtime Split | Share four transmission ticks while respecting both radios’ deadlines. |
 | C02-056 | Guard Band Planner | Choose a channel center that preserves clearance on both edges. |
+| C02-057 | Fair Airtime Meter | Balance delivered packets between devices with different rates. |

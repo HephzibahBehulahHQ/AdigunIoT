@@ -56,6 +56,7 @@ module.exports = [
  ['C02-054','Channel Bonding Desk','channel-bonding-desk',verifyBonding,'Signals & Wireless'],
  ['C02-055','Radio Airtime Split','radio-airtime-split',verifyAirtimeSplit,'Signals & Wireless'],
  ['C02-056','Guard Band Planner','guard-band-planner',verifyGuardBand,'Signals & Wireless'],
+ ['C02-057','Fair Airtime Meter','fair-airtime-meter',verifyFairAirtime,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -998,6 +999,21 @@ async function verifyGuardBand(page,activate,heading) {
     await activate('Check spacing');
     await heading('Guard bands clear');
     assert.equal(await page.locator('#result-detail').textContent(),'Left gap '+left+' MHz. Right gap '+right+' MHz.');
+    await activate(next);
+  }
+}
+
+async function verifyFairAirtime(page,activate,heading) {
+  await activate('Check balance');
+  await heading('Adjust the allocation');
+  assert.equal(await page.locator('#result-detail').textContent(),'Delivered packets: A 4 · B 12.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [ticks,packets,next] of [[6,6,'Next test'],[2,6,'Next test'],[4,8,'Replay tests']]) {
+    await activate('A '+ticks+' / B '+(8-ticks));
+    await activate('Check balance');
+    await heading('Packet counts balanced');
+    assert.equal(await page.locator('#result-detail').textContent(),'Delivered packets: A '+packets+' · B '+packets+'.');
     await activate(next);
   }
 }
