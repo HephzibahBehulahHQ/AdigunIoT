@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Switch Segment Studio · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#141d29; --light:#36465d; --panel:#27394cf5; --accent:#9beadc; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 9px; font-size:clamp(15px,4vw,22px); }
+.ports { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+.ports button { width:100%; height:54px; font-size:clamp(13px,3.5vw,17px); }
+.ports small { display:block; font:12px ui-monospace,monospace; }
+.ports button[data-lab] { background:#244d49; }
+.actions button:first-child,dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Switch Segment Studio">
+ <section class="playfield" aria-label="Simulated switch access ports">
+  <div class="board"><h1 id="assignment"></h1><div class="ports"></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress">🔌 1/3</p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="broadcast">Send</button><button id="reset" aria-label="Reset ports">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title">
+  <h2 id="help-title">Switch Segment Studio</h2>
+  <p>Tap a port to switch its segment. Place the listed devices in Lab and the others in Guest.</p>
+  <p>Send checks both broadcast paths. The switch forwards each broadcast to other ports in the sender’s segment.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title">
+  <h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C01-028">Return to Internet &amp; Protocols</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to ports</button></form><button id="next">Next switch</button></div>
+ </dialog>
+</main>
+<script>
+const devices = ['Console','Bench','Camera','Tablet'];
+const layouts = [[0,1],[0,2],[1,3]];
+const $ = id => document.getElementById(id);
+const result = $('result');
+let round = 0;
+let lab;
+const ports = devices.map((device,index) => {
+ const button = document.createElement('button');
+ button.append(device,document.createElement('small'));
+ button.addEventListener('click', () => {
+  if (lab.has(index)) lab.delete(index);
+  else lab.add(index);
+  render();
+ });
+ document.querySelector('.ports').append(button);
+ return button;
+});
+function render() {
+ $('assignment').textContent = 'Lab · '+layouts[round].map(index=>devices[index]).join(' + ');
+ $('progress').textContent = '🔌 '+(round+1)+'/'+layouts.length;
+ for (const [index,port] of ports.entries()) {
+  const segment = lab.has(index) ? 'Lab' : 'Guest';
+  port.toggleAttribute('data-lab',lab.has(index));
+  port.lastElementChild.textContent = segment;
+  port.setAttribute('aria-label',devices[index]+', '+segment);
+ }
+}
+function reset() { lab = new Set(); render(); }
+function recipients(sender) {
+ return devices.filter((_,index)=>index!==sender && lab.has(index)===lab.has(sender)).join(', ') || 'no other ports';
+}
+$('help').addEventListener('click', () => $('instructions').showModal());
+$('menu').addEventListener('click', () => $('options').showModal());
+$('reset').addEventListener('click', reset);
+$('broadcast').addEventListener('click', () => {
+ const expected = layouts[round];
+ const success = lab.size===expected.length && expected.every(index=>lab.has(index));
+ const guest = devices.findIndex((_,index)=>!expected.includes(index));
+ const sender = expected[0];
+ $('result-title').textContent = success ? 'Segments matched' : 'Check the broadcasts';
+ $('result-detail').textContent = devices[sender]+' → '+recipients(sender)+'. '+devices[guest]+' → '+recipients(guest)+'.';
+ $('next').hidden = !success;
+ $('next').textContent = round === layouts.length-1 ? 'Replay switches' : 'Next switch';
+ result.showModal();
+});
+$('next').addEventListener('click', () => {
+ round = (round+1) % layouts.length;
+ reset();
+ result.close();
+ ports[0].focus();
+});
+reset();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>

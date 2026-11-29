@@ -8,6 +8,9 @@ module.exports = [
  ['C01-025','Neighbor Discovery Beacon','neighbor-discovery-beacon',verifyBeacon],
  ['C01-026','Lease Pool Planner','lease-pool-planner',verifyLeasePool],
  ['C01-027','Address Collision Clinic','address-collision-clinic',verifyCollisionClinic],
+ ['C01-028','Switch Segment Studio','switch-segment-studio',verifySwitchSegments],
+ ['C01-029','Loopback Workshop','loopback-workshop',verifyLoopback],
+ ['C01-030','Link-Local Interface Map','link-local-interface-map',verifyLinkLocal],
 ];
 
 async function verifySubnet(page,activate,heading) {
@@ -179,6 +182,70 @@ async function verifyCollisionClinic(page,activate,heading) {
     await activate('Check');
     await heading('Table repaired');
     assert.equal(await page.locator('#result-detail').textContent(),outcome);
+    await activate(next);
+  }
+}
+async function verifySwitchSegments(page,activate,heading) {
+  await activate('Send');
+  await heading('Check the broadcasts');
+  assert.match(await page.locator('#result-detail').textContent(),/Console → Bench, Camera, Tablet/);
+  await activate('Back to ports');
+  await activate('Console, Guest');
+  await activate('Reset ports');
+  for (const [devices,detail,next] of [
+    [['Console','Bench'],'Console → Bench. Camera → Tablet.','Next switch'],
+    [['Console','Camera'],'Console → Camera. Bench → Tablet.','Next switch'],
+    [['Bench','Tablet'],'Bench → Tablet. Console → Camera.','Replay switches'],
+  ]) {
+    for (const device of devices) await activate(device+', Guest');
+    await activate('Send');
+    await heading('Segments matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+async function verifyLoopback(page,activate,heading) {
+  await activate('Test');
+  await heading('Choose a destination');
+  await activate('Back to routes');
+  await activate('192.0.2.50');
+  await activate('Test');
+  await heading('Check the route');
+  await activate('Back to routes');
+  await activate('Reset destination');
+  for (const [address,route,next] of [
+    ['::1','Loopback → local IPv6 listener.','Next test'],
+    ['127.0.0.1','Loopback → local IPv4 listener.','Next test'],
+    ['192.0.2.50','Ethernet → workshop peer.','Replay tests'],
+  ]) {
+    await activate(address);
+    await activate('Test');
+    await heading('Test reached its destination');
+    assert.equal(await page.locator('#result-detail').textContent(),route);
+    await activate(next);
+  }
+}
+
+async function verifyLinkLocal(page,activate,heading) {
+  await activate('Send');
+  await heading('Choose an interface');
+  await activate('Back to links');
+  await activate('Studio, studio0');
+  await activate('Send');
+  await heading('Different device reached');
+  assert.equal(await page.locator('#result-detail').textContent(),'fe80::21%studio0 reached Mixer.');
+  await activate('Back to links');
+  await activate('Reset interface');
+  for (const [port,address,device,next] of [
+    ['Hall, hall0','fe80::21%hall0','Clock','Next device'],
+    ['Lab, lab0','fe80::21%lab0','Probe','Next device'],
+    ['Studio, studio0','fe80::21%studio0','Mixer','Replay devices'],
+  ]) {
+    await activate(port);
+    assert.equal(await page.locator('#address').textContent(),address);
+    await activate('Send');
+    await heading('Device reached');
+    assert.equal(await page.locator('#result-detail').textContent(),address+' reached '+device+'.');
     await activate(next);
   }
 }

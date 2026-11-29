@@ -88,3 +88,5 @@ The remaining browser-request positions use these proposed actions for editorial
 - C01-003 Request Envelope Bench passed all four simulated requests, failure feedback, reset, replay, HUD, and both exit routes at all three sizes on live release `811cf3f`. [PR #187](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/187)
 
 - C01-004 through C01-006 passed live Chrome at all three sizes. The deployed studios and preview matched `a451fa5`. Verified address assembly, relative paths, history branching, reset, replay, and both entry and exit paths. [PR #188](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/188)
+
+- C01-007 through C01-010 passed live Chrome at all three sizes. The deployed preview and four studios matched `719eb32`. Verified outcomes, HUD and focus, reset, replay, and both route exits. [PR #189](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/189)

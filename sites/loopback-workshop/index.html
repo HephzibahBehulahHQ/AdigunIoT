@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Loopback Workshop · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#211a2a; --light:#483856; --panel:#312640f5; --accent:#ddc0f7; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 9px; font-size:clamp(15px,4vw,22px); }
+.destinations { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+.destinations button { width:100%; height:56px; padding:0 2px; font:600 clamp(10px,3vw,15px) ui-monospace,monospace; }
+.destinations small { display:block; margin-top:3px; font:11px system-ui,sans-serif; }
+.route { display:block; margin-top:8px; min-height:24px; color:var(--accent); }
+.actions button:first-child,dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Loopback Workshop">
+ <section class="playfield" aria-label="Test packet destination">
+  <div class="board"><h1 id="goal"></h1><div class="destinations"></div><output id="route" class="route" aria-live="polite"></output></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress">↩️ 1/3</p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="send">Test</button><button id="reset" aria-label="Reset destination">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title">
+  <h2 id="help-title">Loopback Workshop</h2>
+  <p>Choose a destination for the requested test. The loopback interface delivers a packet back to the same computer. The workshop peer is on the simulated Ethernet link.</p>
+  <p>The two local listeners use different address families. Match the address family on the task card.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title">
+  <h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C01-029">Return to Internet &amp; Protocols</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to routes</button></form><button id="next">Next test</button></div>
+ </dialog>
+</main>
+<script>
+const destinations = [
+ { address:'127.0.0.1', label:'IPv4', route:'Loopback → local IPv4 listener' },
+ { address:'::1', label:'IPv6', route:'Loopback → local IPv6 listener' },
+ { address:'192.0.2.50', label:'Workshop peer', route:'Ethernet → workshop peer' },
+];
+const rounds = [
+ { task:'Test the local IPv6 listener', destination:1 },
+ { task:'Test the local IPv4 listener', destination:0 },
+ { task:'Send to the workshop peer', destination:2 },
+];
+const $ = id => document.getElementById(id);
+const result = $('result');
+let index = 0;
+let selected;
+const tiles = destinations.map(({address,label},position) => {
+ const button = document.createElement('button');
+ const detail = document.createElement('small');
+ detail.textContent = label;
+ button.append(address,detail);
+ button.setAttribute('aria-label',address);
+ button.addEventListener('click', () => { selected = position; render(); });
+ document.querySelector('.destinations').append(button);
+ return button;
+});
+function render() {
+ $('goal').textContent = rounds[index].task;
+ $('progress').textContent = '↩️ '+(index+1)+'/'+rounds.length;
+ $('route').textContent = selected === null ? '' : '→ '+destinations[selected].address;
+ for (const [position,tile] of tiles.entries()) tile.setAttribute('aria-pressed',String(position===selected));
+}
+function reset() { selected = null; render(); }
+$('help').addEventListener('click', () => $('instructions').showModal());
+$('menu').addEventListener('click', () => $('options').showModal());
+$('reset').addEventListener('click', reset);
+$('send').addEventListener('click', () => {
+ const destination = destinations[selected];
+ const success = selected === rounds[index].destination;
+ $('result-title').textContent = success ? 'Test reached its destination' : destination ? 'Check the route' : 'Choose a destination';
+ $('result-detail').textContent = destination ? destination.route+'.' : 'Select an address before running the test.';
+ $('next').hidden = !success;
+ $('next').textContent = index === rounds.length-1 ? 'Replay tests' : 'Next test';
+ result.showModal();
+});
+$('next').addEventListener('click', () => {
+ index = (index+1)%rounds.length;
+ reset();
+ result.close();
+ tiles[0].focus();
+});
+reset();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>
