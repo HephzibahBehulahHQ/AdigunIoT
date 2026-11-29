@@ -20,6 +20,7 @@ module.exports = [
   ['C03-018','Page Write-Back Desk','page-write-back-desk',verifyWriteBack,'Computers & Operating Systems'],
   ['C03-019','Working Set Desk','working-set-desk',verifyWorkingSet,'Computers & Operating Systems'],
   ['C03-020','Page Fault Budget Lab','page-fault-budget-lab',verifyPageFaultBudget,'Computers & Operating Systems'],
+  ['C03-021','File Block Map','file-block-map',verifyFileBlockMap,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -462,6 +463,25 @@ async function verifyPageFaultBudget(page,activate,heading) {
     await activate('Run trace');
     await heading('Frame budget matched');
     assert.equal(await page.locator('#result-detail').textContent(),count+' faults with '+frames+' frames · Limit '+limit+'.');
+    await activate(next);
+  }
+}
+
+
+async function verifyFileBlockMap(page,activate,heading) {
+  await activate('Check block');
+  await heading('Choose a block');
+  await activate('Back to desk');
+  await activate('Disk block 7');
+  await activate('Check block');
+  await heading('Check the file block map');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [disk,logical,offset,next] of [[2,1,6,'Next test'],[0,2,0,'Next test'],[5,1,15,'Replay tests']]) {
+    await activate('Disk block '+disk);
+    await activate('Check block');
+    await heading('Block found');
+    assert.equal(await page.locator('#result-detail').textContent(),'Logical block '+logical+' maps to disk block '+disk+' at byte '+offset+'.');
     await activate(next);
   }
 }

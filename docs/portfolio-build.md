@@ -415,3 +415,7 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-018 | Page Write-Back Desk | Trace writes and storage syncs to decide whether eviction requires write-back. |
 | C03-019 | Working Set Desk | Mark distinct pages referenced inside a recent access window. |
 | C03-020 | Page Fault Budget Lab | Run access traces under least-recently-used replacement and find the smallest allocation within a fault budget. |
+
+| Position | Concept | Visitor action and result |
+| --- | --- | --- |
+| C03-021 | File Block Map | Resolve a file byte position through its logical-to-disk block map. |
