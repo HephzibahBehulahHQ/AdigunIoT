@@ -541,3 +541,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-033 | MOSFET Gate Desk | Use gate-to-source voltage to distinguish cutoff, weak drive, and adequate load drive. |
 | C04-034 | MOSFET Loss Desk | Choose the largest on-resistance that fits a conduction loss budget. |
 | C04-035 | Push-Pull Switch Desk | Drive high, low, or high impedance without shorting the supply. |
+| C04-036 | PWM Duty Desk | Set the duty cycle of a fixed-height pulse to reach a target average voltage. |

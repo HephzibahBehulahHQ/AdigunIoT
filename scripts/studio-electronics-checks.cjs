@@ -36,6 +36,7 @@ module.exports = [
   ['C04-033','MOSFET Gate Desk','mosfet-gate-desk',verifyMosfetGate,'Electronics & Circuits'],
   ['C04-034','MOSFET Loss Desk','mosfet-loss-desk',verifyMosfetLoss,'Electronics & Circuits'],
   ['C04-035','Push-Pull Switch Desk','push-pull-switch-desk',verifyPushPullSwitch,'Electronics & Circuits'],
+  ['C04-036','PWM Duty Desk','pwm-duty-desk',verifyPwmDuty,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -727,6 +728,26 @@ async function verifyPushPullSwitch(page,activate,heading) {
     await activate('Test output');
     await heading('Output matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Output · '+output+'.');
+    await activate(next);
+  }
+}
+
+async function verifyPwmDuty(page,activate,heading) {
+  await activate('Measure average');
+  await heading('Choose a duty cycle');
+  await activate('Back to desk');
+  for(const [duty,result] of [[0,'Average too low'],[100,'Average too high']]){
+    await activate(duty+'%');
+    await activate('Measure average');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [duty,voltage,next] of [[25,2,'Next test'],[50,5,'Next test'],[75,9,'Replay tests']]){
+    await activate(duty+'%');
+    await activate('Measure average');
+    await heading('Average matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Average · '+voltage+' V at '+duty+'% duty.');
     await activate(next);
   }
 }
