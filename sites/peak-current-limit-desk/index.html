@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Peak Current Limit Desk · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#312b21; --light:#847040; --panel:#574b2df5; --accent:#fff0b7; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 7px; font-size:clamp(15px,4vw,22px); }
+.board p { margin:0 0 10px; color:var(--accent); }
+.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.choices button { width:100%; min-height:34px; height:auto; padding:3px; overflow-wrap:anywhere; font-size:clamp(12px,3.5vw,16px); }
+dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+.choices button[aria-pressed=true] { border-color:var(--accent); background:#6f5c34; }
+#check { padding:0 8px; width:auto; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Peak Current Limit Desk">
+ <section class="playfield" aria-label="Buck converter peak current limit simulation">
+  <div class="board"><h1 id="task"></h1><p id="state" aria-live="polite"></p><div class="choices"></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress"></p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="check">Test load</button><button id="reset" aria-label="Reset activity">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title"><h2 id="help-title">Peak Current Limit Desk</h2><p>For a steady buck converter with triangular ripple, the average inductor current equals the load current. The peak lies half the peak-to-peak ripple above this average. Subtract half the ripple from the peak limit to find the maximum load current in this model.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title"><h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C04-069">Return to Electronics &amp; Circuits</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to desk</button></form><button id="next">Next test</button></div>
+ </dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const choices=document.querySelector('.choices');
+const result=$('result');
+let index=0;
+function show(title,detail,success){
+ $('result-title').textContent=title;
+ $('result-detail').textContent=detail;
+ $('next').hidden=!success;
+ $('next').textContent=index===traces.length-1?'Replay tests':'Next test';
+ result.showModal();
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',()=>{index=0;restart();});
+$('next').addEventListener('click',()=>{
+ index=(index+1)%traces.length;
+ restart();
+ result.close();
+ choices.firstElementChild.focus();
+});
+
+const traces=[
+ {limit:1000,ripple:400,options:[600,800,1000]},
+ {limit:1500,ripple:600,options:[900,1200,1500]},
+ {limit:900,ripple:300,options:[600,750,900]}
+];
+let selected;
+function restart(){
+ selected=null;
+ const {limit,ripple,options}=traces[index];
+ $('task').textContent='Peak limit '+limit+' mA';
+ $('state').textContent='Inductor ripple '+ripple+' mA peak-to-peak';
+ $('progress').textContent='⚡ '+(index+1)+'/'+traces.length;
+ choices.replaceChildren(...options.map(current=>{
+  const button=document.createElement('button');
+  button.textContent=current+' mA';
+  button.setAttribute('aria-pressed','false');
+  button.onclick=()=>{
+   selected=current;
+   for(const choice of choices.children) choice.setAttribute('aria-pressed',String(choice===button));
+  };
+  return button;
+ }));
+}
+$('check').addEventListener('click',()=>{
+ if(selected===null){
+  show('Choose a load current','Select the maximum load that stays at or below the peak limit.',false);
+  return;
+ }
+ const {limit,ripple}=traces[index];
+ const peak=selected+ripple/2;
+ const success=peak===limit;
+ const verdict=success?'Limit matched':peak>limit?'Peak exceeds limit':'Load can increase';
+ show(verdict,selected+' mA load · '+peak+' mA peak.',success);
+});
+restart();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>

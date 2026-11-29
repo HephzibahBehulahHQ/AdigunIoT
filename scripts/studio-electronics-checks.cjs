@@ -69,6 +69,7 @@ module.exports = [
   ['C04-066','Inductor Ripple Desk','inductor-ripple-desk',verifyInductorRipple,'Electronics & Circuits'],
   ['C04-067','Output Ripple Desk','output-ripple-desk',verifyOutputRipple,'Electronics & Circuits'],
   ['C04-068','Converter Efficiency Desk','converter-efficiency-desk',verifyConverterEfficiency,'Electronics & Circuits'],
+  ['C04-069','Peak Current Limit Desk','peak-current-limit-desk',verifyPeakCurrentLimit,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1388,6 +1389,26 @@ async function verifyConverterEfficiency(page,activate,heading) {
     await activate('Measure efficiency');
     await heading('Efficiency matched');
     assert.equal(await page.locator('#result-detail').textContent(),efficiency+'% efficient · '+loss+' W lost.');
+    await activate(next);
+  }
+}
+
+async function verifyPeakCurrentLimit(page,activate,heading) {
+  await activate('Test load');
+  await heading('Choose a load current');
+  await activate('Back to desk');
+  for(const [load,result] of [[600,'Load can increase'],[1000,'Peak exceeds limit']]){
+    await activate(load+' mA');
+    await activate('Test load');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [load,peak,next] of [[800,1000,'Next test'],[1200,1500,'Next test'],[750,900,'Replay tests']]){
+    await activate(load+' mA');
+    await activate('Test load');
+    await heading('Limit matched');
+    assert.equal(await page.locator('#result-detail').textContent(),load+' mA load · '+peak+' mA peak.');
     await activate(next);
   }
 }
