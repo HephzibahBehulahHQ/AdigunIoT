@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lease Pool Planner · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#142126; --light:#375756; --panel:#253b3ff5; --accent:#b7efc9; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 6px; font-size:clamp(15px,4vw,22px); }
+.board p { margin:0 0 10px; color:var(--accent); }
+.pool { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+.pool button { width:100%; height:62px; padding:0 2px; font:600 clamp(10px,3vw,15px) ui-monospace,monospace; }
+.pool small { display:block; margin-top:4px; font:11px system-ui,sans-serif; }
+.actions button:first-child,dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Lease Pool Planner">
+ <section class="playfield" aria-label="Temporary address pool">
+  <div class="board">
+   <h1 id="arrival"></h1><p id="condition"></p>
+   <div class="pool"></div>
+  </div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress">🗓️ 0/5</p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="assign">Assign</button><button id="reset" aria-label="Reset pool">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title">
+  <h2 id="help-title">Lease Pool Planner</h2>
+  <p>Assign an address to each arriving device. A lease may be reused at its expiry tick. A reservation is usable only by its named device.</p>
+  <p>Choose a free address, then assign it. Advancing to the next arrival also advances the fictional clock.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title">
+  <h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C01-026">Return to Internet &amp; Protocols</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to pool</button></form><button id="replay">Replay arrivals</button></div>
+ </dialog>
+</main>
+<script>
+const addresses = ['192.0.2.41','192.0.2.42','192.0.2.43'];
+const reservedIndex = 2;
+const reservedFor = 'Printer';
+const arrivals = [
+ { name:'Tablet',tick:0,duration:2 },
+ { name:'Camera',tick:1,duration:4 },
+ { name:'Printer',tick:1,duration:4 },
+ { name:'Reader',tick:2,duration:2 },
+ { name:'Sensor',tick:4,duration:2 },
+];
+const $ = id => document.getElementById(id);
+const result = $('result');
+let index;
+let selected;
+let leases;
+const buttons = addresses.map((address,position) => {
+ const button = document.createElement('button');
+ button.append(address,document.createElement('small'));
+ button.addEventListener('click', () => { selected = position; render(); });
+ document.querySelector('.pool').append(button);
+ return button;
+});
+function active(position,tick) {
+ const lease = leases[position];
+ return lease && lease.end > tick ? lease : null;
+}
+function render() {
+ const arrival = arrivals[index];
+ const tick = arrival?.tick ?? arrivals.at(-1).tick;
+ $('progress').textContent = '🗓️ '+index+'/'+arrivals.length;
+ $('arrival').textContent = arrival ? arrival.name+' arrives' : 'All devices assigned';
+ $('condition').textContent = arrival ? 'Tick '+tick+' · '+arrival.duration+' tick lease' : 'Tick '+tick;
+ $('assign').disabled = !arrival;
+ for (const [position,button] of buttons.entries()) {
+  const lease = active(position,tick);
+  const status = lease ? lease.name+' until '+lease.end : position === reservedIndex ? 'Printer only' : 'Free';
+  button.lastElementChild.textContent = status;
+  button.setAttribute('aria-label',addresses[position]+', '+status);
+  button.setAttribute('aria-pressed',String(position === selected));
+  button.disabled = !arrival;
+ }
+}
+function reset() { index = 0; selected = null; leases = []; render(); }
+function show(title,detail,complete) {
+ $('result-title').textContent = title;
+ $('result-detail').textContent = detail;
+ $('replay').hidden = !complete;
+ result.showModal();
+}
+$('help').addEventListener('click', () => $('instructions').showModal());
+$('menu').addEventListener('click', () => $('options').showModal());
+$('reset').addEventListener('click', reset);
+$('assign').addEventListener('click', () => {
+ const { name,tick,duration } = arrivals[index];
+ if (selected === null) return show('Pick an address','Select a card from the pool.',false);
+ const lease = active(selected,tick);
+ if (lease) return show('Lease still active',lease.name+' holds that address until tick '+lease.end+'.',false);
+ if ((selected === reservedIndex) !== (name === reservedFor)) {
+  return show('Check the reservation','Printer uses its reserved address. Other devices use the shared pool.',false);
+ }
+ leases[selected] = { name,end:tick+duration };
+ index++;
+ selected = null;
+ render();
+ if (index === arrivals.length) show('Pool planned','All five arrivals received an address without reusing an active lease.',true);
+});
+$('replay').addEventListener('click', () => {
+ reset();
+ result.close();
+ buttons[0].focus();
+});
+reset();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>

@@ -6,6 +6,7 @@ module.exports = [
  ['C01-023','Neighbor Table Trace','neighbor-table-trace',verifyNeighborTrace],
  ['C01-024','IPv6 Shorthand Press','ipv6-shorthand-press',verifyShorthand],
  ['C01-025','Neighbor Discovery Beacon','neighbor-discovery-beacon',verifyBeacon],
+ ['C01-026','Lease Pool Planner','lease-pool-planner',verifyLeasePool],
 ];
 
 async function verifySubnet(page,activate,heading) {
@@ -124,4 +125,34 @@ async function verifyBeacon(page,activate,heading) {
     assert.equal(await page.locator('#result-detail').textContent(),outcome);
     await activate(next);
   }
+}
+async function verifyLeasePool(page,activate,heading) {
+  await activate('Assign');
+  await heading('Pick an address');
+  await activate('Back to pool');
+  await activate('192.0.2.43, Printer only');
+  await activate('Assign');
+  await heading('Check the reservation');
+  await activate('Back to pool');
+  await activate('Reset pool');
+  await activate('192.0.2.41, Free');
+  await activate('Assign');
+  await heading('Camera arrives');
+  await activate('192.0.2.41, Tablet until 2');
+  await activate('Assign');
+  await heading('Lease still active');
+  await activate('Back to pool');
+  for (const [address,next] of [
+    ['192.0.2.42, Free','Printer arrives'],
+    ['192.0.2.43, Printer only','Reader arrives'],
+    ['192.0.2.41, Free','Sensor arrives'],
+    ['192.0.2.41, Free','Pool planned'],
+  ]) {
+    await activate(address);
+    await activate('Assign');
+    await heading(next);
+  }
+  assert.equal(await page.locator('#progress').textContent(),'🗓️ 5/5');
+  await activate('Replay arrivals');
+  await heading('Tablet arrives');
 }
