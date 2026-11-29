@@ -87,6 +87,7 @@ module.exports = [
  ['C02-085','Telemetry Buffer Sizer','telemetry-buffer-sizer',verifyTelemetryBuffer,'Signals & Wireless'],
  ['C02-086','Telemetry Retry Budget','telemetry-retry-budget',verifyTelemetryRetry,'Signals & Wireless'],
  ['C02-087','Telemetry Duplicate Filter','telemetry-duplicate-filter',verifyTelemetryDuplicates,'Signals & Wireless'],
+ ['C02-088','Telemetry Report Interval','telemetry-report-interval',verifyTelemetryInterval,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1542,6 +1543,36 @@ async function verifyTelemetryDuplicates(page,activate,heading) {
     await activate('Check frames');
     await heading('Duplicate filter matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Keep arrivals '+arrivals.join(', ')+'.');
+    await activate(next);
+  }
+}
+
+async function verifyTelemetryInterval(page,activate,heading) {
+  await activate('Check interval');
+  await heading('Choose an interval');
+  await activate('Back to desk');
+  for (const [interval,title] of [[2,'Battery budget exceeded'],[4,'Report gap too long']]) {
+    await activate(interval+' ticks');
+    await activate('Check interval');
+    await heading(title);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for (const [interval,detail,next] of [
+    [3,'4 reports · Energy 8/8.','Next test'],
+    [4,'3 reports · Energy 9/12.','Next test'],
+    [6,'2 reports · Energy 4/4.','Replay tests'],
+  ]) {
+    if (interval===4) {
+      await activate('3 ticks');
+      await activate('Check interval');
+      await heading('A longer interval works');
+      await activate('Back to desk');
+    }
+    await activate(interval+' ticks');
+    await activate('Check interval');
+    await heading('Reporting interval matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
 }
