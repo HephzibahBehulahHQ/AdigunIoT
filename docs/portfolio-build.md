@@ -1,0 +1,50 @@
+# Portfolio build order
+
+Complete each collection before starting the next. A position is complete once its distinct experience is built, passes the required studio and route checks, and is verified on the published site. Use `node scripts/audit-portfolio.mjs` to check the position inventory and linked site counts.
+
+1. Systems & Engineering
+2. Arcade & Challenges
+3. DIY & Making
+4. AI & Digital Trust
+5. Science & Nature
+6. Creative Studio
+7. Web & Digital Worlds
+8. Money & Markets
+9. Faith & Biblical Learning
+10. Civic Life & Society
+
+## Systems & Engineering
+
+The baseline has 10 linked sites across 1,000 positions. Work through C01 to C10 in order.
+
+### C01 Internet & Protocols
+
+C01-001 is Adigun Protocol Explorer. Keep its route and scenarios intact. The remaining positions need distinct outcomes. The proposed topic families below allocate all 100 positions before concepts are written and reviewed.
+
+| Positions | Topic family |
+| --- | --- |
+| 001–010 | Browser requests and navigation |
+| 011–020 | Names, records, and caching |
+| 021–030 | Addressing and local networks |
+| 031–040 | Routing and packet delivery |
+| 041–050 | Transport and reliability |
+| 051–060 | Web responses and caching |
+| 061–070 | Secure connections and identity |
+| 071–080 | Email and message delivery |
+| 081–090 | Streaming and live updates |
+| 091–100 | Offline behavior and recovery |
+
+C01-002 is proposed as a Redirect Route Planner. The visitor connects old and new addresses on an illustrated map, then routes a fictional browser request to its new destination. The exercise measures the result of the visitor's routing choices. The existing Protocol Explorer redirect lesson remains a walkthrough.
+
+The remaining browser-request positions use these proposed actions for editorial review.
+
+| Position | Concept | Visitor action and result |
+| --- | --- | --- |
+| C01-003 | Request Envelope Bench | Match a method and request target to a fictional visitor's intent. The server reads the envelope and shows whether data was read or changed. |
+| C01-004 | URL Assembly Desk | Build an address from labeled scheme, host, path, query, and fragment parts. The request and the browser each highlight the parts they use. |
+| C01-005 | Relative Link Compass | Resolve relative links from three fictional document locations. Trace the resulting path through a directory tree. |
+| C01-006 | Back and Forward Tracks | Walk a browser's history and predict which entries remain after navigating away from an older entry. |
+| C01-007 | Resource Waterfall | Choose discovery and loading order for page resources. Compare when the fictional page first becomes usable. |
+| C01-008 | Bookmark Trail | Select the stable address for each fictional page by identifying filter, fragment, and session-only parts. Reopen the saved address to verify the result. |
+| C01-009 | Address Encoding Desk | Encode characters in fictional URL paths and query values. View the decoded text that reaches the app. |
+| C01-010 | Request Scope Board | Sort fictional resource requests by origin using scheme, host, and port. The browser labels first-party and cross-origin requests. |

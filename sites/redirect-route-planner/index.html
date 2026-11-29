@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redirect Route Planner · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#071523; --light:#16394c; --panel:#102639f5; --accent:#8be4f3; }
+.playfield { background-image:radial-gradient(ellipse,var(--light),var(--back) 76%); }
+.map { position:relative; width:min(640px,100% - 32px); height:clamp(128px,53dvh,380px); }
+.map canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.nodes { position:absolute; inset:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(2,1fr); align-items:center; justify-items:center; gap:4px; }
+.node { width:min(100%,114px); min-height:48px; height:auto; padding:4px; font:600 clamp(12px,2.3vw,15px)/1.25 system-ui,sans-serif; }
+.node span { display:block; font-size:18px; }
+.node[data-target] { border-color:#f6d291; }
+.node[data-start] { border-color:#8be4f3; }
+.node:nth-child(4) { grid-column:2; }
+.node:nth-child(5) { grid-column:3; }
+.actions button:first-child { width:auto; padding:0 11px; }
+dialog .dialog-actions { display:flex; gap:8px; flex-wrap:wrap; }
+dialog button { width:auto; min-width:44px; padding:0 10px; }
+#exit { color:var(--accent); margin-left:0; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Redirect Route Planner">
+ <section class="playfield" aria-label="Address map">
+  <div class="map">
+   <canvas aria-hidden="true"></canvas>
+   <div class="nodes"></div>
+  </div>
+ </section>
+ <div class="hud">
+  <p class="pill" aria-live="polite" id="status"></p>
+  <div class="toolbar">
+   <button id="help" aria-label="Help">?</button>
+   <button id="menu" aria-label="Menu">☰</button>
+  </div>
+  <div class="actions">
+   <button id="send">Send</button>
+   <button id="reset" aria-label="Reset routes">↺</button>
+  </div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title">
+  <h2 id="help-title">Redirect Route Planner</h2>
+  <p>Select an address to edit, then select its redirect destination. Start at the blue address and route the request to the gold page. Select the same address twice to cancel.</p>
+  <p>Send checks the route. Avoid loops, missing links, and unnecessary redirects. The exercise uses fictional addresses.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title">
+  <h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C01-002">Return to Internet &amp; Protocols</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2>
+  <p id="result-detail"></p>
+  <div class="dialog-actions">
+   <form method="dialog"><button id="result-close">Back to map</button></form>
+   <button id="next">Next map</button>
+  </div>
+ </dialog>
+</main>
+<script>
+const maps = [
+ { start:'/start', target:'/docs', names:['/start','/guide','/docs','/old','/draft'], fixed:{'/start':'/guide'}, limit:2 },
+ { start:'/go', target:'/help', names:['/go','/index','/help','/entry','/notes'], fixed:{'/go':'/entry','/entry':'/index'}, limit:3 },
+ { start:'/archive', target:'/library', names:['/archive','/copies','/library','/latest','/catalog'], fixed:{'/archive':'/copies','/copies':'/archive'}, limit:1, editable:['/archive','/copies','/latest','/catalog'] },
+];
+const $ = id => document.getElementById(id);
+const nodes = document.querySelector('.nodes');
+const canvas = document.querySelector('canvas');
+const context = canvas.getContext('2d');
+const result = $('result');
+let index = 0;
+let selected = '';
+let links;
+let buttons;
+const current = () => maps[index];
+
+function draw() {
+ const bounds = canvas.getBoundingClientRect();
+ const scale = window.devicePixelRatio || 1;
+ canvas.width = Math.round(bounds.width * scale);
+ canvas.height = Math.round(bounds.height * scale);
+ context.scale(scale, scale);
+ context.strokeStyle = '#8be4f3';
+ context.fillStyle = '#8be4f3';
+ context.lineWidth = 2;
+ for (const [from, to] of links) {
+  const source = buttons.get(from).getBoundingClientRect();
+  const target = buttons.get(to).getBoundingClientRect();
+  const x = source.left + source.width / 2 - bounds.left;
+  const y = source.top + source.height / 2 - bounds.top;
+  const dx = target.left + target.width / 2 - bounds.left - x;
+  const dy = target.top + target.height / 2 - bounds.top - y;
+  const distance = Math.hypot(dx, dy);
+  const bend = Math.min(64, bounds.height * .36);
+  const controlX = x + dx / 2 + dy / distance * bend;
+  const controlY = y + dy / 2 - dx / distance * bend;
+  const arrowX = x + dx / 4 + (controlX - x) / 2;
+  const arrowY = y + dy / 4 + (controlY - y) / 2;
+  const angle = Math.atan2(dy, dx);
+  context.beginPath();
+  context.moveTo(x, y);
+  context.quadraticCurveTo(controlX, controlY, x + dx, y + dy);
+  context.stroke();
+  context.beginPath();
+  context.moveTo(arrowX, arrowY);
+  context.lineTo(arrowX - 10 * Math.cos(angle - .45), arrowY - 10 * Math.sin(angle - .45));
+  context.lineTo(arrowX - 10 * Math.cos(angle + .45), arrowY - 10 * Math.sin(angle + .45));
+  context.fill();
+ }
+}
+
+function updateMap() {
+ const map = current();
+ $('status').textContent = '🗺️ ' + (index + 1) + '/' + maps.length;
+ for (const [name, button] of buttons) {
+  const destination = links.get(name);
+  button.setAttribute('aria-pressed', String(name === selected));
+  const role = name === map.start ? 'Start ' : name === map.target ? 'Destination ' : '';
+  button.setAttribute('aria-label', role + name + (destination ? ' redirects to ' + destination : ''));
+ }
+ draw();
+}
+
+function pick(name) {
+ const map = current();
+ if (selected) {
+  if (selected !== name) links.set(selected, name);
+  selected = '';
+ } else if (name !== map.target && (map.editable?.includes(name) ?? !Object.hasOwn(map.fixed, name))) {
+  selected = name;
+ }
+ updateMap();
+}
+
+function reset() {
+ const map = current();
+ selected = '';
+ links = new Map(Object.entries(map.fixed));
+ buttons = new Map();
+ nodes.replaceChildren();
+ for (const name of map.names) {
+  const button = document.createElement('button');
+  button.className = 'node';
+  const icon = document.createElement('span');
+  icon.setAttribute('aria-hidden', 'true');
+  icon.textContent = name === map.start ? '🌐' : name === map.target ? '🏁' : '📄';
+  if (name === map.start) button.dataset.start = '';
+  if (name === map.target) button.dataset.target = '';
+  button.append(icon, name);
+  button.addEventListener('click', () => pick(name));
+  buttons.set(name, button);
+  nodes.append(button);
+ }
+ updateMap();
+}
+
+function trace() {
+ const map = current();
+ const seen = new Set();
+ let address = map.start;
+ while (address !== map.target) {
+  if (seen.has(address)) return [false, 'Redirect loop', 'The request visits ' + address + ' again. Change a link in the loop.'];
+  seen.add(address);
+  if (!links.has(address)) return [false, 'Missing redirect', 'The request stops at ' + address + '. Connect that address to a destination.'];
+  address = links.get(address);
+ }
+ if (seen.size > map.limit) {
+  return [false, 'Too many redirects', 'The page loaded in ' + seen.size + ' redirects. Try for ' + map.limit + ' or fewer.'];
+ }
+ return [true, 'Page loaded', 'The request reached ' + address + ' in ' + seen.size + (seen.size === 1 ? ' redirect.' : ' redirects.')];
+}
+
+$('help').addEventListener('click', () => $('instructions').showModal());
+$('menu').addEventListener('click', () => $('options').showModal());
+$('reset').addEventListener('click', reset);
+$('send').addEventListener('click', () => {
+ const [success, title, detail] = trace();
+ $('result-title').textContent = title;
+ $('result-detail').textContent = detail;
+ $('next').hidden = !success;
+ $('next').textContent = index === maps.length - 1 ? 'Replay maps' : 'Next map';
+ result.showModal();
+});
+$('next').addEventListener('click', () => {
+ index = (index + 1) % maps.length;
+ reset();
+ result.close();
+ buttons.get(current().start).focus();
+});
+new ResizeObserver(draw).observe(canvas);
+reset();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>
