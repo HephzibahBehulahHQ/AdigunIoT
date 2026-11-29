@@ -9,6 +9,7 @@ module.exports = [
   ['C04-006','Current Junction Desk','current-junction-desk',verifyCurrentJunction,'Electronics & Circuits'],
   ['C04-007','Voltage Loop Desk','voltage-loop-desk',verifyVoltageLoop,'Electronics & Circuits'],
   ['C04-008','Divider Load Desk','divider-load-desk',verifyDividerLoad,'Electronics & Circuits'],
+  ['C04-009','LED Current Desk','led-current-desk',verifyLedCurrent,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -162,6 +163,26 @@ async function verifyDividerLoad(page,activate,heading) {
     await activate('Measure output');
     await heading('Output measured');
     assert.equal(await page.locator('#result-detail').textContent(),'Loaded output · '+output+' V. Lower leg · '+resistance+' Ω.');
+    await activate(next);
+  }
+}
+
+async function verifyLedCurrent(page,activate,heading) {
+  await activate('Power circuit');
+  await heading('Choose a resistor');
+  await activate('Back to desk');
+  for(const [resistor,result] of [[150,'Current too high'],[600,'Current too low']]){
+    await activate(resistor+' Ω');
+    await activate('Power circuit');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [drop,resistor,current,next] of [[3,300,10,'Next test'],[6,300,20,'Next test'],[1.2,240,5,'Replay tests']]){
+    await activate(resistor+' Ω');
+    await activate('Power circuit');
+    await heading('Target current reached');
+    assert.equal(await page.locator('#result-detail').textContent(),drop+' V across '+resistor+' Ω gives '+current+' mA.');
     await activate(next);
   }
 }
