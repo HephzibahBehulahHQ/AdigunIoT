@@ -51,6 +51,7 @@ module.exports = [
  ['C02-049','Downtilt Footprint Desk','downtilt-footprint-desk',verifyDowntilt,'Signals & Wireless'],
  ['C02-050','Antenna Coverage Lab','antenna-coverage-lab',verifyAntennaCoverage,'Signals & Wireless'],
  ['C02-051','Channel Airtime Survey','channel-airtime-survey',verifyChannelAirtime,'Signals & Wireless'],
+ ['C02-052','Channel Overlap Desk','channel-overlap-desk',verifyOverlap,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -922,6 +923,20 @@ async function verifyChannelAirtime(page,activate,heading) {
     await activate('Ch '+channel+' · '+power+' dBm · '+busy+'%');
     await heading('Channel selected');
     assert.equal(await page.locator('#result-detail').textContent(),'Channel '+channel+' has '+(100-busy)+'% free airtime.');
+    await activate(next);
+  }
+}
+
+async function verifyOverlap(page,activate,heading) {
+  await activate('12–22 MHz');
+  await heading('Check the band edges');
+  assert.equal(await page.locator('#result-detail').textContent(),'12–22 MHz overlaps 3 MHz of occupied spectrum.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [channel,next] of [['34–42 MHz','Next test'],['34–42 MHz','Next test'],['0–8 MHz','Replay tests']]) {
+    await activate(channel);
+    await heading('Channel clear');
+    assert.equal(await page.locator('#result-detail').textContent(),channel+' overlaps 0 MHz of occupied spectrum.');
     await activate(next);
   }
 }
