@@ -82,6 +82,7 @@ module.exports = [
   ['C04-079','Sample Hold Droop Desk','sample-hold-droop-desk',verifySampleHoldDroop,'Electronics & Circuits'],
   ['C04-080','Hold Capacitor Design Lab','hold-capacitor-design-lab',verifyHoldCapacitorDesign,'Electronics & Circuits'],
   ['C04-081','SAR Conversion Desk','sar-conversion-desk',verifySarConversion,'Electronics & Circuits'],
+  ['C04-082','Flash ADC Desk','flash-adc-desk',verifyFlashAdc,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1642,6 +1643,24 @@ async function verifySarConversion(page,activate,heading) {
     await activate('Check code');
     await heading('Code matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Trials · '+trials+'. Final code · '+code+'.');
+    await activate(next);
+  }
+}
+
+async function verifyFlashAdc(page,activate,heading) {
+  await activate('Check code');
+  await heading('Choose a code');
+  await activate('Back to desk');
+  await activate('01');
+  await activate('Check code');
+  await heading('Check the thresholds');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [code,levels,next] of [['00','000','Next test'],['10','110','Next test'],['11','111','Replay tests']]){
+    await activate(code);
+    await activate('Check code');
+    await heading('Code matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Comparators · '+levels+'. Code · '+code+'.');
     await activate(next);
   }
 }
