@@ -81,6 +81,7 @@ module.exports = [
  ['C02-079','Bluetooth Event Batcher','bluetooth-event-batcher',verifyBluetoothBatch,'Signals & Wireless'],
  ['C02-080','Bluetooth Transfer Lab','bluetooth-transfer-lab',verifyBluetoothTransferLab,'Signals & Wireless'],
  ['C02-081','Telemetry Duty Cycle Desk','telemetry-duty-cycle-desk',verifyTelemetryDutyCycle,'Signals & Wireless'],
+ ['C02-082','Telemetry Wake Batcher','telemetry-wake-batcher',verifyTelemetryWakeBatch,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1428,6 +1429,22 @@ async function verifyTelemetryDutyCycle(page,activate,heading) {
     await activate(action);
     await heading('Reporting schedule matched');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyTelemetryWakeBatch(page,activate,heading) {
+  await activate('Wake T0');
+  await activate('Check schedule');
+  await heading('Check sample age and wakes');
+  assert.equal(await page.locator('#result-detail').textContent(),'On time: 1/3. Minimum wakes: 2.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [wakes,next] of [[[1,3],'Next test'],[[0,3],'Next test'],[[2],'Replay tests']]) {
+    for (const tick of wakes) await activate('Wake T'+tick);
+    await activate('Check schedule');
+    await heading('Batch schedule matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'On time: 3/3. Minimum wakes: '+wakes.length+'.');
     await activate(next);
   }
 }
