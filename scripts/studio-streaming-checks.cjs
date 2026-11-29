@@ -4,6 +4,8 @@ module.exports = [
  ['C01-081','Playback Buffer Dock','playback-buffer-dock',verifyPlaybackBuffer],
  ['C01-082','Bitrate Ladder Bench','bitrate-ladder-bench',verifyBitrate],
  ['C01-083','Playlist Live Edge','playlist-live-edge',verifyLiveEdge],
+ ['C01-084','Event Cursor Relay','event-cursor-relay',verifyCursor],
+ ['C01-085','Live Sequence Inspector','live-sequence-inspector',verifySequenceGap],
 ];
 
 async function verifyPlaybackBuffer(page,activate,heading) {
@@ -49,6 +51,38 @@ async function verifyLiveEdge(page,activate,heading) {
     await activate(start+' s · Complete');
     await heading('Playback plan matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Start '+start+' s. The newest complete segment starts at '+newest+' s.');
+    await activate(next);
+  }
+}
+async function verifyCursor(page,activate,heading) {
+  await activate('Cursor 24');
+  await heading('Check the cursor');
+  assert.equal(await page.locator('#result-detail').textContent(),'Replay: 25.');
+  await activate('Back to feed');
+  await activate('Reset activity');
+  for (const [cursor,detail,next] of [
+    [23,'Replay: 24, 25.','Next response'],[42,'Replay: 43, 44.','Next response'],[88,'No events need replay.','Replay responses'],
+  ]) {
+    await activate('Cursor '+cursor);
+    await heading('Resume request matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifySequenceGap(page,activate,heading) {
+  await activate('Request 12–14');
+  await heading('Check the missing IDs');
+  await activate('Back to feed');
+  await activate('Reset activity');
+  for (const [choice,detail,next] of [
+    ['Request 13–14','Missing: 13, 14.','Next response'],
+    ['Request 23–23','Missing: 23.','Next response'],
+    ['No gap','Every expected ID is present.','Replay responses'],
+  ]) {
+    await activate(choice);
+    await heading('Gap check matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
 }
