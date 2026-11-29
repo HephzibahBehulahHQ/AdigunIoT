@@ -452,3 +452,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-049 | Interrupt Coalescing Desk | Batch arrivals into fewer interrupts without exceeding the latency limit. |
 | C03-050 | Device I/O Lab | Configure DMA, admit its completion interrupt, and route the sample to the requested output. |
 | C03-051 | Thread Interleaving Desk | Schedule individual reads and writes to preserve increments or reproduce a lost update. |
+| C03-052 | Mutex Lock Desk | Schedule two threads through a mutex and observe blocking and lock handoff. |

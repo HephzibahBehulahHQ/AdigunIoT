@@ -51,6 +51,7 @@ module.exports = [
   ['C03-049','Interrupt Coalescing Desk','interrupt-coalescing-desk',verifyInterruptCoalescing,'Computers & Operating Systems'],
   ['C03-050','Device I/O Lab','device-io-lab',verifyDeviceIo,'Computers & Operating Systems'],
   ['C03-051','Thread Interleaving Desk','thread-interleaving-desk',verifyThreadInterleaving,'Computers & Operating Systems'],
+  ['C03-052','Mutex Lock Desk','mutex-lock-desk',verifyMutexLock,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1143,4 +1144,22 @@ async function verifyThreadInterleaving(page,activate,heading) {
   }
   await activate('Reset activity');
   assert.equal(await page.locator('#state').textContent(),'Shared counter · 0');
+}
+
+async function verifyMutexLock(page,activate,heading) {
+  for(const move of ['B · Acquire','B · Write','B · Release','A · Acquire','A · Write','A · Release']) await activate(move);
+  await heading('Schedule missed');
+  await activate('Retry round');
+  for(const [first,second,next] of [['A','B','Next test'],['B','A','Next test'],['A','B','Replay tests']]){
+    await activate(first+' · Acquire');
+    await activate(second+' · Acquire');
+    assert.equal(await page.getByRole('button',{name:second+' · Waiting',exact:true}).isDisabled(),true);
+    await activate(first+' · Write');
+    await activate(first+' · Release');
+    assert.equal(await page.locator('#state').textContent(),'Lock · '+second+' | Writes · '+first);
+    await activate(second+' · Write');
+    await activate(second+' · Release');
+    await heading('Schedule complete');
+    await activate(next);
+  }
 }
