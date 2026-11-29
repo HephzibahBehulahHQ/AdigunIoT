@@ -64,6 +64,7 @@ module.exports = [
   ['C03-062','Storage Quota Desk','storage-quota-desk',verifyStorageQuota,'Computers & Operating Systems'],
   ['C03-063','Owner Group Desk','owner-group-desk',verifyOwnerGroup,'Computers & Operating Systems'],
   ['C03-064','Memory Budget Desk','memory-budget-desk',verifyMemoryBudget,'Computers & Operating Systems'],
+  ['C03-065','Read-Only Mount Desk','read-only-mount-desk',verifyReadOnlyMount,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1431,6 +1432,29 @@ async function verifyMemoryBudget(page,activate,heading) {
     await activate('Apply budget');
     await heading('Budget applied');
     assert.equal(await page.locator('#result-detail').textContent(),(cache+indexer)+' GiB assigned. '+free+' GiB remains unassigned.');
+    await activate(next);
+  }
+}
+
+async function verifyReadOnlyMount(page,activate,heading) {
+  await activate('Check operation');
+  await heading('Choose a policy decision');
+  await activate('Back to desk');
+  await activate('Mount only');
+  await activate('Check operation');
+  await heading('Check both policies');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [choice,detail,next] of [
+    ['Allow','The operation is allowed.','Next test'],
+    ['Mount only','The read-only mount blocks this write.','Next test'],
+    ['File only','File permissions block this operation.','Next test'],
+    ['Both policies','The mount and file permissions both block this write.','Replay tests']
+  ]){
+    await activate(choice);
+    await activate('Check operation');
+    await heading('Policy decision confirmed');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
 }
