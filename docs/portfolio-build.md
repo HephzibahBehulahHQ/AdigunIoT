@@ -636,3 +636,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C05-023 | Load Cell Creep Desk | Express the change under constant load as a signed percentage of full scale. |
 | C05-024 | Strain Gauge Factor Desk | Convert a resistance change to signed microstrain using the gauge factor. |
 | C05-025 | Quarter-Bridge Strain Desk | Estimate the signed differential voltage of a one-active-gauge bridge. |
+| C05-026 | Half-Bridge Strain Desk | Calculate signed output from two active gauges wired with opposing contributions. |
