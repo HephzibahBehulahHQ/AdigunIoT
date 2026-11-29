@@ -60,6 +60,16 @@ module.exports = [
  ['C02-058','Channel Switch Planner','channel-switch-planner',verifyChannelSwitch,'Signals & Wireless'],
  ['C02-059','Burst Budget Desk','burst-budget-desk',verifyBurstBudget,'Signals & Wireless'],
  ['C02-060','Coexistence Planning Lab','coexistence-planning-lab',verifyCoexistence,'Signals & Wireless'],
+ ['C02-061','Wi-Fi Beacon Match','wifi-beacon-match',verifyWifiBeacon,'Signals & Wireless'],
+ ['C02-062','Wi-Fi Association Track','wifi-association-track',verifyWifiAssociation,'Signals & Wireless'],
+ ['C02-063','Roaming Margin Desk','roaming-margin-desk',verifyRoamingMargin,'Signals & Wireless'],
+ ['C02-064','Roaming Stability Track','roaming-stability-track',verifyRoamingStability,'Signals & Wireless'],
+ ['C02-065','Neighbor Scan Planner','neighbor-scan-planner',verifyNeighborScan,'Signals & Wireless'],
+ ['C02-066','Access Point Capacity Desk','access-point-capacity-desk',verifyAccessCapacity,'Signals & Wireless'],
+ ['C02-067','Connection Stage Inspector','connection-stage-inspector',verifyConnectionStage,'Signals & Wireless'],
+ ['C02-068','Handoff Preparation Desk','handoff-preparation-desk',verifyHandoffPreparation,'Signals & Wireless'],
+ ['C02-069','Roaming Packet Buffer','roaming-packet-buffer',verifyRoamingBuffer,'Signals & Wireless'],
+ ['C02-070','Wi-Fi Roaming Lab','wifi-roaming-lab',verifyWifiRoamingLab,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1062,6 +1072,173 @@ async function verifyCoexistence(page,activate,heading) {
     await activate('Check reservation');
     await heading('Coexistence plan matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Channel '+channel+' is clear from T'+start+' to T'+(start+2)+'. Earliest start: T'+start+'.');
+    await activate(next);
+  }
+}
+
+async function verifyWifiBeacon(page,activate,heading) {
+  await activate('Workshop · Open · -55 dBm');
+  await heading('Check the saved profile');
+  assert.equal(await page.locator('#result-detail').textContent(),'The security mode differs from the saved profile.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [name,mode,power,next] of [
+    ['Workshop','WPA3',-69,'Next test'],['Gallery','WPA2',-70,'Next test'],['Library','WPA3',-68,'Replay tests'],
+  ]) {
+    await activate(name+' · '+mode+' · '+power+' dBm');
+    await heading('Profile matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Joined '+name+' at '+power+' dBm.');
+    await activate(next);
+  }
+}
+
+async function verifyWifiAssociation(page,activate,heading) {
+  await activate('Associate');
+  await heading('Check the connection state');
+  assert.equal(await page.locator('#result-detail').textContent(),'Next step: Discover beacon.');
+  await activate('Back to desk');
+  await activate('Discover beacon');
+  await activate('Reset activity');
+  assert.equal(await page.locator('#state').textContent(),'No beacon selected');
+  const actions=['Discover beacon','Authenticate','Associate','Confirm access'];
+  for (const [skip,name,next] of [[0,'Studio','Next test'],[1,'Gallery','Next test'],[2,'Library','Replay tests']]) {
+    for (const action of actions.slice(skip)) await activate(action);
+    await heading('Access confirmed');
+    assert.equal(await page.locator('#result-detail').textContent(),name+' is associated and ready.');
+    await activate(next);
+  }
+}
+
+async function verifyRoamingMargin(page,activate,heading) {
+  await activate('Roam to B');
+  await heading('Check the roaming margin');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [action,gain,next] of [['Stay',5,'Next test'],['Roam to B',10,'Next test'],['Roam to A',6,'Replay tests']]) {
+    await activate(action);
+    await heading('Roaming decision matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Best improvement '+gain+' dB. Required margin 6 dB.');
+    await activate(next);
+  }
+}
+
+async function verifyRoamingStability(page,activate,heading) {
+  await activate('T0 · +8 dB');
+  await heading('Check consecutive readings');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [choice,detail,next] of [
+    ['T3 · +9 dB','The margin first holds for two readings at T3.','Next test'],
+    ['Stay','No two consecutive readings meet the margin.','Next test'],
+    ['T1 · +6 dB','The margin first holds for two readings at T1.','Replay tests'],
+  ]) {
+    await activate(choice);
+    await heading('Roaming window matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyNeighborScan(page,activate,heading) {
+  await activate('Ch 36 · 4 ticks');
+  await activate('Check scan');
+  await heading('Check scan time and coverage');
+  assert.equal(await page.locator('#result-detail').textContent(),'Scan uses 4/5 ticks. Missing: 1, 11.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [channels,time,next] of [[[1,11],5,'Next test'],[[6,11],6,'Next test'],[[6],3,'Replay tests']]) {
+    for (const channel of channels) await activate(new RegExp('^Ch '+channel+' ·'));
+    await activate('Check scan');
+    await heading('Scan plan matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Scan uses '+time+'/'+time+' ticks. Missing: none.');
+    await activate(next);
+  }
+}
+
+async function verifyAccessCapacity(page,activate,heading) {
+  await activate('A · 120 Mb/s · 10%');
+  await heading('Compare the available capacity');
+  assert.equal(await page.locator('#result-detail').textContent(),'A offers an estimated 12 Mb/s.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [name,rate,free,capacity,next] of [
+    ['B',80,60,48,'Next test'],['A',90,50,45,'Next test'],['A',70,60,42,'Replay tests'],
+  ]) {
+    await activate(name+' · '+rate+' Mb/s · '+free+'%');
+    await heading('Capacity matched');
+    assert.equal(await page.locator('#result-detail').textContent(),name+' offers an estimated '+capacity+' Mb/s.');
+    await activate(next);
+  }
+}
+
+async function verifyConnectionStage(page,activate,heading) {
+  await activate('Address assignment');
+  await heading('Read the connection evidence');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [stage,detail,next] of [
+    ['Discovery','Discovery failed before association could begin.','Next test'],
+    ['Association','The beacon was found. Association was rejected.','Next test'],
+    ['Address assignment','Wi-Fi association succeeded. Address assignment is pending.','Replay tests'],
+  ]) {
+    await activate(stage);
+    await heading('Stage identified');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyHandoffPreparation(page,activate,heading) {
+  await activate('Cached neighbor · 2 ticks');
+  await heading('Check scan time and freshness');
+  assert.equal(await page.locator('#result-detail').textContent(),'The cached entry is stale.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [label,cost,next] of [
+    ['Neighbor scan',4,'Next test'],['Neighbor scan',4,'Next test'],['Cached neighbor',2,'Replay tests'],
+  ]) {
+    await activate(label+' · '+cost+' ticks');
+    await heading('Handoff prepared');
+    assert.equal(await page.locator('#result-detail').textContent(),'Preparation takes '+cost+' ticks.');
+    await activate(next);
+  }
+}
+
+async function verifyRoamingBuffer(page,activate,heading) {
+  await activate('6 packet slots');
+  await heading('Check the buffer capacity');
+  assert.equal(await page.locator('#result-detail').textContent(),'4 packets arrive. 0 dropped. Smallest fitting buffer: 4.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [capacity,next] of [[4,'Next test'],[6,'Next test'],[8,'Replay tests']]) {
+    if(capacity===8){
+      await activate('6 packet slots');
+      await heading('Check the buffer capacity');
+      assert.equal(await page.locator('#result-detail').textContent(),'8 packets arrive. 2 dropped. Smallest fitting buffer: 8.');
+      await activate('Back to desk');
+    }
+    await activate(capacity+' packet slots');
+    await heading('Buffer sized');
+    await activate(next);
+  }
+}
+
+async function verifyWifiRoamingLab(page,activate,heading) {
+  await activate('Check handoff');
+  await heading('Check signal, timing and buffer');
+  assert.equal(await page.locator('#result-detail').textContent(),'Gain 7 dB. Handoff 2/3 ticks. Buffer 2/4 packets.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [point,size,detail,next] of [
+    ['A · -63 dBm · 2 ticks',4,'Gain 7 dB. Handoff 2/3 ticks. Buffer 4/4 packets.','Next test'],
+    ['B · -67 dBm · 1 tick',2,'Gain 7 dB. Handoff 1/2 ticks. Buffer 2/2 packets.','Next test'],
+    ['A · -62 dBm · 1 tick',2,'Gain 6 dB. Handoff 1/2 ticks. Buffer 2/2 packets.','Replay tests'],
+  ]) {
+    await activate(point);
+    await activate(size+' packet slots');
+    await activate('Check handoff');
+    await heading('Handoff plan matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
 }
