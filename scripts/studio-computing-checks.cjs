@@ -25,6 +25,7 @@ module.exports = [
   ['C03-023','Directory Lookup Desk','directory-lookup-desk',verifyDirectoryLookup,'Computers & Operating Systems'],
   ['C03-024','Hard Link Lifetime Desk','hard-link-lifetime-desk',verifyHardLinkLifetime,'Computers & Operating Systems'],
   ['C03-025','Symbolic Link Resolver','symbolic-link-resolver',verifySymbolicLink,'Computers & Operating Systems'],
+  ['C03-026','Journal Replay Desk','journal-replay-desk',verifyJournalReplay,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -565,6 +566,26 @@ async function verifySymbolicLink(page,activate,heading) {
     await activate('Resolve link');
     await heading('Target resolved');
     assert.equal(await page.locator('#result-detail').textContent(),'Resolved path '+path+'.');
+    await activate(next);
+  }
+}
+
+
+async function verifyJournalReplay(page,activate,heading) {
+  await activate('Tx 2 · Prepare');
+  await activate('Replay journal');
+  await heading('Check transaction states');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [transactions,detail,next] of [
+    [[1],'Replay Tx 1.','Next test'],
+    [[2,3],'Replay Tx 2, Tx 3.','Next test'],
+    [[],'No transactions need replay.','Replay tests'],
+  ]) {
+    for (const tx of transactions) await activate('Tx '+tx+' · Commit');
+    await activate('Replay journal');
+    await heading('Journal recovered');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
 }

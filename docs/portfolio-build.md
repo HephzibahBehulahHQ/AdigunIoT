@@ -423,3 +423,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-023 | Directory Lookup Desk | Follow an absolute path to identify the correct file and inode. |
 | C03-024 | Hard Link Lifetime Desk | Predict when an unlink frees data given the remaining names and open handles. |
 | C03-025 | Symbolic Link Resolver | Resolve absolute and relative symbolic-link targets in a simulated filesystem. |
+| C03-026 | Journal Replay Desk | Select durable transactions that still need replay after a simulated crash. |
