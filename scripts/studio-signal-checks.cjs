@@ -24,6 +24,7 @@ module.exports = [
  ['C02-022','Impulse Noise Filter','impulse-noise-filter',verifyImpulseFilter,'Signals & Wireless'],
  ['C02-023','Moving Average Window','moving-average-window',verifyMovingAverage,'Signals & Wireless'],
  ['C02-024','Passband Tuner','passband-tuner',verifyPassband,'Signals & Wireless'],
+ ['C02-025','Notch Filter Desk','notch-filter-desk',verifyNotch,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -432,6 +433,24 @@ async function verifyPassband(page,activate,heading) {
     await activate('Check passband');
     await heading('Tone isolated');
     assert.equal(await page.locator('#result-detail').textContent(),'Passed: '+tone+' kHz.');
+    await activate(next);
+  }
+}
+
+async function verifyNotch(page,activate,heading) {
+  await activate('Notch 2 kHz');
+  await activate('Check notch');
+  await heading('Move the notch');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  assert.equal(await page.locator('.choices [aria-pressed=true]').count(),0);
+  for (const [notch,remaining,next] of [
+    [5,'2, 7','Next test'],[3,'6, 8','Next test'],[8,'3, 5','Replay tests'],
+  ]) {
+    await activate('Notch '+notch+' kHz');
+    await activate('Check notch');
+    await heading('Interference removed');
+    assert.equal(await page.locator('#result-detail').textContent(),'Remaining tones: '+remaining+' kHz.');
     await activate(next);
   }
 }

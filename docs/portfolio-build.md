@@ -273,3 +273,4 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | C02-022 | Impulse Noise Filter | Compare raw, mean, and median outputs with a known target after an impulse. |
 | C02-023 | Moving Average Window | Adjust a trailing window and compare smoothed readings with the target. |
 | C02-024 | Passband Tuner | Choose a filter that isolates one tone in a simulated spectrum. |
+| C02-025 | Notch Filter Desk | Remove an interfering tone while retaining the rest of the spectrum. |
