@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 
 module.exports = [
   ['C04-001','Ohm’s Law Desk','ohms-law-desk',verifyOhmsLaw,'Electronics & Circuits'],
+  ['C04-002','Series Resistor Desk','series-resistor-desk',verifySeriesResistor,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -20,6 +21,27 @@ async function verifyOhmsLaw(page,activate,heading) {
     await activate('Power circuit');
     await heading('Target current reached');
     assert.equal(await page.locator('#result-detail').textContent(),voltage+' V across '+resistance+' Ω gives '+current+' mA.');
+    await activate(next);
+  }
+}
+
+async function verifySeriesResistor(page,activate,heading) {
+  await activate('Check pair');
+  await heading('Choose two resistors');
+  await activate('Back to desk');
+  await activate('100 Ω');
+  await activate('220 Ω');
+  await activate('Check pair');
+  await heading('Resistance differs');
+  await activate('Back to desk');
+  await activate('220 Ω');
+  assert.equal(await page.locator('#state').textContent(),'1/2 resistors selected');
+  for(const [first,second,next] of [[100,370,'Next test'],[220,440,'Next test'],[330,670,'Replay tests']]){
+    if(first!==100) await activate(first+' Ω');
+    await activate(second+' Ω');
+    await activate('Check pair');
+    await heading('Series target reached');
+    assert.equal(await page.locator('#result-detail').textContent(),first+' Ω + '+second+' Ω = '+(first+second)+' Ω.');
     await activate(next);
   }
 }
