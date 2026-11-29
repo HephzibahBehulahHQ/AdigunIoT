@@ -23,6 +23,7 @@ module.exports = [
   ['C04-020','Two-Tone Filter Lab','two-tone-filter-lab',verifyTwoToneFilter,'Electronics & Circuits'],
   ['C04-021','Diode Bias Desk','diode-bias-desk',verifyDiodeBias,'Electronics & Circuits'],
   ['C04-022','Half-Wave Rectifier Desk','half-wave-rectifier-desk',verifyHalfWave,'Electronics & Circuits'],
+  ['C04-023','Bridge Rectifier Desk','bridge-rectifier-desk',verifyBridgeRectifier,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -450,6 +451,24 @@ async function verifyHalfWave(page,activate,heading) {
     await activate(output+' V');
     await activate('Check trace');
     await heading('Trace matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Output · '+output+' V.');
+    await activate(next);
+  }
+}
+
+async function verifyBridgeRectifier(page,activate,heading) {
+  await activate('Check trace');
+  await heading('Choose an output');
+  await activate('Back to desk');
+  await activate('0, 4, 0, 4 V');
+  await activate('Check trace');
+  await heading('Check the two diode drops');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [output,next] of [['0, 2.6, 0, 2.6','Next test'],['1.6, 0, 0, 1.6','Next test'],['0, 1, 0, 2','Replay tests']]){
+    await activate(output+' V');
+    await activate('Check trace');
+    await heading('Bridge trace matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Output · '+output+' V.');
     await activate(next);
   }
