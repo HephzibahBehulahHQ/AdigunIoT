@@ -266,3 +266,16 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | C02-018 | Sampling Rate Scope | Find the lowest available sample rate above the aliasing boundary. |
 | C02-019 | Rising Edge Timeline | Mark each low-to-high transition in a sampled waveform. |
 | C02-020 | Clock Window Lab | Choose a read tick that tolerates a one-tick error in either direction. |
+
+| Position | Concept | Visitor action and result |
+| --- | --- | --- |
+| C02-021 | Signal-to-Noise Match | Compare signal and noise measurements to find the clearest channel. |
+| C02-022 | Impulse Noise Filter | Compare raw, mean, and median outputs with a known target after an impulse. |
+| C02-023 | Moving Average Window | Adjust a trailing window and compare smoothed readings with the target. |
+| C02-024 | Passband Tuner | Choose a filter that isolates one tone in a simulated spectrum. |
+| C02-025 | Notch Filter Desk | Remove an interfering tone while retaining the rest of the spectrum. |
+| C02-026 | Gain and Clipping Desk | Choose the largest available gain that preserves the waveform peak. |
+| C02-027 | Quantization Staircase | Map input samples to the nearest discrete level and inspect error. |
+| C02-028 | Detection Threshold Bench | Tune a detector and compare counts of false alarms and missed signals. |
+| C02-029 | Repeatability Meter | Compare repeated measurements for both mean error and spread. |
+| C02-030 | Noise Recovery Lab | Combine filtering and threshold choices to recover a wanted signal. |

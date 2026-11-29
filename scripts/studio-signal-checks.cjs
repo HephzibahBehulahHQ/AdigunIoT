@@ -20,6 +20,16 @@ module.exports = [
  ['C02-018','Sampling Rate Scope','sampling-rate-scope',verifySampling,'Signals & Wireless'],
  ['C02-019','Rising Edge Timeline','rising-edge-timeline',verifyEdges,'Signals & Wireless'],
  ['C02-020','Clock Window Lab','clock-window-lab',verifyClockWindow,'Signals & Wireless'],
+ ['C02-021','Signal-to-Noise Match','signal-to-noise-match',verifySignalToNoise,'Signals & Wireless'],
+ ['C02-022','Impulse Noise Filter','impulse-noise-filter',verifyImpulseFilter,'Signals & Wireless'],
+ ['C02-023','Moving Average Window','moving-average-window',verifyMovingAverage,'Signals & Wireless'],
+ ['C02-024','Passband Tuner','passband-tuner',verifyPassband,'Signals & Wireless'],
+ ['C02-025','Notch Filter Desk','notch-filter-desk',verifyNotch,'Signals & Wireless'],
+ ['C02-026','Gain and Clipping Desk','gain-and-clipping-desk',verifyGain,'Signals & Wireless'],
+ ['C02-027','Quantization Staircase','quantization-staircase',verifyQuantization,'Signals & Wireless'],
+ ['C02-028','Detection Threshold Bench','detection-threshold-bench',verifyDetection,'Signals & Wireless'],
+ ['C02-029','Repeatability Meter','repeatability-meter',verifyRepeatability,'Signals & Wireless'],
+ ['C02-030','Noise Recovery Lab','noise-recovery-lab',verifyNoiseRecovery,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -362,6 +372,173 @@ async function verifyClockWindow(page,activate,heading) {
     await heading('Read window matched');
     const range='T'+(tick-1)+'–T'+(tick+1);
     assert.equal(await page.locator('#result-detail').textContent(),'Possible read range '+range+'. Stable range '+range+'.');
+    await activate(next);
+  }
+}
+
+async function verifySignalToNoise(page,activate,heading) {
+  await activate('C · -54 / -61');
+  await heading('Compare the noise floors');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [reading,channel,snr,next] of [
+    ['B · -62 / -80','B',18,'Next test'],['A · -69 / -95','A',26,'Next test'],['C · -70 / -88','C',18,'Replay tests'],
+  ]) {
+    await activate(reading);
+    await heading('Channel selected');
+    assert.equal(await page.locator('#result-detail').textContent(),channel+' has '+snr+' dB SNR. Best available: '+snr+' dB.');
+    await activate(next);
+  }
+}
+
+async function verifyImpulseFilter(page,activate,heading) {
+  await activate('Mean');
+  assert.match(await page.locator('#state').textContent(),/9.3$/);
+  await activate('Check output');
+  await heading('Try a different filter');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  assert.match(await page.locator('#state').textContent(),/19$/);
+  for (const [target,next] of [[5,'Next test'],[7,'Next test'],[11,'Replay tests']]) {
+    await activate('Median');
+    await activate('Check output');
+    await heading('Sample recovered');
+    assert.equal(await page.locator('#result-detail').textContent(),'Median output: '+target+'. Target: '+target+'.');
+    await activate(next);
+  }
+}
+
+async function verifyMovingAverage(page,activate,heading) {
+  await activate('Last 3');
+  await activate('Check window');
+  await heading('Adjust the window');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  assert.equal(await page.getByRole('button',{name:'Last 2',exact:true}).getAttribute('aria-pressed'),'true');
+  for (const [size,target,next] of [[4,6,'Next test'],[3,4,'Next test'],[2,6,'Replay tests']]) {
+    await activate('Last '+size);
+    await activate('Check window');
+    await heading('Smoothed value matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Last '+size+' samples average '+target.toFixed(1)+'.');
+    await activate(next);
+  }
+}
+
+async function verifyPassband(page,activate,heading) {
+  await activate('Low · 0–3');
+  await activate('Check passband');
+  await heading('Adjust the passband');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  assert.equal(await page.getByRole('button',{name:'Wide · 0–12'}).getAttribute('aria-pressed'),'true');
+  for (const [band,tone,next] of [
+    ['Mid · 3–7',4,'Next test'],['High · 7–12',9,'Next test'],['Low · 0–3',2,'Replay tests'],
+  ]) {
+    await activate(band);
+    await activate('Check passband');
+    await heading('Tone isolated');
+    assert.equal(await page.locator('#result-detail').textContent(),'Passed: '+tone+' kHz.');
+    await activate(next);
+  }
+}
+
+async function verifyNotch(page,activate,heading) {
+  await activate('Notch 2 kHz');
+  await activate('Check notch');
+  await heading('Move the notch');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  assert.equal(await page.locator('.choices [aria-pressed=true]').count(),0);
+  for (const [notch,remaining,next] of [
+    [5,'2, 7','Next test'],[3,'6, 8','Next test'],[8,'3, 5','Replay tests'],
+  ]) {
+    await activate('Notch '+notch+' kHz');
+    await activate('Check notch');
+    await heading('Interference removed');
+    assert.equal(await page.locator('#result-detail').textContent(),'Remaining tones: '+remaining+' kHz.');
+    await activate(next);
+  }
+}
+
+async function verifyGain(page,activate,heading) {
+  await activate('Gain 5');
+  assert.match(await page.locator('#state').textContent(),/Clipped$/);
+  await activate('Check gain');
+  await heading('Adjust the gain');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  assert.equal(await page.getByRole('button',{name:'Gain 1',exact:true}).getAttribute('aria-pressed'),'true');
+  for (const [gain,peak,limit,next] of [[4,8,8,'Next test'],[3,9,10,'Next test'],[2,8,9,'Replay tests']]) {
+    await activate('Gain '+gain);
+    await activate('Check gain');
+    await heading('Gain matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Amplified peak '+peak+'. Limit '+limit+'.');
+    await activate(next);
+  }
+}
+
+async function verifyQuantization(page,activate,heading) {
+  await activate('Level 6');
+  await heading('Compare the levels');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [level,error,next] of [[8,1,'Next test'],[12,1,'Next test'],[18,2,'Replay tests']]) {
+    await activate('Level '+level);
+    await heading('Sample quantized');
+    assert.equal(await page.locator('#result-detail').textContent(),'Nearest level: '+level+'. Error: '+error+'.');
+    await activate(next);
+  }
+}
+
+async function verifyDetection(page,activate,heading) {
+  await activate('Check detection');
+  await heading('Adjust the threshold');
+  assert.equal(await page.locator('#result-detail').textContent(),'False alarms: 1. Missed signals: 0.');
+  await activate('Back to desk');
+  await activate('Threshold 8');
+  await activate('Check detection');
+  await heading('Adjust the threshold');
+  assert.equal(await page.locator('#result-detail').textContent(),'False alarms: 0. Missed signals: 1.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [value,next] of [[6,'Next test'],[4,'Next test'],[7,'Replay tests']]) {
+    await activate('Threshold '+value);
+    await activate('Check detection');
+    await heading('Detection matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'False alarms: 0. Missed signals: 0.');
+    await activate(next);
+  }
+}
+
+async function verifyRepeatability(page,activate,heading) {
+  await activate('B · 11 / 11 / 11');
+  await heading('Compare the meter readings');
+  assert.equal(await page.locator('#result-detail').textContent(),'B has mean 11 and spread 0.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [meter,reading,mean,spread,next] of [
+    ['A','9 / 10 / 11',10,2,'Next test'],['B','19 / 20 / 21',20,2,'Next test'],['C','30 / 30 / 30',30,0,'Replay tests'],
+  ]) {
+    await activate(meter+' · '+reading);
+    await heading('Repeatability matched');
+    assert.equal(await page.locator('#result-detail').textContent(),meter+' has mean '+mean+' and spread '+spread+'.');
+    await activate(next);
+  }
+}
+
+async function verifyNoiseRecovery(page,activate,heading) {
+  await activate('Check receiver');
+  await heading('Tune the receiver');
+  await activate('Back to desk');
+  await activate('Median filter');
+  await activate('Reset activity');
+  assert.equal(await page.getByRole('button',{name:'Raw center'}).getAttribute('aria-pressed'),'true');
+  for (const [noise,signal,threshold,next] of [[2,5,4,'Next test'],[4,7,6,'Next test'],[5,8,8,'Replay tests']]) {
+    await activate('Median filter');
+    await activate('Threshold '+threshold);
+    await activate('Check receiver');
+    await heading('Signal recovered');
+    assert.equal(await page.locator('#result-detail').textContent(),'Filtered noise '+noise+'. Filtered signal '+signal+'. Threshold '+threshold+'.');
     await activate(next);
   }
 }
