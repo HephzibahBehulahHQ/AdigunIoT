@@ -7,6 +7,7 @@ module.exports = [
  ['C01-024','IPv6 Shorthand Press','ipv6-shorthand-press',verifyShorthand],
  ['C01-025','Neighbor Discovery Beacon','neighbor-discovery-beacon',verifyBeacon],
  ['C01-026','Lease Pool Planner','lease-pool-planner',verifyLeasePool],
+ ['C01-027','Address Collision Clinic','address-collision-clinic',verifyCollisionClinic],
 ];
 
 async function verifySubnet(page,activate,heading) {
@@ -155,4 +156,29 @@ async function verifyLeasePool(page,activate,heading) {
   assert.equal(await page.locator('#progress').textContent(),'🗓️ 5/5');
   await activate('Replay arrivals');
   await heading('Tablet arrives');
+}
+async function verifyCollisionClinic(page,activate,heading) {
+  await activate('Check');
+  await heading('Collision remains');
+  await activate('Back to table');
+  await activate(/^Recorder,/);
+  await activate(/^Recorder,/);
+  await activate(/^Display,/);
+  await activate(/^Tablet,/);
+  await activate(/^Tablet,/);
+  await activate('Check');
+  await heading('Fewer changes possible');
+  await activate('Back to table');
+  await activate('Reset table');
+  for (const [devices,outcome,next] of [
+    [[/^Recorder,/],'1 changed. The minimum is 1.','Next table'],
+    [[/^Display,/],'1 changed. The minimum is 1.','Next table'],
+    [[/^Recorder,/,/^Tablet,/],'2 changed. The minimum is 2.','Replay tables'],
+  ]) {
+    for (const device of devices) await activate(device);
+    await activate('Check');
+    await heading('Table repaired');
+    assert.equal(await page.locator('#result-detail').textContent(),outcome);
+    await activate(next);
+  }
 }
