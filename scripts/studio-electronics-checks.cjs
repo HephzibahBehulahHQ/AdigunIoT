@@ -91,6 +91,16 @@ module.exports = [
   ['C04-088','DAC Monotonicity Desk','dac-monotonicity-desk',verifyDacMonotonicity,'Electronics & Circuits'],
   ['C04-089','DAC Settling Trace Desk','dac-settling-trace-desk',verifyDacSettlingTrace,'Electronics & Circuits'],
   ['C04-090','ADC Selection Lab','adc-selection-lab',verifyAdcSelection,'Electronics & Circuits'],
+  ['C04-091','Divider Fault Desk','divider-fault-desk',verifyDividerFault,'Electronics & Circuits'],
+  ['C04-092','LED Fault Desk','led-fault-desk',verifyLedFault,'Electronics & Circuits'],
+  ['C04-093','MOSFET Switch Fault Desk','mosfet-switch-fault-desk',verifyMosfetSwitchFault,'Electronics & Circuits'],
+  ['C04-094','Capacitor Fault Desk','capacitor-fault-desk',verifyCapacitorFault,'Electronics & Circuits'],
+  ['C04-095','Relay Coil Fault Desk','relay-coil-fault-desk',verifyRelayCoilFault,'Electronics & Circuits'],
+  ['C04-096','Supply Sag Desk','supply-sag-desk',verifySupplySag,'Electronics & Circuits'],
+  ['C04-097','Ground Return Fault Desk','ground-return-fault-desk',verifyGroundReturnFault,'Electronics & Circuits'],
+  ['C04-098','Amplifier Chain Fault Desk','amplifier-chain-fault-desk',verifyAmplifierChainFault,'Electronics & Circuits'],
+  ['C04-099','Bench Supply Limit Desk','bench-supply-limit-desk',verifyBenchSupplyLimit,'Electronics & Circuits'],
+  ['C04-100','Circuit Troubleshooting Lab','circuit-troubleshooting-lab',verifyCircuitTroubleshooting,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1816,6 +1826,186 @@ async function verifyAdcSelection(page,activate,heading) {
     await activate('Test ADC');
     await heading('Design passed');
     assert.equal(await page.locator('#result-detail').textContent(),'Step · '+width+' mV. Sample rate · '+rate+' kS/s.');
+    await activate(next);
+  }
+}
+
+async function verifyDividerFault(page,activate,heading) {
+  await activate('Check diagnosis');
+  await heading('Choose a diagnosis');
+  await activate('Back to desk');
+  await activate('Lower leg open');
+  await activate('Check diagnosis');
+  await heading('Check the midpoint');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [diagnosis,reading,next] of [['Upper leg open',0,'Next test'],['Lower leg open',8,'Next test'],['Both legs intact',5,'Replay tests']]){
+    await activate(diagnosis);
+    await activate('Check diagnosis');
+    await heading('Diagnosis matched');
+    assert.equal(await page.locator('#result-detail').textContent(),diagnosis+' · '+reading+' V measured.');
+    await activate(next);
+  }
+}
+
+async function verifyLedFault(page,activate,heading) {
+  await activate('Check diagnosis');
+  await heading('Choose a diagnosis');
+  await activate('Back to desk');
+  await activate('LED shorted');
+  await activate('Check diagnosis');
+  await heading('Check voltage and current');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [diagnosis,voltage,current,next] of [['LED open',6,0,'Next test'],['LED shorted',0,20,'Next test'],['LED healthy',2.1,13,'Replay tests']]){
+    await activate(diagnosis);
+    await activate('Check diagnosis');
+    await heading('Diagnosis matched');
+    assert.equal(await page.locator('#result-detail').textContent(),diagnosis+' · '+voltage+' V across LED · '+current+' mA.');
+    await activate(next);
+  }
+}
+
+async function verifyMosfetSwitchFault(page,activate,heading) {
+  await activate('Check diagnosis');
+  await heading('Choose a diagnosis');
+  await activate('Back to desk');
+  await activate('Healthy switch');
+  await activate('Check diagnosis');
+  await heading('Check both gate states');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [diagnosis,low,high,next] of [['Stuck open',5,5,'Next test'],['Stuck closed',0,0,'Next test'],['Healthy switch',5,0,'Replay tests']]){
+    await activate(diagnosis);
+    await activate('Check diagnosis');
+    await heading('Diagnosis matched');
+    assert.equal(await page.locator('#result-detail').textContent(),diagnosis+' · Drain '+low+' V → '+high+' V.');
+    await activate(next);
+  }
+}
+
+async function verifyCapacitorFault(page,activate,heading) {
+  await activate('Check diagnosis');
+  await heading('Choose a diagnosis');
+  await activate('Back to desk');
+  await activate('Capacitor healthy');
+  await activate('Check diagnosis');
+  await heading('Check the charging response');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [diagnosis,early,late,next] of [['Capacitor open',5,5,'Next test'],['Capacitor shorted',0,0,'Next test'],['Capacitor healthy',1,4.8,'Replay tests']]){
+    await activate(diagnosis);
+    await activate('Check diagnosis');
+    await heading('Diagnosis matched');
+    assert.equal(await page.locator('#result-detail').textContent(),diagnosis+' · Node '+early+' V → '+late+' V.');
+    await activate(next);
+  }
+}
+
+async function verifyRelayCoilFault(page,activate,heading) {
+  await activate('Check diagnosis');
+  await heading('Choose a diagnosis');
+  await activate('Back to desk');
+  await activate('Open coil');
+  await activate('Check diagnosis');
+  await heading('Check voltage and current');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [diagnosis,detail,next] of [['Healthy coil','240 Ω from 12 V and 50 mA.','Next test'],['Open coil','No current at 12 V.','Next test'],['Low resistance','60 Ω from 6 V and 100 mA.','Replay tests']]){
+    await activate(diagnosis);
+    await activate('Check diagnosis');
+    await heading('Diagnosis matched');
+    assert.equal(await page.locator('#result-detail').textContent(),diagnosis+' · '+detail);
+    await activate(next);
+  }
+}
+
+async function verifySupplySag(page,activate,heading) {
+  await activate('Check diagnosis');
+  await heading('Choose a diagnosis');
+  await activate('Back to desk');
+  await activate('Excess resistance');
+  await activate('Check diagnosis');
+  await heading('Check the unloaded voltage and sag');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [diagnosis,resistance,next] of [['Healthy supply',0.5,'Next test'],['Excess resistance',1,'Next test'],['Low set point',0.5,'Replay tests']]){
+    await activate(diagnosis);
+    await activate('Check diagnosis');
+    await heading('Diagnosis matched');
+    assert.equal(await page.locator('#result-detail').textContent(),diagnosis+' · '+resistance+' Ω effective source resistance.');
+    await activate(next);
+  }
+}
+
+async function verifyGroundReturnFault(page,activate,heading) {
+  await activate('Check diagnosis');
+  await heading('Choose a diagnosis');
+  await activate('Back to desk');
+  await activate('B–C');
+  await activate('Check diagnosis');
+  await heading('Compare adjacent nodes');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [connection,voltage,next] of [['A–B',300,'Next test'],['B–C',230,'Next test'],['C–D',240,'Replay tests']]){
+    await activate(connection);
+    await activate('Check diagnosis');
+    await heading('Diagnosis matched');
+    assert.equal(await page.locator('#result-detail').textContent(),voltage+' mV across '+connection+'.');
+    await activate(next);
+  }
+}
+
+async function verifyAmplifierChainFault(page,activate,heading) {
+  await activate('Check diagnosis');
+  await heading('Choose a diagnosis');
+  await activate('Back to desk');
+  await activate('Stage 3');
+  await activate('Check diagnosis');
+  await heading('Check each stage gain');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [stage,gains,next] of [[1,'1× → 2× → 2×','Next test'],[2,'2× → 1× → 2×','Next test'],[3,'2× → 2× → 1×','Replay tests']]){
+    await activate('Stage '+stage);
+    await activate('Check diagnosis');
+    await heading('Diagnosis matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Stage '+stage+' gain 1×. Chain gains · '+gains+'.');
+    await activate(next);
+  }
+}
+
+async function verifyBenchSupplyLimit(page,activate,heading) {
+  await activate('Check diagnosis');
+  await heading('Choose a diagnosis');
+  await activate('Back to desk');
+  await activate('Current limiting');
+  await activate('Check diagnosis');
+  await heading('Compare demand with the limit');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [mode,voltage,current,next] of [['Voltage regulation',12,0.5,'Next test'],['Current limiting',6,1,'Next test'],['At the boundary',10,0.5,'Replay tests']]){
+    await activate(mode);
+    await activate('Check diagnosis');
+    await heading('Diagnosis matched');
+    assert.equal(await page.locator('#result-detail').textContent(),mode+' · '+voltage+' V output · '+current+' A load.');
+    await activate(next);
+  }
+}
+
+async function verifyCircuitTroubleshooting(page,activate,heading) {
+  await activate('Check diagnosis');
+  await heading('Choose a diagnosis');
+  await activate('Back to desk');
+  await activate('Gain fault');
+  await activate('Check diagnosis');
+  await heading('Check all three readings');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [fault,supply,gain,ground,next] of [['Supply fault',4,2,20,'Next test'],['Gain fault',5,1,30,'Next test'],['Return fault',5,2,220,'Replay tests']]){
+    await activate(fault);
+    await activate('Check diagnosis');
+    await heading('Diagnosis matched');
+    assert.equal(await page.locator('#result-detail').textContent(),fault+' · '+supply+' V supply · '+gain+'× gain · '+ground+' mV return drop.');
     await activate(next);
   }
 }

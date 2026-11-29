@@ -596,3 +596,13 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-088 | DAC Monotonicity Desk | Find downward voltage steps in a DAC measured at increasing codes. |
 | C04-089 | DAC Settling Trace Desk | Find when measured DAC error enters and stays within tolerance after a code change. |
 | C04-090 | ADC Selection Lab | Choose an ADC that meets voltage resolution and sampling requirements together. |
+| C04-091 | Divider Fault Desk | Diagnose an open resistor from a divider midpoint measurement. |
+| C04-092 | LED Fault Desk | Distinguish open, shorted, and healthy LEDs from voltage and current measurements. |
+| C04-093 | MOSFET Switch Fault Desk | Diagnose a low-side switch from drain measurements at both gate states. |
+| C04-094 | Capacitor Fault Desk | Diagnose an open or shorted capacitor from early and late step-response samples. |
+| C04-095 | Relay Coil Fault Desk | Identify an open, low-resistance, or healthy relay coil from steady voltage and current. |
+| C04-096 | Supply Sag Desk | Separate excessive source resistance from a low supply set point. |
+| C04-097 | Ground Return Fault Desk | Locate a high-resistance return connection using adjacent voltage readings under load. |
+| C04-098 | Amplifier Chain Fault Desk | Locate a stage with reduced gain using successive amplitude measurements. |
+| C04-099 | Bench Supply Limit Desk | Diagnose voltage regulation, current limiting, and their boundary from supply settings and load. |
+| C04-100 | Circuit Troubleshooting Lab | Isolate supply, gain, and return faults using measurements from a complete signal chain. |
