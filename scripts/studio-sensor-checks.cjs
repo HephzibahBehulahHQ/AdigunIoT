@@ -32,6 +32,7 @@ module.exports = [
   ['C05-031','Gauge Pressure Desk','gauge-pressure-desk',verifyGaugePressure,'Sensors & Measurement'],
   ['C05-032','Filter Pressure Drop Desk','filter-pressure-drop-desk',verifyFilterPressureDrop,'Sensors & Measurement'],
   ['C05-033','Hydrostatic Depth Desk','hydrostatic-depth-desk',verifyHydrostaticDepth,'Sensors & Measurement'],
+  ['C05-034','Sealed Tank Level Desk','sealed-tank-level-desk',verifySealedTankLevel,'Sensors & Measurement'],
 ];
 
 async function verifySensitivity(page,activate,heading) {
@@ -604,6 +605,24 @@ async function verifyHydrostaticDepth(page,activate,heading) {
     await activate('Check depth');
     await heading('Depth matched');
     assert.equal(await page.locator('#result-detail').textContent(),pressure+' kPa · '+depth+' m below surface.');
+    await activate(next);
+  }
+}
+
+async function verifySealedTankLevel(page,activate,heading) {
+  await activate('Check level');
+  await heading('Choose a depth');
+  await activate('Back to desk');
+  await activate('4 m');
+  await activate('Check level');
+  await heading('Subtract headspace pressure');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [drop,depth,next] of [[19.6,2,'Next test'],[19.6,2,'Next test'],[14.7,1.5,'Replay tests']]){
+    await activate(depth+' m');
+    await activate('Check level');
+    await heading('Depth matched');
+    assert.equal(await page.locator('#result-detail').textContent(),drop+' kPa across water · '+depth+' m depth.');
     await activate(next);
   }
 }
