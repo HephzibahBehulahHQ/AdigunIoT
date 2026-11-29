@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Acknowledgment Window · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#14222a; --light:#355365; --panel:#243b4df5; --accent:#b7e9ff; }
+.board { width:min(565px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 8px; font-size:clamp(15px,4vw,22px); }
+.ranges { display:flex; justify-content:center; gap:5px; margin:0 0 9px; padding:0; list-style:none; }
+.ranges li { border:1px solid #8faab9; border-radius:6px; padding:5px; font:12px ui-monospace,monospace; }
+.options { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+.options button { width:100%; font:600 clamp(12px,3.5vw,16px) ui-monospace,monospace; }
+.actions button:first-child,dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Acknowledgment Window">
+ <section class="playfield" aria-label="Received byte ranges">
+  <div class="board"><h1 id="start"></h1><ul class="ranges" aria-label="Received byte spans"></ul><div class="options"></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress">✓ 1/3</p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="send">Send ACK</button><button id="reset" aria-label="Reset acknowledgment">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title">
+  <h2 id="help-title">Acknowledgment Window</h2>
+  <p>Choose the first byte the receiver still needs. Start at the byte shown and follow received spans until you reach a gap. The span endpoints are inclusive.</p>
+  <p>The cumulative acknowledgment stays at the gap even if later bytes arrived.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title">
+  <h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C01-042">Return to Internet &amp; Protocols</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to bytes</button></form><button id="next">Next window</button></div>
+ </dialog>
+</main>
+<script>
+const rounds = [
+ { start:100, ranges:[[100,103],[110,114]], choices:[103,104,115] },
+ { start:40, ranges:[[47,49],[40,43],[43,46]], choices:[43,47,50] },
+ { start:210, ranges:[[212,215],[216,219]], choices:[210,212,220] },
+];
+const $=id=>document.getElementById(id);
+const result=$('result');
+const ranges=document.querySelector('.ranges');
+const choices=document.querySelector('.options');
+let index=0;
+let selected;
+const current=()=>rounds[index];
+function nextByte(setup) {
+ const received=new Set();
+ for (const [first,last] of setup.ranges) for (let byte=first;byte<=last;byte++) received.add(byte);
+ let cursor=setup.start;
+ while (received.has(cursor)) cursor++;
+ return cursor;
+}
+function reset() {
+ selected=null;
+ const setup=current();
+ $('start').textContent='Receive from byte '+setup.start;
+ $('progress').textContent='✓ '+(index+1)+'/'+rounds.length;
+ ranges.replaceChildren(...setup.ranges.map(([first,last])=>{
+  const range=document.createElement('li');
+  range.textContent=first+'–'+last;
+  return range;
+ }));
+ choices.replaceChildren(...setup.choices.map(choice=>{
+  const button=document.createElement('button');
+  button.textContent='ACK '+choice;
+  button.setAttribute('aria-pressed','false');
+  button.addEventListener('click',()=>{
+   selected=choice;
+   for (const option of choices.children) option.setAttribute('aria-pressed',String(option===button));
+  });
+  return button;
+ }));
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',reset);
+$('send').addEventListener('click',()=>{
+ const next=nextByte(current());
+ const success=selected===next;
+ $('result-title').textContent=success?'ACK sent':selected===null?'Choose an ACK':'Check the first gap';
+ $('result-detail').textContent=success?'The first byte still needed is '+next+'.':'Follow the received spans from the starting byte.';
+ $('next').hidden=!success;
+ $('next').textContent=index===rounds.length-1?'Replay windows':'Next window';
+ result.showModal();
+});
+$('next').addEventListener('click',()=>{
+ index=(index+1)%rounds.length;
+ reset();
+ result.close();
+ choices.firstElementChild.focus();
+});
+reset();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>
