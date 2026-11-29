@@ -47,8 +47,26 @@ The remaining browser-request positions use these proposed actions for editorial
 | C01-007 | Resource Waterfall | Choose discovery and loading order for page resources. Compare when the fictional page first becomes usable. |
 | C01-008 | Bookmark Trail | Select the stable address for each fictional page by identifying filter, fragment, and session-only parts. Reopen the saved address to verify the result. |
 | C01-009 | Address Encoding Desk | Encode characters in fictional URL paths and query values. View the decoded text that reaches the app. |
-| C01-010 | Request Scope Board | Sort fictional resource requests by origin using scheme, host, and port. The browser labels first-party and cross-origin requests. |
+| C01-010 | Request Scope Board | Sort fictional resource requests by origin using scheme, host, and port. The browser labels same-origin and cross-origin requests. |
+
+### Names, records, and caching
+
+| Position | Concept | Visitor action and result |
+| --- | --- | --- |
+| C01-011 | DNS Record Sorter | Classify IPv4, IPv6, mail, and text answers by the record type that carries them. |
+| C01-012 | Negative Cache Clock | Query just as a simulated negative answer expires and observe when a newly published name becomes visible. |
+| C01-013 | Mail Preference Queue | Set MX preferences to satisfy primary and backup delivery requirements, then simulate a host outage. |
+| C01-014 | Delegation Boundary Map | Route simulated lookups to the correct child zone by placing a delegation marker at the boundary. |
+| C01-015 | Zone Revision Ledger | Compare published and secondary zone revisions and choose which secondary needs the new copy. |
+| C01-016 | TXT Joinery | Build one text record out of pieces and inspect the strings returned to the app. |
+| C01-017 | Wildcard Orchard | Predict whether a query uses an explicit name, a wildcard answer, or no matching name. |
+| C01-018 | Resolver Refresh Budget | Set lifetimes for stable and changing records, then count fresh lookups over a simulated day. |
+| C01-019 | Two Resolver Timelines | Compare two independent caches that first saw the same record at different times. |
+| C01-020 | DNS Views Desk | Assign fictional lab and visitor clients to their intended DNS views and confirm they see different answers. |
+
 
 ## Verified releases
 
 - C01-002 Redirect Route Planner passed every map, Help focus return, reset, replay, and both exit routes on the live release `387cb51`. Checks covered laptop, phone, and 320 × 360. [PR #186](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/186)
+
+- C01-003 Request Envelope Bench passed all four simulated requests, failure feedback, reset, replay, HUD, and both exit routes at all three sizes on live release `811cf3f`. [PR #187](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/187)

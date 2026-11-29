@@ -10,6 +10,7 @@ on:
       - '.github/workflows/phase-0-browser.yml'
       - 'scripts/studio-navigation-checks.cjs'
       - 'scripts/studio-request-checks.cjs'
+      - 'scripts/studio-dns-checks.cjs'
   pull_request:
     paths:
       - 'docs/preview/AdigunIoT-portfolio-preview.html'
@@ -18,6 +19,7 @@ on:
       - '.github/workflows/phase-0-browser.yml'
       - 'scripts/studio-navigation-checks.cjs'
       - 'scripts/studio-request-checks.cjs'
+      - 'scripts/studio-dns-checks.cjs'
 permissions:
   contents: read
 jobs:
@@ -40,7 +42,7 @@ jobs:
         run: |
           node <<'JS'
           const assert = require('node:assert/strict');
-          const expectedPlayable = 169;
+          const expectedPlayable = 171;
           const fs = require('node:fs');
           const { chromium } = require(process.env.RUNNER_TEMP + '/adigun-qa/node_modules/playwright');
           const entry = fs.readFileSync('index.html', 'utf8');
@@ -816,6 +818,7 @@ jobs:
                 await frame.getByRole('heading',{name:/Play Now/}).waitFor();
                 await require('./scripts/studio-navigation-checks.cjs')(page,frame,name,checkStrictHUD);
                 await require('./scripts/studio-navigation-checks.cjs')(page,frame,name,checkStrictHUD,require('./scripts/studio-request-checks.cjs'));
+                await require('./scripts/studio-navigation-checks.cjs')(page,frame,name,checkStrictHUD,require('./scripts/studio-dns-checks.cjs'));
                 const ladderLink=frame.getByRole('link',{name:'Word Ladder Lab',exact:true});
                 assert.equal(await ladderLink.getAttribute('href'),'https://adigun.test/sites/word-ladder-lab/');
                 await ladderLink.press('Enter');
