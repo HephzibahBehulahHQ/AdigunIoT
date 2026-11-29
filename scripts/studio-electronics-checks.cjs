@@ -15,6 +15,7 @@ module.exports = [
   ['C04-012','Capacitor Discharge Desk','capacitor-discharge-desk',verifyCapacitorDischarge,'Electronics & Circuits'],
   ['C04-013','Parallel Capacitor Desk','parallel-capacitor-desk',verifyParallelCapacitor,'Electronics & Circuits'],
   ['C04-014','Series Capacitor Desk','series-capacitor-desk',verifySeriesCapacitor,'Electronics & Circuits'],
+  ['C04-015','Capacitor Energy Desk','capacitor-energy-desk',verifyCapacitorEnergy,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -286,6 +287,24 @@ async function verifySeriesCapacitor(page,activate,heading) {
     await activate('Check capacitance');
     await heading('Series capacitance matched');
     assert.equal(await page.locator('#result-detail').textContent(),fixed+' µF in series with '+selected+' µF = '+total+' µF.');
+    await activate(next);
+  }
+}
+
+async function verifyCapacitorEnergy(page,activate,heading) {
+  await activate('Check energy');
+  await heading('Choose an energy');
+  await activate('Back to desk');
+  await activate('100 µJ');
+  await activate('Check energy');
+  await heading('Check the voltage squared');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [stored,next] of [[200,'Next test'],[800,'Next test'],[1600,'Replay tests']]){
+    await activate(stored+' µJ');
+    await activate('Check energy');
+    await heading('Energy matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Stored energy · '+stored+' µJ.');
     await activate(next);
   }
 }

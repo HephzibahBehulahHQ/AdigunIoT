@@ -520,3 +520,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-012 | Capacitor Discharge Desk | Predict remaining capacitor voltage from the elapsed number of time constants. |
 | C04-013 | Parallel Capacitor Desk | Choose two capacitors whose parallel capacitances add to the target. |
 | C04-014 | Series Capacitor Desk | Choose a second capacitor to reach a target series capacitance. |
+| C04-015 | Capacitor Energy Desk | Calculate stored energy and compare how voltage and capacitance affect it. |
