@@ -26,6 +26,7 @@ module.exports = [
   ['C03-024','Hard Link Lifetime Desk','hard-link-lifetime-desk',verifyHardLinkLifetime,'Computers & Operating Systems'],
   ['C03-025','Symbolic Link Resolver','symbolic-link-resolver',verifySymbolicLink,'Computers & Operating Systems'],
   ['C03-026','Journal Replay Desk','journal-replay-desk',verifyJournalReplay,'Computers & Operating Systems'],
+  ['C03-027','Free Space Bitmap','free-space-bitmap',verifyFreeSpaceBitmap,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -586,6 +587,26 @@ async function verifyJournalReplay(page,activate,heading) {
     await activate('Replay journal');
     await heading('Journal recovered');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+
+async function verifyFreeSpaceBitmap(page,activate,heading) {
+  for (const block of [0,1,2]) await activate('Block '+block);
+  await activate('Reserve blocks');
+  await heading('Check the free bits');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [blocks,bitmap,next] of [
+    [[0,2,7],'11111001','Next test'],
+    [[3,7],'11111011','Next test'],
+    [[1,4],'11111111','Replay tests'],
+  ]) {
+    for(const block of blocks) await activate('Block '+block);
+    await activate('Reserve blocks');
+    await heading('Blocks reserved');
+    assert.equal(await page.locator('#result-detail').textContent(),'Updated bitmap '+bitmap+'.');
     await activate(next);
   }
 }
