@@ -606,3 +606,18 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-098 | Amplifier Chain Fault Desk | Locate a stage with reduced gain using successive amplitude measurements. |
 | C04-099 | Bench Supply Limit Desk | Diagnose voltage regulation, current limiting, and their boundary from supply settings and load. |
 | C04-100 | Circuit Troubleshooting Lab | Isolate supply, gain, and return faults using measurements from a complete signal chain. |
+
+## Sensors & Measurement
+
+| Slot | Studio | Activity |
+| --- | --- | --- |
+| C05-001 | Sensor Calibration Bench | Calibrate against known temperatures. |
+| C05-002 | Offset & Check | Compare a thermostat reading with a reference. |
+| C05-003 | Sensor Sensitivity Desk | Find signed sensitivity from two temperature readings. |
+| C05-004 | Sensor Display Resolution Desk | Predict whether a temperature change crosses a display rounding boundary. |
+| C05-005 | Sensor Repeatability Desk | Check the spread of repeated measurements against a tolerance. |
+| C05-006 | Sensor Hysteresis Desk | Locate the largest output gap between matched upward and downward temperature sweeps. |
+| C05-007 | Sensor Drift Desk | Separate a fixed offset from a change over time at a stable reference. |
+| C05-008 | Sensor Linearity Desk | Locate the largest absolute deviation from a specified linear calibration. |
+| C05-009 | Sensor Response Time Desk | Find the first sampled crossing of a 90% step-response threshold. |
+| C05-010 | Sensor Selection Lab | Choose a sensor that meets input resolution and response time requirements. |

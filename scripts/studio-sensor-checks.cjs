@@ -1,0 +1,158 @@
+const assert = require('node:assert/strict');
+
+module.exports = [
+  ['C05-003','Sensor Sensitivity Desk','sensor-sensitivity-desk',verifySensitivity,'Sensors & Measurement'],
+  ['C05-004','Sensor Display Resolution Desk','sensor-display-resolution-desk',verifyDisplayResolution,'Sensors & Measurement'],
+  ['C05-005','Sensor Repeatability Desk','sensor-repeatability-desk',verifyRepeatability,'Sensors & Measurement'],
+  ['C05-006','Sensor Hysteresis Desk','sensor-hysteresis-desk',verifySensorHysteresis,'Sensors & Measurement'],
+  ['C05-007','Sensor Drift Desk','sensor-drift-desk',verifySensorDrift,'Sensors & Measurement'],
+  ['C05-008','Sensor Linearity Desk','sensor-linearity-desk',verifySensorLinearity,'Sensors & Measurement'],
+  ['C05-009','Sensor Response Time Desk','sensor-response-time-desk',verifySensorResponseTime,'Sensors & Measurement'],
+  ['C05-010','Sensor Selection Lab','sensor-selection-lab',verifySensorSelection,'Sensors & Measurement'],
+];
+
+async function verifySensitivity(page,activate,heading) {
+  await activate('Check sensitivity');
+  await heading('Choose a sensitivity');
+  await activate('Back to desk');
+  await activate('2 mV/°C');
+  await activate('Check sensitivity');
+  await heading('Check the output change');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [change,interval,value,next] of [[60,20,3,'Next test'],[-50,10,-5,'Next test'],[20,40,0.5,'Replay tests']]){
+    await activate(value+' mV/°C');
+    await activate('Check sensitivity');
+    await heading('Sensitivity matched');
+    assert.equal(await page.locator('#result-detail').textContent(),change+' mV ÷ '+interval+' °C = '+value+' mV/°C.');
+    await activate(next);
+  }
+}
+
+async function verifyDisplayResolution(page,activate,heading) {
+  await activate('Check display');
+  await heading('Choose a display change');
+  await activate('Back to desk');
+  await activate('0.3 °C');
+  await activate('Check display');
+  await heading('Round each reading first');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [change,display,next] of [[0,'20 → 20','Next test'],[1,'20 → 21','Next test'],[-0.5,'21.5 → 21','Replay tests']]){
+    await activate(change+' °C');
+    await activate('Check display');
+    await heading('Display change matched');
+    assert.equal(await page.locator('#result-detail').textContent(),display+' °C displayed.');
+    await activate(next);
+  }
+}
+
+async function verifyRepeatability(page,activate,heading) {
+  await activate('Check repeatability');
+  await heading('Choose a verdict');
+  await activate('Back to desk');
+  await activate('Over limit');
+  await activate('Check repeatability');
+  await heading('Compare the spread');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [verdict,spread,limit,next] of [['Within limit',3,5,'Next test'],['Over limit',8,5,'Next test'],['Within limit',4,4,'Replay tests']]){
+    await activate(verdict);
+    await activate('Check repeatability');
+    await heading('Verdict matched');
+    assert.equal(await page.locator('#result-detail').textContent(),spread+' mV spread · '+limit+' mV limit.');
+    await activate(next);
+  }
+}
+
+async function verifySensorHysteresis(page,activate,heading) {
+  await activate('Check sweeps');
+  await heading('Choose a temperature');
+  await activate('Back to desk');
+  await activate('20 °C');
+  await activate('Check sweeps');
+  await heading('Compare the paired readings');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [temperature,gap,next] of [[10,5,'Next test'],[20,7,'Next test'],[30,8,'Replay tests']]){
+    await activate(temperature+' °C');
+    await activate('Check sweeps');
+    await heading('Hysteresis matched');
+    assert.equal(await page.locator('#result-detail').textContent(),gap+' mV maximum gap at '+temperature+' °C.');
+    await activate(next);
+  }
+}
+
+async function verifySensorDrift(page,activate,heading) {
+  await activate('Check drift');
+  await heading('Choose a drift rate');
+  await activate('Back to desk');
+  await activate('6 mV/h');
+  await activate('Check drift');
+  await heading('Compare both readings');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [change,hours,rate,next] of [[6,3,2,'Next test'],[-6,2,-3,'Next test'],[0,5,0,'Replay tests']]){
+    await activate(rate+' mV/h');
+    await activate('Check drift');
+    await heading('Drift rate matched');
+    assert.equal(await page.locator('#result-detail').textContent(),change+' mV ÷ '+hours+' h = '+rate+' mV/h.');
+    await activate(next);
+  }
+}
+
+async function verifySensorLinearity(page,activate,heading) {
+  await activate('Check residuals');
+  await heading('Choose a temperature');
+  await activate('Back to desk');
+  await activate('20 °C');
+  await activate('Check residuals');
+  await heading('Compare with the ideal line');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [temperature,error,next] of [[10,4,'Next test'],[20,7,'Next test'],[30,5,'Replay tests']]){
+    await activate(temperature+' °C');
+    await activate('Check residuals');
+    await heading('Residual matched');
+    assert.equal(await page.locator('#result-detail').textContent(),error+' mV absolute error at '+temperature+' °C.');
+    await activate(next);
+  }
+}
+
+async function verifySensorResponseTime(page,activate,heading) {
+  await activate('Check response');
+  await heading('Choose a time');
+  await activate('Back to desk');
+  await activate('20 ms');
+  await activate('Check response');
+  await heading('Check the first crossing');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [threshold,time,next] of [[90,10,'Next test'],[180,20,'Next test'],[135,30,'Replay tests']]){
+    await activate(time+' ms');
+    await activate('Check response');
+    await heading('Response time matched');
+    assert.equal(await page.locator('#result-detail').textContent(),threshold+' mV threshold · First reached at '+time+' ms.');
+    await activate(next);
+  }
+}
+
+async function verifySensorSelection(page,activate,heading) {
+  await activate('Test sensor');
+  await heading('Choose a sensor');
+  await activate('Back to desk');
+  for(const choice of ['2 mV/°C / 30 ms','8 mV/°C / 60 ms']){
+    await activate(choice);
+    await activate('Test sensor');
+    await heading('Design missed a limit');
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [choice,resolution,time,next] of [['4 mV/°C / 40 ms',1,40,'Next test'],['4 mV/°C / 20 ms',0.5,20,'Next test'],['6 mV/°C / 20 ms',1,20,'Replay tests']]){
+    await activate(choice);
+    await activate('Test sensor');
+    await heading('Design passed');
+    assert.equal(await page.locator('#result-detail').textContent(),'Resolution · '+resolution+' °C. T90 · '+time+' ms.');
+    await activate(next);
+  }
+}

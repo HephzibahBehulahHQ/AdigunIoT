@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sensor Selection Lab · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#173037; --light:#417682; --panel:#284953f5; --accent:#c9f6ff; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 7px; font-size:clamp(15px,4vw,22px); }
+.board p { margin:0 0 10px; color:var(--accent); }
+.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.choices button { width:100%; min-height:34px; height:auto; padding:3px; overflow-wrap:anywhere; font-size:clamp(12px,3.5vw,16px); }
+dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+.choices button[aria-pressed=true] { border-color:var(--accent); background:#3e6574; }
+#check { padding:0 8px; width:auto; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Sensor Selection Lab">
+ <section class="playfield" aria-label="Temperature sensor selection challenge">
+  <div class="board"><h1 id="task"></h1><p id="state" aria-live="polite"></p><div class="choices"></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress"></p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="check">Test sensor</button><button id="reset" aria-label="Reset activity">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title"><h2 id="help-title">Sensor Selection Lab</h2><p>Choose a sensor whose input resolution is small enough and whose response is fast enough. Divide the readout step in millivolts by the magnitude of the sensor sensitivity in millivolts per degree. Compare that result and the measured 90% response time with the limits.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title"><h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C05-010">Return to Sensors &amp; Measurement</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to desk</button></form><button id="next">Next test</button></div>
+ </dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const choices=document.querySelector('.choices');
+const result=$('result');
+let index=0;
+function show(title,detail,success){
+ $('result-title').textContent=title;
+ $('result-detail').textContent=detail;
+ $('next').hidden=!success;
+ $('next').textContent=index===traces.length-1?'Replay tests':'Next test';
+ result.showModal();
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',()=>{index=0;restart();});
+$('next').addEventListener('click',()=>{
+ index=(index+1)%traces.length;
+ restart();
+ result.close();
+ choices.firstElementChild.focus();
+});
+
+const traces=[
+ {step:4,maxResolution:1,maxTime:40,options:[[2,30],[4,40],[8,60]]},
+ {step:2,maxResolution:0.5,maxTime:25,options:[[8,30],[2,20],[4,20]]},
+ {step:6,maxResolution:1,maxTime:30,options:[[6,20],[3,20],[12,40]]}
+];
+let selected;
+function restart(){
+ selected=null;
+ const {step,maxResolution,maxTime,options}=traces[index];
+ $('task').textContent='Readout step '+step+' mV';
+ $('state').textContent='Resolution ≤'+maxResolution+' °C · T90 ≤'+maxTime+' ms';
+ $('progress').textContent='⚡ '+(index+1)+'/'+traces.length;
+ choices.replaceChildren(...options.map(sensor=>{
+  const button=document.createElement('button');
+  button.textContent=sensor[0]+' mV/°C / '+sensor[1]+' ms';
+  button.setAttribute('aria-pressed','false');
+  button.onclick=()=>{
+   selected=sensor;
+   for(const choice of choices.children) choice.setAttribute('aria-pressed',String(choice===button));
+  };
+  return button;
+ }));
+}
+$('check').addEventListener('click',()=>{
+ if(selected===null){
+  show('Choose a sensor','Select a sensitivity and response time pair.',false);
+  return;
+ }
+ const {step,maxResolution,maxTime}=traces[index];
+ const [sensitivity,time]=selected;
+ const resolution=step/sensitivity;
+ const success=resolution<=maxResolution && time<=maxTime;
+ const detail='Resolution · '+resolution+' °C. T90 · '+time+' ms.';
+ show(success?'Design passed':'Design missed a limit',detail,success);
+});
+restart();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>
