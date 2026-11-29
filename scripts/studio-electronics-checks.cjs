@@ -17,6 +17,7 @@ module.exports = [
   ['C04-014','Series Capacitor Desk','series-capacitor-desk',verifySeriesCapacitor,'Electronics & Circuits'],
   ['C04-015','Capacitor Energy Desk','capacitor-energy-desk',verifyCapacitorEnergy,'Electronics & Circuits'],
   ['C04-016','Charge Threshold Desk','charge-threshold-desk',verifyChargeThreshold,'Electronics & Circuits'],
+  ['C04-017','Low-Pass Cutoff Desk','low-pass-cutoff-desk',verifyLowPassCutoff,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -326,6 +327,24 @@ async function verifyChargeThreshold(page,activate,heading) {
     await activate('Check timing');
     await heading('Threshold reached');
     assert.equal(await page.locator('#result-detail').textContent(),'At '+time+' τ · '+voltage+' V. First crossing · '+time+' τ.');
+    await activate(next);
+  }
+}
+
+async function verifyLowPassCutoff(page,activate,heading) {
+  await activate('Measure cutoff');
+  await heading('Choose a capacitor');
+  await activate('Back to desk');
+  await activate('1 µF');
+  await activate('Measure cutoff');
+  await heading('Cutoff too high');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [capacitance,cutoff,next] of [[10,'15.92','Next test'],[2,'39.79','Next test'],[5,'6.37','Replay tests']]){
+    await activate(capacitance+' µF');
+    await activate('Measure cutoff');
+    await heading('Cutoff in range');
+    assert.equal(await page.locator('#result-detail').textContent(),'Measured cutoff · '+cutoff+' Hz.');
     await activate(next);
   }
 }
