@@ -45,6 +45,7 @@ module.exports = [
   ['C03-043','Interrupt Mask Desk','interrupt-mask-desk',verifyInterruptMask,'Computers & Operating Systems'],
   ['C03-044','DMA Transfer Desk','dma-transfer-desk',verifyDmaTransfer,'Computers & Operating Systems'],
   ['C03-045','Input Buffer Desk','input-buffer-desk',verifyInputBuffer,'Computers & Operating Systems'],
+  ['C03-046','Output Batch Desk','output-batch-desk',verifyOutputBatch,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -991,6 +992,33 @@ async function verifyInputBuffer(page,activate,heading) {
     await activate('Check buffer');
     await heading('Buffer traced');
     assert.equal(await page.locator('#result-detail').textContent(),'Remaining · '+remaining+'. Dropped · '+dropped+'.');
+    await activate(next);
+  }
+}
+
+async function verifyOutputBatch(page,activate,heading) {
+  await activate('Flush');
+  await heading('Choose a batch');
+  await activate('Back to desk');
+  for(const size of [1,1,3]){
+    await activate('Send '+size);
+    await activate('Flush');
+  }
+  await heading('Deadline missed');
+  await activate('Back to desk');
+  assert.equal(await page.locator('#task').textContent(),'4 records queued');
+  await activate('Reset activity');
+  for(const [batches,elapsed,next] of [
+    [[4,2],10,'Next test'],
+    [[3,3,1],10,'Next test'],
+    [[4,1],11,'Replay tests']
+  ]){
+    for(const size of batches){
+      await activate('Send '+size);
+      await activate('Flush');
+    }
+    await heading('Output delivered');
+    assert.equal(await page.locator('#result-detail').textContent(),'All records sent in '+elapsed+' ms.');
     await activate(next);
   }
 }

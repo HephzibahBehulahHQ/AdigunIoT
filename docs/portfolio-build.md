@@ -446,3 +446,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-043 | Interrupt Mask Desk | Mask and unmask interrupt lines to admit only the required pending requests. |
 | C03-044 | DMA Transfer Desk | Configure a source, destination, and byte count for a direct memory access transfer. |
 | C03-045 | Input Buffer Desk | Trace the contents of a bounded input buffer through reads and overflow. |
+| C03-046 | Output Batch Desk | Flush queued output in batches before the deadline while paying a setup cost per flush. |
