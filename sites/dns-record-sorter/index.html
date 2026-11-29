@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DNS Record Sorter · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#141e22; --light:#25454b; --panel:#1b3339f5; --accent:#92eac8; }
+.station { width:min(520px,100% - 32px); text-align:center; }
+.station h1 { margin:0 0 8px; font-size:clamp(16px,4vw,23px); }
+.station p { margin:0 0 12px; font:14px/1.25 ui-monospace,monospace; color:var(--accent); overflow-wrap:anywhere; }
+.records { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+.records button { width:100%; font:700 15px ui-monospace,monospace; }
+dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="DNS Record Sorter">
+ <section class="playfield" aria-label="DNS record station">
+  <div class="station">
+   <h1 id="task"></h1>
+   <p id="record"></p>
+   <div class="records" aria-label="Record types">
+    <button>A</button><button>AAAA</button><button>MX</button><button>TXT</button>
+   </div>
+  </div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress">🗂️ 0/5</p>
+  <div class="toolbar">
+   <button id="help" aria-label="Help">?</button>
+   <button id="menu" aria-label="Menu">☰</button>
+  </div>
+  <div class="actions"><button id="reset" aria-label="Reset records">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="instructions-title">
+  <h2 id="instructions-title">DNS Record Sorter</h2>
+  <p>Choose the DNS record type that can carry the displayed result. A carries an IPv4 address, AAAA carries an IPv6 address, MX identifies a mail exchanger, and TXT carries text.</p>
+  <p>The DNS zone and addresses in this studio are examples.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="options-title">
+  <h2 id="options-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C01-011">Return to Internet &amp; Protocols</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2>
+  <p id="result-detail"></p>
+  <div class="dialog-actions">
+   <form method="dialog"><button>Back to records</button></form>
+   <button id="next">Next record</button>
+  </div>
+ </dialog>
+</main>
+<script>
+const records = [
+ { name:'IPv4 address for the homepage', snippet:'www.orchard.example. → 192.0.2.24', type:'A', detail:'An A record associates a name with an IPv4 address.' },
+ { name:'Mail delivery host', snippet:'orchard.example. → 10 mail.orchard.example.', type:'MX', detail:'An MX record names the mail exchanger. 10 is its preference value.' },
+ { name:'IPv6 address for the homepage', snippet:'www.orchard.example. → 2001:db8::24', type:'AAAA', detail:'An AAAA record associates a name with an IPv6 address.' },
+ { name:'Text for a domain check', snippet:'_check.orchard.example. → “orchard-demo”', type:'TXT', detail:'A TXT record carries a text value for applications that know what it means.' },
+ { name:'IPv4 address for the mail host', snippet:'mail.orchard.example. → 192.0.2.80', type:'A', detail:'The MX record points to a hostname. This A record gives that hostname an IPv4 address.' },
+];
+const $ = id => document.getElementById(id);
+const result = $('result');
+const buttons = document.querySelectorAll('.records button');
+let index = 0;
+
+function render() {
+ const record = records[index];
+ $('task').textContent = record.name;
+ $('record').textContent = record.snippet;
+ $('progress').textContent = '🗂️ ' + index + '/' + records.length;
+}
+
+for (const button of buttons) button.addEventListener('click', () => {
+ const record = records[index];
+ const correct = button.textContent === record.type;
+ $('result-title').textContent = correct ? 'Record matched' : 'Try another type';
+ $('result-detail').textContent = correct ? record.detail : 'Compare the shape of the displayed result with the types in Help.';
+ $('next').hidden = !correct;
+ $('next').textContent = index === records.length-1 ? 'Replay records' : 'Next record';
+ result.showModal();
+});
+$('help').addEventListener('click', () => $('instructions').showModal());
+$('menu').addEventListener('click', () => $('options').showModal());
+$('reset').addEventListener('click', () => { index = 0; render(); });
+$('next').addEventListener('click', () => {
+ index = (index+1) % records.length;
+ render();
+ result.close();
+ buttons[0].focus();
+});
+render();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>

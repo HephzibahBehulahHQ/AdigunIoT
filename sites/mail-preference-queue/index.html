@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mail Preference Queue · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#131e30; --light:#344363; --panel:#23334df5; --accent:#ffd09b; }
+.board { width:min(540px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 6px; font-size:clamp(16px,4vw,22px); }
+.board p { margin:0 0 10px; color:#dce5fc; }
+.hosts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+.hosts button { width:100%; height:56px; font:600 14px system-ui,sans-serif; }
+.hosts small { display:block; color:var(--accent); font:600 15px ui-monospace,monospace; }
+.actions button:first-child,dialog button { min-width:44px; width:auto; padding:0 9px; }
+.dialog-actions { display:flex; gap:8px; flex-wrap:wrap; }
+#exit { color:var(--accent); margin-left:0; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Mail Preference Queue">
+ <section class="playfield" aria-label="Mail exchanger preferences">
+  <div class="board">
+   <h1 id="domain"></h1>
+   <p id="goal"></p>
+   <div class="hosts"></div>
+  </div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress">✉️ 1/3</p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="test">Test</button><button id="reset" aria-label="Reset preferences">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title">
+  <h2 id="help-title">Mail Preference Queue</h2>
+  <p>Tap a mail exchanger to cycle its MX preference. The sender tries the lowest number first. Set a clear primary, backup, and last choice, then test normal delivery and a primary outage.</p>
+  <p>Equal preferences allow multiple first choices, so they do not guarantee the order requested here. All hosts in this studio are fictional.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title">
+  <h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C01-013">Return to Internet &amp; Protocols</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2>
+  <p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to queue</button></form><button id="next">Next zone</button></div>
+ </dialog>
+</main>
+<script>
+const hosts = ['North','East','West'];
+const rounds = [
+ { domain:'orchard.example', primary:'North', backup:'East' },
+ { domain:'harbor.example', primary:'West', backup:'North' },
+ { domain:'garden.example', primary:'East', backup:'West' },
+];
+const $ = id => document.getElementById(id);
+const result = $('result');
+let round = 0;
+let values;
+
+const buttons = hosts.map((host,index) => {
+ const button = document.createElement('button');
+ const priority = document.createElement('small');
+ button.append(host,priority);
+ button.addEventListener('click', () => {
+  values[index] = values[index] === 30 ? 10 : values[index] + 10;
+  render();
+ });
+ document.querySelector('.hosts').append(button);
+ return button;
+});
+
+function render() {
+ const scenario = rounds[round];
+ $('domain').textContent = scenario.domain;
+ $('goal').textContent = 'Primary ' + scenario.primary + ' · Backup ' + scenario.backup;
+ $('progress').textContent = '✉️ ' + (round+1) + '/' + rounds.length;
+ for (const [index,button] of buttons.entries()) {
+  button.lastElementChild.textContent = values[index];
+  button.setAttribute('aria-label', hosts[index] + ', preference ' + values[index]);
+ }
+}
+
+function reset() { values = [20,20,20]; render(); }
+
+$('help').addEventListener('click', () => $('instructions').showModal());
+$('menu').addEventListener('click', () => $('options').showModal());
+$('reset').addEventListener('click', reset);
+$('test').addEventListener('click', () => {
+ const scenario = rounds[round];
+ const ordered = [...hosts].sort((a,b) => values[hosts.indexOf(a)]-values[hosts.indexOf(b)]);
+ const tie = new Set(values).size !== hosts.length;
+ const success = !tie && ordered[0] === scenario.primary && ordered[1] === scenario.backup;
+ $('result-title').textContent = success ? 'Delivery plan passed' : tie ? 'Preference tie' : 'Delivery order differs';
+ $('result-detail').textContent = tie
+  ? 'Give each exchanger a different preference to guarantee the full order.'
+  : 'Delivery first reaches ' + ordered[0] + '. If it is unavailable, the sender tries ' + ordered[1] + '.';
+ $('next').hidden = !success;
+ $('next').textContent = round === rounds.length-1 ? 'Replay zones' : 'Next zone';
+ result.showModal();
+});
+$('next').addEventListener('click', () => {
+ round = (round+1) % rounds.length;
+ reset();
+ result.close();
+ buttons[0].focus();
+});
+reset();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>
