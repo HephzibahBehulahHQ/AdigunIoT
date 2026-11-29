@@ -38,6 +38,7 @@ module.exports = [
   ['C03-036','Service Shutdown Desk','service-shutdown-desk',verifyShutdown,'Computers & Operating Systems'],
   ['C03-037','Boot Log Triage','boot-log-triage',verifyBootTriage,'Computers & Operating Systems'],
   ['C03-038','Boot Target Desk','boot-target-desk',verifyBootTarget,'Computers & Operating Systems'],
+  ['C03-039','Restart Backoff Desk','restart-backoff-desk',verifyBackoff,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -833,6 +834,26 @@ async function verifyBootTarget(page,activate,heading) {
     await activate(profile);
     await activate('Boot target');
     await heading('Target ready');
+    await activate(next);
+  }
+}
+
+async function verifyBackoff(page,activate,heading) {
+  await activate('Check retry');
+  await heading('Choose a retry time');
+  await activate('Back to desk');
+  for(const [choice,title] of [['16 s','Too early'],['28 s','Retry could start sooner']]){
+    await activate(choice);
+    await activate('Check retry');
+    await heading(title);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [choice,wait,next] of [['20 s',8,'Next test'],['40 s',10,'Next test'],['59 s',4,'Replay tests']]){
+    await activate(choice);
+    await activate('Check retry');
+    await heading('Retry scheduled');
+    assert.match(await page.locator('#result-detail').textContent(),new RegExp('^Wait '+wait+' s'));
     await activate(next);
   }
 }
