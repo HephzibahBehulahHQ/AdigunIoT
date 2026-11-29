@@ -3,6 +3,8 @@ const assert = require('node:assert/strict');
 module.exports = [
  ['C01-031','Prefix Route Bench','prefix-route-bench',verifyPrefixRoute],
  ['C01-032','Hop Limit Trail','hop-limit-trail',verifyHopLimit],
+ ['C01-033','Weighted Path Workshop','weighted-path-workshop',verifyWeightedPath],
+ ['C01-034','Detour Control Room','detour-control-room',verifyDetour],
 ];
 
 async function verifyPrefixRoute(page,activate,heading) {
@@ -46,6 +48,54 @@ async function verifyHopLimit(page,activate,heading) {
     await heading('Minimum limit found');
     assert.equal(await page.locator('.trail [aria-current]').textContent(),'Host');
     assert.equal(await page.locator('#result-detail').textContent(),'This path needs a starting limit of '+minimum+'.');
+    await activate(next);
+  }
+}
+async function verifyWeightedPath(page,activate,heading) {
+  await activate('A to C, cost 5');
+  await activate('C to D, cost 2');
+  await heading('A cheaper route exists');
+  assert.equal(await page.locator('#result-detail').textContent(),'Your route costs 7. The minimum is 5.');
+  await activate('Back to links');
+  await activate('Undo link');
+  assert.equal(await page.locator('#trail').textContent(),'A → C');
+  await activate('Reset path');
+  for (const [steps,cost,next] of [
+    [['A to B, cost 2','B to C, cost 1','C to D, cost 2'],5,'Next map'],
+    [['A to B, cost 4','B to D, cost 1'],5,'Next map'],
+    [['A to B, cost 1','B to D, cost 2'],3,'Replay maps'],
+  ]) {
+    for (const step of steps) await activate(step);
+    await heading('Least-cost route found');
+    assert.equal(await page.locator('#result-detail').textContent(),'Your route costs '+cost+'. The minimum is '+cost+'.');
+    await activate(next);
+  }
+}
+async function verifyDetour(page,activate,heading) {
+  await activate('Send');
+  await heading('Link is down');
+  await activate('Back to routers');
+  await activate('B via D, down');
+  await activate('C via D');
+  await activate('Send');
+  await heading('Routing loop');
+  await activate('Back to routers');
+  await activate('Reset detour');
+  await activate('A via B');
+  await activate('B via D, down');
+  await activate('Send');
+  await heading('Fewer changes possible');
+  await activate('Back to routers');
+  await activate('Reset detour');
+  for (const [change,trace,next] of [
+    ['A via B','A → C → D. 1 change.','Next outage'],
+    ['A via C','A → B → D. 1 change.','Next outage'],
+    ['C via B','A → B → C → D. 1 change.','Replay outages'],
+  ]) {
+    await activate(change);
+    await activate('Send');
+    await heading('Detour restored');
+    assert.equal(await page.locator('#result-detail').textContent(),trace);
     await activate(next);
   }
 }
