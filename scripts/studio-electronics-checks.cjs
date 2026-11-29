@@ -65,6 +65,7 @@ module.exports = [
   ['C04-062','Regulator Thermal Desk','regulator-thermal-desk',verifyRegulatorThermal,'Electronics & Circuits'],
   ['C04-063','Buck Converter Desk','buck-converter-desk',verifyBuckConverter,'Electronics & Circuits'],
   ['C04-064','Boost Converter Desk','boost-converter-desk',verifyBoostConverter,'Electronics & Circuits'],
+  ['C04-065','Inverting Buck-Boost Desk','inverting-buck-boost-desk',verifyInvertingBuckBoost,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1307,6 +1308,25 @@ async function verifyBoostConverter(page,activate,heading) {
   await activate('Back to desk');
   await activate('Reset activity');
   for(const [duty,output,next] of [[50,12,'Next test'],[40,15,'Next test'],[75,20,'Replay tests']]){
+    await activate(duty+'%');
+    await activate('Test duty cycle');
+    await heading('Target matched');
+    assert.equal(await page.locator('#result-detail').textContent(),duty+'% on-time · '+output+' V output.');
+    await activate(next);
+  }
+}
+
+async function verifyInvertingBuckBoost(page,activate,heading) {
+  await activate('Test duty cycle');
+  await heading('Choose a duty cycle');
+  await activate('Back to desk');
+  await activate('50%');
+  await activate('Test duty cycle');
+  await heading('Check the duty cycle');
+  assert.equal(await page.locator('#result-detail').textContent(),'50% on-time · -12 V output.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [duty,output,next] of [[25,-4,'Next test'],[50,-8,'Next test'],[75,-15,'Replay tests']]){
     await activate(duty+'%');
     await activate('Test duty cycle');
     await heading('Target matched');
