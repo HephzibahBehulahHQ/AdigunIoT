@@ -59,6 +59,7 @@ module.exports = [
   ['C03-057','Thread Join Desk','thread-join-desk',verifyThreadJoin,'Computers & Operating Systems'],
   ['C03-058','Reader Writer Desk','reader-writer-desk',verifyReaderWriter,'Computers & Operating Systems'],
   ['C03-059','Condition Wait Desk','condition-wait-desk',verifyConditionWait,'Computers & Operating Systems'],
+  ['C03-060','Synchronization Pipeline Lab','synchronization-pipeline-lab',verifySyncPipeline,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1312,6 +1313,30 @@ async function verifyConditionWait(page,activate,heading) {
     await activate('Consume');
     await heading('Item consumed');
     assert.equal(await page.locator('#state').textContent(),'Queue · '+remaining+' | Mutex released');
+    await activate(next);
+  }
+}
+
+async function verifySyncPipeline(page,activate,heading) {
+  await activate('Apply');
+  await heading('Choose an option');
+  await activate('Back to desk');
+  await activate('Barrier');
+  await activate('Apply');
+  await heading('Review your choice');
+  assert.equal(await page.locator('#task').textContent(),'Protect the shared counter');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [choices,next] of [
+    [['Mutex','Barrier','Join'],'Next test'],
+    [['Semaphore','Condition variable','Mutex'],'Next test'],
+    [['Barrier','Semaphore','Join'],'Replay tests']
+  ]){
+    for(const choice of choices){
+      await activate(choice);
+      await activate('Apply');
+    }
+    await heading('Pipeline synchronized');
     await activate(next);
   }
 }

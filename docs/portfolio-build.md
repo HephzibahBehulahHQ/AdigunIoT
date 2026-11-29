@@ -460,3 +460,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-057 | Thread Join Desk | Collect required worker results and observe a coordinator block on an unfinished thread. |
 | C03-058 | Reader Writer Desk | Schedule shared reads and exclusive writes through a reader-writer lock. |
 | C03-059 | Condition Wait Desk | Recheck a shared queue after each condition-variable wake-up. |
+| C03-060 | Synchronization Pipeline Lab | Choose synchronization primitives for each stage of three worker pipelines. |
