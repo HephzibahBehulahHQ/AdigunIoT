@@ -28,6 +28,7 @@ module.exports = [
   ['C04-025','Zener Regulation Desk','zener-regulation-desk',verifyZenerRegulation,'Electronics & Circuits'],
   ['C04-026','Diode Clipper Desk','diode-clipper-desk',verifyDiodeClipper,'Electronics & Circuits'],
   ['C04-027','Diode Steering Desk','diode-steering-desk',verifyDiodeSteering,'Electronics & Circuits'],
+  ['C04-028','Diode Clamper Desk','diode-clamper-desk',verifyDiodeClamper,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -554,6 +555,26 @@ async function verifyDiodeSteering(page,activate,heading) {
     await activate('Check source');
     await heading('Source matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Output · '+detail);
+    await activate(next);
+  }
+}
+
+async function verifyDiodeClamper(page,activate,heading) {
+  await activate('Check trace');
+  await heading('Choose an output');
+  await activate('Back to desk');
+  await activate('-3, 0, 3, 0 V');
+  await activate('Check trace');
+  await heading('Check the waveform shift');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [output,next] of [
+    ['0, 3, 6, 3','Next test'],['-6, -3, 0, -3','Next test'],['1, 3, 5, 3','Replay tests']
+  ]){
+    await activate(output+' V');
+    await activate('Check trace');
+    await heading('Clamped trace matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Output · '+output+' V.');
     await activate(next);
   }
 }
