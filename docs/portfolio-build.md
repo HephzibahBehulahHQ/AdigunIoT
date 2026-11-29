@@ -270,3 +270,4 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | Position | Concept | Visitor action and result |
 | --- | --- | --- |
 | C02-021 | Signal-to-Noise Match | Compare signal and noise measurements to find the clearest channel. |
+| C02-022 | Impulse Noise Filter | Compare raw, mean, and median outputs with a known target after an impulse. |

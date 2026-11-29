@@ -21,6 +21,7 @@ module.exports = [
  ['C02-019','Rising Edge Timeline','rising-edge-timeline',verifyEdges,'Signals & Wireless'],
  ['C02-020','Clock Window Lab','clock-window-lab',verifyClockWindow,'Signals & Wireless'],
  ['C02-021','Signal-to-Noise Match','signal-to-noise-match',verifySignalToNoise,'Signals & Wireless'],
+ ['C02-022','Impulse Noise Filter','impulse-noise-filter',verifyImpulseFilter,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -378,6 +379,23 @@ async function verifySignalToNoise(page,activate,heading) {
     await activate(reading);
     await heading('Channel selected');
     assert.equal(await page.locator('#result-detail').textContent(),channel+' has '+snr+' dB SNR. Best available: '+snr+' dB.');
+    await activate(next);
+  }
+}
+
+async function verifyImpulseFilter(page,activate,heading) {
+  await activate('Mean');
+  assert.match(await page.locator('#state').textContent(),/9.3$/);
+  await activate('Check output');
+  await heading('Try a different filter');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  assert.match(await page.locator('#state').textContent(),/19$/);
+  for (const [target,next] of [[5,'Next test'],[7,'Next test'],[11,'Replay tests']]) {
+    await activate('Median');
+    await activate('Check output');
+    await heading('Sample recovered');
+    assert.equal(await page.locator('#result-detail').textContent(),'Median output: '+target+'. Target: '+target+'.');
     await activate(next);
   }
 }
