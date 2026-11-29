@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Antenna Null Finder · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#14281e; --light:#356b4c; --panel:#244433f5; --accent:#b9ffd1; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 7px; font-size:clamp(15px,4vw,22px); }
+.board p { margin:0 0 10px; color:var(--accent); }
+.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.choices button { width:100%; min-height:48px; height:auto; padding:3px; overflow-wrap:anywhere; font-size:clamp(12px,3.5vw,16px); }
+dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+.choices { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.choices button { min-height:38px; }
+.choices button[aria-pressed=true] { border-color:var(--accent); background:#2c5840; }
+#check { padding:0 8px; width:auto; }
+.choices { grid-template-columns:repeat(4,minmax(0,1fr)); }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Antenna Null Finder">
+ <section class="playfield" aria-label="Simulated signal measurement">
+  <div class="board"><h1 id="task"></h1><p id="state" aria-live="polite"></p><div class="choices"></div><p id="levels" aria-live="polite"></p></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress"></p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="check">Check pattern</button><button id="reset" aria-label="Reset activity">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title"><h2 id="help-title">Antenna Null Finder</h2><p>Rotate the receive pattern to keep the beacon at full gain and place the noise source in a null. In this simplified pattern, directions parallel to the axis have full gain and directions perpendicular to it have zero gain.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title"><h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C02-044">Return to Signals &amp; Wireless</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to desk</button></form><button id="next">Next test</button></div>
+ </dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const choices=document.querySelector('.choices');
+const result=$('result');
+let index=0;
+function show(title,detail,success){
+ $('result-title').textContent=title;
+ $('result-detail').textContent=detail;
+ $('next').hidden=!success;
+ $('next').textContent=index===rounds.length-1?'Replay tests':'Next test';
+ result.showModal();
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',()=>{index=0;selection=0;render();});
+$('next').addEventListener('click',()=>{
+ index=(index+1)%rounds.length;
+ selection=0;
+ render();
+ result.close();
+ choices.firstElementChild.focus();
+});
+const rounds=[
+ {wanted:0,noise:90},
+ {wanted:135,noise:45},
+ {wanted:90,noise:0},
+];
+const axes=[0,45,90,135];
+let selection=0;
+function gain(angle,axis){
+ return Math.round(100*Math.cos((angle-axis)*Math.PI/180)**2);
+}
+function render(){
+ const {wanted,noise}=rounds[index];
+ const axis=axes[selection];
+ $('task').textContent='Keep the beacon and reject the noise';
+ $('state').textContent='Beacon '+wanted+'° · Noise '+noise+'°';
+ $('progress').textContent='📡 '+(index+1)+'/'+rounds.length;
+ choices.replaceChildren(...axes.map((angle,position)=>{
+  const button=document.createElement('button');
+  button.textContent=angle+'° axis';
+  button.setAttribute('aria-pressed',String(position===selection));
+  button.addEventListener('click',()=>{
+   selection=position;
+   render();
+   choices.children[position].focus();
+  });
+  return button;
+ }));
+ $('levels').textContent='Beacon '+gain(wanted,axis)+'% · Noise '+gain(noise,axis)+'%';
+}
+$('check').addEventListener('click',()=>{
+ const {wanted,noise}=rounds[index];
+ const signal=gain(wanted,axes[selection]);
+ const interference=gain(noise,axes[selection]);
+ const success=signal===100&&interference===0;
+ show(success?'Null aligned':'Adjust the receive pattern','Beacon '+signal+'%. Noise '+interference+'%.',success);
+});
+render();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>

@@ -43,6 +43,7 @@ module.exports = [
  ['C02-041','Antenna Heading Desk','antenna-heading-desk',verifyAntennaHeading,'Signals & Wireless'],
  ['C02-042','Polarization Match','polarization-match',verifyPolarization,'Signals & Wireless'],
  ['C02-043','Beamwidth Selector','beamwidth-selector',verifyBeamwidth,'Signals & Wireless'],
+ ['C02-044','Antenna Null Finder','antenna-null-finder',verifyAntennaNull,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -791,6 +792,22 @@ async function verifyBeamwidth(page,activate,heading) {
     await activate('Check beam');
     await heading('Beamwidth matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Narrowest available beam covering both receivers: '+width+'°.');
+    await activate(next);
+  }
+}
+
+async function verifyAntennaNull(page,activate,heading) {
+  await activate('45° axis');
+  assert.equal(await page.locator('#levels').textContent(),'Beacon 50% · Noise 50%');
+  await activate('Check pattern');
+  await heading('Adjust the receive pattern');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [axis,next] of [[0,'Next test'],[135,'Next test'],[90,'Replay tests']]) {
+    await activate(axis+'° axis');
+    assert.equal(await page.locator('#levels').textContent(),'Beacon 100% · Noise 0%');
+    await activate('Check pattern');
+    await heading('Null aligned');
     await activate(next);
   }
 }
