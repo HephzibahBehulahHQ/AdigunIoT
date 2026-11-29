@@ -27,6 +27,7 @@ module.exports = [
   ['C03-025','Symbolic Link Resolver','symbolic-link-resolver',verifySymbolicLink,'Computers & Operating Systems'],
   ['C03-026','Journal Replay Desk','journal-replay-desk',verifyJournalReplay,'Computers & Operating Systems'],
   ['C03-027','Free Space Bitmap','free-space-bitmap',verifyFreeSpaceBitmap,'Computers & Operating Systems'],
+  ['C03-028','Disk Seek Scheduler','disk-seek-scheduler',verifyDiskSeek,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -607,6 +608,24 @@ async function verifyFreeSpaceBitmap(page,activate,heading) {
     await activate('Reserve blocks');
     await heading('Blocks reserved');
     assert.equal(await page.locator('#result-detail').textContent(),'Updated bitmap '+bitmap+'.');
+    await activate(next);
+  }
+}
+
+
+async function verifyDiskSeek(page,activate,heading) {
+  await activate('Track 13');
+  await activate('Serve track');
+  await heading('Check seek distance');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [tracks,distance,next] of [[[7,2,13],19,'Next test'],[[29,27,20,36],26,'Next test'],[[14,19,5,0],26,'Replay tests']]) {
+    for(const track of tracks) {
+      await activate('Track '+track);
+      await activate('Serve track');
+    }
+    await heading('Queue served');
+    assert.equal(await page.locator('#result-detail').textContent(),'Head moved '+distance+' tracks.');
     await activate(next);
   }
 }
