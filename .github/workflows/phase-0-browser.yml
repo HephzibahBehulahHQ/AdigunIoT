@@ -36,7 +36,7 @@ jobs:
         run: |
           node <<'JS'
           const assert = require('node:assert/strict');
-          const expectedPlayable = 160;
+          const expectedPlayable = 161;
           const fs = require('node:fs');
           const { chromium } = require(process.env.RUNNER_TEMP + '/adigun-qa/node_modules/playwright');
           const entry = fs.readFileSync('index.html', 'utf8');
@@ -727,6 +727,45 @@ jobs:
                 const standaloneLinks=await frame.locator('.bored-grid a[data-site]').evaluateAll(links=>links.map(link=>new URL(link.href).pathname));
                 const standaloneDestinations=Object.keys(standalone).filter(route=>route!=='/sites/protocol-explorer/');
                 assert.deepEqual(standaloneLinks.sort(),standaloneDestinations.sort(),'Every standalone site is discoverable exactly once');
+                const planner = frame.getByRole('link', {name:'Redirect Route Planner', exact:true});
+                await planner.click();
+                await page.waitForURL('**/sites/redirect-route-planner/');
+                const plannerSize = page.viewportSize();
+                for (const size of [plannerSize, {width:320,height:360}]) {
+                  await page.setViewportSize(size);
+                  await checkStrictHUD();
+                  const button = name => page.getByRole('button', {name, exact:true});
+                  const activate = control => name === 'phone' ? control.tap() : control.press('Enter');
+                  await activate(button('Help'));
+                  await page.keyboard.press('Escape');
+                  assert.equal(await button('Help').evaluate(el=>el===document.activeElement), true);
+                  await activate(button('Reset routes'));
+                  await activate(button('Send'));
+                  await page.getByRole('heading', {name:'Missing redirect'}).waitFor();
+                  await activate(button('Back to map'));
+                  await activate(button('/guide'));
+                  await activate(button('Destination /docs'));
+                  await activate(button('Send'));
+                  await page.getByRole('heading', {name:'Page loaded'}).waitFor();
+                  await activate(button('Next map'));
+                  await activate(button('/index'));
+                  await activate(button('Destination /help'));
+                  await activate(button('Send'));
+                  await page.getByRole('heading', {name:'Page loaded'}).waitFor();
+                  await activate(button('Next map'));
+                  await activate(button('Send'));
+                  await page.getByRole('heading', {name:'Redirect loop'}).waitFor();
+                  await activate(button('Back to map'));
+                  await activate(button('Start /archive redirects to /copies'));
+                  await activate(button('Destination /library'));
+                  await activate(button('Send'));
+                  await page.getByRole('heading', {name:'Page loaded'}).waitFor();
+                  await activate(button('Replay maps'));
+                }
+                await page.setViewportSize(plannerSize);
+                await page.getByRole('button',{name:'Menu',exact:true}).click();
+                await page.getByRole('link',{name:'Back to results',exact:true}).click();
+                await frame.getByRole('heading',{name:'🎮 All games'}).waitFor();
                 const ladderLink=frame.getByRole('link',{name:'Word Ladder Lab',exact:true});
                 assert.equal(await ladderLink.getAttribute('href'),'https://adigun.test/sites/word-ladder-lab/');
                 await ladderLink.press('Enter');
