@@ -35,6 +35,7 @@ module.exports = [
  ['C02-033','Differential Phase Encoder','differential-phase-encoder',verifyDifferentialPhase,'Signals & Wireless'],
  ['C02-034','Constellation Decoder','constellation-decoder',verifyConstellation,'Signals & Wireless'],
  ['C02-035','Gray Code Loop','gray-code-loop',verifyGrayLoop,'Signals & Wireless'],
+ ['C02-036','Symbol Rate Planner','symbol-rate-planner',verifySymbolRate,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -637,6 +638,26 @@ async function verifyGrayLoop(page,activate,heading) {
     await activate('Check loop');
     await heading('Gray loop complete');
     assert.equal(await page.locator('#result-detail').textContent(),loop.concat(loop[0]).join(' → '));
+    await activate(next);
+  }
+}
+
+async function verifySymbolRate(page,activate,heading) {
+  await activate('Check mode');
+  await heading('Check the symbol rate');
+  await activate('Back to desk');
+  await activate('8-PSK · 3 bits/symbol');
+  await activate('Check mode');
+  await heading('Check the symbol rate');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [mode,bits,rate,next] of [
+    ['QPSK',2,600,'Next test'],['8-PSK',3,800,'Next test'],['BPSK',1,1000,'Replay tests'],
+  ]) {
+    await activate(mode+' · '+bits+' bits/symbol');
+    await activate('Check mode');
+    await heading('Symbol rate matched');
+    assert.equal(await page.locator('#result-detail').textContent(),mode+' needs '+rate+' symbols/s. Link limit: '+rate+'.');
     await activate(next);
   }
 }
