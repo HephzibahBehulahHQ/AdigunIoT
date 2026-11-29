@@ -495,3 +495,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-092 | Replica Failover Desk | Promote the freshest eligible replica or hold failover. |
 | C03-093 | Recovery Objective Desk | Identify recovery plans that meet downtime and data-loss objectives. |
 | C03-094 | Safe Retry Desk | Recover a lost response without duplicating the operation’s effect. |
+| C03-095 | Backup Chain Desk | Apply a full backup and its incremental chain in dependency order. |

@@ -94,6 +94,7 @@ module.exports = [
   ['C03-092','Replica Failover Desk','replica-failover-desk',verifyReplicaFailover,'Computers & Operating Systems'],
   ['C03-093','Recovery Objective Desk','recovery-objective-desk',verifyRecoveryObjectives,'Computers & Operating Systems'],
   ['C03-094','Safe Retry Desk','safe-retry-desk',verifySafeRetry,'Computers & Operating Systems'],
+  ['C03-095','Backup Chain Desk','backup-chain-desk',verifyBackupChain,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -2125,6 +2126,30 @@ async function verifySafeRetry(page,activate,heading) {
     await activate('Apply action');
     await heading('Result recovered');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyBackupChain(page,activate,heading) {
+  await activate('Apply backup');
+  await heading('Choose a backup');
+  await activate('Back to desk');
+  await activate('T3 · Needs T2');
+  await activate('Apply backup');
+  await heading('Parent backup needed');
+  await activate('Back to desk');
+  assert.equal(await page.locator('#state').textContent(),'Restored · None');
+  for(const [steps,target,next] of [
+    [['T1 · Full','T2 · Needs T1','T3 · Needs T2'],'T3','Next test'],
+    [['T4 · Full','T5 · Needs T4'],'T5','Next test'],
+    [['T4 · Full','T7 · Needs T4','T8 · Needs T7'],'T8','Replay tests']
+  ]){
+    for(const step of steps){
+      await activate(step);
+      await activate('Apply backup');
+    }
+    await heading('Restore chain complete');
+    assert.equal(await page.locator('#state').textContent(),'Restored · '+target);
     await activate(next);
   }
 }
