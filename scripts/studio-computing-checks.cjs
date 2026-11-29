@@ -96,6 +96,7 @@ module.exports = [
   ['C03-094','Safe Retry Desk','safe-retry-desk',verifySafeRetry,'Computers & Operating Systems'],
   ['C03-095','Backup Chain Desk','backup-chain-desk',verifyBackupChain,'Computers & Operating Systems'],
   ['C03-096','Write Quorum Desk','write-quorum-desk',verifyWriteQuorum,'Computers & Operating Systems'],
+  ['C03-097','Circuit Breaker Desk','circuit-breaker-desk',verifyCircuitBreaker,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -2175,4 +2176,28 @@ async function verifyWriteQuorum(page,activate,heading) {
     await heading(result);
     await activate(next);
   }
+}
+
+async function verifyCircuitBreaker(page,activate,heading) {
+  const failure='Closed · Request failed';
+  const opened='Open · Request failed';
+  const blocked='Open · Request blocked';
+  const half='Half-open · Request blocked';
+  const success='Closed · Request succeeded';
+  const probe='Closed · Probe succeeded';
+  for(const [states,next] of [
+    [[failure,opened,blocked,half,probe,success],'Next test'],
+    [[failure,success,failure,success],'Next test'],
+    [[failure,opened,blocked,half,'Open · Probe failed',blocked,half,probe],'Replay tests']
+  ]){
+    for(const [tick,state] of states.entries()){
+      await activate('Advance');
+      assert.equal(await page.locator('#state').textContent(),'T'+(tick+1)+' · '+state);
+    }
+    await heading('Trace complete');
+    await activate(next);
+  }
+  await activate('Advance');
+  await activate('Reset activity');
+  assert.equal(await page.locator('#state').textContent(),'T0 · Closed · Ready');
 }

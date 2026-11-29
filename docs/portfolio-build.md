@@ -497,3 +497,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-094 | Safe Retry Desk | Recover a lost response without duplicating the operation’s effect. |
 | C03-095 | Backup Chain Desk | Apply a full backup and its incremental chain in dependency order. |
 | C03-096 | Write Quorum Desk | Form a majority of reachable replicas or hold the write. |
+| C03-097 | Circuit Breaker Desk | Step through failures, cooldown, and recovery probes. |
