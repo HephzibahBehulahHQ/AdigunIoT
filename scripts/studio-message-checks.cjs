@@ -5,6 +5,8 @@ module.exports = [
  ['C01-072','Delivery Status Desk','delivery-status-desk',verifyDeliveryStatus],
  ['C01-073','Mail Queue Clock','mail-queue-clock',verifyQueueClock],
  ['C01-074','Delivery Trace Board','delivery-trace-board',verifyTraceBoard],
+ ['C01-075','Mailbox Sync Desk','mailbox-sync-desk',verifyMailboxSync],
+ ['C01-076','Message Parts Studio','message-parts-studio',verifyMessageParts],
 ];
 
 async function verifyMailEnvelope(page,activate,heading) {
@@ -72,6 +74,44 @@ async function verifyTraceBoard(page,activate,heading) {
     await activate('Check');
     await heading('Delivery path matched');
     assert.equal(await page.locator('#result-detail').textContent(),hops.map(hop=>hop.split(' · ')[0]).join(' → ')+'.');
+    await activate(next);
+  }
+}
+async function verifyMailboxSync(page,activate,heading) {
+  await activate('Laptop · r3 · unread');
+  await heading('Check the revisions');
+  await activate('Back to messages');
+  await activate('Reset activity');
+  for (const [choice,detail,next] of [
+    ['Phone · r5 · read','Phone and Laptop now show read at revision 5.','Next response'],
+    ['Laptop · r8 · unread','Phone and Laptop now show unread at revision 8.','Next response'],
+    ['Laptop · r12 · read','Phone and Laptop now show read at revision 12.','Replay responses'],
+  ]) {
+    await activate(choice);
+    await heading('Mailbox synchronized');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyMessageParts(page,activate,heading) {
+  await activate('image/png · map.png · base64');
+  await heading('Check the message part');
+  await activate('Back to messages');
+  await activate('text/plain · body');
+  await activate('image/jpeg · map.jpg · base64');
+  await heading('Check the message part');
+  await activate('Back to messages');
+  await activate('Reset activity');
+  for (const [part,next] of [
+    ['image/png · map.png · base64','Next response'],
+    ['application/pdf · guide.pdf · base64','Next response'],
+    ['text/csv · log.csv','Replay responses'],
+  ]) {
+    await activate('text/plain · body');
+    await activate(part);
+    await heading('Preview assembled');
+    assert.equal(await page.locator('#result-detail').textContent(),'text/plain · body → '+part+'.');
     await activate(next);
   }
 }
