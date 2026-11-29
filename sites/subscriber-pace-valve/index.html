@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Subscriber Pace Valve · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#15222b; --light:#37556c; --panel:#24394bf5; --accent:#b7e9ff; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 7px; font-size:clamp(15px,4vw,22px); }
+.board p { margin:0 0 10px; color:var(--accent); }
+.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.choices button { width:100%; min-height:48px; height:auto; padding:3px; overflow-wrap:anywhere; font-size:clamp(12px,3.5vw,16px); }
+dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Subscriber Pace Valve">
+ <section class="playfield" aria-label="Simulated cache decision">
+  <div class="board"><h1 id="task"></h1><p id="state" aria-live="polite"></p><div class="choices"></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress"></p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="reset" aria-label="Reset activity">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title"><h2 id="help-title">Subscriber Pace Valve</h2><p>Every simulated subscriber receives the same events. At each tick, publish the same count, then let each subscriber drain its queue. The queue holds three events. Find the highest pace that avoids loss across four ticks.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title"><h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C01-087">Return to Internet &amp; Protocols</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to updates</button></form><button id="next">Next response</button></div>
+ </dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const choices=document.querySelector('.choices');
+const result=$('result');
+let index=0;
+function show(title,detail,success){
+ $('result-title').textContent=title;
+ $('result-detail').textContent=detail;
+ $('next').hidden=!success;
+ $('next').textContent=index===rounds.length-1?'Replay responses':'Next response';
+ result.showModal();
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',()=>{index=0;render();});
+$('next').addEventListener('click',()=>{
+ index=(index+1)%rounds.length;
+ render();
+ result.close();
+ choices.firstElementChild.focus();
+});
+const rounds=[[1,2],[2,2],[0,2]];
+const choicesPerTick=[0,1,2,3];
+function dropsAt(pace,drains){
+ let drops=0;
+ for(const drain of drains){
+  let queued=0;
+  for(let tick=0;tick<4;tick++){
+   const waiting=queued+pace;
+   drops+=Math.max(0,waiting-3);
+   queued=Math.max(0,Math.min(3,waiting)-drain);
+  }
+ }
+ return drops;
+}
+function render(){
+ const drains=rounds[index];
+ const highest=choicesPerTick.filter(rate=>!dropsAt(rate,drains)).at(-1);
+ $('task').textContent='Avoid subscriber drops';
+ $('state').textContent='Drain per tick · A '+drains[0]+' · B '+drains[1];
+ $('progress').textContent='🚥 '+(index+1)+'/'+rounds.length;
+ choices.replaceChildren(...choicesPerTick.map(pace=>{
+  const button=document.createElement('button');
+  button.textContent='Publish '+pace+' / tick';
+  button.addEventListener('click',()=>{
+   const drops=dropsAt(pace,drains);
+   const success=pace===highest;
+   const title=success?'Pace matched':drops?'Subscriber dropped events':'More throughput fits';
+   show(title,drops?drops+' dropped across the subscribers.':'Highest safe pace: '+highest+' per tick.',success);
+  });
+  return button;
+ }));
+}
+render();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>

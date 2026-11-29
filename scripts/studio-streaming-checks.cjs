@@ -6,6 +6,8 @@ module.exports = [
  ['C01-083','Playlist Live Edge','playlist-live-edge',verifyLiveEdge],
  ['C01-084','Event Cursor Relay','event-cursor-relay',verifyCursor],
  ['C01-085','Live Sequence Inspector','live-sequence-inspector',verifySequenceGap],
+ ['C01-086','Update Coalescing Desk','update-coalescing-desk',verifyCoalescing],
+ ['C01-087','Subscriber Pace Valve','subscriber-pace-valve',verifySubscriberPace],
 ];
 
 async function verifyPlaybackBuffer(page,activate,heading) {
@@ -83,6 +85,40 @@ async function verifySequenceGap(page,activate,heading) {
     await activate(choice);
     await heading('Gap check matched');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+async function verifyCoalescing(page,activate,heading) {
+  await activate('Map r2 · blue');
+  await activate('Render');
+  await heading('Check the selected revisions');
+  await activate('Back to updates');
+  await activate('Reset activity');
+  for (const [choices,detail,next] of [
+    [['Map r3 · green','Log r8 · open'],'Batch: Map green · Log open.','Next response'],
+    [['Gauge r11 · high','Flag r3 · up'],'Batch: Gauge high · Flag up.','Next response'],
+    [['Tile r6 · gold','Note r4 · new'],'Batch: Tile gold · Note new.','Replay responses'],
+  ]) {
+    for (const choice of choices) await activate(choice);
+    await activate('Render');
+    await heading('Latest state rendered');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifySubscriberPace(page,activate,heading) {
+  await activate('Publish 3 / tick');
+  await heading('Subscriber dropped events');
+  await activate('Back to updates');
+  await activate('Publish 0 / tick');
+  await heading('More throughput fits');
+  await activate('Back to updates');
+  await activate('Reset activity');
+  for (const [rate,next] of [[1,'Next response'],[2,'Next response'],[0,'Replay responses']]) {
+    await activate('Publish '+rate+' / tick');
+    await heading('Pace matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Highest safe pace: '+rate+' per tick.');
     await activate(next);
   }
 }
