@@ -16,6 +16,7 @@ module.exports = [
   ['C05-015','Thermistor Self-Heating Desk','thermistor-self-heating-desk',verifyThermistorSelfHeating,'Sensors & Measurement'],
   ['C05-016','Thermocouple Reference Desk','thermocouple-reference-desk',verifyThermocoupleReference,'Sensors & Measurement'],
   ['C05-017','Analog Temperature Offset Desk','analog-temperature-offset-desk',verifyAnalogTemperatureOffset,'Sensors & Measurement'],
+  ['C05-018','Signed Temperature Register Desk','signed-temperature-register-desk',verifySignedTemperature,'Sensors & Measurement'],
 ];
 
 async function verifySensitivity(page,activate,heading) {
@@ -286,6 +287,24 @@ async function verifyAnalogTemperatureOffset(page,activate,heading) {
     await activate('Check temperature');
     await heading('Temperature matched');
     assert.equal(await page.locator('#result-detail').textContent(),difference+' mV after offset · '+temperature+' °C.');
+    await activate(next);
+  }
+}
+
+async function verifySignedTemperature(page,activate,heading) {
+  await activate('Decode register');
+  await heading('Choose a temperature');
+  await activate('Back to desk');
+  await activate('45 °C');
+  await activate('Decode register');
+  await heading('Check the sign bit');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [count,temperature,next] of [[45,22.5,'Next test'],[-15,-7.5,'Next test'],[-128,-64,'Replay tests']]){
+    await activate(temperature+' °C');
+    await activate('Decode register');
+    await heading('Temperature matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Signed count '+count+' · '+temperature+' °C.');
     await activate(next);
   }
 }
