@@ -19,6 +19,7 @@ module.exports = [
   ['C05-018','Signed Temperature Register Desk','signed-temperature-register-desk',verifySignedTemperature,'Sensors & Measurement'],
   ['C05-019','Temperature Current Loop Desk','temperature-current-loop-desk',verifyTemperatureCurrentLoop,'Sensors & Measurement'],
   ['C05-020','Sensor Excitation Design Lab','sensor-excitation-design-lab',verifySensorExcitation,'Sensors & Measurement'],
+  ['C05-021','Load Cell Force Desk','load-cell-force-desk',verifyLoadCellForce,'Sensors & Measurement'],
 ];
 
 async function verifySensitivity(page,activate,heading) {
@@ -345,6 +346,24 @@ async function verifySensorExcitation(page,activate,heading) {
     await activate('Test current');
     await heading('Design passed');
     assert.equal(await page.locator('#result-detail').textContent(),'Signal · '+voltage+' V. Rise · '+rise+' °C.');
+    await activate(next);
+  }
+}
+
+async function verifyLoadCellForce(page,activate,heading) {
+  await activate('Check force');
+  await heading('Choose a force');
+  await activate('Back to desk');
+  await activate('25 N');
+  await activate('Check force');
+  await heading('Check the full-load signal');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [fullLoad,force,next] of [[10,50,'Next test'],[20,25,'Next test'],[16,75,'Replay tests']]){
+    await activate(force+' N');
+    await activate('Check force');
+    await heading('Force matched');
+    assert.equal(await page.locator('#result-detail').textContent(),fullLoad+' mV at 100 N · '+force+' N measured.');
     await activate(next);
   }
 }
