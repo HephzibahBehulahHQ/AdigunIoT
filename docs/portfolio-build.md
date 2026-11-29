@@ -195,6 +195,8 @@ The remaining browser-request positions use these proposed actions for editorial
 
 ## Verified releases
 
+- C01-001 Adigun Protocol Explorer passed live lesson launch, keyboard and touch steps, restart, and viewport checks at 1366 × 768, 390 × 844 and 320 × 360.
+
 - C01-002 Redirect Route Planner passed every map, Help focus return, reset, replay, and both exit routes on the live release `387cb51`. Checks covered laptop, phone, and 320 × 360. [PR #186](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/186)
 
 - C01-003 Request Envelope Bench passed all four simulated requests, failure feedback, reset, replay, HUD, and both exit routes at all three sizes on live release `811cf3f`. [PR #187](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/187)
@@ -202,6 +204,14 @@ The remaining browser-request positions use these proposed actions for editorial
 - C01-004 through C01-006 passed live Chrome at all three sizes. The deployed studios and preview matched `a451fa5`. Verified address assembly, relative paths, history branching, reset, replay, and both entry and exit paths. [PR #188](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/188)
 
 - C01-007 through C01-010 passed live Chrome at all three sizes. The deployed preview and four studios matched `719eb32`. Verified outcomes, HUD and focus, reset, replay, and both route exits. [PR #189](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/189)
+
+- C01-011 through C01-018 passed live gameplay and navigation. The deployed preview and eight studios matched `ef6a0f6`. [PR #190](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/190)
+
+- C01-019 and C01-020 passed live scenarios, HUD, Help focus, reset, replay, and navigation. The deployed preview and both studios matched `675893a`. [PR #191](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/191)
+
+- C01-021 through C01-030 passed live verification. The deployed preview and ten studios matched `312d4bf`. [PR #192](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/192)
+
+- C01-031 through C01-040 passed live verification. The deployed preview and ten studios matched `db1b46b`. [PR #193](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/193)
 
 - C01-041 through C01-050 passed live gameplay and navigation checks at all three sizes on release `787baeb`. [PR #194](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/194)
 
