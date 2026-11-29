@@ -21,6 +21,7 @@ module.exports = [
   ['C03-019','Working Set Desk','working-set-desk',verifyWorkingSet,'Computers & Operating Systems'],
   ['C03-020','Page Fault Budget Lab','page-fault-budget-lab',verifyPageFaultBudget,'Computers & Operating Systems'],
   ['C03-021','File Block Map','file-block-map',verifyFileBlockMap,'Computers & Operating Systems'],
+  ['C03-022','File Allocation Chain','file-allocation-chain',verifyAllocationChain,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -482,6 +483,24 @@ async function verifyFileBlockMap(page,activate,heading) {
     await activate('Check block');
     await heading('Block found');
     assert.equal(await page.locator('#result-detail').textContent(),'Logical block '+logical+' maps to disk block '+disk+' at byte '+offset+'.');
+    await activate(next);
+  }
+}
+
+
+async function verifyAllocationChain(page,activate,heading) {
+  await activate('2 → 9');
+  await activate('Read block');
+  await heading('Follow the block chain');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [blocks,next] of [[[7,2,9],'Next test'],[[6,0,4],'Next test'],[[8,2,5,10],'Replay tests']]) {
+    for (const block of blocks) {
+      await activate(new RegExp('^'+block+' →'));
+      await activate('Read block');
+    }
+    await heading('File chain complete');
+    assert.equal(await page.locator('#result-detail').textContent(),blocks.join(' → ')+' · End of file.');
     await activate(next);
   }
 }
