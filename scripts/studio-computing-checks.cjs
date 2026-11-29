@@ -39,6 +39,7 @@ module.exports = [
   ['C03-037','Boot Log Triage','boot-log-triage',verifyBootTriage,'Computers & Operating Systems'],
   ['C03-038','Boot Target Desk','boot-target-desk',verifyBootTarget,'Computers & Operating Systems'],
   ['C03-039','Restart Backoff Desk','restart-backoff-desk',verifyBackoff,'Computers & Operating Systems'],
+  ['C03-040','Boot Recovery Lab','boot-recovery-lab',verifyBootRecovery,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -854,6 +855,30 @@ async function verifyBackoff(page,activate,heading) {
     await activate('Check retry');
     await heading('Retry scheduled');
     assert.match(await page.locator('#result-detail').textContent(),new RegExp('^Wait '+wait+' s'));
+    await activate(next);
+  }
+}
+
+async function verifyBootRecovery(page,activate,heading) {
+  await activate('Apply');
+  await heading('Choose an option');
+  await activate('Back to desk');
+  await activate('Link skipped');
+  await activate('Apply');
+  await heading('Review your choice');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [event,profile,time,next] of [
+    ['Disk mount failed','Local · Disk','14 s','Next test'],
+    ['Link timed out','Network · Disk, Link','27 s','Next test'],
+    ['Display config failed','Desktop · Disk, Link, Display','41 s','Replay tests']
+  ]){
+    for(const choice of [event,profile,time]){
+      await activate(choice);
+      await activate('Apply');
+    }
+    await heading('Service recovered');
+    assert.match(await page.locator('#result-detail').textContent(),new RegExp('at '+time));
     await activate(next);
   }
 }
