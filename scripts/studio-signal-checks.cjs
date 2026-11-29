@@ -61,6 +61,7 @@ module.exports = [
  ['C02-059','Burst Budget Desk','burst-budget-desk',verifyBurstBudget,'Signals & Wireless'],
  ['C02-060','Coexistence Planning Lab','coexistence-planning-lab',verifyCoexistence,'Signals & Wireless'],
  ['C02-061','Wi-Fi Beacon Match','wifi-beacon-match',verifyWifiBeacon,'Signals & Wireless'],
+ ['C02-062','Wi-Fi Association Track','wifi-association-track',verifyWifiAssociation,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1079,6 +1080,23 @@ async function verifyWifiBeacon(page,activate,heading) {
     await activate(name+' · '+mode+' · '+power+' dBm');
     await heading('Profile matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Joined '+name+' at '+power+' dBm.');
+    await activate(next);
+  }
+}
+
+async function verifyWifiAssociation(page,activate,heading) {
+  await activate('Associate');
+  await heading('Check the connection state');
+  assert.equal(await page.locator('#result-detail').textContent(),'Next step: Discover beacon.');
+  await activate('Back to desk');
+  await activate('Discover beacon');
+  await activate('Reset activity');
+  assert.equal(await page.locator('#state').textContent(),'No beacon selected');
+  const actions=['Discover beacon','Authenticate','Associate','Confirm access'];
+  for (const [skip,name,next] of [[0,'Studio','Next test'],[1,'Gallery','Next test'],[2,'Library','Replay tests']]) {
+    for (const action of actions.slice(skip)) await activate(action);
+    await heading('Access confirmed');
+    assert.equal(await page.locator('#result-detail').textContent(),name+' is associated and ready.');
     await activate(next);
   }
 }

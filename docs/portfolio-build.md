@@ -322,3 +322,4 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | Position | Concept | Visitor action and result |
 | --- | --- | --- |
 | C02-061 | Wi-Fi Beacon Match | Match a beacon to a saved profile and verify its received power. |
+| C02-062 | Wi-Fi Association Track | Advance a simulated client from its current connection state to network access. |
