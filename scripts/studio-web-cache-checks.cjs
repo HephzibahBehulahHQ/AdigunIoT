@@ -5,6 +5,8 @@ module.exports = [
  ['C01-052','ETag Revalidation Desk','etag-revalidation-desk',verifyEtag],
  ['C01-053','Variant Match Rack','variant-match-rack',verifyVariant],
  ['C01-054','Cache Directive Workshop','cache-directive-workshop',verifyDirective],
+ ['C01-055','Shared Cache Border','shared-cache-border',verifySharedBorder],
+ ['C01-056','Byte Range Splicer','byte-range-splicer',verifyByteRanges],
 ];
 
 async function verifyFreshness(page,activate,heading) {
@@ -63,6 +65,45 @@ async function verifyDirective(page,activate,heading) {
     await activate(choice);
     await heading('Directive matched');
     assert.ok((await page.locator('#result-detail').textContent()).startsWith(choice));
+    await activate(next);
+  }
+}
+async function verifySharedBorder(page,activate,heading) {
+  await activate('Check');
+  await heading('Check the storage policy');
+  await activate('Back to cache');
+  await activate('Reset activity');
+  for (const [caches,detail,next] of [
+    [['Browser cache','Shared cache'],'Both caches may store this response.','Next response'],
+    [['Browser cache'],'Only the browser cache may store this response.','Next response'],
+    [[],'Neither cache may store this response.','Replay responses'],
+  ]) {
+    for (const cache of caches) await activate(cache);
+    await activate('Check');
+    await heading('Storage policy matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyByteRanges(page,activate,heading) {
+  await activate('Check');
+  await heading('Excerpt incomplete');
+  await activate('Back to cache');
+  await activate('206 · 15–19');
+  await activate('Check');
+  await heading('Check the range');
+  await activate('Back to cache');
+  await activate('Reset activity');
+  for (const [spans,size,next] of [
+    [['10–14','15–19'],10,'Next response'],
+    [['100–105','106–111'],12,'Next response'],
+    [['20–26','27–28','29–34'],15,'Replay responses'],
+  ]) {
+    for (const span of spans) await activate('206 · '+span);
+    await activate('Check');
+    await heading('Excerpt assembled');
+    assert.equal(await page.locator('#result-detail').textContent(),size+' bytes assembled in order.');
     await activate(next);
   }
 }
