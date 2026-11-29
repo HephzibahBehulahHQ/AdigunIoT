@@ -25,6 +25,7 @@ module.exports = [
  ['C02-023','Moving Average Window','moving-average-window',verifyMovingAverage,'Signals & Wireless'],
  ['C02-024','Passband Tuner','passband-tuner',verifyPassband,'Signals & Wireless'],
  ['C02-025','Notch Filter Desk','notch-filter-desk',verifyNotch,'Signals & Wireless'],
+ ['C02-026','Gain and Clipping Desk','gain-and-clipping-desk',verifyGain,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -451,6 +452,23 @@ async function verifyNotch(page,activate,heading) {
     await activate('Check notch');
     await heading('Interference removed');
     assert.equal(await page.locator('#result-detail').textContent(),'Remaining tones: '+remaining+' kHz.');
+    await activate(next);
+  }
+}
+
+async function verifyGain(page,activate,heading) {
+  await activate('Gain 5');
+  assert.match(await page.locator('#state').textContent(),/Clipped$/);
+  await activate('Check gain');
+  await heading('Adjust the gain');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  assert.equal(await page.getByRole('button',{name:'Gain 1',exact:true}).getAttribute('aria-pressed'),'true');
+  for (const [gain,peak,limit,next] of [[4,8,8,'Next test'],[3,9,10,'Next test'],[2,8,9,'Replay tests']]) {
+    await activate('Gain '+gain);
+    await activate('Check gain');
+    await heading('Gain matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Amplified peak '+peak+'. Limit '+limit+'.');
     await activate(next);
   }
 }
