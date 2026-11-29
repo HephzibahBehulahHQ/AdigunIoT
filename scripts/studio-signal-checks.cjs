@@ -84,6 +84,7 @@ module.exports = [
  ['C02-082','Telemetry Wake Batcher','telemetry-wake-batcher',verifyTelemetryWakeBatch,'Signals & Wireless'],
  ['C02-083','Telemetry Freshness Desk','telemetry-freshness-desk',verifyTelemetryFreshness,'Signals & Wireless'],
  ['C02-084','Telemetry Change Reporter','telemetry-change-reporter',verifyTelemetryChange,'Signals & Wireless'],
+ ['C02-085','Telemetry Buffer Sizer','telemetry-buffer-sizer',verifyTelemetryBuffer,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1476,6 +1477,28 @@ async function verifyTelemetryChange(page,activate,heading) {
     await activate('Check reports');
     await heading('Report list matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Send '+ticks.map(tick=>'T'+tick).join(', ')+'.');
+    await activate(next);
+  }
+}
+
+async function verifyTelemetryBuffer(page,activate,heading) {
+  await activate('Check buffer');
+  await heading('Choose a buffer');
+  await activate('Back to desk');
+  await activate('3 samples');
+  await activate('Check buffer');
+  await heading('Samples overflow');
+  await activate('Back to desk');
+  await activate('6 samples');
+  await activate('Check buffer');
+  await heading('Buffer larger than needed');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [peak,next] of [[5,'Next test'],[3,'Next test'],[5,'Replay tests']]) {
+    await activate(peak+' samples');
+    await activate('Check buffer');
+    await heading('Buffer sized');
+    assert.equal(await page.locator('#result-detail').textContent(),'The queue peaks at '+peak+' samples before sending.');
     await activate(next);
   }
 }

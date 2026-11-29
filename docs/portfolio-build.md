@@ -351,3 +351,4 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | C02-082 | Telemetry Wake Batcher | Group fresh readings into the fewest radio wake windows. |
 | C02-083 | Telemetry Freshness Desk | Choose the oldest pending reading that meets its age limit at arrival. |
 | C02-084 | Telemetry Change Reporter | Select reports that cross a threshold relative to the last sent reading. |
+| C02-085 | Telemetry Buffer Sizer | Size the sample queue from arrivals and transmissions at each tick. |
