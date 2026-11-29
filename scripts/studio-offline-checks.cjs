@@ -7,6 +7,8 @@ module.exports = [
  ['C01-094','Download Resume Marker','download-resume-marker',verifyResumeMarker],
  ['C01-095','Offline Pack Selector','offline-pack-selector',verifyPack],
  ['C01-096','Connection Backoff Track','connection-backoff-track',verifyBackoff],
+ ['C01-097','Outbox Receipt Recovery','outbox-receipt-recovery',verifyOutbox],
+ ['C01-098','Saved State Checkpoint','saved-state-checkpoint',verifyCheckpoint],
 ];
 
 async function verifyOfflineRoute(page,activate,heading) {
@@ -106,6 +108,43 @@ async function verifyBackoff(page,activate,heading) {
     await activate(timeline);
     await heading('Backoff schedule matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Retry at '+timeline+', then stop.');
+    await activate(next);
+  }
+}
+async function verifyOutbox(page,activate,heading) {
+  await activate('Draft 102');
+  await activate('Check');
+  await heading('Check the recovery set');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [drafts,detail,next] of [
+    [[101,103],'Resend: 101, 103.','Next response'],
+    [[73],'Resend: 73.','Next response'],
+    [[],'All drafts acknowledged.','Replay responses'],
+  ]) {
+    for (const draft of drafts) await activate('Draft '+draft);
+    await activate('Check');
+    await heading('Recovery set matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyCheckpoint(page,activate,heading) {
+  await activate('Checkpoint 7 · Incomplete');
+  await activate('Check');
+  await heading('Check the recovery set');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [entries,next] of [
+    [['Checkpoint 4','Change 8'],'Next response'],
+    [['Checkpoint 5','Change 6'],'Next response'],
+    [['Checkpoint 9','Change 11','Change 12'],'Replay responses'],
+  ]) {
+    for (const entry of entries) await activate(entry+' · Saved');
+    await activate('Check');
+    await heading('Recovery set matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Restore: '+entries.join(' → ')+'.');
     await activate(next);
   }
 }
