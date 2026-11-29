@@ -50,6 +50,16 @@ module.exports = [
  ['C02-048','Antenna Diversity Desk','antenna-diversity-desk',verifyDiversity,'Signals & Wireless'],
  ['C02-049','Downtilt Footprint Desk','downtilt-footprint-desk',verifyDowntilt,'Signals & Wireless'],
  ['C02-050','Antenna Coverage Lab','antenna-coverage-lab',verifyAntennaCoverage,'Signals & Wireless'],
+ ['C02-051','Channel Airtime Survey','channel-airtime-survey',verifyChannelAirtime,'Signals & Wireless'],
+ ['C02-052','Channel Overlap Desk','channel-overlap-desk',verifyOverlap,'Signals & Wireless'],
+ ['C02-053','Airtime Window Scheduler','airtime-window-scheduler',verifyAirtimeWindow,'Signals & Wireless'],
+ ['C02-054','Channel Bonding Desk','channel-bonding-desk',verifyBonding,'Signals & Wireless'],
+ ['C02-055','Radio Airtime Split','radio-airtime-split',verifyAirtimeSplit,'Signals & Wireless'],
+ ['C02-056','Guard Band Planner','guard-band-planner',verifyGuardBand,'Signals & Wireless'],
+ ['C02-057','Fair Airtime Meter','fair-airtime-meter',verifyFairAirtime,'Signals & Wireless'],
+ ['C02-058','Channel Switch Planner','channel-switch-planner',verifyChannelSwitch,'Signals & Wireless'],
+ ['C02-059','Burst Budget Desk','burst-budget-desk',verifyBurstBudget,'Signals & Wireless'],
+ ['C02-060','Coexistence Planning Lab','coexistence-planning-lab',verifyCoexistence,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -907,6 +917,151 @@ async function verifyAntennaCoverage(page,activate,heading) {
     await activate('Check coverage');
     await heading('Coverage plan matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Receivers covered: 2/2. Quiet zone: outside the beam.');
+    await activate(next);
+  }
+}
+
+async function verifyChannelAirtime(page,activate,heading) {
+  await activate('Ch 11 · -80 dBm · 5%');
+  await heading('Compare coverage and airtime');
+  assert.equal(await page.locator('#result-detail').textContent(),'Channel 11 falls below the receiver limit.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [channel,power,busy,next] of [[6,-69,30,'Next test'],[1,-71,20,'Next test'],[11,-68,35,'Replay tests']]) {
+    await activate('Ch '+channel+' · '+power+' dBm · '+busy+'%');
+    await heading('Channel selected');
+    assert.equal(await page.locator('#result-detail').textContent(),'Channel '+channel+' has '+(100-busy)+'% free airtime.');
+    await activate(next);
+  }
+}
+
+async function verifyOverlap(page,activate,heading) {
+  await activate('12–22 MHz');
+  await heading('Check the band edges');
+  assert.equal(await page.locator('#result-detail').textContent(),'12–22 MHz overlaps 3 MHz of occupied spectrum.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [channel,next] of [['34–42 MHz','Next test'],['34–42 MHz','Next test'],['0–8 MHz','Replay tests']]) {
+    await activate(channel);
+    await heading('Channel clear');
+    assert.equal(await page.locator('#result-detail').textContent(),channel+' overlaps 0 MHz of occupied spectrum.');
+    await activate(next);
+  }
+}
+
+async function verifyAirtimeWindow(page,activate,heading) {
+  await activate('T4 · Free');
+  await heading('Check the full window');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [start,end,next] of [[1,3,'Next test'],[2,5,'Next test'],[3,6,'Replay tests']]) {
+    await activate('T'+start+' · Free');
+    await heading('Airtime reserved');
+    assert.equal(await page.locator('#result-detail').textContent(),'Earliest free window: T'+start+' to T'+end+'.');
+    await activate(next);
+  }
+}
+
+async function verifyBonding(page,activate,heading) {
+  await activate('80 MHz');
+  await heading('Check the bonded slots');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [width,slots,next] of [[40,'1, 2','Next test'],[20,'3','Next test'],[80,'1, 2, 3, 4','Replay tests']]) {
+    await activate(width+' MHz');
+    await heading('Channel width matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Widest clear block: '+width+' MHz on slots '+slots+'.');
+    await activate(next);
+  }
+}
+
+async function verifyAirtimeSplit(page,activate,heading) {
+  await activate('T0 · A');
+  await activate('Check split');
+  await heading('Adjust the airtime split');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [ticks,next] of [[[2,3],'Next test'],[[0,1],'Next test'],[[1,2],'Replay tests']]) {
+    for(const tick of ticks) await activate('T'+tick+' · A');
+    await activate('Check split');
+    await heading('Both radios served');
+    assert.equal(await page.locator('#result-detail').textContent(),'Delivered ticks: A 2/2 · B 2/2.');
+    await activate(next);
+  }
+}
+
+async function verifyGuardBand(page,activate,heading) {
+  await activate('Center 8 MHz');
+  await activate('Check spacing');
+  await heading('Adjust the center frequency');
+  assert.equal(await page.locator('#result-detail').textContent(),'Left gap -1 MHz. Right gap 13 MHz.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [center,left,right,next] of [[14,5,7,'Next test'],[8,4,7,'Next test'],[19,5,5,'Replay tests']]) {
+    await activate('Center '+center+' MHz');
+    await activate('Check spacing');
+    await heading('Guard bands clear');
+    assert.equal(await page.locator('#result-detail').textContent(),'Left gap '+left+' MHz. Right gap '+right+' MHz.');
+    await activate(next);
+  }
+}
+
+async function verifyFairAirtime(page,activate,heading) {
+  await activate('Check balance');
+  await heading('Adjust the allocation');
+  assert.equal(await page.locator('#result-detail').textContent(),'Delivered packets: A 4 · B 12.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [ticks,packets,next] of [[6,6,'Next test'],[2,6,'Next test'],[4,8,'Replay tests']]) {
+    await activate('A '+ticks+' / B '+(8-ticks));
+    await activate('Check balance');
+    await heading('Packet counts balanced');
+    assert.equal(await page.locator('#result-detail').textContent(),'Delivered packets: A '+packets+' · B '+packets+'.');
+    await activate(next);
+  }
+}
+
+async function verifyChannelSwitch(page,activate,heading) {
+  await activate('Switch to A');
+  await heading('Include the switch delay');
+  assert.equal(await page.locator('#result-detail').textContent(),'Switch to A takes 16 ticks. Fastest plan: 11 ticks.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [plan,time,next] of [
+    ['Switch to B',11,'Next test'],['Switch to A',8,'Next test'],['Stay',6,'Replay tests'],
+  ]) {
+    await activate(plan);
+    await heading('Channel plan matched');
+    assert.equal(await page.locator('#result-detail').textContent(),plan+' takes '+time+' ticks. Fastest plan: '+time+' ticks.');
+    await activate(next);
+  }
+}
+
+async function verifyBurstBudget(page,activate,heading) {
+  await activate('3 bursts · 2 packets each');
+  await heading('Compare payload and overhead');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [bursts,packets,next] of [[2,5,'Next test'],[2,4,'Next test'],[3,2,'Replay tests']]) {
+    await activate(bursts+' bursts · '+packets+' packets each');
+    await heading('Budget met');
+    assert.equal(await page.locator('#result-detail').textContent(),bursts*packets+' packets use '+bursts*(1+packets)+' ticks.');
+    await activate(next);
+  }
+}
+
+async function verifyCoexistence(page,activate,heading) {
+  await activate('Check reservation');
+  await heading('Adjust channel or start');
+  assert.equal(await page.locator('#result-detail').textContent(),'Channel A has a busy tick in this window.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [channel,start,next] of [['C',0,'Next test'],['A',1,'Next test'],['B',2,'Replay tests']]) {
+    await activate('Channel '+channel);
+    await activate('Start T'+start);
+    await activate('Check reservation');
+    await heading('Coexistence plan matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Channel '+channel+' is clear from T'+start+' to T'+(start+2)+'. Earliest start: T'+start+'.');
     await activate(next);
   }
 }

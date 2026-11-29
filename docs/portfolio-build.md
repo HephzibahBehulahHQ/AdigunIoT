@@ -305,3 +305,16 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | C02-048 | Antenna Diversity Desk | Select the strongest receive branch at each measurement tick. |
 | C02-049 | Downtilt Footprint Desk | Adjust the downtilt until the beam center lands in the target patch. |
 | C02-050 | Antenna Coverage Lab | Configure heading and beamwidth for two receivers and a quiet zone. |
+
+| Position | Concept | Visitor action and result |
+| --- | --- | --- |
+| C02-051 | Channel Airtime Survey | Compare channel occupancy and signal limits to find the least busy usable channel. |
+| C02-052 | Channel Overlap Desk | Pick a frequency band with zero shared width against occupied bands. |
+| C02-053 | Airtime Window Scheduler | Reserve the earliest block of free airtime that meets a deadline. |
+| C02-054 | Channel Bonding Desk | Select the widest clear aligned block that contains a primary channel. |
+| C02-055 | Radio Airtime Split | Share four transmission ticks while respecting both radios’ deadlines. |
+| C02-056 | Guard Band Planner | Choose a channel center that preserves clearance on both edges. |
+| C02-057 | Fair Airtime Meter | Balance delivered packets between devices with different rates. |
+| C02-058 | Channel Switch Planner | Compare remaining transmission time with the cost of switching channels. |
+| C02-059 | Burst Budget Desk | Account for setup overhead when selecting a transmission plan. |
+| C02-060 | Coexistence Planning Lab | Reserve the earliest clear combination of channel and transmission window. |

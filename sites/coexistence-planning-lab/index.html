@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Coexistence Planning Lab · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#14281e; --light:#356b4c; --panel:#244433f5; --accent:#b9ffd1; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 7px; font-size:clamp(15px,4vw,22px); }
+.board p { margin:0 0 10px; color:var(--accent); }
+.choices { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+.choices button { width:100%; min-height:48px; height:auto; padding:3px; overflow-wrap:anywhere; font-size:clamp(12px,3.5vw,16px); }
+dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+.choices { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.choices button { min-height:38px; }
+.choices button[aria-pressed=true] { border-color:var(--accent); background:#2c5840; }
+#check { padding:0 8px; width:auto; }
+.choices { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.choices button { min-height:34px; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Coexistence Planning Lab">
+ <section class="playfield" aria-label="Simulated signal measurement">
+  <div class="board"><h1 id="task"></h1><p id="state" aria-live="polite"></p><div class="choices"></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress"></p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="check">Check reservation</button><button id="reset" aria-label="Reset activity">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title"><h2 id="help-title">Coexistence Planning Lab</h2><p>Choose a channel and starting tick. The entire transmission must fit before the deadline with no busy ticks on that channel. Find the earliest usable start.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title"><h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C02-060">Return to Signals &amp; Wireless</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to desk</button></form><button id="next">Next test</button></div>
+ </dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const choices=document.querySelector('.choices');
+const result=$('result');
+let index=0;
+function show(title,detail,success){
+ $('result-title').textContent=title;
+ $('result-detail').textContent=detail;
+ $('next').hidden=!success;
+ $('next').textContent=index===rounds.length-1?'Replay tests':'Next test';
+ result.showModal();
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',()=>{index=0;restart();});
+$('next').addEventListener('click',()=>{
+ index=(index+1)%rounds.length;
+ restart();
+ result.close();
+ choices.firstElementChild.focus();
+});
+const rounds=[
+ {busy:[[0,1],[1,0]],length:2,deadline:4},
+ {busy:[[0,0],[0,1],[0,2],[2,1],[2,2]],length:2,deadline:5},
+ {busy:[[1,0],[1,1],[1,2],[2,0],[2,2]],length:2,deadline:4},
+];
+let channel=0;
+let start=0;
+function restart(){
+ channel=0;
+ start=0;
+ render();
+}
+function conflicts(at,band){
+ const {busy,length}=rounds[index];
+ return busy.some(([tick,used])=>used===band&&tick>=at&&tick<at+length);
+}
+function render(){
+ const {busy,length,deadline}=rounds[index];
+ $('task').textContent='Reserve the earliest clear airtime';
+ $('state').textContent='Length '+length+' · Finish by T'+deadline+' · Busy '+busy.map(([t,c])=>'T'+t+' '+letter(c)).join(' / ');
+ $('progress').textContent='📶 '+(index+1)+'/'+rounds.length;
+ choices.replaceChildren(
+  ...[0,1,2].map(band=>option('Channel '+letter(band),band===channel,()=>{channel=band;})),
+  ...[0,1,2].map(tick=>option('Start T'+tick,tick===start,()=>{start=tick;})),
+ );
+}
+function letter(number){
+ return ['A','B','C'][number];
+}
+function option(label,active,select){
+ const button=document.createElement('button');
+ button.textContent=label;
+ button.setAttribute('aria-pressed',String(active));
+ button.addEventListener('click',()=>{
+  select();
+  render();
+  [...choices.children].find(control=>control.textContent===label).focus();
+ });
+ return button;
+}
+$('check').addEventListener('click',()=>{
+ const {length,deadline}=rounds[index];
+ const earliest=[0,1,2].find(tick=>tick+length<=deadline&&[0,1,2].some(band=>!conflicts(tick,band)));
+ const success=start===earliest&&!conflicts(start,channel);
+ const detail=conflicts(start,channel)?'Channel '+letter(channel)+' has a busy tick in this window.':
+  'Channel '+letter(channel)+' is clear from T'+start+' to T'+(start+length)+'. Earliest start: T'+earliest+'.';
+ show(success?'Coexistence plan matched':'Adjust channel or start',detail,success);
+});
+restart();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>
