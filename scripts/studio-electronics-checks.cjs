@@ -97,6 +97,7 @@ module.exports = [
   ['C04-094','Capacitor Fault Desk','capacitor-fault-desk',verifyCapacitorFault,'Electronics & Circuits'],
   ['C04-095','Relay Coil Fault Desk','relay-coil-fault-desk',verifyRelayCoilFault,'Electronics & Circuits'],
   ['C04-096','Supply Sag Desk','supply-sag-desk',verifySupplySag,'Electronics & Circuits'],
+  ['C04-097','Ground Return Fault Desk','ground-return-fault-desk',verifyGroundReturnFault,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1930,6 +1931,24 @@ async function verifySupplySag(page,activate,heading) {
     await activate('Check diagnosis');
     await heading('Diagnosis matched');
     assert.equal(await page.locator('#result-detail').textContent(),diagnosis+' · '+resistance+' Ω effective source resistance.');
+    await activate(next);
+  }
+}
+
+async function verifyGroundReturnFault(page,activate,heading) {
+  await activate('Check diagnosis');
+  await heading('Choose a diagnosis');
+  await activate('Back to desk');
+  await activate('B–C');
+  await activate('Check diagnosis');
+  await heading('Compare adjacent nodes');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [connection,voltage,next] of [['A–B',300,'Next test'],['B–C',230,'Next test'],['C–D',240,'Replay tests']]){
+    await activate(connection);
+    await activate('Check diagnosis');
+    await heading('Diagnosis matched');
+    assert.equal(await page.locator('#result-detail').textContent(),voltage+' mV across '+connection+'.');
     await activate(next);
   }
 }
