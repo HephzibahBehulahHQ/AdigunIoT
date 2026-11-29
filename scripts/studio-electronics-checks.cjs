@@ -81,6 +81,7 @@ module.exports = [
   ['C04-078','Sample-and-Hold Desk','sample-hold-timing-desk',verifySampleHoldTiming,'Electronics & Circuits'],
   ['C04-079','Sample Hold Droop Desk','sample-hold-droop-desk',verifySampleHoldDroop,'Electronics & Circuits'],
   ['C04-080','Hold Capacitor Design Lab','hold-capacitor-design-lab',verifyHoldCapacitorDesign,'Electronics & Circuits'],
+  ['C04-081','SAR Conversion Desk','sar-conversion-desk',verifySarConversion,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1623,6 +1624,24 @@ async function verifyHoldCapacitorDesign(page,activate,heading) {
     await activate('Test capacitor');
     await heading('Design passed');
     assert.equal(await page.locator('#result-detail').textContent(),'Acquisition · '+time+' ms. Droop · '+droop+' mV.');
+    await activate(next);
+  }
+}
+
+async function verifySarConversion(page,activate,heading) {
+  await activate('Check code');
+  await heading('Choose a code');
+  await activate('Back to desk');
+  await activate('110');
+  await activate('Check code');
+  await heading('Check the trial bits');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [code,trials,next] of [['101','100 → 110 → 101','Next test'],['011','100 → 010 → 011','Next test'],['111','100 → 110 → 111','Replay tests']]){
+    await activate(code);
+    await activate('Check code');
+    await heading('Code matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Trials · '+trials+'. Final code · '+code+'.');
     await activate(next);
   }
 }
