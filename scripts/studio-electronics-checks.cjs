@@ -41,6 +41,7 @@ module.exports = [
   ['C04-038','Open-Drain Bus Desk','open-drain-bus-desk',verifyOpenDrainBus,'Electronics & Circuits'],
   ['C04-039','Pull-Up Resistor Desk','pull-up-resistor-desk',verifyPullUpResistor,'Electronics & Circuits'],
   ['C04-040','Switching Design Lab','switching-design-lab',verifySwitchingDesign,'Electronics & Circuits'],
+  ['C04-041','Inverting Amplifier Desk','inverting-amplifier-desk',verifyInvertingAmplifier,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -842,6 +843,26 @@ async function verifySwitchingDesign(page,activate,heading) {
       await activate('Apply');
     }
     await heading('Switching design matched');
+    await activate(next);
+  }
+}
+
+async function verifyInvertingAmplifier(page,activate,heading) {
+  await activate('Measure output');
+  await heading('Choose a feedback resistor');
+  await activate('Back to desk');
+  await activate('2 kΩ');
+  await activate('Measure output');
+  await heading('Output differs');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [resistance,gain,output,next] of [
+    [6,-3,-3,'Next test'],[4,-4,2,'Next test'],[2,-0.5,-1,'Replay tests']
+  ]){
+    await activate(resistance+' kΩ');
+    await activate('Measure output');
+    await heading('Output matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Gain · '+gain+'×. Output · '+output+' V.');
     await activate(next);
   }
 }
