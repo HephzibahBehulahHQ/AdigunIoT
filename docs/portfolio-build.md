@@ -368,3 +368,4 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | C02-096 | Goodput Load Bench | Find the highest usable payload rate within the round-trip delay limit. |
 | C02-097 | Link Loss Isolation | Isolate the link stage with the most excess loss above its expected value. |
 | C02-098 | Signal & Noise Diagnosis | Separate signal drops from noise-floor rises by comparing both measurements with baseline. |
+| C02-099 | Directional Link Test | Compare independent uplink and downlink probe delivery against the same threshold. |

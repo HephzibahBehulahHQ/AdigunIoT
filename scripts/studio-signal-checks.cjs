@@ -98,6 +98,7 @@ module.exports = [
  ['C02-096','Goodput Load Bench','goodput-load-bench',verifyGoodputLoad,'Signals & Wireless'],
  ['C02-097','Link Loss Isolation','link-loss-isolation',verifyLinkLossIsolation,'Signals & Wireless'],
  ['C02-098','Signal & Noise Diagnosis','signal-noise-diagnosis',verifySignalNoiseDiagnosis,'Signals & Wireless'],
+ ['C02-099','Directional Link Test','directional-link-test',verifyDirectionalLink,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1813,6 +1814,29 @@ async function verifySignalNoiseDiagnosis(page,activate,heading) {
     await activate('Check diagnosis');
     await heading('Diagnosis matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Signal change: '+signal+' dB. Noise change: '+noise+' dB.');
+    await activate(next);
+  }
+}
+
+async function verifyDirectionalLink(page,activate,heading) {
+  await activate('Check directions');
+  await heading('Choose a result');
+  await activate('Back to desk');
+  await activate('Both fail');
+  await activate('Check directions');
+  await heading('Check each delivery rate');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [answer,up,down,next] of [
+    ['Uplink fails',85,90,'Next test'],
+    ['Downlink fails',100,85,'Next test'],
+    ['Both fail',80,80,'Next test'],
+    ['Both pass',90,90,'Replay tests'],
+  ]) {
+    await activate(answer);
+    await activate('Check directions');
+    await heading('Link directions matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Uplink '+up+'% · Downlink '+down+'%.');
     await activate(next);
   }
 }
