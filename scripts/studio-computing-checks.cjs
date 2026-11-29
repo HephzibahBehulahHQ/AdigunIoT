@@ -49,6 +49,7 @@ module.exports = [
   ['C03-047','Device Register Desk','device-register-desk',verifyDeviceRegister,'Computers & Operating Systems'],
   ['C03-048','Interrupt Latency Trace','interrupt-latency-trace',verifyInterruptLatency,'Computers & Operating Systems'],
   ['C03-049','Interrupt Coalescing Desk','interrupt-coalescing-desk',verifyInterruptCoalescing,'Computers & Operating Systems'],
+  ['C03-050','Device I/O Lab','device-io-lab',verifyDeviceIo,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1090,6 +1091,36 @@ async function verifyInterruptCoalescing(page,activate,heading) {
     await activate('Run trace');
     await heading('Coalescing tuned');
     assert.equal(await page.locator('#result-detail').textContent(),count+' interrupts at '+times+' ms. Longest wait '+window+' ms.');
+    await activate(next);
+  }
+}
+
+async function verifyDeviceIo(page,activate,heading) {
+  await activate('Apply');
+  await heading('Choose an option');
+  await activate('Back to desk');
+  for(const [wrong,right] of [['16 bytes','64 bytes'],['IRQ 4','IRQ 2'],['Storage','Display']]){
+    await activate(wrong);
+    await activate('Apply');
+    await heading('Review your choice');
+    await activate('Back to desk');
+    await activate(right);
+    await activate('Apply');
+  }
+  await heading('Sample delivered');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [length,line,output,next] of [
+    ['64 bytes','IRQ 2','Display','Next test'],
+    ['32 bytes','IRQ 4','Speaker','Next test'],
+    ['16 bytes','IRQ 6','Storage','Replay tests']
+  ]){
+    for(const choice of [length,line,output]){
+      await activate(choice);
+      await activate('Apply');
+    }
+    await heading('Sample delivered');
+    assert.equal(await page.locator('#result-detail').textContent(),length+' delivered to '+output+' after '+line+' signaled completion.');
     await activate(next);
   }
 }

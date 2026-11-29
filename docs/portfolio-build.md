@@ -450,3 +450,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-047 | Device Register Desk | Match device reads and writes to memory-mapped register addresses. |
 | C03-048 | Interrupt Latency Trace | Mark the request and handler start to measure interrupt latency. |
 | C03-049 | Interrupt Coalescing Desk | Batch arrivals into fewer interrupts without exceeding the latency limit. |
+| C03-050 | Device I/O Lab | Configure DMA, admit its completion interrupt, and route the sample to the requested output. |
