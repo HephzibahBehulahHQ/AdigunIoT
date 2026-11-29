@@ -129,6 +129,22 @@ The remaining browser-request positions use these proposed actions for editorial
 | C01-060 | Asset Version Trail | Choose versioned resource URLs to update a page without replacing an older bookmarked build. |
 
 
+### Secure connections and identity
+
+| Position | Concept | Visitor action and result |
+| --- | --- | --- |
+| C01-061 | Certificate Name Desk | Match a synthetic hostname to an exact certificate name or one-label wildcard. |
+| C01-062 | Trust Chain Assembly | Assemble the fictional issuer path from an endpoint to a trusted root. |
+| C01-063 | Certificate Calendar | Check whether a snapshot of a fictional certificate is valid at the simulated time. |
+| C01-064 | Trust Store Switchboard | Compare the same synthetic chain against separate fictional trust stores. |
+| C01-065 | Protocol Offer Rack | Pick a mutually supported application protocol from two simulated offers. |
+| C01-066 | Identity Role Sorter | Match client and server identities to their intended roles in a fictional mutual-authentication exercise. |
+| C01-067 | Signed Parcel Check | Compare printed toy verification stamps and identify the parcel whose content is intact. |
+| C01-068 | Renewal Window Planner | Schedule certificate renewal before expiry while respecting service windows. |
+| C01-069 | Certificate Scope Gallery | Compare which fictional service identities are covered by a certificate with several names. |
+| C01-070 | Secure Session Receipt | Read an offline connection summary and identify the evidence supporting the displayed identity. |
+
+
 ## Verified releases
 
 - C01-002 Redirect Route Planner passed every map, Help focus return, reset, replay, and both exit routes on the live release `387cb51`. Checks covered laptop, phone, and 320 × 360. [PR #186](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/186)
