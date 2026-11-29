@@ -14,6 +14,7 @@ module.exports = [
  ['C02-012','Phase Alignment Desk','phase-alignment-desk',verifyPhase,'Signals & Wireless'],
  ['C02-013','Wave Interference Mixer','wave-interference-mixer',verifyInterference,'Signals & Wireless'],
  ['C02-014','Pulse Timing Gate','pulse-timing-gate',verifyTiming,'Signals & Wireless'],
+ ['C02-015','Echo Distance Scope','echo-distance-scope',verifyEcho,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -257,6 +258,22 @@ async function verifyTiming(page,activate,heading) {
     await activate('Open gate');
     await heading('Pulse received');
     assert.equal(await page.locator('#result-detail').textContent(),'Gate at tick '+tick+'. Pulse arrived at tick '+tick+'.');
+    await activate(next);
+  }
+}
+
+async function verifyEcho(page,activate,heading) {
+  await activate('68 m');
+  await heading('Check the round trip');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [elapsed,metres,next] of [
+    [200,34,'Next test'],[400,68,'Next test'],[100,17,'Next test'],[300,51,'Replay tests'],
+  ]) {
+    assert.ok(await page.getByRole('img',{name:'Pulse sent at 0 milliseconds and returned at '+elapsed+' milliseconds'}).isVisible());
+    await activate(metres+' m');
+    await heading('Reflector located');
+    assert.equal(await page.locator('#result-detail').textContent(),'One-way time: '+(elapsed/2)+' ms. Reflector: '+metres+' m.');
     await activate(next);
   }
 }

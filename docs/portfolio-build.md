@@ -260,3 +260,4 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | C02-012 | Phase Alignment Desk | Shift a repeating cycle and align its peaks with a reference. |
 | C02-013 | Wave Interference Mixer | Adjust a second wave to reach a target combined amplitude. |
 | C02-014 | Pulse Timing Gate | Open the receive gate at the pulse arrival tick. |
+| C02-015 | Echo Distance Scope | Convert a simulated pulse round trip to reflector distance. |
