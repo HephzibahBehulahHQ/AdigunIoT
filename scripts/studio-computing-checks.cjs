@@ -72,6 +72,7 @@ module.exports = [
   ['C03-070','Workspace Policy Lab','workspace-policy-lab',verifyWorkspacePolicy,'Computers & Operating Systems'],
   ['C03-071','Shell Pipeline Desk','shell-pipeline-desk',verifyShellPipeline,'Computers & Operating Systems'],
   ['C03-072','Stream Redirection Desk','stream-redirection-desk',verifyStreamRedirection,'Computers & Operating Systems'],
+  ['C03-073','Exit Status Desk','exit-status-desk',verifyExitStatus,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1621,6 +1622,29 @@ async function verifyStreamRedirection(page,activate,heading) {
     await activate('Run command');
     await heading('Streams routed');
     assert.equal(await page.locator('#result-detail').textContent(),'Normal output → '+output+'. Errors → '+errors+'.');
+    await activate(next);
+  }
+}
+
+async function verifyExitStatus(page,activate,heading) {
+  await activate('Run chain');
+  await heading('Choose an operator');
+  await activate('Back to desk');
+  await activate('||');
+  await activate('Run chain');
+  await heading('Chain differs');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [op,detail,next] of [
+    ['&&','Validate exited 0. Publish ran.','Next test'],
+    ['||','Build exited 2. Show error ran.','Next test'],
+    ['&&','Backup exited 1. Confirm was skipped.','Next test'],
+    ['||','Sync exited 0. Retry was skipped.','Replay tests']
+  ]){
+    await activate(op);
+    await activate('Run chain');
+    await heading('Chain matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
 }
