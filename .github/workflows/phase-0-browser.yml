@@ -765,7 +765,8 @@ jobs:
                 await page.setViewportSize(plannerSize);
                 await page.getByRole('button',{name:'Menu',exact:true}).click();
                 await page.getByRole('link',{name:'Back to results',exact:true}).click();
-                await frame.getByRole('heading',{name:'🎮 All games'}).waitFor();
+                await page.waitForURL(url=>url.hash==='#demo/home/play-now');
+                await frame.getByRole('heading',{name:/Play Now/}).waitFor();
                 const ladderLink=frame.getByRole('link',{name:'Word Ladder Lab',exact:true});
                 assert.equal(await ladderLink.getAttribute('href'),'https://adigun.test/sites/word-ladder-lab/');
                 await ladderLink.press('Enter');
