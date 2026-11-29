@@ -41,6 +41,7 @@ module.exports = [
   ['C03-039','Restart Backoff Desk','restart-backoff-desk',verifyBackoff,'Computers & Operating Systems'],
   ['C03-040','Boot Recovery Lab','boot-recovery-lab',verifyBootRecovery,'Computers & Operating Systems'],
   ['C03-041','Input Polling Desk','input-polling-desk',verifyInputPolling,'Computers & Operating Systems'],
+  ['C03-042','Interrupt Queue Desk','interrupt-queue-desk',verifyInterruptQueue,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -901,5 +902,30 @@ async function verifyInputPolling(page,activate,heading) {
     await heading('Input read');
     assert.equal(await page.locator('#result-detail').textContent(),'First read at '+time+' · Input waited '+wait+' ms.');
     await activate(next);
+  }
+}
+
+async function verifyInterruptQueue(page,activate,heading) {
+  await activate('Dispatch');
+  await heading('Choose an interrupt');
+  await activate('Back to desk');
+  await activate('Storage · P2 · T1');
+  await activate('Dispatch');
+  await heading('Another interrupt goes first');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  const rounds=[
+    ['Timer · P3 · T4','Storage · P2 · T1','Keyboard · P1 · T2'],
+    ['Network · P2 · T2','Display · P2 · T4','Audio · P1 · T1'],
+    ['Storage · P3 · T2','Timer · P3 · T5','Network · P2 · T1','Keyboard · P1 · T3']
+  ];
+  for(const [index,round] of rounds.entries()){
+    for(const [position,choice] of round.entries()){
+      await activate(choice);
+      await activate('Dispatch');
+      assert.equal(await page.locator('#state').textContent(),(round.length-position-1)+' of '+round.length+' pending');
+    }
+    await heading('Queue drained');
+    await activate(index===rounds.length-1?'Replay tests':'Next test');
   }
 }
