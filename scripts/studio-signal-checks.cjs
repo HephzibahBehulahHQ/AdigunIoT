@@ -30,6 +30,7 @@ module.exports = [
  ['C02-028','Detection Threshold Bench','detection-threshold-bench',verifyDetection,'Signals & Wireless'],
  ['C02-029','Repeatability Meter','repeatability-meter',verifyRepeatability,'Signals & Wireless'],
  ['C02-030','Noise Recovery Lab','noise-recovery-lab',verifyNoiseRecovery,'Signals & Wireless'],
+ ['C02-031','Amplitude Keying Bench','amplitude-keying-bench',verifyAmplitudeKeying,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -539,6 +540,25 @@ async function verifyNoiseRecovery(page,activate,heading) {
     await activate('Check receiver');
     await heading('Signal recovered');
     assert.equal(await page.locator('#result-detail').textContent(),'Filtered noise '+noise+'. Filtered signal '+signal+'. Threshold '+threshold+'.');
+    await activate(next);
+  }
+}
+
+async function verifyAmplitudeKeying(page,activate,heading) {
+  await activate('S2 · 1');
+  await activate('Decode frame');
+  await heading('Adjust the amplitudes');
+  assert.equal(await page.locator('#result-detail').textContent(),'Receiver decoded 0100.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  assert.equal(await page.locator('.choices button[aria-pressed=true]').count(),0);
+  for (const [frame,next] of [['1010','Next test'],['0110','Next test'],['1101','Replay tests']]) {
+    for (const [position,bit] of [...frame].entries()) {
+      if (bit==='1') await activate('S'+(position+1)+' · 1');
+    }
+    await activate('Decode frame');
+    await heading('Frame decoded');
+    assert.equal(await page.locator('#result-detail').textContent(),'Receiver decoded '+frame+'.');
     await activate(next);
   }
 }

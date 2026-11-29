@@ -279,3 +279,7 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | C02-028 | Detection Threshold Bench | Tune a detector and compare counts of false alarms and missed signals. |
 | C02-029 | Repeatability Meter | Compare repeated measurements for both mean error and spread. |
 | C02-030 | Noise Recovery Lab | Combine filtering and threshold choices to recover a wanted signal. |
+
+| Position | Concept | Visitor action and result |
+| --- | --- | --- |
+| C02-031 | Amplitude Keying Bench | Set low and high carrier amplitudes to encode a target bit frame. |
