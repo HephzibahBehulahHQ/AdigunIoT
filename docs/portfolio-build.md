@@ -70,3 +70,5 @@ The remaining browser-request positions use these proposed actions for editorial
 - C01-002 Redirect Route Planner passed every map, Help focus return, reset, replay, and both exit routes on the live release `387cb51`. Checks covered laptop, phone, and 320 × 360. [PR #186](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/186)
 
 - C01-003 Request Envelope Bench passed all four simulated requests, failure feedback, reset, replay, HUD, and both exit routes at all three sizes on live release `811cf3f`. [PR #187](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/187)
+
+- C01-004 through C01-006 passed live Chrome at all three sizes. The deployed studios and preview matched `a451fa5`. Verified address assembly, relative paths, history branching, reset, replay, and both entry and exit paths. [PR #188](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/188)

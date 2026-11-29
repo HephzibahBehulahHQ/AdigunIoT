@@ -8,6 +8,7 @@ module.exports = [
  ['C01-015','Zone Revision Ledger','zone-revision-ledger',verifyLedger],
  ['C01-016','TXT Joinery','txt-joinery',verifyJoinery],
  ['C01-017','Wildcard Orchard','wildcard-orchard',verifyWildcard],
+ ['C01-018','Resolver Refresh Budget','resolver-refresh-budget',verifyBudget],
 ];
 
 async function verifyRecords(page,activate,heading) {
@@ -150,6 +151,25 @@ async function verifyWildcard(page,activate,heading) {
     await activate(choice);
     await heading('Source matched');
     assert.match(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+async function verifyBudget(page,activate,heading) {
+  await activate('Run');
+  await heading('Over budget');
+  await activate('Back to lifetimes');
+  await activate('Changing record, 1 tick');
+  await activate('Changing record, 2 ticks');
+  await activate('Run');
+  await heading('Outdated reply');
+  await activate('Back to lifetimes');
+  await activate('Reset lifetimes');
+  for (const [steps,count,next] of [[1,5,'Next budget'],[2,3,'Next budget'],[0,9,'Replay budgets']]) {
+    for (const ttl of ['1 tick','2 ticks','4 ticks']) await activate('Fixed record, '+ttl);
+    for (const ttl of ['1 tick','2 ticks'].slice(0,steps)) await activate('Changing record, '+ttl);
+    await activate('Run');
+    await heading('Budget met');
+    assert.equal(await page.locator('#result-detail').textContent(),count+' fresh lookups. 0 stale replies.');
     await activate(next);
   }
 }
