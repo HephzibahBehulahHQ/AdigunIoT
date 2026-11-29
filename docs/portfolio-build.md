@@ -527,3 +527,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-019 | Pulse Filter Desk | Identify which input pulses charge an RC filter past a switching threshold. |
 | C04-020 | Two-Tone Filter Lab | Set a low-pass cutoff that passes the wanted tone while attenuating interference. |
 | C04-021 | Diode Bias Desk | Predict conduction from anode and cathode voltages in a threshold model. |
+| C04-022 | Half-Wave Rectifier Desk | Predict the output samples of an ideal diode rectifier. |
