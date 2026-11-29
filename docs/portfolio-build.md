@@ -327,3 +327,4 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | C02-064 | Roaming Stability Track | Find the first time a candidate signal sustains the roaming margin. |
 | C02-065 | Neighbor Scan Planner | Scan all advertised neighbor channels within the radio dwell budget. |
 | C02-066 | Access Point Capacity Desk | Estimate usable throughput from the link rate and free airtime. |
+| C02-067 | Connection Stage Inspector | Identify the earliest failed stage from a simulated connection log. |

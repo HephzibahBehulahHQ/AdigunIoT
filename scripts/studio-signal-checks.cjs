@@ -66,6 +66,7 @@ module.exports = [
  ['C02-064','Roaming Stability Track','roaming-stability-track',verifyRoamingStability,'Signals & Wireless'],
  ['C02-065','Neighbor Scan Planner','neighbor-scan-planner',verifyNeighborScan,'Signals & Wireless'],
  ['C02-066','Access Point Capacity Desk','access-point-capacity-desk',verifyAccessCapacity,'Signals & Wireless'],
+ ['C02-067','Connection Stage Inspector','connection-stage-inspector',verifyConnectionStage,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1163,6 +1164,23 @@ async function verifyAccessCapacity(page,activate,heading) {
     await activate(name+' · '+rate+' Mb/s · '+free+'%');
     await heading('Capacity matched');
     assert.equal(await page.locator('#result-detail').textContent(),name+' offers an estimated '+capacity+' Mb/s.');
+    await activate(next);
+  }
+}
+
+async function verifyConnectionStage(page,activate,heading) {
+  await activate('Address assignment');
+  await heading('Read the connection evidence');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [stage,detail,next] of [
+    ['Discovery','Discovery failed before association could begin.','Next test'],
+    ['Association','The beacon was found. Association was rejected.','Next test'],
+    ['Address assignment','Wi-Fi association succeeded. Address assignment is pending.','Replay tests'],
+  ]) {
+    await activate(stage);
+    await heading('Stage identified');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
 }
