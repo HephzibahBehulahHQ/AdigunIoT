@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flow Lane Balancer · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#14212a; --light:#36556d; --panel:#243b50f5; --accent:#b3ecff; }
+.board { width:min(550px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 8px; font-size:clamp(15px,4vw,22px); }
+.flows { display:grid; grid-template-columns:1fr 1fr; gap:5px; }
+.flows button { width:100%; height:52px; padding:0 4px; font-size:clamp(12px,3.5vw,16px); }
+.flows small { display:block; font:12px ui-monospace,monospace; }
+.flows button[data-east] { background:#365456; }
+.loads { display:block; margin-top:8px; font:14px ui-monospace,monospace; color:var(--accent); }
+.actions button:first-child,dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Flow Lane Balancer">
+ <section class="playfield" aria-label="Simulated equal-cost forwarding lanes">
+  <div class="board"><h1 id="target"></h1><div class="flows"></div><output class="loads" id="loads" aria-live="polite"></output></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress">🛣️ 1/3</p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="send">Send</button><button id="reset" aria-label="Reset lanes">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title">
+  <h2 id="help-title">Flow Lane Balancer</h2>
+  <p>Tap a flow to swap which equal-cost lane carries it. Balance the total load so neither lane exceeds its capacity.</p>
+  <p>The exercise lets you set the allocation directly. When you send, both packets from each flow follow the same chosen lane.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title">
+  <h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C01-039">Return to Internet &amp; Protocols</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to flows</button></form><button id="next">Next set</button></div>
+ </dialog>
+</main>
+<script>
+const flows = ['Audio','Maps','Notes','Photos'];
+const lanes = ['West','East'];
+const rounds = [[4,3,2,1],[5,4,2,1],[6,3,2,1]];
+const $=id=>document.getElementById(id);
+const result=$('result');
+let index=0;
+let assignments;
+const buttons=flows.map((flow,position)=>{
+ const button=document.createElement('button');
+ button.append(flow,document.createElement('small'));
+ button.addEventListener('click',()=>{
+  assignments[position]=1-assignments[position];
+  render();
+ });
+ document.querySelector('.flows').append(button);
+ return button;
+});
+function totals() {
+ const loads=[0,0];
+ for (const [position,lane] of assignments.entries()) loads[lane]+=rounds[index][position];
+ return loads;
+}
+const capacity=()=>rounds[index].reduce((a,b)=>a+b,0)/2;
+function render() {
+ $('target').textContent='Capacity '+capacity()+' units per lane';
+ $('progress').textContent='🛣️ '+(index+1)+'/'+rounds.length;
+ const [west,east]=totals();
+ $('loads').textContent='West '+west+' · East '+east;
+ for (const [position,button] of buttons.entries()) {
+  const lane=assignments[position];
+  const units=rounds[index][position];
+  const detail=units+(units===1?' unit, ':' units, ')+lanes[lane];
+  button.lastElementChild.textContent=detail;
+  button.setAttribute('aria-label',flows[position]+', '+detail);
+  button.toggleAttribute('data-east',lane===1);
+ }
+}
+function reset() { assignments=[0,0,0,0]; render(); }
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',reset);
+$('send').addEventListener('click',()=>{
+ const success=totals().every(load=>load<=capacity());
+ $('result-title').textContent=success?'Lanes balanced':'Lane overloaded';
+ $('result-detail').textContent=success
+  ? flows.map((flow,i)=>flow+' ×2 → '+lanes[assignments[i]]).join('. ')+'.'
+  : 'Move whole flows until each lane is within capacity.';
+ $('next').hidden=!success;
+ $('next').textContent=index===rounds.length-1?'Replay sets':'Next set';
+ result.showModal();
+});
+$('next').addEventListener('click',()=>{
+ index=(index+1)%rounds.length;
+ reset();
+ result.close();
+ buttons[0].focus();
+});
+reset();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Packet Size Gauge · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#13202b; --light:#2c5064; --panel:#233747f5; --accent:#9ce0ff; }
+.board { width:min(565px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 7px; font-size:clamp(15px,4vw,22px); }
+.links { display:flex; justify-content:center; gap:7px; margin:0 0 12px; padding:0; list-style:none; }
+.links li { min-width:62px; border:1px solid #8ba4b4; border-radius:7px; padding:5px; font:14px ui-monospace,monospace; }
+.links li[data-over] { border-color:#ffb1a2; background:#5b353b; }
+#payload { display:block; width:min(420px,100%); min-height:44px; margin:0 auto; accent-color:var(--accent); }
+#packet { display:block; color:var(--accent); font:13px ui-monospace,monospace; }
+.actions button:first-child,dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Packet Size Gauge">
+ <section class="playfield" aria-label="Packet size and route capacity">
+  <div class="board">
+   <h1>Send the largest payload that fits</h1><ol class="links" aria-label="Link limits in bytes"></ol>
+   <input id="payload" aria-label="Payload bytes" type="range" min="1152" max="1512" step="20" value="1512">
+   <output id="packet" for="payload"></output>
+  </div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress">📦 1/3</p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="send">Send</button><button id="reset" aria-label="Reset payload">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title">
+  <h2 id="help-title">Packet Size Gauge</h2>
+  <p>Each link shows the largest packet it can carry in bytes. This simulated datagram adds a 40-byte IPv6 header and an 8-byte UDP header.</p>
+  <p>Adjust the payload and send it end to end. Find the largest payload that fits every link without fragmentation.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title">
+  <h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C01-037">Return to Internet &amp; Protocols</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to gauge</button></form><button id="next">Next route</button></div>
+ </dialog>
+</main>
+<script>
+const headers = 48;
+const routes = [[1500,1280,1400],[1500,1500,1400],[1520,1500,1520]];
+const $ = id => document.getElementById(id);
+const payload = $('payload');
+const result = $('result');
+const links = document.querySelector('.links');
+let index=0;
+const packetSize = () => Number(payload.value)+headers;
+function render() {
+ $('packet').textContent=payload.value+' B + '+headers+' B = '+packetSize()+' B';
+ $('progress').textContent='📦 '+(index+1)+'/'+routes.length;
+ links.replaceChildren(...routes[index].map(limit=>{
+  const link=document.createElement('li');
+  link.textContent=limit;
+  link.toggleAttribute('data-over',packetSize()>limit);
+  return link;
+ }));
+}
+function reset() { payload.value=payload.max; render(); }
+payload.addEventListener('input',render);
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',reset);
+$('send').addEventListener('click',()=>{
+ const bottleneck=Math.min(...routes[index]);
+ const blocked=routes[index].findIndex(limit=>packetSize()>limit);
+ const success=packetSize()===bottleneck;
+ $('result-title').textContent=success?'Largest payload delivered':blocked>=0?'Packet did not fit':'Room for more payload';
+ $('result-detail').textContent=blocked>=0
+  ? 'Link '+(blocked+1)+' accepts '+routes[index][blocked]+' bytes. Your packet is '+packetSize()+' bytes.'
+  : 'The smallest link accepts '+bottleneck+' bytes. With headers, the maximum payload is '+(bottleneck-headers)+' bytes.';
+ $('next').hidden=!success;
+ $('next').textContent=index===routes.length-1?'Replay routes':'Next route';
+ result.showModal();
+});
+$('next').addEventListener('click',()=>{
+ index=(index+1)%routes.length;
+ reset();
+ result.close();
+ payload.focus();
+});
+reset();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>

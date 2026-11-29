@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Route Summary Press · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#1d202a; --light:#454d67; --panel:#2e354bf5; --accent:#cad6ff; }
+.board { width:min(570px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 9px; font-size:clamp(15px,4vw,22px); }
+.networks { display:flex; justify-content:center; flex-wrap:wrap; gap:4px; margin:0 0 10px; padding:0; list-style:none; }
+.networks li { padding:5px; border:1px solid #93a9c2; border-radius:6px; font:12px ui-monospace,monospace; }
+.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+.choices button { width:100%; padding:0 3px; font:600 clamp(11px,3.3vw,15px) ui-monospace,monospace; }
+.actions button:first-child,dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Route Summary Press">
+ <section class="playfield" aria-label="Advertised address blocks">
+  <div class="board"><h1>Cover exactly these networks</h1><ul class="networks"></ul><div class="choices"></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress">🗜️ 1/3</p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="check">Check</button><button id="reset" aria-label="Reset summary">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title">
+  <h2 id="help-title">Route Summary Press</h2>
+  <p>Choose one IPv4 prefix that covers all the displayed addresses and only those addresses. Choose Keep separate when no single prefix does that.</p>
+  <p>Check counts the missing and extra addresses in the proposed summary.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title">
+  <h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C01-038">Return to Internet &amp; Protocols</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to blocks</button></form><button id="next">Next pair</button></div>
+ </dialog>
+</main>
+<script>
+const rounds = [
+ { network:'192.0.2', blocks:[[64,27],[96,27]], choices:[[64,27],[0,24],[64,26]] },
+ { network:'198.51.100', blocks:[[0,28],[16,28]], choices:[[0,27],[0,26],[16,28]] },
+ { network:'203.0.113', blocks:[[128,28],[160,28]], choices:[[128,26],[128,27],[160,28]] },
+];
+const $=id=>document.getElementById(id);
+const result=$('result');
+const networks=document.querySelector('.networks');
+const choices=document.querySelector('.choices');
+let index=0;
+let selected;
+const current=()=>rounds[index];
+function label([start,length]) { return current().network+'.'+start+'/'+length; }
+function addresses([start,length]) { return Array.from({length:2**(32-length)},(_,offset)=>start+offset); }
+function compare(addressSet,wanted) {
+ return [ [...wanted].filter(address=>!addressSet.has(address)).length,
+  [...addressSet].filter(address=>!wanted.has(address)).length ];
+}
+function reset() {
+ selected=null;
+ const setup=current();
+ $('progress').textContent='🗜️ '+(index+1)+'/'+rounds.length;
+ networks.replaceChildren(...setup.blocks.map(block=>{
+  const item=document.createElement('li');
+  item.textContent=label(block);
+  return item;
+ }));
+ choices.replaceChildren(...[...setup.choices,null].map((choice,position)=>{
+  const button=document.createElement('button');
+  button.textContent=choice?label(choice):'Keep separate';
+  button.setAttribute('aria-pressed','false');
+  button.addEventListener('click',()=>{
+   selected=position;
+   for (const option of choices.children) option.setAttribute('aria-pressed',String(option===button));
+  });
+  return button;
+ }));
+}
+function evaluate() {
+ if (selected===null) return ['Choose an advertisement','Select a prefix or Keep separate.'];
+ const setup=current();
+ const wanted=new Set(setup.blocks.flatMap(addresses));
+ if (selected===setup.choices.length) {
+  const start=Math.min(...wanted);
+  const aligned=(wanted.size&(wanted.size-1))===0 && start%wanted.size===0;
+  const contiguous=Math.max(...wanted)-start+1===wanted.size;
+  return aligned&&contiguous ? ['A summary is possible','The advertised addresses form one aligned block.'] : ['Coverage matched','The separate blocks preserve the gap.'];
+ }
+ const proposed=new Set(addresses(setup.choices[selected]));
+ const [missing,extra]=compare(proposed,wanted);
+ return [missing||extra?'Coverage differs':'Coverage matched',missing+' missing. '+extra+' extra.'];
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',reset);
+$('check').addEventListener('click',()=>{
+ const [title,detail]=evaluate();
+ $('result-title').textContent=title;
+ $('result-detail').textContent=detail;
+ $('next').hidden=title!=='Coverage matched';
+ $('next').textContent=index===rounds.length-1?'Replay pairs':'Next pair';
+ result.showModal();
+});
+$('next').addEventListener('click',()=>{
+ index=(index+1)%rounds.length;
+ reset();
+ result.close();
+ choices.firstElementChild.focus();
+});
+reset();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>
