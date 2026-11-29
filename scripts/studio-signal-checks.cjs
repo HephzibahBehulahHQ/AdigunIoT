@@ -44,6 +44,7 @@ module.exports = [
  ['C02-042','Polarization Match','polarization-match',verifyPolarization,'Signals & Wireless'],
  ['C02-043','Beamwidth Selector','beamwidth-selector',verifyBeamwidth,'Signals & Wireless'],
  ['C02-044','Antenna Null Finder','antenna-null-finder',verifyAntennaNull,'Signals & Wireless'],
+ ['C02-045','Sector Coverage Planner','sector-coverage-planner',verifySector,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -808,6 +809,21 @@ async function verifyAntennaNull(page,activate,heading) {
     assert.equal(await page.locator('#levels').textContent(),'Beacon 100% · Noise 0%');
     await activate('Check pattern');
     await heading('Null aligned');
+    await activate(next);
+  }
+}
+
+async function verifySector(page,activate,heading) {
+  await activate('Aim 90°');
+  await activate('Check sector');
+  await heading('Adjust the sector');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [bearing,next] of [[0,'Next test'],[90,'Next test'],[180,'Replay tests']]) {
+    await activate('Aim '+bearing+'°');
+    await activate('Check sector');
+    await heading('Sector covered');
+    assert.equal(await page.locator('#result-detail').textContent(),'Both receivers covered at '+bearing+'°.');
     await activate(next);
   }
 }
