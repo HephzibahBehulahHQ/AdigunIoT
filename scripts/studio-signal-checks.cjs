@@ -71,6 +71,7 @@ module.exports = [
  ['C02-069','Roaming Packet Buffer','roaming-packet-buffer',verifyRoamingBuffer,'Signals & Wireless'],
  ['C02-070','Wi-Fi Roaming Lab','wifi-roaming-lab',verifyWifiRoamingLab,'Signals & Wireless'],
  ['C02-071','Bluetooth Discovery Desk','bluetooth-discovery-desk',verifyBluetoothDiscovery,'Signals & Wireless'],
+ ['C02-072','Pairing Decision Bench','pairing-decision-bench',verifyPairingDecision,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1256,6 +1257,23 @@ async function verifyBluetoothDiscovery(page,activate,heading) {
     await activate(device+' · '+service+' · Connectable');
     await heading('Device matched');
     assert.equal(await page.locator('#result-detail').textContent(),device+' offers '+service+' and accepts connections.');
+    await activate(next);
+  }
+}
+
+async function verifyPairingDecision(page,activate,heading) {
+  await activate('Reject mismatch');
+  await heading('Review both numbers and the prompt state');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [action,detail,next] of [
+    ['Confirm match','The displayed numbers match.','Next test'],
+    ['Reject mismatch','The displayed numbers differ. Reject this attempt.','Next test'],
+    ['Restart comparison','The prompt expired. Start a new comparison.','Replay tests'],
+  ]) {
+    await activate(action);
+    await heading('Pairing decision matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
 }
