@@ -641,3 +641,7 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C05-028 | Load Cell Gain Desk | Choose gain that resolves a small bridge signal and avoids full-load clipping. |
 | C05-029 | Load Cell Capacity Desk | Choose a load cell rating that covers gross force and a stated margin. |
 | C05-030 | Weighing System Design Lab | Match load capacity and readout resolution to a weighing task. |
+| C05-031 | Gauge Pressure Desk | Convert an absolute measurement to signed gauge pressure using the local atmosphere. |
+| C05-032 | Filter Pressure Drop Desk | Decide whether a filter needs service by comparing its pressure drop to a threshold. |
+| C05-033 | Hydrostatic Depth Desk | Estimate liquid depth from pressure relative to the surface and fluid density. |
+| C05-034 | Sealed Tank Level Desk | Cancel headspace pressure using two readings to recover the liquid depth. |

@@ -29,6 +29,10 @@ module.exports = [
   ['C05-028','Load Cell Gain Desk','load-cell-gain-desk',verifyLoadCellGain,'Sensors & Measurement'],
   ['C05-029','Load Cell Capacity Desk','load-cell-capacity-desk',verifyLoadCellCapacity,'Sensors & Measurement'],
   ['C05-030','Weighing System Design Lab','weighing-system-design-lab',verifyWeighingSystemDesign,'Sensors & Measurement'],
+  ['C05-031','Gauge Pressure Desk','gauge-pressure-desk',verifyGaugePressure,'Sensors & Measurement'],
+  ['C05-032','Filter Pressure Drop Desk','filter-pressure-drop-desk',verifyFilterPressureDrop,'Sensors & Measurement'],
+  ['C05-033','Hydrostatic Depth Desk','hydrostatic-depth-desk',verifyHydrostaticDepth,'Sensors & Measurement'],
+  ['C05-034','Sealed Tank Level Desk','sealed-tank-level-desk',verifySealedTankLevel,'Sensors & Measurement'],
 ];
 
 async function verifySensitivity(page,activate,heading) {
@@ -547,6 +551,78 @@ async function verifyWeighingSystemDesign(page,activate,heading) {
     await activate('Test setup');
     await heading('Design passed');
     assert.equal(await page.locator('#result-detail').textContent(),'Gross · '+gross+' N. Step · '+step+' N per bin.');
+    await activate(next);
+  }
+}
+
+async function verifyGaugePressure(page,activate,heading) {
+  await activate('Check pressure');
+  await heading('Choose a gauge pressure');
+  await activate('Back to desk');
+  await activate('145 kPa');
+  await activate('Check pressure');
+  await heading('Subtract the local atmosphere');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [absolute,atmosphere,gauge,next] of [[145,100,45,'Next test'],[75,98,-23,'Next test'],[102,102,0,'Replay tests']]){
+    await activate(gauge+' kPa');
+    await activate('Check pressure');
+    await heading('Pressure matched');
+    assert.equal(await page.locator('#result-detail').textContent(),absolute+' − '+atmosphere+' = '+gauge+' kPa gauge.');
+    await activate(next);
+  }
+}
+
+async function verifyFilterPressureDrop(page,activate,heading) {
+  await activate('Check filter');
+  await heading('Choose a filter verdict');
+  await activate('Back to desk');
+  await activate('Service filter');
+  await activate('Check filter');
+  await heading('Compare the pressure drop');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [verdict,drop,limit,next] of [['Keep in service',4,8,'Next test'],['Service filter',12,8,'Next test'],['Service filter',10,10,'Replay tests']]){
+    await activate(verdict);
+    await activate('Check filter');
+    await heading('Verdict matched');
+    assert.equal(await page.locator('#result-detail').textContent(),drop+' kPa drop · '+limit+' kPa service threshold.');
+    await activate(next);
+  }
+}
+
+async function verifyHydrostaticDepth(page,activate,heading) {
+  await activate('Check depth');
+  await heading('Choose a depth');
+  await activate('Back to desk');
+  await activate('1 m');
+  await activate('Check depth');
+  await heading('Check pressure and density');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [pressure,depth,next] of [[19.6,2,'Next test'],[19.6,2.5,'Next test'],[4.9,0.5,'Replay tests']]){
+    await activate(depth+' m');
+    await activate('Check depth');
+    await heading('Depth matched');
+    assert.equal(await page.locator('#result-detail').textContent(),pressure+' kPa · '+depth+' m below surface.');
+    await activate(next);
+  }
+}
+
+async function verifySealedTankLevel(page,activate,heading) {
+  await activate('Check level');
+  await heading('Choose a depth');
+  await activate('Back to desk');
+  await activate('4 m');
+  await activate('Check level');
+  await heading('Subtract headspace pressure');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [drop,depth,next] of [[19.6,2,'Next test'],[19.6,2,'Next test'],[14.7,1.5,'Replay tests']]){
+    await activate(depth+' m');
+    await activate('Check level');
+    await heading('Depth matched');
+    assert.equal(await page.locator('#result-detail').textContent(),drop+' kPa across water · '+depth+' m depth.');
     await activate(next);
   }
 }
