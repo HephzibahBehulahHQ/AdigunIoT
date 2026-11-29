@@ -50,6 +50,16 @@ module.exports = [
   ['C03-048','Interrupt Latency Trace','interrupt-latency-trace',verifyInterruptLatency,'Computers & Operating Systems'],
   ['C03-049','Interrupt Coalescing Desk','interrupt-coalescing-desk',verifyInterruptCoalescing,'Computers & Operating Systems'],
   ['C03-050','Device I/O Lab','device-io-lab',verifyDeviceIo,'Computers & Operating Systems'],
+  ['C03-051','Thread Interleaving Desk','thread-interleaving-desk',verifyThreadInterleaving,'Computers & Operating Systems'],
+  ['C03-052','Mutex Lock Desk','mutex-lock-desk',verifyMutexLock,'Computers & Operating Systems'],
+  ['C03-053','Semaphore Permit Desk','semaphore-permit-desk',verifySemaphore,'Computers & Operating Systems'],
+  ['C03-054','Deadlock Order Desk','deadlock-order-desk',verifyDeadlockOrder,'Computers & Operating Systems'],
+  ['C03-055','Producer Consumer Desk','producer-consumer-desk',verifyProducerConsumer,'Computers & Operating Systems'],
+  ['C03-056','Barrier Sync Desk','barrier-sync-desk',verifyBarrier,'Computers & Operating Systems'],
+  ['C03-057','Thread Join Desk','thread-join-desk',verifyThreadJoin,'Computers & Operating Systems'],
+  ['C03-058','Reader Writer Desk','reader-writer-desk',verifyReaderWriter,'Computers & Operating Systems'],
+  ['C03-059','Condition Wait Desk','condition-wait-desk',verifyConditionWait,'Computers & Operating Systems'],
+  ['C03-060','Synchronization Pipeline Lab','synchronization-pipeline-lab',verifySyncPipeline,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1121,6 +1131,212 @@ async function verifyDeviceIo(page,activate,heading) {
     }
     await heading('Sample delivered');
     assert.equal(await page.locator('#result-detail').textContent(),length+' delivered to '+output+' after '+line+' signaled completion.');
+    await activate(next);
+  }
+}
+
+async function verifyThreadInterleaving(page,activate,heading) {
+  for(const move of ['A · Read','B · Read','A · Write 1','B · Write 1']) await activate(move);
+  await heading('Target missed');
+  assert.equal(await page.locator('#result-detail').textContent(),'Final counter 1. One increment was lost.');
+  await activate('Retry round');
+  for(const [moves,counter,next] of [
+    [['A · Read','A · Write 1','B · Read','B · Write 2'],2,'Next test'],
+    [['B · Read','A · Read','B · Write 5','A · Write 5'],5,'Next test'],
+    [['B · Read','B · Write 9','A · Read','A · Write 10'],10,'Replay tests']
+  ]){
+    for(const move of moves) await activate(move);
+    await heading('Target reached');
+    assert.equal(await page.locator('#state').textContent(),'Shared counter · '+counter);
+    await activate(next);
+  }
+  await activate('Reset activity');
+  assert.equal(await page.locator('#state').textContent(),'Shared counter · 0');
+}
+
+async function verifyMutexLock(page,activate,heading) {
+  for(const move of ['B · Acquire','B · Write','B · Release','A · Acquire','A · Write','A · Release']) await activate(move);
+  await heading('Schedule missed');
+  await activate('Retry round');
+  for(const [first,second,next] of [['A','B','Next test'],['B','A','Next test'],['A','B','Replay tests']]){
+    await activate(first+' · Acquire');
+    await activate(second+' · Acquire');
+    assert.equal(await page.getByRole('button',{name:second+' · Waiting',exact:true}).isDisabled(),true);
+    await activate(first+' · Write');
+    await activate(first+' · Release');
+    assert.equal(await page.locator('#state').textContent(),'Lock · '+second+' | Writes · '+first);
+    await activate(second+' · Write');
+    await activate(second+' · Release');
+    await heading('Schedule complete');
+    await activate(next);
+  }
+}
+
+async function verifySemaphore(page,activate,heading) {
+  for(const move of ['A · Start','A · Finish','B · Start','B · Finish','C · Start','C · Finish']) await activate(move);
+  await heading('Permit schedule missed');
+  await activate('Retry round');
+  for(const move of ['A · Start','B · Start','C · Start']) await activate(move);
+  assert.equal(await page.getByRole('button',{name:'C · Waiting',exact:true}).isDisabled(),true);
+  for(const move of ['A · Finish','C · Finish','B · Finish']) await activate(move);
+  await heading('Permit schedule complete');
+  await activate('Next test');
+  for(const move of ['A · Start','B · Start','C · Start','A · Finish']) await activate(move);
+  assert.equal(await page.locator('#state').textContent(),'Free · 0 | Waiting · C');
+  for(const move of ['B · Finish','C · Finish']) await activate(move);
+  await heading('Permit schedule complete');
+  await activate('Next test');
+  for(const move of ['A · Start','B · Start','A · Finish','C · Start','C · Finish','B · Finish']) await activate(move);
+  await heading('Permit schedule complete');
+  assert.equal(await page.locator('#result-detail').textContent(),'Peak permits in use · 2/2. No worker waited.');
+  await activate('Replay tests');
+}
+
+async function verifyDeadlockOrder(page,activate,heading) {
+  await activate('Run');
+  await heading('Choose a lock order');
+  await activate('Retry round');
+  await activate('Y → X');
+  await activate('Run');
+  await heading('Deadlock detected');
+  assert.equal(await page.locator('#result-detail').textContent(),'A holds X and waits for Y. B holds Y and waits for X.');
+  await activate('Retry round');
+  for(const [order,next] of [['X → Y','Next test'],['Cache → Log','Next test'],['Disk → Bus','Replay tests']]){
+    await activate(order);
+    await activate('Run');
+    await heading('Both threads finished');
+    await activate(next);
+  }
+}
+
+async function verifyProducerConsumer(page,activate,heading) {
+  await activate('Consume');
+  await heading('Consumer blocked');
+  await activate('Back to desk');
+  await activate('Produce');
+  await activate('Produce');
+  await heading('Producer blocked');
+  await activate('Back to desk');
+  assert.equal(await page.locator('#state').textContent(),'Queue · A');
+  await activate('Reset activity');
+  for(const [moves,records,next] of [
+    ['PCPCPC','A → B → C','Next test'],
+    ['CCPPCC','A → B → C → D','Next test'],
+    ['PPCPCPCCC','A → B → C → D → E','Replay tests']
+  ]){
+    for(const move of moves) await activate(move==='P'?'Produce':'Consume');
+    await heading('Queue drained');
+    assert.equal(await page.locator('#result-detail').textContent(),'Consumed · '+records+'.');
+    await activate(next);
+  }
+}
+
+async function verifyBarrier(page,activate,heading) {
+  await activate('B · 2 left');
+  await activate('B · 1 left');
+  await heading('Worker arrived early');
+  await activate('Retry round');
+  for(const [moves,next] of [
+    [['A1','C1','B2','B1'],'Next test'],
+    [['B1','C1','A2','A1','A1','B1','C2','C1'],'Next test'],
+    [['A2','B2','A1','B1','C1','A1','C2','C1','B2','B1'],'Replay tests']
+  ]){
+    for(const [index,[worker,work]] of moves.entries()){
+      await activate(worker+' · '+work+' left');
+      if(index===0&&moves.length===4){
+        assert.equal(await page.getByRole('button',{name:'A · Waiting',exact:true}).isDisabled(),true);
+        assert.equal(await page.locator('#state').textContent(),'Barrier · 1/3 arrived');
+      }
+    }
+    await heading('Barrier cleared');
+    await activate(next);
+  }
+}
+
+async function verifyThreadJoin(page,activate,heading) {
+  await activate('Publish');
+  await heading('Results missing');
+  await activate('Back to desk');
+  await activate('Join A');
+  assert.equal(await page.locator('#state').textContent(),'Coordinator waits for A');
+  assert.equal(await page.getByRole('button',{name:'Publish',exact:true}).isDisabled(),true);
+  await activate('B · 1 left');
+  assert.equal(await page.locator('#state').textContent(),'Coordinator waits for A');
+  await activate('A · 1 left');
+  await activate('Join B');
+  await activate('Publish');
+  await heading('Report published');
+  await activate('Next test');
+  for(const [steps,result,next] of [
+    [['Join C','C · 1 left','A · 2 left','A · 1 left','Join A'],'A, C','Next test'],
+    [['Join A','A · 1 left','Join B','B · 2 left','B · 1 left','Join C','C · 2 left','C · 1 left'],'A, B, C','Replay tests']
+  ]){
+    for(const step of steps) await activate(step);
+    await activate('Publish');
+    await heading('Report published');
+    assert.equal(await page.locator('#result-detail').textContent(),'Collected '+result+'.');
+    await activate(next);
+  }
+}
+
+async function verifyReaderWriter(page,activate,heading) {
+  for(const move of ['A · Read','A · Release','B · Read','B · Release','W · Write','W · Release']) await activate(move);
+  await heading('Access pattern missed');
+  await activate('Retry round');
+  for(const move of ['A · Read','B · Read','A · Release','B · Release','W · Write','W · Release']) await activate(move);
+  await heading('Access pattern complete');
+  await activate('Next test');
+  for(const move of ['A · Read','B · Read','W · Write','A · Release']) await activate(move);
+  assert.equal(await page.getByRole('button',{name:'W · Waiting',exact:true}).isDisabled(),true);
+  await activate('B · Release');
+  assert.equal(await page.locator('#state').textContent(),'Readers · 0 | Writer · Active');
+  await activate('W · Release');
+  await heading('Access pattern complete');
+  await activate('Next test');
+  await activate('W · Write');
+  assert.equal(await page.getByRole('button',{name:'A · Read',exact:true}).isDisabled(),true);
+  for(const move of ['W · Release','A · Read','A · Release','B · Read','B · Release']) await activate(move);
+  await heading('Access pattern complete');
+  await activate('Replay tests');
+}
+
+async function verifyConditionWait(page,activate,heading) {
+  await activate('Consume');
+  await heading('Queue is empty');
+  await activate('Back to desk');
+  await activate('Wait again');
+  await activate('Wait again');
+  await heading('An item is ready');
+  await activate('Retry round');
+  for(const [wait,remaining,next] of [[true,0,'Next test'],[true,1,'Next test'],[false,0,'Replay tests']]){
+    if(wait) await activate('Wait again');
+    await activate('Consume');
+    await heading('Item consumed');
+    assert.equal(await page.locator('#state').textContent(),'Queue · '+remaining+' | Mutex released');
+    await activate(next);
+  }
+}
+
+async function verifySyncPipeline(page,activate,heading) {
+  await activate('Apply');
+  await heading('Choose an option');
+  await activate('Back to desk');
+  await activate('Barrier');
+  await activate('Apply');
+  await heading('Review your choice');
+  assert.equal(await page.locator('#task').textContent(),'Protect the shared counter');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [choices,next] of [
+    [['Mutex','Barrier','Join'],'Next test'],
+    [['Semaphore','Condition variable','Mutex'],'Next test'],
+    [['Barrier','Semaphore','Join'],'Replay tests']
+  ]){
+    for(const choice of choices){
+      await activate(choice);
+      await activate('Apply');
+    }
+    await heading('Pipeline synchronized');
     await activate(next);
   }
 }

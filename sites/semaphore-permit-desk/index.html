@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Semaphore Permit Desk · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#14281e; --light:#356b4c; --panel:#244433f5; --accent:#b9ffd1; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 7px; font-size:clamp(15px,4vw,22px); }
+.board p { margin:0 0 10px; color:var(--accent); }
+.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.choices button { width:100%; min-height:34px; height:auto; padding:3px; overflow-wrap:anywhere; font-size:clamp(12px,3.5vw,16px); }
+dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+.choices button[aria-pressed=true] { border-color:var(--accent); background:#2c5840; }
+.choices button:disabled { opacity:.5; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Semaphore Permit Desk">
+ <section class="playfield" aria-label="Counting semaphore simulation">
+  <div class="board"><h1 id="task"></h1><p id="state" aria-live="polite"></p><div class="choices"></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress"></p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="reset" aria-label="Reset activity">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title"><h2 id="help-title">Semaphore Permit Desk</h2><p>Start workers by requesting permits. A worker holds a permit until it finishes. If no permits are free, a worker waits. Finishing hands the freed permit to the earliest waiter. Match each round’s waiting target and reach full capacity at least once.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title"><h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C03-053">Return to Computers &amp; Operating Systems</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to desk</button></form><button id="retry">Retry round</button><button id="next">Next test</button></div>
+ </dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const choices=document.querySelector('.choices');
+const result=$('result');
+let index=0;
+function show(title,detail,success){
+ $('result-title').textContent=title;
+ $('result-detail').textContent=detail;
+ $('next').hidden=!success;
+ $('retry').hidden=success;
+ $('next').textContent=index===rounds.length-1?'Replay tests':'Next test';
+ result.showModal();
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',()=>{index=0;restart();});
+$('next').addEventListener('click',()=>{
+ index=(index+1)%rounds.length;
+ restart();
+ result.close();
+ choices.firstElementChild.focus();
+});
+
+
+
+
+$('retry').addEventListener('click',()=>{
+ restart();
+ result.close();
+ choices.firstElementChild.focus();
+});
+
+
+const rounds=[
+ {capacity:2,requireWait:true},
+ {capacity:1,requireWait:true},
+ {capacity:2,requireWait:false}
+];
+let workers;
+let queue;
+let peak;
+let hadWait;
+function restart(){
+ workers=['A','B','C'].map(name=>({name,state:'Start'}));
+ queue=[];
+ peak=0;
+ hadWait=false;
+ const {capacity,requireWait}=rounds[index];
+ $('task').textContent=capacity+' permits · '+(requireWait?'Make a worker wait':'Avoid waiting');
+ $('progress').textContent='🔒 '+(index+1)+'/'+rounds.length;
+ choices.replaceChildren(...workers.map(worker=>{
+  const button=document.createElement('button');
+  button.onclick=()=>step(worker);
+  return button;
+ }));
+ render();
+}
+function available(){
+ return rounds[index].capacity-workers.filter(worker=>worker.state==='Finish').length;
+}
+function render(){
+ $('state').textContent='Free · '+available()+' | Waiting · '+(queue.map(worker=>worker.name).join(' → ')||'—');
+ workers.forEach((worker,position)=>{
+  const button=choices.children[position];
+  button.textContent=worker.name+' · '+worker.state;
+  button.disabled=worker.state==='Waiting'||worker.state==='Done';
+ });
+}
+function step(worker){
+ const {capacity,requireWait}=rounds[index];
+ if(worker.state==='Start'){
+  if(available()){
+   worker.state='Finish';
+  }else{
+   worker.state='Waiting';
+   queue.push(worker);
+   hadWait=true;
+  }
+ }else{
+  worker.state='Done';
+  const next=queue.shift();
+  if(next) next.state='Finish';
+ }
+ peak=Math.max(peak,capacity-available());
+ render();
+ if(workers.every(worker=>worker.state==='Done')){
+  const success=peak===capacity&&hadWait===requireWait;
+  const detail='Peak permits in use · '+peak+'/'+capacity+'. '+(hadWait?'A worker waited.':'No worker waited.');
+  show(success?'Permit schedule complete':'Permit schedule missed',detail,success);
+ }else if(worker.state==='Waiting'||worker.state==='Done'){
+  choices.querySelector('button:not(:disabled)').focus();
+ }
+}
+restart();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>

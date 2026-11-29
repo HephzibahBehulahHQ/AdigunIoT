@@ -451,3 +451,13 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-048 | Interrupt Latency Trace | Mark the request and handler start to measure interrupt latency. |
 | C03-049 | Interrupt Coalescing Desk | Batch arrivals into fewer interrupts without exceeding the latency limit. |
 | C03-050 | Device I/O Lab | Configure DMA, admit its completion interrupt, and route the sample to the requested output. |
+| C03-051 | Thread Interleaving Desk | Schedule individual reads and writes to preserve increments or reproduce a lost update. |
+| C03-052 | Mutex Lock Desk | Schedule two threads through a mutex and observe blocking and lock handoff. |
+| C03-053 | Semaphore Permit Desk | Schedule three workers against a permit limit and observe FIFO handoff. |
+| C03-054 | Deadlock Order Desk | Choose a common lock order to prevent two threads from waiting on each other. |
+| C03-055 | Producer Consumer Desk | Schedule a producer and consumer through a bounded FIFO queue. |
+| C03-056 | Barrier Sync Desk | Coordinate three workers through reusable barriers across multiple phases. |
+| C03-057 | Thread Join Desk | Collect required worker results and observe a coordinator block on an unfinished thread. |
+| C03-058 | Reader Writer Desk | Schedule shared reads and exclusive writes through a reader-writer lock. |
+| C03-059 | Condition Wait Desk | Recheck a shared queue after each condition-variable wake-up. |
+| C03-060 | Synchronization Pipeline Lab | Choose synchronization primitives for each stage of three worker pipelines. |
