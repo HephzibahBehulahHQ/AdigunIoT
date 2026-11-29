@@ -18,6 +18,7 @@ module.exports = [
   ['C05-017','Analog Temperature Offset Desk','analog-temperature-offset-desk',verifyAnalogTemperatureOffset,'Sensors & Measurement'],
   ['C05-018','Signed Temperature Register Desk','signed-temperature-register-desk',verifySignedTemperature,'Sensors & Measurement'],
   ['C05-019','Temperature Current Loop Desk','temperature-current-loop-desk',verifyTemperatureCurrentLoop,'Sensors & Measurement'],
+  ['C05-020','Sensor Excitation Design Lab','sensor-excitation-design-lab',verifySensorExcitation,'Sensors & Measurement'],
 ];
 
 async function verifySensitivity(page,activate,heading) {
@@ -324,6 +325,26 @@ async function verifyTemperatureCurrentLoop(page,activate,heading) {
     await activate('Check loop');
     await heading('Temperature matched');
     assert.equal(await page.locator('#result-detail').textContent(),percent+'% of span · '+temperature+' °C.');
+    await activate(next);
+  }
+}
+
+async function verifySensorExcitation(page,activate,heading) {
+  await activate('Test current');
+  await heading('Choose an excitation current');
+  await activate('Back to desk');
+  for(const current of [0.5,2]){
+    await activate(current+' mA');
+    await activate('Test current');
+    await heading('Design missed a limit');
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [current,voltage,rise,next] of [[1,2,0.5,'Next test'],[0.5,0.5,0.125,'Next test'],[0.25,1,0.125,'Replay tests']]){
+    await activate(current+' mA');
+    await activate('Test current');
+    await heading('Design passed');
+    assert.equal(await page.locator('#result-detail').textContent(),'Signal · '+voltage+' V. Rise · '+rise+' °C.');
     await activate(next);
   }
 }
