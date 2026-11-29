@@ -11,6 +11,7 @@ module.exports = [
   ['C03-009','Time Slice Tuner','time-slice-tuner',verifyTimeSlice,'Computers & Operating Systems'],
   ['C03-010','Scheduling Policy Lab','scheduling-policy-lab',verifySchedulingPolicy,'Computers & Operating Systems'],
   ['C03-011','Virtual Address Split','virtual-address-split',verifyAddressSplit,'Computers & Operating Systems'],
+  ['C03-012','Page Table Lookup','page-table-lookup',verifyPageTable,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -251,6 +252,28 @@ async function verifyAddressSplit(page,activate,heading) {
     await activate(answer);
     await activate('Check address');
     await heading('Address split matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyPageTable(page,activate,heading) {
+  await activate('Check lookup');
+  await heading('Choose a lookup result');
+  await activate('Back to desk');
+  await activate('Frame 4');
+  await activate('Check lookup');
+  await heading('Check the page table');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [answer,detail,next] of [
+    ['Frame 6','Page 2 maps to frame 6.','Next test'],
+    ['Page fault','Page 1 is absent. Access raises a page fault.','Next test'],
+    ['Frame 0','Page 0 maps to frame 0.','Replay tests'],
+  ]) {
+    await activate(answer);
+    await activate('Check lookup');
+    await heading('Lookup matched');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
