@@ -7,6 +7,8 @@ module.exports = [
  ['C01-044','Duplicate Receipt Desk','duplicate-receipt-desk',verifyReceipts],
  ['C01-045','Receive Credit Dock','receive-credit-dock',verifyCredit],
  ['C01-046','Congestion Pacing Track','congestion-pacing-track',verifyPacing],
+ ['C01-047','Connection Greeting','connection-greeting',verifyGreeting],
+ ['C01-048','Half-Close Relay','half-close-relay',verifyHalfClose],
 ];
 
 async function verifySequence(page,activate,heading) {
@@ -138,4 +140,38 @@ async function verifyPacing(page,activate,heading) {
     assert.equal(await page.locator('#result-detail').textContent(),goal+' delivered. 0 dropped. 0 queued.');
     await activate(next);
   }
+}
+async function verifyGreeting(page,activate,heading) {
+  await activate('Server ACK 100');
+  await activate('Send');
+  await heading('Check the greeting');
+  await activate('Back to connection');
+  await activate('Reset connection');
+  for (const message of ['Client SYN 100','Server SYN-ACK 500 / 101','Client ACK 501']) {
+    await activate(message);
+    await activate('Send');
+  }
+  await heading('Connection ready');
+  assert.equal(await page.locator('#progress').textContent(),'🤝 3/3');
+  await activate('Replay connection');
+  await heading('Open a connection');
+}
+
+async function verifyHalfClose(page,activate,heading) {
+  await activate('Server sends FIN');
+  await heading('Check event order');
+  await activate('Back to connection');
+  await activate('Reset connection');
+  await activate('Client sends request');
+  await activate('Client sends FIN');
+  await activate('Client sends request');
+  await heading('Client send direction closed');
+  await activate('Back to connection');
+  await activate('Server sends reply');
+  await heading('Finish the server’s send');
+  await activate('Server sends FIN');
+  await heading('Relay complete');
+  assert.equal(await page.locator('#progress').textContent(),'↔️ 4/4');
+  await activate('Replay connection');
+  await heading('Send the request');
 }
