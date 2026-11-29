@@ -52,6 +52,7 @@ module.exports = [
   ['C03-050','Device I/O Lab','device-io-lab',verifyDeviceIo,'Computers & Operating Systems'],
   ['C03-051','Thread Interleaving Desk','thread-interleaving-desk',verifyThreadInterleaving,'Computers & Operating Systems'],
   ['C03-052','Mutex Lock Desk','mutex-lock-desk',verifyMutexLock,'Computers & Operating Systems'],
+  ['C03-053','Semaphore Permit Desk','semaphore-permit-desk',verifySemaphore,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1162,4 +1163,24 @@ async function verifyMutexLock(page,activate,heading) {
     await heading('Schedule complete');
     await activate(next);
   }
+}
+
+async function verifySemaphore(page,activate,heading) {
+  for(const move of ['A · Start','A · Finish','B · Start','B · Finish','C · Start','C · Finish']) await activate(move);
+  await heading('Permit schedule missed');
+  await activate('Retry round');
+  for(const move of ['A · Start','B · Start','C · Start']) await activate(move);
+  assert.equal(await page.getByRole('button',{name:'C · Waiting',exact:true}).isDisabled(),true);
+  for(const move of ['A · Finish','C · Finish','B · Finish']) await activate(move);
+  await heading('Permit schedule complete');
+  await activate('Next test');
+  for(const move of ['A · Start','B · Start','C · Start','A · Finish']) await activate(move);
+  assert.equal(await page.locator('#state').textContent(),'Free · 0 | Waiting · C');
+  for(const move of ['B · Finish','C · Finish']) await activate(move);
+  await heading('Permit schedule complete');
+  await activate('Next test');
+  for(const move of ['A · Start','B · Start','A · Finish','C · Start','C · Finish','B · Finish']) await activate(move);
+  await heading('Permit schedule complete');
+  assert.equal(await page.locator('#result-detail').textContent(),'Peak permits in use · 2/2. No worker waited.');
+  await activate('Replay tests');
 }
