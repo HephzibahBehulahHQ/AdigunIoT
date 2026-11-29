@@ -82,6 +82,7 @@ module.exports = [
  ['C02-080','Bluetooth Transfer Lab','bluetooth-transfer-lab',verifyBluetoothTransferLab,'Signals & Wireless'],
  ['C02-081','Telemetry Duty Cycle Desk','telemetry-duty-cycle-desk',verifyTelemetryDutyCycle,'Signals & Wireless'],
  ['C02-082','Telemetry Wake Batcher','telemetry-wake-batcher',verifyTelemetryWakeBatch,'Signals & Wireless'],
+ ['C02-083','Telemetry Freshness Desk','telemetry-freshness-desk',verifyTelemetryFreshness,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1445,6 +1446,20 @@ async function verifyTelemetryWakeBatch(page,activate,heading) {
     await activate('Check schedule');
     await heading('Batch schedule matched');
     assert.equal(await page.locator('#result-detail').textContent(),'On time: 3/3. Minimum wakes: '+wakes.length+'.');
+    await activate(next);
+  }
+}
+
+async function verifyTelemetryFreshness(page,activate,heading) {
+  await activate('Sample T6');
+  await heading('Check age at delivery');
+  assert.equal(await page.locator('#result-detail').textContent(),'Sample T6 arrives at T13 aged 7 ticks.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [tick,arrival,age,next] of [[8,13,5,'Next test'],[18,22,4,'Next test'],[27,33,6,'Replay tests']]) {
+    await activate('Sample T'+tick);
+    await heading('Fresh sample matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Sample T'+tick+' arrives at T'+arrival+' aged '+age+' ticks.');
     await activate(next);
   }
 }
