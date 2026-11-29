@@ -14,6 +14,7 @@ module.exports = [
   ['C03-012','Page Table Lookup','page-table-lookup',verifyPageTable,'Computers & Operating Systems'],
   ['C03-013','Physical Address Builder','physical-address-builder',verifyPhysicalAddress,'Computers & Operating Systems'],
   ['C03-014','Translation Cache Desk','translation-cache-desk',verifyTranslationCache,'Computers & Operating Systems'],
+  ['C03-015','Least Recently Used Desk','least-recently-used-desk',verifyLeastRecentlyUsed,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -324,6 +325,29 @@ async function verifyTranslationCache(page,activate,heading) {
     }
     await heading('Trace matched');
     assert.equal(await page.locator('#result-detail').textContent(),outcomes.length+' accesses resolved.');
+    await activate(next);
+  }
+}
+
+
+async function verifyLeastRecentlyUsed(page,activate,heading) {
+  await activate('Replace page');
+  await heading('Choose a page');
+  await activate('Back to desk');
+  await activate('Page 1');
+  await activate('Replace page');
+  await heading('Compare last access times');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [victim,tick,incoming,next] of [
+    [2,1,4,'Next test'],
+    [6,2,7,'Next test'],
+    [9,0,0,'Replay tests'],
+  ]) {
+    await activate('Page '+victim);
+    await activate('Replace page');
+    await heading('Page replaced');
+    assert.equal(await page.locator('#result-detail').textContent(),'Page '+victim+' was last used at T'+tick+'. Load page '+incoming+' into its frame.');
     await activate(next);
   }
 }

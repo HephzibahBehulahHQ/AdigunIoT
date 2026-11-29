@@ -409,3 +409,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-012 | Page Table Lookup | Resolve a virtual page to its frame or identify a nonresident page. |
 | C03-013 | Physical Address Builder | Combine a mapped physical frame with the original byte offset. |
 | C03-014 | Translation Cache Desk | Resolve TLB hits, page-table lookups, and faults across an evolving cache. |
+| C03-015 | Least Recently Used Desk | Choose the resident page whose most recent access was earliest. |
