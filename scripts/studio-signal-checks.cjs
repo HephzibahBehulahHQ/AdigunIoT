@@ -64,6 +64,7 @@ module.exports = [
  ['C02-062','Wi-Fi Association Track','wifi-association-track',verifyWifiAssociation,'Signals & Wireless'],
  ['C02-063','Roaming Margin Desk','roaming-margin-desk',verifyRoamingMargin,'Signals & Wireless'],
  ['C02-064','Roaming Stability Track','roaming-stability-track',verifyRoamingStability,'Signals & Wireless'],
+ ['C02-065','Neighbor Scan Planner','neighbor-scan-planner',verifyNeighborScan,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1129,6 +1130,22 @@ async function verifyRoamingStability(page,activate,heading) {
     await activate(choice);
     await heading('Roaming window matched');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyNeighborScan(page,activate,heading) {
+  await activate('Ch 36 · 4 ticks');
+  await activate('Check scan');
+  await heading('Check scan time and coverage');
+  assert.equal(await page.locator('#result-detail').textContent(),'Scan uses 4/5 ticks. Missing: 1, 11.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [channels,time,next] of [[[1,11],5,'Next test'],[[6,11],6,'Next test'],[[6],3,'Replay tests']]) {
+    for (const channel of channels) await activate(new RegExp('^Ch '+channel+' ·'));
+    await activate('Check scan');
+    await heading('Scan plan matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Scan uses '+time+'/'+time+' ticks. Missing: none.');
     await activate(next);
   }
 }
