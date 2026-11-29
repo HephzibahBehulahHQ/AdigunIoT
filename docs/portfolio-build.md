@@ -515,3 +515,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-007 | Voltage Loop Desk | Balance signed voltage rises and drops around a closed loop. |
 | C04-008 | Divider Load Desk | Predict how a parallel load changes a voltage divider’s output. |
 | C04-009 | LED Current Desk | Account for LED forward voltage when choosing a series resistor. |
+| C04-010 | Mixed Resistor Lab | Reduce a parallel pair and combine it with the series resistor. |

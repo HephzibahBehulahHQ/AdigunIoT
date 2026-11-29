@@ -10,6 +10,7 @@ module.exports = [
   ['C04-007','Voltage Loop Desk','voltage-loop-desk',verifyVoltageLoop,'Electronics & Circuits'],
   ['C04-008','Divider Load Desk','divider-load-desk',verifyDividerLoad,'Electronics & Circuits'],
   ['C04-009','LED Current Desk','led-current-desk',verifyLedCurrent,'Electronics & Circuits'],
+  ['C04-010','Mixed Resistor Lab','mixed-resistor-lab',verifyMixedResistor,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -183,6 +184,24 @@ async function verifyLedCurrent(page,activate,heading) {
     await activate('Power circuit');
     await heading('Target current reached');
     assert.equal(await page.locator('#result-detail').textContent(),drop+' V across '+resistor+' Ω gives '+current+' mA.');
+    await activate(next);
+  }
+}
+
+async function verifyMixedResistor(page,activate,heading) {
+  await activate('Check network');
+  await heading('Choose a resistance');
+  await activate('Back to desk');
+  await activate('500 Ω');
+  await activate('Check network');
+  await heading('Check the network reduction');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [total,parallel,next] of [[200,100,'Next test'],[320,200,'Next test'],[550,80,'Replay tests']]){
+    await activate(total+' Ω');
+    await activate('Check network');
+    await heading('Network reduced');
+    assert.equal(await page.locator('#result-detail').textContent(),'Parallel pair · '+parallel+' Ω. Total · '+total+' Ω.');
     await activate(next);
   }
 }
