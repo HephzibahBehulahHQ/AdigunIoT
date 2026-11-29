@@ -74,6 +74,7 @@ module.exports = [
   ['C04-071','Comparator Threshold Desk','comparator-threshold-desk',verifyComparatorThreshold,'Electronics & Circuits'],
   ['C04-072','Schmitt Trigger Desk','schmitt-trigger-desk',verifySchmittTrigger,'Electronics & Circuits'],
   ['C04-073','Window Comparator Desk','window-comparator-desk',verifyWindowComparator,'Electronics & Circuits'],
+  ['C04-074','Switch Debounce Desk','switch-debounce-desk',verifySwitchDebounce,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1483,6 +1484,24 @@ async function verifyWindowComparator(page,activate,heading) {
   await activate('Back to desk');
   await activate('Reset activity');
   for(const [bits,next] of [['010','Next test'],['110','Next test'],['011','Replay tests']]){
+    await activate(bits);
+    await activate('Check trace');
+    await heading('Trace matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Output trace · '+bits+'.');
+    await activate(next);
+  }
+}
+
+async function verifySwitchDebounce(page,activate,heading) {
+  await activate('Check trace');
+  await heading('Choose a logic trace');
+  await activate('Back to desk');
+  await activate('10111');
+  await activate('Check trace');
+  await heading('Check consecutive samples');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [bits,next] of [['00011','Next test'],['11100','Next test'],['00000','Replay tests']]){
     await activate(bits);
     await activate('Check trace');
     await heading('Trace matched');
