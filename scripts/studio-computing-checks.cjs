@@ -15,6 +15,7 @@ module.exports = [
   ['C03-013','Physical Address Builder','physical-address-builder',verifyPhysicalAddress,'Computers & Operating Systems'],
   ['C03-014','Translation Cache Desk','translation-cache-desk',verifyTranslationCache,'Computers & Operating Systems'],
   ['C03-015','Least Recently Used Desk','least-recently-used-desk',verifyLeastRecentlyUsed,'Computers & Operating Systems'],
+  ['C03-016','Clock Replacement Desk','clock-replacement-desk',verifyClockReplacement,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -348,6 +349,31 @@ async function verifyLeastRecentlyUsed(page,activate,heading) {
     await activate('Replace page');
     await heading('Page replaced');
     assert.equal(await page.locator('#result-detail').textContent(),'Page '+victim+' was last used at T'+tick+'. Load page '+incoming+' into its frame.');
+    await activate(next);
+  }
+}
+
+
+async function verifyClockReplacement(page,activate,heading) {
+  await activate('Frame 2 · R0');
+  await activate('Give second chance');
+  await heading('Follow the clock hand');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [clears,victim,next] of [
+    [[1],2,'Next test'],
+    [[3],1,'Next test'],
+    [[2,3,1],2,'Replay tests'],
+  ]) {
+    for (const frame of clears) {
+      await activate('Frame '+frame+' · R1');
+      await activate('Give second chance');
+      assert.equal(await page.getByRole('button',{name:'Frame '+frame+' · R0',exact:true}).count(),1);
+    }
+    await activate('Frame '+victim+' · R0');
+    await activate('Replace page');
+    await heading('Frame replaced');
+    assert.equal(await page.locator('#result-detail').textContent(),'Frame '+victim+' had reference bit 0.');
     await activate(next);
   }
 }
