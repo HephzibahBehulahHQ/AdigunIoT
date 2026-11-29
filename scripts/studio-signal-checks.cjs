@@ -46,6 +46,7 @@ module.exports = [
  ['C02-044','Antenna Null Finder','antenna-null-finder',verifyAntennaNull,'Signals & Wireless'],
  ['C02-045','Sector Coverage Planner','sector-coverage-planner',verifySector,'Signals & Wireless'],
  ['C02-046','Feedline Loss Planner','feedline-loss-planner',verifyFeedline,'Signals & Wireless'],
+ ['C02-047','Roof Clearance Planner','roof-clearance-planner',verifyRoofClearance,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -840,6 +841,21 @@ async function verifyFeedline(page,activate,heading) {
     await activate(cable+' · '+price+' credits/m · '+rate+' dB/m');
     await heading('Feedline selected');
     assert.equal(await page.locator('#result-detail').textContent(),cable+' costs '+price*length+' credits and loses '+rate*length+' dB.');
+    await activate(next);
+  }
+}
+
+async function verifyRoofClearance(page,activate,heading) {
+  await activate('4 m mast');
+  await heading('Compare the clearance');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [mast,gap,required,next] of [
+    [16,3,3,'Next test'],[12,2,2,'Next test'],[12,2,2,'Replay tests'],
+  ]) {
+    await activate(mast+' m mast');
+    await heading('Path cleared');
+    assert.equal(await page.locator('#result-detail').textContent(),'Roof clearance with this mast: '+gap+' m. Required: '+required+' m.');
     await activate(next);
   }
 }
