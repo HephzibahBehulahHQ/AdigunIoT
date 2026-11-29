@@ -3,6 +3,7 @@ module.exports = [
   ['C03-001','Process Dispatch Desk','process-dispatch-desk',verifyProcessDispatch,'Computers & Operating Systems'],
   ['C03-002','Short Job Scheduler','short-job-scheduler',verifyShortJob,'Computers & Operating Systems'],
   ['C03-003','Round Robin Queue','round-robin-queue',verifyRoundRobin,'Computers & Operating Systems'],
+  ['C03-004','Priority Dispatch Desk','priority-dispatch-desk',verifyPriorityDispatch,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -76,6 +77,30 @@ async function verifyRoundRobin(page,activate,heading) {
       await activate('Dispatch');
     }
     await heading('Queue complete');
+    assert.equal(await page.locator('#result-detail').textContent(),timeline);
+    await activate(next);
+  }
+}
+
+async function verifyPriorityDispatch(page,activate,heading) {
+  assert.equal(await page.getByRole('button',{name:/^C ·/}).isDisabled(),true);
+  await activate(/^B ·/);
+  await activate('Dispatch');
+  await activate(/^A ·/);
+  await activate('Dispatch');
+  await heading('Check dispatch priority');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [order,timeline,next] of [
+    ['BCA','B T0–4 → C T4–7 → A T7–8','Next test'],
+    ['ZYX','Z T0–3 → Y T3–6 → X T6–8','Next test'],
+    ['MLK','M T0–2 → L T2–3 → K T3–6','Replay tests'],
+  ]) {
+    for (const id of order) {
+      await activate(new RegExp('^'+id+' ·'));
+      await activate('Dispatch');
+    }
+    await heading('Dispatch complete');
     assert.equal(await page.locator('#result-detail').textContent(),timeline);
     await activate(next);
   }
