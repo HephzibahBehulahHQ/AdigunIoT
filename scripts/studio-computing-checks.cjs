@@ -19,6 +19,7 @@ module.exports = [
   ['C03-017','Contiguous Allocation Desk','contiguous-allocation-desk',verifyContiguousAllocation,'Computers & Operating Systems'],
   ['C03-018','Page Write-Back Desk','page-write-back-desk',verifyWriteBack,'Computers & Operating Systems'],
   ['C03-019','Working Set Desk','working-set-desk',verifyWorkingSet,'Computers & Operating Systems'],
+  ['C03-020','Page Fault Budget Lab','page-fault-budget-lab',verifyPageFaultBudget,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -440,6 +441,27 @@ async function verifyWorkingSet(page,activate,heading) {
     await activate('Check set');
     await heading('Working set matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Pages '+Array.from(pages).join(', ')+' · '+pages.length+' distinct pages.');
+    await activate(next);
+  }
+}
+
+
+async function verifyPageFaultBudget(page,activate,heading) {
+  await activate('Run trace');
+  await heading('Choose a frame budget');
+  await activate('Back to desk');
+  for (const [frames,title] of [[2,'Fault budget exceeded'],[4,'A smaller allocation fits']]) {
+    await activate(frames+' frames');
+    await activate('Run trace');
+    await heading(title);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for (const [frames,count,limit,next] of [[3,3,3,'Next test'],[2,4,4,'Next test'],[4,4,4,'Replay tests']]) {
+    await activate(frames+' frames');
+    await activate('Run trace');
+    await heading('Frame budget matched');
+    assert.equal(await page.locator('#result-detail').textContent(),count+' faults with '+frames+' frames · Limit '+limit+'.');
     await activate(next);
   }
 }
