@@ -57,6 +57,7 @@ module.exports = [
   ['C04-054','Notch Selectivity Lab','notch-selectivity-lab',verifyNotchSelectivity,'Electronics & Circuits'],
   ['C04-055','All-Pass Phase Desk','all-pass-phase-desk',verifyAllPassPhase,'Electronics & Circuits'],
   ['C04-056','Filter Roll-Off Desk','filter-roll-off-desk',verifyFilterRollOff,'Electronics & Circuits'],
+  ['C04-057','Filter Group Delay Desk','filter-group-delay-desk',verifyFilterGroupDelay,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1155,6 +1156,24 @@ async function verifyFilterRollOff(page,activate,heading) {
     await activate('Check order');
     await heading('Order matched');
     assert.equal(await page.locator('#result-detail').textContent(),slope+' dB/decade · Order '+order+'.');
+    await activate(next);
+  }
+}
+
+async function verifyFilterGroupDelay(page,activate,heading) {
+  await activate('Measure delay');
+  await heading('Choose a delay');
+  await activate('Back to desk');
+  await activate('50 µs');
+  await activate('Measure delay');
+  await heading('Check the phase slope');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [drop,interval,delay,next] of [[36,1000,100,'Next test'],[36,2000,50,'Next test'],[18,250,200,'Replay tests']]){
+    await activate(delay+' µs');
+    await activate('Measure delay');
+    await heading('Delay matched');
+    assert.equal(await page.locator('#result-detail').textContent(),drop+'° across '+interval+' Hz · '+delay+' µs.');
     await activate(next);
   }
 }
