@@ -88,6 +88,7 @@ module.exports = [
   ['C03-086','Memory Retention Desk','memory-retention-desk',verifyMemoryRetention,'Computers & Operating Systems'],
   ['C03-087','Benchmark Speedup Desk','benchmark-speedup-desk',verifyBenchmarkSpeedup,'Computers & Operating Systems'],
   ['C03-088','Error Budget Desk','error-budget-desk',verifyErrorBudget,'Computers & Operating Systems'],
+  ['C03-089','Queue Capacity Desk','queue-capacity-desk',verifyQueueCapacity,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1980,6 +1981,26 @@ async function verifyErrorBudget(page,activate,heading) {
     await activate('Check budget');
     await heading('Budget confirmed');
     assert.equal(await page.locator('#result-detail').textContent(),usage+' failures. '+verdict+'.');
+    await activate(next);
+  }
+}
+
+async function verifyQueueCapacity(page,activate,heading) {
+  await activate('Run queue');
+  await heading('Choose a capacity');
+  await activate('Back to desk');
+  for(const [capacity,result] of [[2,'Jobs still queued'],[5,'Lower capacity works']]){
+    await activate(capacity+' jobs/tick');
+    await activate('Run queue');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [capacity,trace,next] of [[3,'4 → 1 → 0','Next test'],[5,'0 → 0 → 0','Next test'],[4,'0 → 3 → 0','Replay tests']]){
+    await activate(capacity+' jobs/tick');
+    await activate('Run queue');
+    await heading('Queue cleared');
+    assert.equal(await page.locator('#result-detail').textContent(),'Backlog · '+trace+'. Minimum capacity · '+capacity+' jobs/tick.');
     await activate(next);
   }
 }
