@@ -49,6 +49,7 @@ module.exports = [
  ['C02-047','Roof Clearance Planner','roof-clearance-planner',verifyRoofClearance,'Signals & Wireless'],
  ['C02-048','Antenna Diversity Desk','antenna-diversity-desk',verifyDiversity,'Signals & Wireless'],
  ['C02-049','Downtilt Footprint Desk','downtilt-footprint-desk',verifyDowntilt,'Signals & Wireless'],
+ ['C02-050','Antenna Coverage Lab','antenna-coverage-lab',verifyAntennaCoverage,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -889,6 +890,23 @@ async function verifyDowntilt(page,activate,heading) {
     await activate('Check landing');
     await heading('Beam landed');
     assert.equal(await page.locator('#result-detail').textContent(),'Beam center at '+distance+' m.');
+    await activate(next);
+  }
+}
+
+async function verifyAntennaCoverage(page,activate,heading) {
+  await activate('90° wide');
+  await activate('Check coverage');
+  await heading('Adjust the coverage plan');
+  assert.equal(await page.locator('#result-detail').textContent(),'Receivers covered: 2/2. Quiet zone: inside the beam.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [aim,width,next] of [[0,40,'Next test'],[90,40,'Next test'],[180,90,'Replay tests']]) {
+    await activate('Aim '+aim+'°');
+    await activate(width+'° wide');
+    await activate('Check coverage');
+    await heading('Coverage plan matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Receivers covered: 2/2. Quiet zone: outside the beam.');
     await activate(next);
   }
 }

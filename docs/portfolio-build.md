@@ -304,3 +304,4 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | C02-047 | Roof Clearance Planner | Choose the minimum mast height that clears a midpoint obstacle. |
 | C02-048 | Antenna Diversity Desk | Select the strongest receive branch at each measurement tick. |
 | C02-049 | Downtilt Footprint Desk | Adjust the downtilt until the beam center lands in the target patch. |
+| C02-050 | Antenna Coverage Lab | Configure heading and beamwidth for two receivers and a quiet zone. |
