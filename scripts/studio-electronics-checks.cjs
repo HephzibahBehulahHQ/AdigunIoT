@@ -21,6 +21,7 @@ module.exports = [
   ['C04-018','High-Pass Signal Desk','high-pass-signal-desk',verifyHighPassSignal,'Electronics & Circuits'],
   ['C04-019','Pulse Filter Desk','pulse-filter-desk',verifyPulseFilter,'Electronics & Circuits'],
   ['C04-020','Two-Tone Filter Lab','two-tone-filter-lab',verifyTwoToneFilter,'Electronics & Circuits'],
+  ['C04-021','Diode Bias Desk','diode-bias-desk',verifyDiodeBias,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -408,6 +409,29 @@ async function verifyTwoToneFilter(page,activate,heading) {
     await activate('Test filter');
     await heading('Filter tuned');
     assert.equal(await page.locator('#result-detail').textContent(),'Wanted · '+wanted+'%. Interference · '+interference+'%.');
+    await activate(next);
+  }
+}
+
+async function verifyDiodeBias(page,activate,heading) {
+  await activate('Check diode');
+  await heading('Choose a diode state');
+  await activate('Back to desk');
+  await activate('Below threshold');
+  await activate('Check diode');
+  await heading('Check the terminal voltages');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [state,difference,next] of [
+    ['Conducting',0.7,'Next test'],
+    ['Reverse biased',-0.7,'Next test'],
+    ['Below threshold',0.3,'Next test'],
+    ['Conducting',0.7,'Replay tests']
+  ]){
+    await activate(state);
+    await activate('Check diode');
+    await heading('Diode state matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Anode minus cathode · '+difference+' V. '+state+'.');
     await activate(next);
   }
 }
