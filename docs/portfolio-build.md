@@ -355,3 +355,4 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | C02-086 | Telemetry Retry Budget | Choose the minimum attempt limit that meets delivery and battery targets. |
 | C02-087 | Telemetry Duplicate Filter | Keep each sensor and frame ID pair once in a stream of repeated arrivals. |
 | C02-088 | Telemetry Report Interval | Choose a reporting interval that respects freshness and battery limits. |
+| C02-089 | Telemetry Outage Recovery | Dispatch the oldest unexpired samples within the recovered link capacity. |

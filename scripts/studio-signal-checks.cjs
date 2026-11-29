@@ -88,6 +88,7 @@ module.exports = [
  ['C02-086','Telemetry Retry Budget','telemetry-retry-budget',verifyTelemetryRetry,'Signals & Wireless'],
  ['C02-087','Telemetry Duplicate Filter','telemetry-duplicate-filter',verifyTelemetryDuplicates,'Signals & Wireless'],
  ['C02-088','Telemetry Report Interval','telemetry-report-interval',verifyTelemetryInterval,'Signals & Wireless'],
+ ['C02-089','Telemetry Outage Recovery','telemetry-outage-recovery',verifyTelemetryOutage,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1572,6 +1573,25 @@ async function verifyTelemetryInterval(page,activate,heading) {
     await activate(interval+' ticks');
     await activate('Check interval');
     await heading('Reporting interval matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyTelemetryOutage(page,activate,heading) {
+  await activate('Reading 1 · Age 8');
+  await activate('Check dispatch');
+  await heading('Check age and capacity');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [readings,detail,next] of [
+    [[2,3],'Send readings 2, 3.','Next test'],
+    [[3,4],'Send readings 3, 4.','Next test'],
+    [[1],'Send reading 1.','Replay tests'],
+  ]) {
+    for (const reading of readings) await activate(new RegExp('^Reading '+reading+' ·'));
+    await activate('Check dispatch');
+    await heading('Dispatch matched');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
