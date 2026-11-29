@@ -73,6 +73,7 @@ module.exports = [
   ['C04-070','Buck Power Design Lab','buck-power-design-lab',verifyBuckPowerDesign,'Electronics & Circuits'],
   ['C04-071','Comparator Threshold Desk','comparator-threshold-desk',verifyComparatorThreshold,'Electronics & Circuits'],
   ['C04-072','Schmitt Trigger Desk','schmitt-trigger-desk',verifySchmittTrigger,'Electronics & Circuits'],
+  ['C04-073','Window Comparator Desk','window-comparator-desk',verifyWindowComparator,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1464,6 +1465,24 @@ async function verifySchmittTrigger(page,activate,heading) {
   await activate('Back to desk');
   await activate('Reset activity');
   for(const [bits,next] of [['0110','Next test'],['1101','Next test'],['0011','Replay tests']]){
+    await activate(bits);
+    await activate('Check trace');
+    await heading('Trace matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Output trace · '+bits+'.');
+    await activate(next);
+  }
+}
+
+async function verifyWindowComparator(page,activate,heading) {
+  await activate('Check trace');
+  await heading('Choose a logic trace');
+  await activate('Back to desk');
+  await activate('101');
+  await activate('Check trace');
+  await heading('Check both limits');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [bits,next] of [['010','Next test'],['110','Next test'],['011','Replay tests']]){
     await activate(bits);
     await activate('Check trace');
     await heading('Trace matched');
