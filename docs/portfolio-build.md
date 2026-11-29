@@ -435,3 +435,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-032 | Service Dependency Desk | Start a set of services while respecting their dependency graph. |
 | C03-033 | Service Restart Desk | Apply a restart-on-failure policy and respect its retry limit. |
 | C03-034 | Service Startup Timing | Find the finish time of a service with parallel dependencies. |
+| C03-035 | Service Watchdog Desk | Compare heartbeat age with the watchdog timeout to decide whether to restart a service. |

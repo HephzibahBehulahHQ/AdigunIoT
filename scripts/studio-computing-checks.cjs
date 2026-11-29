@@ -34,6 +34,7 @@ module.exports = [
   ['C03-032','Service Dependency Desk','service-dependency-desk',verifyServiceDependencies,'Computers & Operating Systems'],
   ['C03-033','Service Restart Desk','service-restart-desk',verifyServiceRestart,'Computers & Operating Systems'],
   ['C03-034','Service Startup Timing','service-startup-timing',verifyStartupTiming,'Computers & Operating Systems'],
+  ['C03-035','Service Watchdog Desk','service-watchdog-desk',verifyWatchdog,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -747,6 +748,29 @@ async function verifyStartupTiming(page,activate,heading) {
     await activate('Check timing');
     await heading('Startup time matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Start T'+start+' · Finish T'+finish+'.');
+    await activate(next);
+  }
+}
+
+
+async function verifyWatchdog(page,activate,heading) {
+  await activate('Check action');
+  await heading('Choose an action');
+  await activate('Back to desk');
+  await activate('Restart service');
+  await activate('Check action');
+  await heading('Check the heartbeat age');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [action,age,timeout,next] of [
+    ['Keep running',3,4,'Next test'],
+    ['Restart service',4,4,'Next test'],
+    ['Restart service',8,5,'Replay tests'],
+  ]){
+    await activate(action);
+    await activate('Check action');
+    await heading('Watchdog response matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Heartbeat age '+age+'t · Timeout '+timeout+'t · '+action+'.');
     await activate(next);
   }
 }
