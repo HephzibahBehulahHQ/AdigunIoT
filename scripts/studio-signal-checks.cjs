@@ -30,6 +30,16 @@ module.exports = [
  ['C02-028','Detection Threshold Bench','detection-threshold-bench',verifyDetection,'Signals & Wireless'],
  ['C02-029','Repeatability Meter','repeatability-meter',verifyRepeatability,'Signals & Wireless'],
  ['C02-030','Noise Recovery Lab','noise-recovery-lab',verifyNoiseRecovery,'Signals & Wireless'],
+ ['C02-031','Amplitude Keying Bench','amplitude-keying-bench',verifyAmplitudeKeying,'Signals & Wireless'],
+ ['C02-032','Frequency Keying Receiver','frequency-keying-receiver',verifyFrequencyKeying,'Signals & Wireless'],
+ ['C02-033','Differential Phase Encoder','differential-phase-encoder',verifyDifferentialPhase,'Signals & Wireless'],
+ ['C02-034','Constellation Decoder','constellation-decoder',verifyConstellation,'Signals & Wireless'],
+ ['C02-035','Gray Code Loop','gray-code-loop',verifyGrayLoop,'Signals & Wireless'],
+ ['C02-036','Symbol Rate Planner','symbol-rate-planner',verifySymbolRate,'Signals & Wireless'],
+ ['C02-037','Manchester Transition Bench','manchester-transition-bench',verifyManchester,'Signals & Wireless'],
+ ['C02-038','Parity Repair Bench','parity-repair-bench',verifyParityRepair,'Signals & Wireless'],
+ ['C02-039','Symbol Clock Recovery','symbol-clock-recovery',verifySymbolClock,'Signals & Wireless'],
+ ['C02-040','Adaptive Modulation Lab','adaptive-modulation-lab',verifyAdaptiveModulation,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -539,6 +549,193 @@ async function verifyNoiseRecovery(page,activate,heading) {
     await activate('Check receiver');
     await heading('Signal recovered');
     assert.equal(await page.locator('#result-detail').textContent(),'Filtered noise '+noise+'. Filtered signal '+signal+'. Threshold '+threshold+'.');
+    await activate(next);
+  }
+}
+
+async function verifyAmplitudeKeying(page,activate,heading) {
+  await activate('S2 · 1');
+  await activate('Decode frame');
+  await heading('Adjust the amplitudes');
+  assert.equal(await page.locator('#result-detail').textContent(),'Receiver decoded 0100.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  assert.equal(await page.locator('.choices button[aria-pressed=true]').count(),0);
+  for (const [frame,next] of [['1010','Next test'],['0110','Next test'],['1101','Replay tests']]) {
+    for (const [position,bit] of [...frame].entries()) {
+      if (bit==='1') await activate('S'+(position+1)+' · 1');
+    }
+    await activate('Decode frame');
+    await heading('Frame decoded');
+    assert.equal(await page.locator('#result-detail').textContent(),'Receiver decoded '+frame+'.');
+    await activate(next);
+  }
+}
+
+async function verifyFrequencyKeying(page,activate,heading) {
+  await activate('Symbol 1, 2 kHz, decoded 0');
+  await activate('Decode frame');
+  await heading('Check the frequency mapping');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  assert.equal(await page.locator('.choices button[aria-pressed=true]').count(),0);
+  for (const [frame,next] of [['0110','Next test'],['1011','Next test'],['0010','Replay tests']]) {
+    for (const [slot,bit] of [...frame].entries()) {
+      if(bit==='1') await activate('Symbol '+(slot+1)+', 5 kHz, decoded 0');
+    }
+    await activate('Decode frame');
+    await heading('Frame received');
+    assert.equal(await page.locator('#result-detail').textContent(),'Decoded '+frame+'. Expected '+frame+'.');
+    await activate(next);
+  }
+}
+
+async function verifyDifferentialPhase(page,activate,heading) {
+  await activate('S2 · 0°');
+  await activate('Decode frame');
+  await heading('Check the phase changes');
+  assert.equal(await page.locator('#result-detail').textContent(),'Receiver decoded 0110. Target 1011.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [frame,initial,changes,next] of [
+    ['1011',0,[1,2,4],'Next test'],
+    ['0101',180,[2,3],'Next test'],
+    ['1100',0,[1],'Replay tests'],
+  ]) {
+    for (const slot of changes) await activate('S'+slot+' · '+initial+'°');
+    await activate('Decode frame');
+    await heading('Phase frame decoded');
+    assert.equal(await page.locator('#result-detail').textContent(),'Receiver decoded '+frame+'. Target '+frame+'.');
+    await activate(next);
+  }
+}
+
+async function verifyConstellation(page,activate,heading) {
+  await activate('Lower right · 10');
+  await heading('Check the quadrant');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [quadrant,bits,next] of [
+    ['Upper right','00','Next test'],['Upper left','01','Next test'],
+    ['Lower left','11','Next test'],['Lower right','10','Replay tests'],
+  ]) {
+    await activate(quadrant+' · '+bits);
+    await heading('Symbol decoded');
+    assert.equal(await page.locator('#result-detail').textContent(),'Receiver decoded '+bits+'.');
+    await activate(next);
+  }
+}
+
+async function verifyGrayLoop(page,activate,heading) {
+  await activate('11');
+  await heading('Two bits changed');
+  await activate('Back to desk');
+  await activate('Check loop');
+  await heading('Complete the loop');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [loop,next] of [
+    [['00','01','11','10'],'Next test'],[['11','10','00','01'],'Next test'],
+    [['01','11','10','00'],'Replay tests'],
+  ]) {
+    for (const symbol of loop.slice(1)) await activate(symbol);
+    await activate('Check loop');
+    await heading('Gray loop complete');
+    assert.equal(await page.locator('#result-detail').textContent(),loop.concat(loop[0]).join(' → '));
+    await activate(next);
+  }
+}
+
+async function verifySymbolRate(page,activate,heading) {
+  await activate('Check mode');
+  await heading('Check the symbol rate');
+  await activate('Back to desk');
+  await activate('8-PSK · 3 bits/symbol');
+  await activate('Check mode');
+  await heading('Check the symbol rate');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [mode,bits,rate,next] of [
+    ['QPSK',2,600,'Next test'],['8-PSK',3,800,'Next test'],['BPSK',1,1000,'Replay tests'],
+  ]) {
+    await activate(mode+' · '+bits+' bits/symbol');
+    await activate('Check mode');
+    await heading('Symbol rate matched');
+    assert.equal(await page.locator('#result-detail').textContent(),mode+' needs '+rate+' symbols/s. Link limit: '+rate+'.');
+    await activate(next);
+  }
+}
+
+async function verifyManchester(page,activate,heading) {
+  await activate('1 · Low');
+  await activate('Decode transitions');
+  await heading('Check the transitions');
+  assert.equal(await page.locator('#result-detail').textContent(),'Each bit needs a mid-bit transition. Decoded 0?.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  assert.equal(await page.locator('.choices [aria-pressed=true]').count(),0);
+  for (const [frame,high,next] of [
+    ['01',[1,4],'Next test'],['10',[2,3],'Next test'],['11',[2,4],'Replay tests'],
+  ]) {
+    for (const slot of high) await activate(slot+' · Low');
+    await activate('Decode transitions');
+    await heading('Transitions decoded');
+    assert.equal(await page.locator('#result-detail').textContent(),'Receiver decoded '+frame+'.');
+    await activate(next);
+  }
+}
+
+async function verifyParityRepair(page,activate,heading) {
+  await activate('1 · 1');
+  await activate('Check repair');
+  await heading('Check the parity groups');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [slot,bit,groups,next] of [
+    [7,1,'1 · 2 · 4','Next test'],[1,0,'1','Next test'],[5,1,'1 · 4','Replay tests'],
+  ]) {
+    assert.equal(await page.locator('#state').textContent(),'Failed parity groups: '+groups);
+    await activate(slot+' · '+bit);
+    await activate('Check repair');
+    await heading('Frame repaired');
+    assert.equal(await page.locator('#result-detail').textContent(),'All three checks report even parity.');
+    await activate(next);
+  }
+}
+
+async function verifySymbolClock(page,activate,heading) {
+  await activate('Sample frame');
+  await heading('Adjust the sample point');
+  assert.equal(await page.locator('#result-detail').textContent(),'Early decoded 010. Target 101.');
+  await activate('Back to desk');
+  await activate('Center');
+  await activate('Reset activity');
+  assert.equal(await page.getByRole('button',{name:'Early',exact:true}).getAttribute('aria-pressed'),'true');
+  for (const [offset,frame,next] of [['Late','101','Next test'],['Early','011','Next test'],['Early','110','Replay tests']]) {
+    await activate(offset);
+    await activate('Sample frame');
+    await heading('Sampling aligned');
+    assert.equal(await page.locator('#result-detail').textContent(),offset+' decoded '+frame+'. Target '+frame+'.');
+    await activate(next);
+  }
+}
+
+async function verifyAdaptiveModulation(page,activate,heading) {
+  await activate('Test link');
+  await heading('Adjust the modulation');
+  await activate('Back to desk');
+  await activate('8-PSK · 3 bits · 14 dB');
+  await activate('Test link');
+  await heading('Adjust the modulation');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [mode,bits,snr,next] of [
+    ['QPSK',2,9,'Next test'],['8-PSK',3,14,'Next test'],['BPSK',1,5,'Replay tests'],
+  ]) {
+    await activate(mode+' · '+bits+' bits · '+snr+' dB');
+    await activate('Test link');
+    await heading('Link configured');
+    assert.equal(await page.locator('#result-detail').textContent(),mode+' carries '+bits*500+' bits/s and needs '+snr+' dB.');
     await activate(next);
   }
 }

@@ -279,3 +279,16 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | C02-028 | Detection Threshold Bench | Tune a detector and compare counts of false alarms and missed signals. |
 | C02-029 | Repeatability Meter | Compare repeated measurements for both mean error and spread. |
 | C02-030 | Noise Recovery Lab | Combine filtering and threshold choices to recover a wanted signal. |
+
+| Position | Concept | Visitor action and result |
+| --- | --- | --- |
+| C02-031 | Amplitude Keying Bench | Set low and high carrier amplitudes to encode a target bit frame. |
+| C02-032 | Frequency Keying Receiver | Decode a four-symbol frame from its two carrier frequencies. |
+| C02-033 | Differential Phase Encoder | Encode a frame with changes between successive carrier phases. |
+| C02-034 | Constellation Decoder | Locate a received point in the I/Q plane and decode its bit pair. |
+| C02-035 | Gray Code Loop | Arrange bit pairs in a loop where adjacent symbols differ by one bit. |
+| C02-036 | Symbol Rate Planner | Select the simplest modulation mode that carries a target bit rate within a symbol-rate limit. |
+| C02-037 | Manchester Transition Bench | Set the two halves of each bit to encode a frame with mid-bit transitions. |
+| C02-038 | Parity Repair Bench | Locate and repair one flipped bit using three overlapping parity checks. |
+| C02-039 | Symbol Clock Recovery | Select a common sampling offset to recover a known frame. |
+| C02-040 | Adaptive Modulation Lab | Match a link mode to simultaneous capacity and signal quality requirements. |
