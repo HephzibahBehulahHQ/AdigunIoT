@@ -38,6 +38,7 @@ module.exports = [
  ['C02-036','Symbol Rate Planner','symbol-rate-planner',verifySymbolRate,'Signals & Wireless'],
  ['C02-037','Manchester Transition Bench','manchester-transition-bench',verifyManchester,'Signals & Wireless'],
  ['C02-038','Parity Repair Bench','parity-repair-bench',verifyParityRepair,'Signals & Wireless'],
+ ['C02-039','Symbol Clock Recovery','symbol-clock-recovery',verifySymbolClock,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -697,6 +698,23 @@ async function verifyParityRepair(page,activate,heading) {
     await activate('Check repair');
     await heading('Frame repaired');
     assert.equal(await page.locator('#result-detail').textContent(),'All three checks report even parity.');
+    await activate(next);
+  }
+}
+
+async function verifySymbolClock(page,activate,heading) {
+  await activate('Sample frame');
+  await heading('Adjust the sample point');
+  assert.equal(await page.locator('#result-detail').textContent(),'Early decoded 010. Target 101.');
+  await activate('Back to desk');
+  await activate('Center');
+  await activate('Reset activity');
+  assert.equal(await page.getByRole('button',{name:'Early',exact:true}).getAttribute('aria-pressed'),'true');
+  for (const [offset,frame,next] of [['Late','101','Next test'],['Early','011','Next test'],['Early','110','Replay tests']]) {
+    await activate(offset);
+    await activate('Sample frame');
+    await heading('Sampling aligned');
+    assert.equal(await page.locator('#result-detail').textContent(),offset+' decoded '+frame+'. Target '+frame+'.');
     await activate(next);
   }
 }
