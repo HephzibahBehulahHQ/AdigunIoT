@@ -37,6 +37,7 @@ module.exports = [
  ['C02-035','Gray Code Loop','gray-code-loop',verifyGrayLoop,'Signals & Wireless'],
  ['C02-036','Symbol Rate Planner','symbol-rate-planner',verifySymbolRate,'Signals & Wireless'],
  ['C02-037','Manchester Transition Bench','manchester-transition-bench',verifyManchester,'Signals & Wireless'],
+ ['C02-038','Parity Repair Bench','parity-repair-bench',verifyParityRepair,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -678,6 +679,24 @@ async function verifyManchester(page,activate,heading) {
     await activate('Decode transitions');
     await heading('Transitions decoded');
     assert.equal(await page.locator('#result-detail').textContent(),'Receiver decoded '+frame+'.');
+    await activate(next);
+  }
+}
+
+async function verifyParityRepair(page,activate,heading) {
+  await activate('1 · 1');
+  await activate('Check repair');
+  await heading('Check the parity groups');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [slot,bit,groups,next] of [
+    [7,1,'1 · 2 · 4','Next test'],[1,0,'1','Next test'],[5,1,'1 · 4','Replay tests'],
+  ]) {
+    assert.equal(await page.locator('#state').textContent(),'Failed parity groups: '+groups);
+    await activate(slot+' · '+bit);
+    await activate('Check repair');
+    await heading('Frame repaired');
+    assert.equal(await page.locator('#result-detail').textContent(),'All three checks report even parity.');
     await activate(next);
   }
 }
