@@ -62,6 +62,7 @@ module.exports = [
   ['C04-059','Filter Settling Time Desk','filter-settling-time-desk',verifyFilterSettlingTime,'Electronics & Circuits'],
   ['C04-060','Filter Design Lab','filter-design-lab',verifyFilterDesign,'Electronics & Circuits'],
   ['C04-061','Regulator Dropout Desk','regulator-dropout-desk',verifyRegulatorDropout,'Electronics & Circuits'],
+  ['C04-062','Regulator Thermal Desk','regulator-thermal-desk',verifyRegulatorThermal,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1252,6 +1253,24 @@ async function verifyRegulatorDropout(page,activate,heading) {
     await activate('Measure output');
     await heading('Output matched');
     assert.equal(await page.locator('#result-detail').textContent(),mode+' · '+output+' V output.');
+    await activate(next);
+  }
+}
+
+async function verifyRegulatorThermal(page,activate,heading) {
+  await activate('Measure temperature');
+  await heading('Choose a temperature');
+  await activate('Back to desk');
+  await activate('50 °C');
+  await activate('Measure temperature');
+  await heading('Check the heat rise');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [temperature,power,next] of [[75,1,'Next test'],[90,2,'Next test'],[55,0.2,'Replay tests']]){
+    await activate(temperature+' °C');
+    await activate('Measure temperature');
+    await heading('Temperature matched');
+    assert.equal(await page.locator('#result-detail').textContent(),power+' W dissipated · '+temperature+' °C junction.');
     await activate(next);
   }
 }
