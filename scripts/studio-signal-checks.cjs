@@ -69,6 +69,7 @@ module.exports = [
  ['C02-067','Connection Stage Inspector','connection-stage-inspector',verifyConnectionStage,'Signals & Wireless'],
  ['C02-068','Handoff Preparation Desk','handoff-preparation-desk',verifyHandoffPreparation,'Signals & Wireless'],
  ['C02-069','Roaming Packet Buffer','roaming-packet-buffer',verifyRoamingBuffer,'Signals & Wireless'],
+ ['C02-070','Wi-Fi Roaming Lab','wifi-roaming-lab',verifyWifiRoamingLab,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1218,6 +1219,26 @@ async function verifyRoamingBuffer(page,activate,heading) {
     }
     await activate(capacity+' packet slots');
     await heading('Buffer sized');
+    await activate(next);
+  }
+}
+
+async function verifyWifiRoamingLab(page,activate,heading) {
+  await activate('Check handoff');
+  await heading('Check signal, timing and buffer');
+  assert.equal(await page.locator('#result-detail').textContent(),'Gain 7 dB. Handoff 2/3 ticks. Buffer 2/4 packets.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [point,size,detail,next] of [
+    ['A · -63 dBm · 2 ticks',4,'Gain 7 dB. Handoff 2/3 ticks. Buffer 4/4 packets.','Next test'],
+    ['B · -67 dBm · 1 tick',2,'Gain 7 dB. Handoff 1/2 ticks. Buffer 2/2 packets.','Next test'],
+    ['A · -62 dBm · 1 tick',2,'Gain 6 dB. Handoff 1/2 ticks. Buffer 2/2 packets.','Replay tests'],
+  ]) {
+    await activate(point);
+    await activate(size+' packet slots');
+    await activate('Check handoff');
+    await heading('Handoff plan matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
 }
