@@ -26,6 +26,7 @@ module.exports = [
   ['C05-025','Quarter-Bridge Strain Desk','quarter-bridge-strain-desk',verifyQuarterBridgeStrain,'Sensors & Measurement'],
   ['C05-026','Half-Bridge Strain Desk','half-bridge-strain-desk',verifyHalfBridgeStrain,'Sensors & Measurement'],
   ['C05-027','Bridge Common-Mode Desk','bridge-common-mode-desk',verifyBridgeCommonMode,'Sensors & Measurement'],
+  ['C05-028','Load Cell Gain Desk','load-cell-gain-desk',verifyLoadCellGain,'Sensors & Measurement'],
 ];
 
 async function verifySensitivity(page,activate,heading) {
@@ -484,6 +485,26 @@ async function verifyBridgeCommonMode(page,activate,heading) {
     await activate('Check input range');
     await heading('Range matched');
     assert.equal(await page.locator('#result-detail').textContent(),common+' mV common mode · '+differential+' mV differential.');
+    await activate(next);
+  }
+}
+
+async function verifyLoadCellGain(page,activate,heading) {
+  await activate('Test gain');
+  await heading('Choose a gain');
+  await activate('Back to desk');
+  for(const gain of [50,200]){
+    await activate(gain+'×');
+    await activate('Test gain');
+    await heading('Design missed a limit');
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [gain,minimum,maximum,next] of [[100,200,1200,'Next test'],[50,200,1000,'Next test'],[200,200,1600,'Replay tests']]){
+    await activate(gain+'×');
+    await activate('Test gain');
+    await heading('Design passed');
+    assert.equal(await page.locator('#result-detail').textContent(),'Small signal · '+minimum+' mV. Large signal · '+maximum+' mV.');
     await activate(next);
   }
 }
