@@ -50,6 +50,7 @@ module.exports = [
   ['C04-047','Common-Mode Rejection Desk','common-mode-rejection-desk',verifyCommonModeRejection,'Electronics & Circuits'],
   ['C04-048','Amplifier Bandwidth Desk','amplifier-bandwidth-desk',verifyAmplifierBandwidth,'Electronics & Circuits'],
   ['C04-049','Summing Amplifier Desk','summing-amplifier-desk',verifySummingAmplifier,'Electronics & Circuits'],
+  ['C04-050','Amplifier Design Lab','amplifier-design-lab',verifyAmplifierDesign,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1018,6 +1019,26 @@ async function verifySummingAmplifier(page,activate,heading) {
     await activate('Measure output');
     await heading('Output matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Weighted sum · '+sum+' V. Output · '+output+' V.');
+    await activate(next);
+  }
+}
+
+async function verifyAmplifierDesign(page,activate,heading) {
+  await activate('Test gain');
+  await heading('Choose a gain');
+  await activate('Back to desk');
+  for(const gain of [2,6]){
+    await activate(gain+'×');
+    await activate('Test gain');
+    await heading('Design missed a limit');
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [output,bandwidth,next] of [[2,25,'Next test'],[4,60,'Next test'],[2,50,'Replay tests']]){
+    await activate('4×');
+    await activate('Test gain');
+    await heading('Design passed');
+    assert.equal(await page.locator('#result-detail').textContent(),'Peak demand · '+output+' V. Bandwidth · '+bandwidth+' kHz.');
     await activate(next);
   }
 }
