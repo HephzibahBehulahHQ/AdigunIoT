@@ -593,3 +593,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-085 | ADC Calibration Desk | Correct a digitized voltage reading for signed offset and gain error. |
 | C04-086 | ADC Missing Code Desk | Diagnose a missing ADC code from adjacent transition voltages. |
 | C04-087 | ADC Reference Drift Desk | Recover an input voltage using the measured rather than nominal reference. |
+| C04-088 | DAC Monotonicity Desk | Find downward voltage steps in a DAC measured at increasing codes. |

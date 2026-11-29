@@ -88,6 +88,7 @@ module.exports = [
   ['C04-085','ADC Calibration Desk','adc-calibration-desk',verifyAdcCalibration,'Electronics & Circuits'],
   ['C04-086','ADC Missing Code Desk','adc-missing-code-desk',verifyAdcMissingCode,'Electronics & Circuits'],
   ['C04-087','ADC Reference Drift Desk','adc-reference-drift-desk',verifyAdcReferenceDrift,'Electronics & Circuits'],
+  ['C04-088','DAC Monotonicity Desk','dac-monotonicity-desk',verifyDacMonotonicity,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1757,6 +1758,24 @@ async function verifyAdcReferenceDrift(page,activate,heading) {
     await activate('Check voltage');
     await heading('Voltage matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Measured ref · '+input+' mV. Nominal ref · '+estimate+' mV.');
+    await activate(next);
+  }
+}
+
+async function verifyDacMonotonicity(page,activate,heading) {
+  await activate('Check steps');
+  await heading('Choose a step');
+  await activate('Back to desk');
+  await activate('No drop');
+  await activate('Check steps');
+  await heading('Check adjacent readings');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [option,detail,next] of [['Code 3','Code 3 drops 2 mV.','Next test'],['No drop','No downward step.','Next test'],['Code 2','Code 2 drops 4 mV.','Replay tests']]){
+    await activate(option);
+    await activate('Check steps');
+    await heading('Trace matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
 }
