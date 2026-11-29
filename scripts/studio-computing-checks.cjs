@@ -97,6 +97,7 @@ module.exports = [
   ['C03-095','Backup Chain Desk','backup-chain-desk',verifyBackupChain,'Computers & Operating Systems'],
   ['C03-096','Write Quorum Desk','write-quorum-desk',verifyWriteQuorum,'Computers & Operating Systems'],
   ['C03-097','Circuit Breaker Desk','circuit-breaker-desk',verifyCircuitBreaker,'Computers & Operating Systems'],
+  ['C03-098','Checkpoint Recovery Desk','checkpoint-recovery-desk',verifyCheckpointRecovery,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -2200,4 +2201,28 @@ async function verifyCircuitBreaker(page,activate,heading) {
   await activate('Advance');
   await activate('Reset activity');
   assert.equal(await page.locator('#state').textContent(),'T0 · Closed · Ready');
+}
+
+async function verifyCheckpointRecovery(page,activate,heading) {
+  await activate('Run recovery');
+  await heading('Choose an interval');
+  await activate('Back to desk');
+  for(const [interval,result] of [[4,'Replay limit exceeded'],[2,'Fewer checkpoints possible']]){
+    await activate('Every '+interval+' steps');
+    await activate('Run recovery');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [interval,step,replay,writes,next] of [
+    [3,9,2,3,'Next test'],
+    [4,12,1,3,'Next test'],
+    [5,15,0,3,'Replay tests']
+  ]){
+    await activate('Every '+interval+' steps');
+    await activate('Run recovery');
+    await heading('Recovery plan confirmed');
+    assert.equal(await page.locator('#result-detail').textContent(),'Resume from step '+step+'. Replay · '+replay+' steps. Checkpoints written · '+writes+'.');
+    await activate(next);
+  }
 }

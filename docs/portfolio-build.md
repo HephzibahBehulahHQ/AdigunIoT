@@ -498,3 +498,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-095 | Backup Chain Desk | Apply a full backup and its incremental chain in dependency order. |
 | C03-096 | Write Quorum Desk | Form a majority of reachable replicas or hold the write. |
 | C03-097 | Circuit Breaker Desk | Step through failures, cooldown, and recovery probes. |
+| C03-098 | Checkpoint Recovery Desk | Minimize checkpoint writes while keeping replay within the recovery limit. |
