@@ -476,3 +476,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-073 | Exit Status Desk | Use conditional shell operators to run or skip a command based on exit status. |
 | C03-074 | Shell Job Control Desk | Suspend and resume simulated jobs using foreground and background controls. |
 | C03-075 | Environment Export Desk | Export exactly the variables the simulated child process needs. |
+| C03-076 | Filename Glob Desk | Match filenames with shell wildcard patterns. |

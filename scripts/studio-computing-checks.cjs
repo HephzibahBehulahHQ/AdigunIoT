@@ -75,6 +75,7 @@ module.exports = [
   ['C03-073','Exit Status Desk','exit-status-desk',verifyExitStatus,'Computers & Operating Systems'],
   ['C03-074','Shell Job Control Desk','shell-job-control-desk',verifyShellJobControl,'Computers & Operating Systems'],
   ['C03-075','Environment Export Desk','environment-export-desk',verifyEnvironmentExport,'Computers & Operating Systems'],
+  ['C03-076','Filename Glob Desk','filename-glob-desk',verifyFilenameGlob,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1684,6 +1685,27 @@ async function verifyEnvironmentExport(page,activate,heading) {
     await activate('Launch child');
     await heading('Child environment matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Inherited · '+detail+'.');
+    await activate(next);
+  }
+}
+
+async function verifyFilenameGlob(page,activate,heading) {
+  await activate('notes.csv');
+  await activate('Check matches');
+  await heading('Check the pattern');
+  await activate('Back to desk');
+  await activate('notes.csv');
+  assert.equal(await page.locator('#state').textContent(),'Selected · 0');
+  for(const [files,next] of [
+    [['notes.txt','report.txt'],'Next test'],
+    [['log1.csv','logA.csv'],'Next test'],
+    [['draft.md','draft2.md'],'Next test'],
+    [[], 'Replay tests']
+  ]){
+    for(const file of files) await activate(file);
+    await activate('Check matches');
+    await heading('Matches confirmed');
+    assert.equal(await page.locator('#result-detail').textContent(),'Matches · '+(files.join(', ')||'None')+'.');
     await activate(next);
   }
 }
