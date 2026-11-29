@@ -46,6 +46,7 @@ module.exports = [
   ['C03-044','DMA Transfer Desk','dma-transfer-desk',verifyDmaTransfer,'Computers & Operating Systems'],
   ['C03-045','Input Buffer Desk','input-buffer-desk',verifyInputBuffer,'Computers & Operating Systems'],
   ['C03-046','Output Batch Desk','output-batch-desk',verifyOutputBatch,'Computers & Operating Systems'],
+  ['C03-047','Device Register Desk','device-register-desk',verifyDeviceRegister,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1019,6 +1020,30 @@ async function verifyOutputBatch(page,activate,heading) {
     }
     await heading('Output delivered');
     assert.equal(await page.locator('#result-detail').textContent(),'All records sent in '+elapsed+' ms.');
+    await activate(next);
+  }
+}
+
+async function verifyDeviceRegister(page,activate,heading) {
+  await activate('Access register');
+  await heading('Choose a register');
+  await activate('Back to desk');
+  await activate('0x28 · Output · Write');
+  await activate('Access register');
+  await heading('Check the register map');
+  assert.equal(await page.locator('#result-detail').textContent(),'Use read access at 0x20 for Status.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [choice,result,next] of [
+    ['0x20 · Status · Read','Status returned Ready.','Next test'],
+    ['0x24 · Input · Read','Input returned sample 42.','Next test'],
+    ['0x28 · Output · Write','Output accepted value 7.','Next test'],
+    ['0x2C · Control · Write','Control enabled the device.','Replay tests']
+  ]){
+    await activate(choice);
+    await activate('Access register');
+    await heading('Device access complete');
+    assert.equal(await page.locator('#result-detail').textContent(),result);
     await activate(next);
   }
 }
