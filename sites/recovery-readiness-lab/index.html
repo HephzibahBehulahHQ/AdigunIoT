@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Recovery Readiness Lab · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#15222b; --light:#37556c; --panel:#24394bf5; --accent:#b7e9ff; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 7px; font-size:clamp(15px,4vw,22px); }
+.board p { margin:0 0 10px; color:var(--accent); }
+.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.choices button { width:100%; min-height:48px; height:auto; padding:3px; overflow-wrap:anywhere; font-size:clamp(12px,3.5vw,16px); }
+dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Recovery Readiness Lab">
+ <section class="playfield" aria-label="Simulated recovery exercise">
+  <div class="board"><h1 id="task"></h1><p id="state" aria-live="polite"></p><div class="choices"></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress"></p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="check" style="width:auto;padding:0 8px">Check</button><button id="reset" aria-label="Reset activity">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title"><h2 id="help-title">Recovery Readiness Lab</h2><p>Restore the newest saved view first. Then choose the freshest available copy. Finally, send queued actions required by that revision before they expire.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title"><h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C01-100">Return to Internet &amp; Protocols</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to desk</button></form><button id="next">Next step</button></div>
+ </dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const choices=document.querySelector('.choices');
+const result=$('result');
+let index=0;
+function show(title,detail,success){
+ $('result-title').textContent=title;
+ $('result-detail').textContent=detail;
+ $('next').hidden=!success;
+ $('next').textContent=index===rounds.length-1?'Replay lab':'Next step';
+ result.showModal();
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',()=>{index=0;render();});
+$('next').addEventListener('click',()=>{
+ index=(index+1)%rounds.length;
+ render();
+ result.close();
+ choices.firstElementChild.focus();
+});
+const views=[['Saved view R3',3,true],['Saved view R4',4,true],['Incomplete view R5',5,false]];
+const copies=[['Cached copy R4',4,true],['Server copy R6',6,true],['Unavailable copy R7',7,false]];
+const actions=[['Sync note R6 · T18',6,18],['Send draft R4 · T22',4,22],['Publish card R6 · T15',6,15],['Save map R6 · T25',6,25]];
+const reconnectTick=15;
+const rounds=[
+ ['Restore the view','Choose a durable view',views],
+ ['Check freshness','Choose the freshest available copy',copies],
+ ['Drain the queue','Current R6 · Reconnect T15',actions],
+];
+function puzzle(){
+ const [task,state,entries]=rounds[index];
+ const expected=index===2
+  ? entries.map(([,revision,expiry])=>revision===Math.max(...copies.filter(([, ,available])=>available).map(([,rev])=>rev))&&expiry>reconnectTick)
+  : entries.map(([,revision,available])=>available&&revision===Math.max(...entries.filter(([, ,ready])=>ready).map(([,rev])=>rev)));
+ const selectedLabels=entries.filter((_,position)=>expected[position]).map(([label])=>label);
+ return {
+  task,state,expected,
+  labels:entries.map(([label])=>label),
+  detail:selectedLabels.join(', ')+'.',
+ };
+}
+let selected;
+function render(){
+ const {task,state,labels}=puzzle();
+ selected=new Set();
+ $('task').textContent=task;
+ $('state').textContent=state;
+ $('progress').textContent='♻️ '+(index+1)+'/'+rounds.length;
+ choices.replaceChildren(...labels.map((label,position)=>{
+  const button=document.createElement('button');
+  button.textContent=label;
+  button.setAttribute('aria-pressed','false');
+  button.addEventListener('click',()=>{
+   if(selected.has(position)) selected.delete(position);
+   else selected.add(position);
+   button.setAttribute('aria-pressed',String(selected.has(position)));
+  });
+  return button;
+ }));
+}
+$('check').addEventListener('click',()=>{
+ const {expected,detail}=puzzle();
+ const success=expected.every((include,i)=>include===selected.has(i));
+ show(success?(index===rounds.length-1?'Handoff complete':'Step cleared'):'Check this step',detail,success);
+});
+render();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>

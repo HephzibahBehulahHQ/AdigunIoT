@@ -9,6 +9,8 @@ module.exports = [
  ['C01-096','Connection Backoff Track','connection-backoff-track',verifyBackoff],
  ['C01-097','Outbox Receipt Recovery','outbox-receipt-recovery',verifyOutbox],
  ['C01-098','Saved State Checkpoint','saved-state-checkpoint',verifyCheckpoint],
+ ['C01-099','Deferred Action Review','deferred-action-review',verifyDeferred],
+ ['C01-100','Recovery Readiness Lab','recovery-readiness-lab',verifyReadiness],
 ];
 
 async function verifyOfflineRoute(page,activate,heading) {
@@ -145,6 +147,43 @@ async function verifyCheckpoint(page,activate,heading) {
     await activate('Check');
     await heading('Recovery set matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Restore: '+entries.join(' → ')+'.');
+    await activate(next);
+  }
+}
+async function verifyDeferred(page,activate,heading) {
+  await activate('Send note · T12 / R3');
+  await activate('Check');
+  await heading('Check the recovery set');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [actions,detail,next] of [
+    [['Pin guide · T15 / R3','Save list · T14 / R3'],'Keep: Pin guide, Save list.','Next response'],
+    [['Share card · T21 / R5'],'Keep: Share card.','Next response'],
+    [[], 'Discard all actions.','Replay responses'],
+  ]) {
+    for (const action of actions) await activate(action);
+    await activate('Check');
+    await heading('Recovery set matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyReadiness(page,activate,heading) {
+  await activate('Incomplete view R5');
+  await activate('Check');
+  await heading('Check this step');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [choices,title,next] of [
+    [['Saved view R4'],'Step cleared','Next step'],
+    [['Server copy R6'],'Step cleared','Next step'],
+    [['Sync note R6 · T18','Save map R6 · T25'],'Handoff complete','Replay lab'],
+  ]) {
+    for (const choice of choices) await activate(choice);
+    await activate('Check');
+    await heading(title);
+    assert.equal(await page.locator('#result-detail').textContent(),choices.join(', ')+'.');
     await activate(next);
   }
 }
