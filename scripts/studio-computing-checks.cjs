@@ -10,6 +10,7 @@ module.exports = [
   ['C03-008','Priority Aging Desk','priority-aging-desk',verifyPriorityAging,'Computers & Operating Systems'],
   ['C03-009','Time Slice Tuner','time-slice-tuner',verifyTimeSlice,'Computers & Operating Systems'],
   ['C03-010','Scheduling Policy Lab','scheduling-policy-lab',verifySchedulingPolicy,'Computers & Operating Systems'],
+  ['C03-011','Virtual Address Split','virtual-address-split',verifyAddressSplit,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -228,6 +229,28 @@ async function verifySchedulingPolicy(page,activate,heading) {
     await activate(policy);
     await activate('Run test');
     await heading('Policy matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyAddressSplit(page,activate,heading) {
+  await activate('Check address');
+  await heading('Choose an address split');
+  await activate('Back to desk');
+  await activate('Page 3 · Offset 2');
+  await activate('Check address');
+  await heading('Check the quotient and remainder');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [answer,detail,next] of [
+    ['Page 2 · Offset 3','19 = 2 × 8 + 3.','Next test'],
+    ['Page 2 · Offset 0','32 = 2 × 16 + 0.','Next test'],
+    ['Page 0 · Offset 7','7 = 0 × 16 + 7.','Replay tests'],
+  ]) {
+    await activate(answer);
+    await activate('Check address');
+    await heading('Address split matched');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }

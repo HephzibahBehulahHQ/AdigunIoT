@@ -401,3 +401,8 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-008 | Priority Aging Desk | Apply waiting-time boosts and choose the next process to dispatch. |
 | C03-009 | Time Slice Tuner | Select a time slice that satisfies response and context-switch limits. |
 | C03-010 | Scheduling Policy Lab | Compare dispatch policies against response-time and completion goals. |
+
+
+| Position | Concept | Visitor action and result |
+| --- | --- | --- |
+| C03-011 | Virtual Address Split | Split a byte address into its virtual page number and page offset. |
