@@ -90,6 +90,7 @@ module.exports = [
   ['C03-088','Error Budget Desk','error-budget-desk',verifyErrorBudget,'Computers & Operating Systems'],
   ['C03-089','Queue Capacity Desk','queue-capacity-desk',verifyQueueCapacity,'Computers & Operating Systems'],
   ['C03-090','Performance Diagnosis Lab','performance-diagnosis-lab',verifyPerformanceDiagnosis,'Computers & Operating Systems'],
+  ['C03-091','Restore Point Desk','restore-point-desk',verifyRestorePoint,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -2026,6 +2027,30 @@ async function verifyPerformanceDiagnosis(page,activate,heading) {
       await activate('Apply');
     }
     await heading('Diagnosis complete');
+    await activate(next);
+  }
+}
+
+async function verifyRestorePoint(page,activate,heading) {
+  await activate('Restore');
+  await heading('Choose a backup');
+  await activate('Back to desk');
+  for(const [choice,result] of [
+    ['T8 · Verified','Newer backup available'],
+    ['T15 · Failed check','Verification failed'],
+    ['T17 · Verified','Snapshot too late']
+  ]){
+    await activate(choice);
+    await activate('Restore');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [tick,distance,next] of [[12,4,'Next test'],[6,4,'Next test'],[5,15,'Replay tests']]){
+    await activate('T'+tick+' · Verified');
+    await activate('Restore');
+    await heading('Restore point confirmed');
+    assert.equal(await page.locator('#result-detail').textContent(),'T'+tick+' is the newest verified point before the incident. '+distance+' ticks separate it from the incident.');
     await activate(next);
   }
 }
