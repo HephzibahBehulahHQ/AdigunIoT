@@ -13,6 +13,7 @@ module.exports = [
   ['C03-011','Virtual Address Split','virtual-address-split',verifyAddressSplit,'Computers & Operating Systems'],
   ['C03-012','Page Table Lookup','page-table-lookup',verifyPageTable,'Computers & Operating Systems'],
   ['C03-013','Physical Address Builder','physical-address-builder',verifyPhysicalAddress,'Computers & Operating Systems'],
+  ['C03-014','Translation Cache Desk','translation-cache-desk',verifyTranslationCache,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -298,6 +299,31 @@ async function verifyPhysicalAddress(page,activate,heading) {
     await activate('Check address');
     await heading('Physical address matched');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyTranslationCache(page,activate,heading) {
+  const [hit,lookup,fault]=['TLB hit','Page-table lookup','Page fault'];
+  await activate('Check access');
+  await heading('Choose an outcome');
+  await activate('Back to desk');
+  await activate(hit);
+  await activate('Check access');
+  await heading('Check cache and residency');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [outcomes,next] of [
+    [[lookup,lookup,hit,lookup,lookup,fault],'Next test'],
+    [[lookup,fault,hit,lookup],'Next test'],
+    [[fault,lookup,lookup,hit],'Replay tests'],
+  ]) {
+    for (const outcome of outcomes) {
+      await activate(outcome);
+      await activate('Check access');
+    }
+    await heading('Trace matched');
+    assert.equal(await page.locator('#result-detail').textContent(),outcomes.length+' accesses resolved.');
     await activate(next);
   }
 }
