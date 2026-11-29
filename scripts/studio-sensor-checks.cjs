@@ -30,6 +30,7 @@ module.exports = [
   ['C05-029','Load Cell Capacity Desk','load-cell-capacity-desk',verifyLoadCellCapacity,'Sensors & Measurement'],
   ['C05-030','Weighing System Design Lab','weighing-system-design-lab',verifyWeighingSystemDesign,'Sensors & Measurement'],
   ['C05-031','Gauge Pressure Desk','gauge-pressure-desk',verifyGaugePressure,'Sensors & Measurement'],
+  ['C05-032','Filter Pressure Drop Desk','filter-pressure-drop-desk',verifyFilterPressureDrop,'Sensors & Measurement'],
 ];
 
 async function verifySensitivity(page,activate,heading) {
@@ -566,6 +567,24 @@ async function verifyGaugePressure(page,activate,heading) {
     await activate('Check pressure');
     await heading('Pressure matched');
     assert.equal(await page.locator('#result-detail').textContent(),absolute+' − '+atmosphere+' = '+gauge+' kPa gauge.');
+    await activate(next);
+  }
+}
+
+async function verifyFilterPressureDrop(page,activate,heading) {
+  await activate('Check filter');
+  await heading('Choose a filter verdict');
+  await activate('Back to desk');
+  await activate('Service filter');
+  await activate('Check filter');
+  await heading('Compare the pressure drop');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [verdict,drop,limit,next] of [['Keep in service',4,8,'Next test'],['Service filter',12,8,'Next test'],['Service filter',10,10,'Replay tests']]){
+    await activate(verdict);
+    await activate('Check filter');
+    await heading('Verdict matched');
+    assert.equal(await page.locator('#result-detail').textContent(),drop+' kPa drop · '+limit+' kPa service threshold.');
     await activate(next);
   }
 }

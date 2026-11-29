@@ -642,3 +642,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C05-029 | Load Cell Capacity Desk | Choose a load cell rating that covers gross force and a stated margin. |
 | C05-030 | Weighing System Design Lab | Match load capacity and readout resolution to a weighing task. |
 | C05-031 | Gauge Pressure Desk | Convert an absolute measurement to signed gauge pressure using the local atmosphere. |
+| C05-032 | Filter Pressure Drop Desk | Decide whether a filter needs service by comparing its pressure drop to a threshold. |
