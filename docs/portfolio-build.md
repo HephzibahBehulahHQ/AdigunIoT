@@ -477,3 +477,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-074 | Shell Job Control Desk | Suspend and resume simulated jobs using foreground and background controls. |
 | C03-075 | Environment Export Desk | Export exactly the variables the simulated child process needs. |
 | C03-076 | Filename Glob Desk | Match filenames with shell wildcard patterns. |
+| C03-077 | Shell Quoting Desk | Compare arguments passed by unquoted, double-quoted, and single-quoted variable references. |

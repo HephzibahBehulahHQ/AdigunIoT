@@ -76,6 +76,7 @@ module.exports = [
   ['C03-074','Shell Job Control Desk','shell-job-control-desk',verifyShellJobControl,'Computers & Operating Systems'],
   ['C03-075','Environment Export Desk','environment-export-desk',verifyEnvironmentExport,'Computers & Operating Systems'],
   ['C03-076','Filename Glob Desk','filename-glob-desk',verifyFilenameGlob,'Computers & Operating Systems'],
+  ['C03-077','Shell Quoting Desk','shell-quoting-desk',verifyShellQuoting,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1706,6 +1707,29 @@ async function verifyFilenameGlob(page,activate,heading) {
     await activate('Check matches');
     await heading('Matches confirmed');
     assert.equal(await page.locator('#result-detail').textContent(),'Matches · '+(files.join(', ')||'None')+'.');
+    await activate(next);
+  }
+}
+
+async function verifyShellQuoting(page,activate,heading) {
+  await activate('Trace arguments');
+  await heading('Choose a quoting form');
+  await activate('Back to desk');
+  await activate('Unquoted');
+  await activate('Trace arguments');
+  await heading('Arguments differ');
+  assert.equal(await page.locator('#result-detail').textContent(),'Arguments · [Blue] [Sky].');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [form,args,next] of [
+    ['Double quotes','[Blue Sky]','Next test'],
+    ['Unquoted','[Red] [Leaf]','Next test'],
+    ['Single quotes','[$LABEL]','Replay tests']
+  ]){
+    await activate(form);
+    await activate('Trace arguments');
+    await heading('Arguments matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Arguments · '+args+'.');
     await activate(next);
   }
 }
