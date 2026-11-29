@@ -59,6 +59,7 @@ module.exports = [
   ['C04-056','Filter Roll-Off Desk','filter-roll-off-desk',verifyFilterRollOff,'Electronics & Circuits'],
   ['C04-057','Filter Group Delay Desk','filter-group-delay-desk',verifyFilterGroupDelay,'Electronics & Circuits'],
   ['C04-058','Filter Rise Time Desk','filter-rise-time-desk',verifyFilterRiseTime,'Electronics & Circuits'],
+  ['C04-059','Filter Settling Time Desk','filter-settling-time-desk',verifyFilterSettlingTime,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1193,6 +1194,24 @@ async function verifyFilterRiseTime(page,activate,heading) {
     await activate('Measure rise');
     await heading('Rise time matched');
     assert.equal(await page.locator('#result-detail').textContent(),bandwidth+' kHz bandwidth · '+rise+' µs rise time.');
+    await activate(next);
+  }
+}
+
+async function verifyFilterSettlingTime(page,activate,heading) {
+  await activate('Measure settling');
+  await heading('Choose a settling time');
+  await activate('Back to desk');
+  await activate('230 µs');
+  await activate('Measure settling');
+  await heading('Check the error band');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [tolerance,settling,next] of [[5,300,'Next test'],[1,461,'Next test'],[2,196,'Replay tests']]){
+    await activate(settling+' µs');
+    await activate('Measure settling');
+    await heading('Settling time matched');
+    assert.equal(await page.locator('#result-detail').textContent(),tolerance+'% error band · '+settling+' µs settling time.');
     await activate(next);
   }
 }
