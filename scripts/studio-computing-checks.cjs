@@ -58,6 +58,7 @@ module.exports = [
   ['C03-056','Barrier Sync Desk','barrier-sync-desk',verifyBarrier,'Computers & Operating Systems'],
   ['C03-057','Thread Join Desk','thread-join-desk',verifyThreadJoin,'Computers & Operating Systems'],
   ['C03-058','Reader Writer Desk','reader-writer-desk',verifyReaderWriter,'Computers & Operating Systems'],
+  ['C03-059','Condition Wait Desk','condition-wait-desk',verifyConditionWait,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1296,4 +1297,21 @@ async function verifyReaderWriter(page,activate,heading) {
   for(const move of ['W · Release','A · Read','A · Release','B · Read','B · Release']) await activate(move);
   await heading('Access pattern complete');
   await activate('Replay tests');
+}
+
+async function verifyConditionWait(page,activate,heading) {
+  await activate('Consume');
+  await heading('Queue is empty');
+  await activate('Back to desk');
+  await activate('Wait again');
+  await activate('Wait again');
+  await heading('An item is ready');
+  await activate('Retry round');
+  for(const [wait,remaining,next] of [[true,0,'Next test'],[true,1,'Next test'],[false,0,'Replay tests']]){
+    if(wait) await activate('Wait again');
+    await activate('Consume');
+    await heading('Item consumed');
+    assert.equal(await page.locator('#state').textContent(),'Queue · '+remaining+' | Mutex released');
+    await activate(next);
+  }
 }
