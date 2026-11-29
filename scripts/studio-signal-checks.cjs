@@ -90,6 +90,16 @@ module.exports = [
  ['C02-088','Telemetry Report Interval','telemetry-report-interval',verifyTelemetryInterval,'Signals & Wireless'],
  ['C02-089','Telemetry Outage Recovery','telemetry-outage-recovery',verifyTelemetryOutage,'Signals & Wireless'],
  ['C02-090','Telemetry Planning Lab','telemetry-planning-lab',verifyTelemetryPlan,'Signals & Wireless'],
+ ['C02-091','Packet Delivery Bench','packet-delivery-bench',verifyPacketDelivery,'Signals & Wireless'],
+ ['C02-092','Latency Median Desk','latency-median-desk',verifyLatencyMedian,'Signals & Wireless'],
+ ['C02-093','Delay Variation Trace','delay-variation-trace',verifyDelayVariation,'Signals & Wireless'],
+ ['C02-094','Burst Loss Trace','burst-loss-trace',verifyBurstLoss,'Signals & Wireless'],
+ ['C02-095','Link Retest Desk','link-retest-desk',verifyLinkRetest,'Signals & Wireless'],
+ ['C02-096','Goodput Load Bench','goodput-load-bench',verifyGoodputLoad,'Signals & Wireless'],
+ ['C02-097','Link Loss Isolation','link-loss-isolation',verifyLinkLossIsolation,'Signals & Wireless'],
+ ['C02-098','Signal & Noise Diagnosis','signal-noise-diagnosis',verifySignalNoiseDiagnosis,'Signals & Wireless'],
+ ['C02-099','Directional Link Test','directional-link-test',verifyDirectionalLink,'Signals & Wireless'],
+ ['C02-100','Wireless Acceptance Lab','wireless-acceptance-lab',verifyWirelessAcceptance,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1627,6 +1637,241 @@ async function verifyTelemetryPlan(page,activate,heading) {
     await activate('Batch '+batch);
     await activate('Check plan');
     await heading('Telemetry plan matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyPacketDelivery(page,activate,heading) {
+  await activate('Check link');
+  await heading('Choose a link');
+  await activate('Back to desk');
+  await activate('C · 10 / 12 / 4');
+  await activate('Check link');
+  await heading('Compare distinct deliveries');
+  assert.equal(await page.locator('#result-detail').textContent(),'Link C: 80% delivered. Best: 90%.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [link,percent,next] of [['B','90%','Next test'],['D','85%','Next test'],['C','100%','Replay tests']]) {
+    await activate(new RegExp('^'+link+' ·'));
+    await activate('Check link');
+    await heading('Delivery test matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Link '+link+': '+percent+' delivered. Best: '+percent+'.');
+    await activate(next);
+  }
+}
+
+async function verifyLatencyMedian(page,activate,heading) {
+  await activate('Check median');
+  await heading('Choose a time');
+  await activate('Back to desk');
+  await activate('49 ms');
+  await activate('Check median');
+  await heading('Check the middle measurement');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [median,sorted,next] of [
+    [12,'8 · 10 · 12 · 16 · 49','Next test'],
+    [21,'15 · 18 · 21 · 26 · 33','Next test'],
+    [11,'2 · 6 · 11 · 15 · 23','Replay tests'],
+  ]) {
+    await activate(median+' ms');
+    await activate('Check median');
+    await heading('Median matched');
+    assert.equal(await page.locator('#result-detail').textContent(),sorted+' ms. Median: '+median+' ms.');
+    await activate(next);
+  }
+}
+
+async function verifyDelayVariation(page,activate,heading) {
+  await activate('Check pair');
+  await heading('Choose a pair');
+  await activate('Back to desk');
+  await activate('38 → 22 ms');
+  await activate('Check pair');
+  await heading('Compare absolute changes');
+  assert.equal(await page.locator('#result-detail').textContent(),'Selected change: 16 ms. Largest: 23 ms.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [pair,change,next] of [
+    ['15 → 38 ms',23,'Next test'],
+    ['29 → 10 ms',19,'Next test'],
+    ['24 → 9 ms',15,'Replay tests'],
+  ]) {
+    await activate(pair);
+    await activate('Check pair');
+    await heading('Delay change matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Selected change: '+change+' ms. Largest: '+change+' ms.');
+    await activate(next);
+  }
+}
+
+async function verifyBurstLoss(page,activate,heading) {
+  await activate('Packet 2 missing');
+  await activate('Packet 4 missing');
+  await activate('Check burst');
+  await heading('Check consecutive losses');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [packets,detail,next] of [
+    [[4,5],'Packets 4–5 form a burst of 2.','Next test'],
+    [[1,2,3],'Packets 1–3 form a burst of 3.','Next test'],
+    [[5,6,7,8],'Packets 5–8 form a burst of 4.','Replay tests'],
+  ]) {
+    for (const packet of packets) await activate('Packet '+packet+' missing');
+    await activate('Check burst');
+    await heading('Loss burst matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyLinkRetest(page,activate,heading) {
+  await activate('Check retest');
+  await heading('Choose a retest');
+  await activate('Back to desk');
+  for (const [trial,title] of [['20 pkt/s · 14 ms','Traffic load changed'],['40 pkt/s · 36 ms','Compare same-load times']]) {
+    await activate(trial);
+    await activate('Check retest');
+    await heading(title);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for (const [trial,before,after,next] of [
+    ['40 pkt/s · 26 ms',32,26,'Next test'],
+    ['60 pkt/s · 39 ms',47,39,'Next test'],
+    ['30 pkt/s · 19 ms',24,19,'Replay tests'],
+  ]) {
+    await activate(trial);
+    await activate('Check retest');
+    await heading('Retest matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'RTT: '+before+' → '+after+' ms. Best at this load: '+after+' ms.');
+    await activate(next);
+  }
+}
+
+async function verifyGoodputLoad(page,activate,heading) {
+  await activate('Check load');
+  await heading('Choose a load');
+  await activate('Back to desk');
+  for (const [run,title] of [['80 / 49 · 50 ms','Latency limit exceeded'],['20 / 18 · 12 ms','More goodput available']]) {
+    await activate(run);
+    await activate('Check load');
+    await heading(title);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for (const [run,rate,rtt,next] of [
+    ['60 / 45 · 30 ms',45,30,'Next test'],
+    ['40 / 36 · 24 ms',36,24,'Next test'],
+    ['20 / 19 · 19 ms',19,19,'Replay tests'],
+  ]) {
+    await activate(run);
+    await activate('Check load');
+    await heading('Goodput matched');
+    assert.equal(await page.locator('#result-detail').textContent(),rate+' kb/s at '+rtt+' ms. Best within limit: '+rate+' kb/s.');
+    await activate(next);
+  }
+}
+
+async function verifyLinkLossIsolation(page,activate,heading) {
+  await activate('Check stage');
+  await heading('Choose a stage');
+  await activate('Back to desk');
+  await activate('Radio path · 16 → 18 dB');
+  await activate('Check stage');
+  await heading('Compare the excess loss');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [stage,loss,next] of [
+    ['Connector',4,'Next test'],
+    ['Feedline',4,'Next test'],
+    ['Adapter',5,'Replay tests'],
+  ]) {
+    await activate(new RegExp('^'+stage+' ·'));
+    await activate('Check stage');
+    await heading('Fault isolated');
+    assert.equal(await page.locator('#result-detail').textContent(),stage+': '+loss+' dB excess. Largest: '+loss+' dB.');
+    await activate(next);
+  }
+}
+
+async function verifySignalNoiseDiagnosis(page,activate,heading) {
+  await activate('Check diagnosis');
+  await heading('Choose a diagnosis');
+  await activate('Back to desk');
+  await activate('Raised noise');
+  await activate('Check diagnosis');
+  await heading('Check signal and noise separately');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [diagnosis,signal,noise,next] of [
+    ['Weak signal',-7,1,'Next test'],
+    ['Raised noise',1,8,'Next test'],
+    ['Both changes',-6,6,'Next test'],
+    ['Within limits',4,4,'Replay tests'],
+  ]) {
+    await activate(diagnosis);
+    await activate('Check diagnosis');
+    await heading('Diagnosis matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Signal change: '+signal+' dB. Noise change: '+noise+' dB.');
+    await activate(next);
+  }
+}
+
+async function verifyDirectionalLink(page,activate,heading) {
+  await activate('Check directions');
+  await heading('Choose a result');
+  await activate('Back to desk');
+  await activate('Both fail');
+  await activate('Check directions');
+  await heading('Check each delivery rate');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [answer,up,down,next] of [
+    ['Uplink fails',85,90,'Next test'],
+    ['Downlink fails',100,85,'Next test'],
+    ['Both fail',80,80,'Next test'],
+    ['Both pass',90,90,'Replay tests'],
+  ]) {
+    await activate(answer);
+    await activate('Check directions');
+    await heading('Link directions matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Uplink '+up+'% · Downlink '+down+'%.');
+    await activate(next);
+  }
+}
+
+async function verifyWirelessAcceptance(page,activate,heading) {
+  await activate('Check link');
+  await heading('Choose both settings');
+  await activate('Back to desk');
+  await activate(/^Channel A ·/);
+  await activate(/^20 kb\/s ·/);
+  await activate('Check link');
+  await heading('Round-trip limit exceeded');
+  await activate('Back to desk');
+  await activate(/^Channel B ·/);
+  await activate(/^40 kb\/s ·/);
+  await activate('Check link');
+  await heading('SNR below profile minimum');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [channel,rate,detail,next] of [
+    ['B',20,'20 kb/s · 14 / 12 dB · 15 / 30 ms.','Next test'],
+    ['A',60,'60 kb/s · 25 / 24 dB · 25 / 28 ms.','Next test'],
+    ['A',40,'40 kb/s · 19 / 18 dB · 24 / 26 ms.','Replay tests'],
+  ]) {
+    await activate(new RegExp('^Channel '+channel+' ·'));
+    if (rate===60) {
+      await activate(/^20 kb\/s ·/);
+      await activate('Check link');
+      await heading('A faster profile qualifies');
+      await activate('Back to desk');
+    }
+    await activate(new RegExp('^'+rate+' kb/s ·'));
+    await activate('Check link');
+    await heading('Link accepted');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }

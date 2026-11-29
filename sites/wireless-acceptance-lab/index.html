@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wireless Acceptance Lab · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#14281e; --light:#356b4c; --panel:#244433f5; --accent:#b9ffd1; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 7px; font-size:clamp(15px,4vw,22px); }
+.board p { margin:0 0 10px; color:var(--accent); }
+.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.choices button { width:100%; min-height:34px; height:auto; padding:3px; overflow-wrap:anywhere; font-size:clamp(12px,3.5vw,16px); }
+.batch { grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:5px; }
+dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+.choices button[aria-pressed=true] { border-color:var(--accent); background:#2c5840; }
+#check { padding:0 8px; width:auto; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Wireless Acceptance Lab">
+ <section class="playfield" aria-label="Simulated signal measurement">
+  <div class="board"><h1 id="task"></h1><p id="state" aria-live="polite"></p><p id="timeline"></p><div class="choices" aria-label="Measured channel"></div><div class="choices batch" aria-label="Radio profile"></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress"></p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="check">Check link</button><button id="reset" aria-label="Reset activity">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title"><h2 id="help-title">Wireless Acceptance Lab</h2><p>Choose a channel and a profile. Each channel shows its measured signal-to-noise ratio (SNR) and added round-trip delay. Each profile shows its data rate, minimum SNR, and base delay. Choose the highest rate that meets the SNR requirement and stays within the total delay limit.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title"><h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C02-100">Return to Signals &amp; Wireless</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to desk</button></form><button id="next">Next test</button></div>
+ </dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const choices=document.querySelector('.choices');
+const result=$('result');
+let index=0;
+function show(title,detail,success){
+ $('result-title').textContent=title;
+ $('result-detail').textContent=detail;
+ $('next').hidden=!success;
+ $('next').textContent=index===rounds.length-1?'Replay tests':'Next test';
+ result.showModal();
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',()=>{index=0;restart();});
+$('next').addEventListener('click',()=>{
+ index=(index+1)%rounds.length;
+ restart();
+ result.close();
+ choices.firstElementChild.focus();
+});
+const profiles=[
+ {rate:20,minSnr:12,delay:15},
+ {rate:40,minSnr:18,delay:20},
+ {rate:60,minSnr:24,delay:25}
+];
+const rounds=[
+ {limit:30,channels:[{snr:20,added:20},{snr:14,added:0}]},
+ {limit:28,channels:[{snr:25,added:0},{snr:17,added:5}]},
+ {limit:26,channels:[{snr:19,added:4},{snr:25,added:15}]}
+];
+const profileChoices=document.querySelector('.batch');
+let channel=null;
+let profile=null;
+function restart(){
+ channel=null;
+ profile=null;
+ render();
+}
+function renderChoices(container,options,label,select){
+ container.replaceChildren(...options.map((option,index)=>{
+  const button=document.createElement('button');
+  button.textContent=label(option,index);
+  button.setAttribute('aria-pressed','false');
+  button.addEventListener('click',()=>{
+   select(option);
+   for(const choice of container.children) choice.setAttribute('aria-pressed',String(choice===button));
+  });
+  return button;
+ }));
+}
+function render(){
+ const {limit,channels}=rounds[index];
+ $('task').textContent='Qualify the wireless link';
+ $('state').textContent='Round-trip limit '+limit+' ms';
+ $('timeline').textContent='Rate · SNR · Delay';
+ $('progress').textContent='📡 '+(index+1)+'/'+rounds.length;
+ renderChoices(choices,channels,({snr,added},i)=>'Channel '+(i===0?'A':'B')+' · '+snr+' dB · +'+added+' ms',value=>{channel=value;});
+ renderChoices(profileChoices,profiles,({rate,minSnr,delay})=>rate+' kb/s · '+minSnr+' dB · '+delay+' ms',value=>{profile=value;});
+}
+function qualifies(channel,profile,limit){
+ return channel.snr>=profile.minSnr&&profile.delay+channel.added<=limit;
+}
+$('check').addEventListener('click',()=>{
+ if(!channel||!profile){
+  show('Choose both settings','Select a channel and a radio profile.',false);
+  return;
+ }
+ const {limit,channels}=rounds[index];
+ const {rate,minSnr,delay}=profile;
+ const rtt=delay+channel.added;
+ const best=profiles.filter(candidate=>channels.some(candidateChannel=>qualifies(candidateChannel,candidate,limit))).at(-1);
+ let title='Link accepted';
+ if(channel.snr<minSnr) title='SNR below profile minimum';
+ else if(rtt>limit) title='Round-trip limit exceeded';
+ else if(rate<best.rate) title='A faster profile qualifies';
+ show(title,rate+' kb/s · '+channel.snr+' / '+minSnr+' dB · '+rtt+' / '+limit+' ms.',title==='Link accepted');
+});
+restart();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>

@@ -357,3 +357,16 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | C02-088 | Telemetry Report Interval | Choose a reporting interval that respects freshness and battery limits. |
 | C02-089 | Telemetry Outage Recovery | Dispatch the oldest unexpired samples within the recovered link capacity. |
 | C02-090 | Telemetry Planning Lab | Combine sample spacing and packet batching to meet data and battery limits. |
+
+| Position | Concept | Visitor action and result |
+| --- | --- | --- |
+| C02-091 | Packet Delivery Bench | Compare distinct packet delivery ratios across measured links. |
+| C02-092 | Latency Median Desk | Sort probe measurements to find the middle round-trip time. |
+| C02-093 | Delay Variation Trace | Find the biggest absolute change between consecutive one-way delay measurements. |
+| C02-094 | Burst Loss Trace | Identify the longest consecutive run of missing packets. |
+| C02-095 | Link Retest Desk | Compare baseline and retest latency at the same traffic load. |
+| C02-096 | Goodput Load Bench | Find the highest usable payload rate within the round-trip delay limit. |
+| C02-097 | Link Loss Isolation | Isolate the link stage with the most excess loss above its expected value. |
+| C02-098 | Signal & Noise Diagnosis | Separate signal drops from noise-floor rises by comparing both measurements with baseline. |
+| C02-099 | Directional Link Test | Compare independent uplink and downlink probe delivery against the same threshold. |
+| C02-100 | Wireless Acceptance Lab | Qualify the fastest channel and profile combination within SNR and latency limits. |
