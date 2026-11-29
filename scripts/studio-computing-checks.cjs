@@ -9,6 +9,7 @@ module.exports = [
   ['C03-007','CPU Utilization Trace','cpu-utilization-trace',verifyCpuUtilization,'Computers & Operating Systems'],
   ['C03-008','Priority Aging Desk','priority-aging-desk',verifyPriorityAging,'Computers & Operating Systems'],
   ['C03-009','Time Slice Tuner','time-slice-tuner',verifyTimeSlice,'Computers & Operating Systems'],
+  ['C03-010','Scheduling Policy Lab','scheduling-policy-lab',verifySchedulingPolicy,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -206,6 +207,28 @@ async function verifyTimeSlice(page,activate,heading) {
     await activate('Run test');
     await heading('Time slice matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Max response '+response+'t · '+switches+' switches.');
+    await activate(next);
+  }
+}
+
+async function verifySchedulingPolicy(page,activate,heading) {
+  await activate('Run test');
+  await heading('Choose a policy');
+  await activate('Back to desk');
+  await activate('Arrival order');
+  await activate('Run test');
+  await heading('Compare all three limits');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [policy,detail,next] of [
+    ['Round robin','Response 2t · Total 16t · A ends T8.','Next test'],
+    ['Shortest job','Response 3t · Total 12t · A ends T8.','Next test'],
+    ['Arrival order','Response 7t · Total 20t · A ends T5.','Replay tests'],
+  ]) {
+    await activate(policy);
+    await activate('Run test');
+    await heading('Policy matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
 }
