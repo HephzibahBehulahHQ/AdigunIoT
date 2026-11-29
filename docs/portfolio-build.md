@@ -291,3 +291,4 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | C02-037 | Manchester Transition Bench | Set the two halves of each bit to encode a frame with mid-bit transitions. |
 | C02-038 | Parity Repair Bench | Locate and repair one flipped bit using three overlapping parity checks. |
 | C02-039 | Symbol Clock Recovery | Select a common sampling offset to recover a known frame. |
+| C02-040 | Adaptive Modulation Lab | Match a link mode to simultaneous capacity and signal quality requirements. |

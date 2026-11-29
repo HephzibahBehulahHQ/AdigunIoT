@@ -39,6 +39,7 @@ module.exports = [
  ['C02-037','Manchester Transition Bench','manchester-transition-bench',verifyManchester,'Signals & Wireless'],
  ['C02-038','Parity Repair Bench','parity-repair-bench',verifyParityRepair,'Signals & Wireless'],
  ['C02-039','Symbol Clock Recovery','symbol-clock-recovery',verifySymbolClock,'Signals & Wireless'],
+ ['C02-040','Adaptive Modulation Lab','adaptive-modulation-lab',verifyAdaptiveModulation,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -715,6 +716,26 @@ async function verifySymbolClock(page,activate,heading) {
     await activate('Sample frame');
     await heading('Sampling aligned');
     assert.equal(await page.locator('#result-detail').textContent(),offset+' decoded '+frame+'. Target '+frame+'.');
+    await activate(next);
+  }
+}
+
+async function verifyAdaptiveModulation(page,activate,heading) {
+  await activate('Test link');
+  await heading('Adjust the modulation');
+  await activate('Back to desk');
+  await activate('8-PSK · 3 bits · 14 dB');
+  await activate('Test link');
+  await heading('Adjust the modulation');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [mode,bits,snr,next] of [
+    ['QPSK',2,9,'Next test'],['8-PSK',3,14,'Next test'],['BPSK',1,5,'Replay tests'],
+  ]) {
+    await activate(mode+' · '+bits+' bits · '+snr+' dB');
+    await activate('Test link');
+    await heading('Link configured');
+    assert.equal(await page.locator('#result-detail').textContent(),mode+' carries '+bits*500+' bits/s and needs '+snr+' dB.');
     await activate(next);
   }
 }
