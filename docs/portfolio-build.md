@@ -501,3 +501,9 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-098 | Checkpoint Recovery Desk | Minimize checkpoint writes while keeping replay within the recovery limit. |
 | C03-099 | Canary Rollout Desk | Advance, hold, or roll back a rollout using sample count, errors, and p95 latency. |
 | C03-100 | Service Recovery Lab | Combine restore point selection, safe retries, and staged rollout decisions. |
+
+### C04 Electronics & Circuits
+
+| Position | Concept | Visitor action and result |
+| --- | --- | --- |
+| C04-001 | Ohm’s Law Desk | Choose a resistor to reach a target current at a fixed supply voltage. |
