@@ -68,6 +68,7 @@ module.exports = [
   ['C03-066','CPU Quota Desk','cpu-quota-desk',verifyCpuQuota,'Computers & Operating Systems'],
   ['C03-067','Process Limit Desk','process-limit-desk',verifyProcessLimit,'Computers & Operating Systems'],
   ['C03-068','Mount Namespace Desk','mount-namespace-desk',verifyMountNamespace,'Computers & Operating Systems'],
+  ['C03-069','File Descriptor Desk','file-descriptor-desk',verifyFileDescriptors,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1525,6 +1526,28 @@ async function verifyMountNamespace(page,activate,heading) {
     await activate(choice);
     await activate('Resolve path');
     await heading('Namespace resolved');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyFileDescriptors(page,activate,heading) {
+  await activate('Open job files');
+  await heading('Too few free handles');
+  await activate('Back to desk');
+  await activate('Log · Essential');
+  await activate('Open job files');
+  await heading('Essential handle selected');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [handles,detail,next] of [
+    [['Temp · Spare'],'2 new handles opened. 5 of 5 slots in use.','Next test'],
+    [['Preview · Spare','Scratch · Spare'],'3 new handles opened. 4 of 4 slots in use.','Next test'],
+    [[], '1 new handle opened. 4 of 5 slots in use.','Replay tests']
+  ]){
+    for(const handle of handles) await activate(handle);
+    await activate('Open job files');
+    await heading('Job files opened');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
