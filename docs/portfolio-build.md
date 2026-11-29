@@ -532,3 +532,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-024 | Ripple Smoothing Desk | Choose the smallest capacitor that keeps estimated rectifier ripple within a limit. |
 | C04-025 | Zener Regulation Desk | Check whether a shunt regulator’s Zener current falls within its allowed range. |
 | C04-026 | Diode Clipper Desk | Predict the output of a diode limiter with fixed upper and lower bounds. |
+| C04-027 | Diode Steering Desk | Identify the source that supplies a shared output after diode voltage drops. |

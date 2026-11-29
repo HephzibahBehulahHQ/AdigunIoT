@@ -27,6 +27,7 @@ module.exports = [
   ['C04-024','Ripple Smoothing Desk','ripple-smoothing-desk',verifyRippleSmoothing,'Electronics & Circuits'],
   ['C04-025','Zener Regulation Desk','zener-regulation-desk',verifyZenerRegulation,'Electronics & Circuits'],
   ['C04-026','Diode Clipper Desk','diode-clipper-desk',verifyDiodeClipper,'Electronics & Circuits'],
+  ['C04-027','Diode Steering Desk','diode-steering-desk',verifyDiodeSteering,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -532,6 +533,27 @@ async function verifyDiodeClipper(page,activate,heading) {
     await activate('Check trace');
     await heading('Clipped trace matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Output · '+output+' V.');
+    await activate(next);
+  }
+}
+
+async function verifyDiodeSteering(page,activate,heading) {
+  await activate('Check source');
+  await heading('Choose a source');
+  await activate('Back to desk');
+  await activate('Source A');
+  await activate('Check source');
+  await heading('Compare after the diode drops');
+  await activate('Back to desk');
+  for(const [source,detail,next] of [
+    ['Source B','4.5 V. Source B supplies the load.','Next test'],
+    ['Source A','4.7 V. Source A supplies the load.','Next test'],
+    ['Neither','0 V. Neither source conducts.','Replay tests']
+  ]){
+    await activate(source);
+    await activate('Check source');
+    await heading('Source matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Output · '+detail);
     await activate(next);
   }
 }
