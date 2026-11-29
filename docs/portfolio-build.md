@@ -605,3 +605,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-097 | Ground Return Fault Desk | Locate a high-resistance return connection using adjacent voltage readings under load. |
 | C04-098 | Amplifier Chain Fault Desk | Locate a stage with reduced gain using successive amplitude measurements. |
 | C04-099 | Bench Supply Limit Desk | Diagnose voltage regulation, current limiting, and their boundary from supply settings and load. |
+| C04-100 | Circuit Troubleshooting Lab | Isolate supply, gain, and return faults using measurements from a complete signal chain. |

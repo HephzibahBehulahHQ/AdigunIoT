@@ -100,6 +100,7 @@ module.exports = [
   ['C04-097','Ground Return Fault Desk','ground-return-fault-desk',verifyGroundReturnFault,'Electronics & Circuits'],
   ['C04-098','Amplifier Chain Fault Desk','amplifier-chain-fault-desk',verifyAmplifierChainFault,'Electronics & Circuits'],
   ['C04-099','Bench Supply Limit Desk','bench-supply-limit-desk',verifyBenchSupplyLimit,'Electronics & Circuits'],
+  ['C04-100','Circuit Troubleshooting Lab','circuit-troubleshooting-lab',verifyCircuitTroubleshooting,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1987,6 +1988,24 @@ async function verifyBenchSupplyLimit(page,activate,heading) {
     await activate('Check diagnosis');
     await heading('Diagnosis matched');
     assert.equal(await page.locator('#result-detail').textContent(),mode+' · '+voltage+' V output · '+current+' A load.');
+    await activate(next);
+  }
+}
+
+async function verifyCircuitTroubleshooting(page,activate,heading) {
+  await activate('Check diagnosis');
+  await heading('Choose a diagnosis');
+  await activate('Back to desk');
+  await activate('Gain fault');
+  await activate('Check diagnosis');
+  await heading('Check all three readings');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [fault,supply,gain,ground,next] of [['Supply fault',4,2,20,'Next test'],['Gain fault',5,1,30,'Next test'],['Return fault',5,2,220,'Replay tests']]){
+    await activate(fault);
+    await activate('Check diagnosis');
+    await heading('Diagnosis matched');
+    assert.equal(await page.locator('#result-detail').textContent(),fault+' · '+supply+' V supply · '+gain+'× gain · '+ground+' mV return drop.');
     await activate(next);
   }
 }
