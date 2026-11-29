@@ -68,6 +68,7 @@ module.exports = [
   ['C04-065','Inverting Buck-Boost Desk','inverting-buck-boost-desk',verifyInvertingBuckBoost,'Electronics & Circuits'],
   ['C04-066','Inductor Ripple Desk','inductor-ripple-desk',verifyInductorRipple,'Electronics & Circuits'],
   ['C04-067','Output Ripple Desk','output-ripple-desk',verifyOutputRipple,'Electronics & Circuits'],
+  ['C04-068','Converter Efficiency Desk','converter-efficiency-desk',verifyConverterEfficiency,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1369,6 +1370,24 @@ async function verifyOutputRipple(page,activate,heading) {
     await activate('Measure ripple');
     await heading('Ripple matched');
     assert.equal(await page.locator('#result-detail').textContent(),ripple+' mV peak-to-peak.');
+    await activate(next);
+  }
+}
+
+async function verifyConverterEfficiency(page,activate,heading) {
+  await activate('Measure efficiency');
+  await heading('Choose an efficiency');
+  await activate('Back to desk');
+  await activate('80%');
+  await activate('Measure efficiency');
+  await heading('Check the power ratio');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [efficiency,loss,next] of [[90,'1.0','Next test'],[80,'2.4','Next test'],[95,'0.5','Replay tests']]){
+    await activate(efficiency+'%');
+    await activate('Measure efficiency');
+    await heading('Efficiency matched');
+    assert.equal(await page.locator('#result-detail').textContent(),efficiency+'% efficient · '+loss+' W lost.');
     await activate(next);
   }
 }
