@@ -317,3 +317,4 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | C02-057 | Fair Airtime Meter | Balance delivered packets between devices with different rates. |
 | C02-058 | Channel Switch Planner | Compare remaining transmission time with the cost of switching channels. |
 | C02-059 | Burst Budget Desk | Account for setup overhead when selecting a transmission plan. |
+| C02-060 | Coexistence Planning Lab | Reserve the earliest clear combination of channel and transmission window. |

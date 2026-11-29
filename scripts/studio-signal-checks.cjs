@@ -59,6 +59,7 @@ module.exports = [
  ['C02-057','Fair Airtime Meter','fair-airtime-meter',verifyFairAirtime,'Signals & Wireless'],
  ['C02-058','Channel Switch Planner','channel-switch-planner',verifyChannelSwitch,'Signals & Wireless'],
  ['C02-059','Burst Budget Desk','burst-budget-desk',verifyBurstBudget,'Signals & Wireless'],
+ ['C02-060','Coexistence Planning Lab','coexistence-planning-lab',verifyCoexistence,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1045,6 +1046,22 @@ async function verifyBurstBudget(page,activate,heading) {
     await activate(bursts+' bursts · '+packets+' packets each');
     await heading('Budget met');
     assert.equal(await page.locator('#result-detail').textContent(),bursts*packets+' packets use '+bursts*(1+packets)+' ticks.');
+    await activate(next);
+  }
+}
+
+async function verifyCoexistence(page,activate,heading) {
+  await activate('Check reservation');
+  await heading('Adjust channel or start');
+  assert.equal(await page.locator('#result-detail').textContent(),'Channel A has a busy tick in this window.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [channel,start,next] of [['C',0,'Next test'],['A',1,'Next test'],['B',2,'Replay tests']]) {
+    await activate('Channel '+channel);
+    await activate('Start T'+start);
+    await activate('Check reservation');
+    await heading('Coexistence plan matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Channel '+channel+' is clear from T'+start+' to T'+(start+2)+'. Earliest start: T'+start+'.');
     await activate(next);
   }
 }
