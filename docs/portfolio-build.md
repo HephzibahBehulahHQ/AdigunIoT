@@ -508,3 +508,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | --- | --- | --- |
 | C04-001 | Ohm’s Law Desk | Choose a resistor to reach a target current at a fixed supply voltage. |
 | C04-002 | Series Resistor Desk | Select two series resistors to reach a target equivalent resistance. |
+| C04-003 | Parallel Resistor Desk | Choose a branch resistor to reach a target parallel resistance. |

@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 module.exports = [
   ['C04-001','Ohm’s Law Desk','ohms-law-desk',verifyOhmsLaw,'Electronics & Circuits'],
   ['C04-002','Series Resistor Desk','series-resistor-desk',verifySeriesResistor,'Electronics & Circuits'],
+  ['C04-003','Parallel Resistor Desk','parallel-resistor-desk',verifyParallelResistor,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -42,6 +43,26 @@ async function verifySeriesResistor(page,activate,heading) {
     await activate('Check pair');
     await heading('Series target reached');
     assert.equal(await page.locator('#result-detail').textContent(),first+' Ω + '+second+' Ω = '+(first+second)+' Ω.');
+    await activate(next);
+  }
+}
+
+async function verifyParallelResistor(page,activate,heading) {
+  await activate('Check branches');
+  await heading('Choose a resistor');
+  await activate('Back to desk');
+  for(const [resistor,result] of [[100,'Resistance too low'],[400,'Resistance too high']]){
+    await activate(resistor+' Ω');
+    await activate('Check branches');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [fixed,resistor,equivalent,next] of [[200,200,100,'Next test'],[300,600,200,'Next test'],[120,240,80,'Replay tests']]){
+    await activate(resistor+' Ω');
+    await activate('Check branches');
+    await heading('Parallel target reached');
+    assert.equal(await page.locator('#result-detail').textContent(),fixed+' Ω ∥ '+resistor+' Ω = '+equivalent+' Ω.');
     await activate(next);
   }
 }
