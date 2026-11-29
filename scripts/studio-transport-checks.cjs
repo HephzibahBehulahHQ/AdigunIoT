@@ -3,6 +3,8 @@ const assert = require('node:assert/strict');
 module.exports = [
  ['C01-041','Sequence Post Office','sequence-post-office',verifySequence],
  ['C01-042','Acknowledgment Window','acknowledgment-window',verifyAcknowledgment],
+ ['C01-043','Retry Timer Bench','retry-timer-bench',verifyRetryTimer],
+ ['C01-044','Duplicate Receipt Desk','duplicate-receipt-desk',verifyReceipts],
 ];
 
 async function verifySequence(page,activate,heading) {
@@ -43,4 +45,49 @@ async function verifyAcknowledgment(page,activate,heading) {
     assert.equal(await page.locator('#result-detail').textContent(),'The first byte still needed is '+byte+'.');
     await activate(next);
   }
+}
+async function verifyRetryTimer(page,activate,heading) {
+  await activate('Retry');
+  await heading('Timer still running');
+  await activate('Back to timer');
+  await activate('Wait 1 tick');
+  await activate('Reset timer');
+  await activate('Wait 1 tick');
+  await activate('Wait 1 tick');
+  await heading('Delivery acknowledged');
+  assert.equal(await page.locator('#result-detail').textContent(),'The original segment was acknowledged at tick 2.');
+  await activate('Next timer');
+  for (let tick=0;tick<4;tick++) await activate('Wait 1 tick');
+  await heading('Retry was due');
+  await activate('Back to timer');
+  await activate('Reset timer');
+  for (const [expiry,next] of [[3,'Next timer'],[5,'Replay timers']]) {
+    for (let tick=0;tick<expiry;tick++) await activate('Wait 1 tick');
+    assert.equal(await page.locator('#state').textContent(),'Timer expired');
+    await activate('Retry');
+    await activate('Wait 1 tick');
+    await heading('Delivery acknowledged');
+    assert.equal(await page.locator('#result-detail').textContent(),'The retry was acknowledged at tick '+(expiry+1)+'.');
+    await activate(next);
+  }
+}
+
+async function verifyReceipts(page,activate,heading) {
+  await activate('Skip duplicate');
+  await heading('New delivery ID');
+  await activate('Back to ledger');
+  await activate('Deliver');
+  await activate('Deliver');
+  await activate('Deliver');
+  await heading('Already delivered');
+  await activate('Back to ledger');
+  await activate('Reset receipts');
+  for (const choice of ['Deliver','Deliver','Skip duplicate','Deliver','Skip duplicate','Deliver','Skip duplicate']) {
+    await activate(choice);
+  }
+  await heading('Queue processed');
+  assert.equal(await page.locator('#receipts').textContent(),'Delivered · 31 · 42 · 43 · 51');
+  assert.equal(await page.locator('#result-detail').textContent(),'4 unique messages delivered.');
+  await activate('Replay receipts');
+  assert.equal(await page.locator('#progress').textContent(),'🧾 0/7');
 }
