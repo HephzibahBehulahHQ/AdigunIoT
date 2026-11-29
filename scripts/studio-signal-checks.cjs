@@ -91,6 +91,7 @@ module.exports = [
  ['C02-089','Telemetry Outage Recovery','telemetry-outage-recovery',verifyTelemetryOutage,'Signals & Wireless'],
  ['C02-090','Telemetry Planning Lab','telemetry-planning-lab',verifyTelemetryPlan,'Signals & Wireless'],
  ['C02-091','Packet Delivery Bench','packet-delivery-bench',verifyPacketDelivery,'Signals & Wireless'],
+ ['C02-092','Latency Median Desk','latency-median-desk',verifyLatencyMedian,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1648,6 +1649,28 @@ async function verifyPacketDelivery(page,activate,heading) {
     await activate('Check link');
     await heading('Delivery test matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Link '+link+': '+percent+' delivered. Best: '+percent+'.');
+    await activate(next);
+  }
+}
+
+async function verifyLatencyMedian(page,activate,heading) {
+  await activate('Check median');
+  await heading('Choose a time');
+  await activate('Back to desk');
+  await activate('49 ms');
+  await activate('Check median');
+  await heading('Check the middle measurement');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [median,sorted,next] of [
+    [12,'8 · 10 · 12 · 16 · 49','Next test'],
+    [21,'15 · 18 · 21 · 26 · 33','Next test'],
+    [11,'2 · 6 · 11 · 15 · 23','Replay tests'],
+  ]) {
+    await activate(median+' ms');
+    await activate('Check median');
+    await heading('Median matched');
+    assert.equal(await page.locator('#result-detail').textContent(),sorted+' ms. Median: '+median+' ms.');
     await activate(next);
   }
 }
