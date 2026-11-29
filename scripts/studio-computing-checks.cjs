@@ -67,6 +67,7 @@ module.exports = [
   ['C03-065','Read-Only Mount Desk','read-only-mount-desk',verifyReadOnlyMount,'Computers & Operating Systems'],
   ['C03-066','CPU Quota Desk','cpu-quota-desk',verifyCpuQuota,'Computers & Operating Systems'],
   ['C03-067','Process Limit Desk','process-limit-desk',verifyProcessLimit,'Computers & Operating Systems'],
+  ['C03-068','Mount Namespace Desk','mount-namespace-desk',verifyMountNamespace,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1502,6 +1503,29 @@ async function verifyProcessLimit(page,activate,heading) {
     await activate('Launch jobs');
     await heading('Jobs admitted');
     assert.equal(await page.locator('#result-detail').textContent(),'The group now uses all '+limit+' process slots.');
+    await activate(next);
+  }
+}
+
+async function verifyMountNamespace(page,activate,heading) {
+  await activate('Resolve path');
+  await heading('Choose a resource');
+  await activate('Back to desk');
+  await activate('Reports');
+  await activate('Resolve path');
+  await heading('Check the workspace');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [choice,detail,next] of [
+    ['Samples','/data maps to Samples in workspace A.','Next test'],
+    ['Reports','/data maps to Reports in workspace B.','Next test'],
+    ['Missing','/logs is absent in workspace B.','Next test'],
+    ['Scratch','/tmp maps to Scratch in workspace B.','Replay tests']
+  ]){
+    await activate(choice);
+    await activate('Resolve path');
+    await heading('Namespace resolved');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
 }
