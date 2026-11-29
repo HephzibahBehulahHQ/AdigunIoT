@@ -85,6 +85,7 @@ module.exports = [
  ['C02-083','Telemetry Freshness Desk','telemetry-freshness-desk',verifyTelemetryFreshness,'Signals & Wireless'],
  ['C02-084','Telemetry Change Reporter','telemetry-change-reporter',verifyTelemetryChange,'Signals & Wireless'],
  ['C02-085','Telemetry Buffer Sizer','telemetry-buffer-sizer',verifyTelemetryBuffer,'Signals & Wireless'],
+ ['C02-086','Telemetry Retry Budget','telemetry-retry-budget',verifyTelemetryRetry,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1499,6 +1500,32 @@ async function verifyTelemetryBuffer(page,activate,heading) {
     await activate('Check buffer');
     await heading('Buffer sized');
     assert.equal(await page.locator('#result-detail').textContent(),'The queue peaks at '+peak+' samples before sending.');
+    await activate(next);
+  }
+}
+
+async function verifyTelemetryRetry(page,activate,heading) {
+  await activate('Check limit');
+  await heading('Choose a limit');
+  await activate('Back to desk');
+  await activate('1 attempt');
+  await activate('Check limit');
+  await heading('Too few packets delivered');
+  await activate('Back to desk');
+  await activate('4 attempts');
+  await activate('Check limit');
+  await heading('Battery budget exceeded');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [limit,detail,next] of [
+    [3,'Delivered 3/4 · Energy 9/9.','Next test'],
+    [2,'Delivered 3/4 · Energy 7/8.','Next test'],
+    [4,'Delivered 4/4 · Energy 11/11.','Replay tests'],
+  ]) {
+    await activate(limit+' attempts');
+    await activate('Check limit');
+    await heading('Retry budget matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
 }
