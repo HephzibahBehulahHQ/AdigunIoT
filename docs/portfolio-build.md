@@ -641,3 +641,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C05-028 | Load Cell Gain Desk | Choose gain that resolves a small bridge signal and avoids full-load clipping. |
 | C05-029 | Load Cell Capacity Desk | Choose a load cell rating that covers gross force and a stated margin. |
 | C05-030 | Weighing System Design Lab | Match load capacity and readout resolution to a weighing task. |
+| C05-031 | Gauge Pressure Desk | Convert an absolute measurement to signed gauge pressure using the local atmosphere. |

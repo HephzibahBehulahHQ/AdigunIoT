@@ -29,6 +29,7 @@ module.exports = [
   ['C05-028','Load Cell Gain Desk','load-cell-gain-desk',verifyLoadCellGain,'Sensors & Measurement'],
   ['C05-029','Load Cell Capacity Desk','load-cell-capacity-desk',verifyLoadCellCapacity,'Sensors & Measurement'],
   ['C05-030','Weighing System Design Lab','weighing-system-design-lab',verifyWeighingSystemDesign,'Sensors & Measurement'],
+  ['C05-031','Gauge Pressure Desk','gauge-pressure-desk',verifyGaugePressure,'Sensors & Measurement'],
 ];
 
 async function verifySensitivity(page,activate,heading) {
@@ -547,6 +548,24 @@ async function verifyWeighingSystemDesign(page,activate,heading) {
     await activate('Test setup');
     await heading('Design passed');
     assert.equal(await page.locator('#result-detail').textContent(),'Gross · '+gross+' N. Step · '+step+' N per bin.');
+    await activate(next);
+  }
+}
+
+async function verifyGaugePressure(page,activate,heading) {
+  await activate('Check pressure');
+  await heading('Choose a gauge pressure');
+  await activate('Back to desk');
+  await activate('145 kPa');
+  await activate('Check pressure');
+  await heading('Subtract the local atmosphere');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [absolute,atmosphere,gauge,next] of [[145,100,45,'Next test'],[75,98,-23,'Next test'],[102,102,0,'Replay tests']]){
+    await activate(gauge+' kPa');
+    await activate('Check pressure');
+    await heading('Pressure matched');
+    assert.equal(await page.locator('#result-detail').textContent(),absolute+' − '+atmosphere+' = '+gauge+' kPa gauge.');
     await activate(next);
   }
 }
