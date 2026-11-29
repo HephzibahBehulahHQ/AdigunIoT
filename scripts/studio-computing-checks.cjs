@@ -99,6 +99,7 @@ module.exports = [
   ['C03-097','Circuit Breaker Desk','circuit-breaker-desk',verifyCircuitBreaker,'Computers & Operating Systems'],
   ['C03-098','Checkpoint Recovery Desk','checkpoint-recovery-desk',verifyCheckpointRecovery,'Computers & Operating Systems'],
   ['C03-099','Canary Rollout Desk','canary-rollout-desk',verifyCanaryRollout,'Computers & Operating Systems'],
+  ['C03-100','Service Recovery Lab','service-recovery-lab',verifyServiceRecovery,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -2247,6 +2248,30 @@ async function verifyCanaryRollout(page,activate,heading) {
     await activate('Apply decision');
     await heading('Rollout decision confirmed');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyServiceRecovery(page,activate,heading) {
+  await activate('Apply');
+  await heading('Choose an option');
+  await activate('Back to desk');
+  await activate('T7');
+  await activate('Apply');
+  await heading('Review your choice');
+  assert.equal(await page.locator('#result-detail').textContent(),'T4 is the latest verified point before the incident.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [choices,next] of [
+    [['T4','Replay with same key','Advance'],'Next test'],
+    [['T10','Check records','Hold'],'Next test'],
+    [['T18','Repeat the set','Roll back'],'Replay tests']
+  ]){
+    for(const choice of choices){
+      await activate(choice);
+      await activate('Apply');
+    }
+    await heading('Recovery complete');
     await activate(next);
   }
 }
