@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prefix Route Bench · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#12212b; --light:#31536a; --panel:#253b50f5; --accent:#a9e8fd; }
+.board { width:min(600px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 9px; font:600 clamp(15px,4vw,22px) ui-monospace,monospace; }
+.routes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+.routes button { width:100%; height:55px; padding:0 3px; font:600 clamp(11px,3.5vw,16px) ui-monospace,monospace; }
+.routes small { display:block; font:12px system-ui,sans-serif; }
+.actions button:first-child,dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Prefix Route Bench">
+ <section class="playfield" aria-label="Routing table">
+  <div class="board"><h1 id="packet"></h1><div class="routes"></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress">🚦 1/4</p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="forward">Forward</button><button id="reset" aria-label="Reset route">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title">
+  <h2 id="help-title">Prefix Route Bench</h2>
+  <p>Choose a route whose prefix contains the packet’s destination. If several prefixes match, select the one with the largest prefix length.</p>
+  <p>The default route has a length of zero. Use it when no more specific route matches.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title">
+  <h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C01-031">Return to Internet &amp; Protocols</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to routes</button></form><button id="next">Next packet</button></div>
+ </dialog>
+</main>
+<script>
+const routes = [
+ { prefix:'0.0.0.0', length:0, link:'Uplink' },
+ { prefix:'192.0.2.0', length:24, link:'West' },
+ { prefix:'192.0.2.64', length:26, link:'Gallery' },
+ { prefix:'192.0.2.96', length:27, link:'Studio' },
+];
+const packets = ['192.0.2.98','192.0.2.81','192.0.2.16','198.51.100.1'];
+const $ = id => document.getElementById(id);
+const result = $('result');
+let index = 0;
+let selected;
+const number = address => address.split('.').reduce((value,part)=>value*256+Number(part),0);
+function matches(address,route) {
+ const block = 2**(32-route.length);
+ return Math.floor(number(address)/block)===Math.floor(number(route.prefix)/block);
+}
+const buttons = routes.map((route,position) => {
+ const button = document.createElement('button');
+ const name = document.createElement('small');
+ name.textContent = route.link;
+ button.append(route.prefix+'/'+route.length,name);
+ button.setAttribute('aria-label',route.prefix+'/'+route.length+' via '+route.link);
+ button.addEventListener('click', () => { selected = position; render(); });
+ document.querySelector('.routes').append(button);
+ return button;
+});
+function render() {
+ $('packet').textContent = '→ '+packets[index];
+ $('progress').textContent = '🚦 '+(index+1)+'/'+packets.length;
+ for (const [i,button] of buttons.entries()) button.setAttribute('aria-pressed',String(i===selected));
+}
+function reset() { selected = null; render(); }
+$('help').addEventListener('click', () => $('instructions').showModal());
+$('menu').addEventListener('click', () => $('options').showModal());
+$('reset').addEventListener('click', reset);
+$('forward').addEventListener('click', () => {
+ const address = packets[index];
+ const route = routes[selected];
+ const best = routes.filter(candidate=>matches(address,candidate)).reduce((a,b)=>a.length>b.length?a:b);
+ const success = route === best;
+ $('result-title').textContent = success ? 'Packet forwarded' : route ? 'Check the prefix' : 'Choose a route';
+ $('result-detail').textContent = success
+  ? best.prefix+'/'+best.length+' sends this packet via '+best.link+'.'
+  : route && matches(address,route) ? 'This route matches. A more specific prefix also matches.' : route ? 'This prefix does not contain the destination.' : 'Select a routing table entry.';
+ $('next').hidden = !success;
+ $('next').textContent = index === packets.length-1 ? 'Replay packets' : 'Next packet';
+ result.showModal();
+});
+$('next').addEventListener('click', () => {
+ index = (index+1)%packets.length;
+ reset();
+ result.close();
+ buttons[0].focus();
+});
+reset();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>

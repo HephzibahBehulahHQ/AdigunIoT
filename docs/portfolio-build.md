@@ -81,6 +81,22 @@ The remaining browser-request positions use these proposed actions for editorial
 | C01-030 | Link-Local Interface Map | Select the interface for a scoped link-local address shared by two independent links. |
 
 
+### Routing and packet delivery
+
+| Position | Concept | Visitor action and result |
+| --- | --- | --- |
+| C01-031 | Prefix Route Bench | Select the longest matching route for four destinations and verify the outgoing link. |
+| C01-032 | Hop Limit Trail | Set the minimum IPv6 hop limit, then step the packet from source through routers to destination. |
+| C01-033 | Weighted Path Workshop | Trace a path across weighted links and compare the total cost with the cheapest route. |
+| C01-034 | Detour Control Room | Restore delivery after a simulated link goes down using the fewest forwarding changes. |
+| C01-035 | Loop Stop Board | Locate the first repeated router in a trace and repair the forwarding choice. |
+| C01-036 | Return Path Sketch | Choose outbound and return paths in a fictional asymmetric topology and watch the round trip. |
+| C01-037 | Packet Size Gauge | Adjust a fictional payload to fit the tightest link on the route and inspect the resulting packet size. |
+| C01-038 | Route Summary Press | Merge contiguous networks only when the summary covers exactly the advertised addresses. |
+| C01-039 | Flow Lane Balancer | Compare how equal-cost lanes carry several stable simulated flows and maintain a flow’s lane across packets. |
+| C01-040 | Source Route Policy Desk | Match packets against fictional source rules before choosing a destination route in the selected table. |
+
+
 ## Verified releases
 
 - C01-002 Redirect Route Planner passed every map, Help focus return, reset, replay, and both exit routes on the live release `387cb51`. Checks covered laptop, phone, and 320 × 360. [PR #186](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/186)
