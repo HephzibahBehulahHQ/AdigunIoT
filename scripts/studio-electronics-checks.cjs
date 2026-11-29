@@ -58,6 +58,7 @@ module.exports = [
   ['C04-055','All-Pass Phase Desk','all-pass-phase-desk',verifyAllPassPhase,'Electronics & Circuits'],
   ['C04-056','Filter Roll-Off Desk','filter-roll-off-desk',verifyFilterRollOff,'Electronics & Circuits'],
   ['C04-057','Filter Group Delay Desk','filter-group-delay-desk',verifyFilterGroupDelay,'Electronics & Circuits'],
+  ['C04-058','Filter Rise Time Desk','filter-rise-time-desk',verifyFilterRiseTime,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1174,6 +1175,24 @@ async function verifyFilterGroupDelay(page,activate,heading) {
     await activate('Measure delay');
     await heading('Delay matched');
     assert.equal(await page.locator('#result-detail').textContent(),drop+'° across '+interval+' Hz · '+delay+' µs.');
+    await activate(next);
+  }
+}
+
+async function verifyFilterRiseTime(page,activate,heading) {
+  await activate('Measure rise');
+  await heading('Choose a rise time');
+  await activate('Back to desk');
+  await activate('159 µs');
+  await activate('Measure rise');
+  await heading('Check the rise time');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [bandwidth,rise,next] of [[1,350,'Next test'],[5,70,'Next test'],[10,35,'Replay tests']]){
+    await activate(rise+' µs');
+    await activate('Measure rise');
+    await heading('Rise time matched');
+    assert.equal(await page.locator('#result-detail').textContent(),bandwidth+' kHz bandwidth · '+rise+' µs rise time.');
     await activate(next);
   }
 }
