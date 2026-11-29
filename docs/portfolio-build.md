@@ -568,3 +568,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-060 | Filter Design Lab | Select a cutoff that preserves a desired tone and suppresses an unwanted tone. |
 | C04-061 | Regulator Dropout Desk | Predict the output of a linear regulator as its supply headroom changes. |
 | C04-062 | Regulator Thermal Desk | Estimate junction temperature from power dissipation and thermal resistance. |
+| C04-063 | Buck Converter Desk | Choose the switch duty cycle that produces a target voltage in an ideal buck converter. |

@@ -63,6 +63,7 @@ module.exports = [
   ['C04-060','Filter Design Lab','filter-design-lab',verifyFilterDesign,'Electronics & Circuits'],
   ['C04-061','Regulator Dropout Desk','regulator-dropout-desk',verifyRegulatorDropout,'Electronics & Circuits'],
   ['C04-062','Regulator Thermal Desk','regulator-thermal-desk',verifyRegulatorThermal,'Electronics & Circuits'],
+  ['C04-063','Buck Converter Desk','buck-converter-desk',verifyBuckConverter,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1271,6 +1272,25 @@ async function verifyRegulatorThermal(page,activate,heading) {
     await activate('Measure temperature');
     await heading('Temperature matched');
     assert.equal(await page.locator('#result-detail').textContent(),power+' W dissipated · '+temperature+' °C junction.');
+    await activate(next);
+  }
+}
+
+async function verifyBuckConverter(page,activate,heading) {
+  await activate('Test duty cycle');
+  await heading('Choose a duty cycle');
+  await activate('Back to desk');
+  await activate('50%');
+  await activate('Test duty cycle');
+  await heading('Check the duty cycle');
+  assert.equal(await page.locator('#result-detail').textContent(),'50% on-time · 6 V output.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [duty,output,next] of [[25,3,'Next test'],[60,12,'Next test'],[80,8,'Replay tests']]){
+    await activate(duty+'%');
+    await activate('Test duty cycle');
+    await heading('Target matched');
+    assert.equal(await page.locator('#result-detail').textContent(),duty+'% on-time · '+output+' V output.');
     await activate(next);
   }
 }
