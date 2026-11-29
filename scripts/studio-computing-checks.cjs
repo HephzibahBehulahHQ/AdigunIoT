@@ -48,6 +48,7 @@ module.exports = [
   ['C03-046','Output Batch Desk','output-batch-desk',verifyOutputBatch,'Computers & Operating Systems'],
   ['C03-047','Device Register Desk','device-register-desk',verifyDeviceRegister,'Computers & Operating Systems'],
   ['C03-048','Interrupt Latency Trace','interrupt-latency-trace',verifyInterruptLatency,'Computers & Operating Systems'],
+  ['C03-049','Interrupt Coalescing Desk','interrupt-coalescing-desk',verifyInterruptCoalescing,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1067,6 +1068,28 @@ async function verifyInterruptLatency(page,activate,heading) {
     await activate('Measure');
     await heading('Latency measured');
     assert.equal(await page.locator('#result-detail').textContent(),'Interrupt latency · '+delay+' μs.');
+    await activate(next);
+  }
+}
+
+async function verifyInterruptCoalescing(page,activate,heading) {
+  await activate('Run trace');
+  await heading('Choose a window');
+  await activate('Back to desk');
+  for(const [window,result] of [[6,'Latency limit exceeded'],[0,'Fewer interrupts possible']]){
+    await activate(window+' ms window');
+    await activate('Run trace');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [window,count,times,next] of [
+    [4,2,'4, 12','Next test'],[2,2,'3, 7','Next test'],[6,1,'6','Replay tests']
+  ]){
+    await activate(window+' ms window');
+    await activate('Run trace');
+    await heading('Coalescing tuned');
+    assert.equal(await page.locator('#result-detail').textContent(),count+' interrupts at '+times+' ms. Longest wait '+window+' ms.');
     await activate(next);
   }
 }
