@@ -32,6 +32,7 @@ module.exports = [
   ['C03-030','Filesystem Recovery Lab','filesystem-recovery-lab',verifyFilesystemRecovery,'Computers & Operating Systems'],
   ['C03-031','Boot Sequence Desk','boot-sequence-desk',verifyBootSequence,'Computers & Operating Systems'],
   ['C03-032','Service Dependency Desk','service-dependency-desk',verifyServiceDependencies,'Computers & Operating Systems'],
+  ['C03-033','Service Restart Desk','service-restart-desk',verifyServiceRestart,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -702,6 +703,30 @@ async function verifyServiceDependencies(page,activate,heading) {
     for(const service of sequence) await activate(new RegExp('^'+service+' ·'));
     await heading('Services online');
     assert.equal(await page.locator('#result-detail').textContent(),sequence.join(' → ')+'.');
+    await activate(next);
+  }
+}
+
+
+async function verifyServiceRestart(page,activate,heading) {
+  await activate('Check action');
+  await heading('Choose an action');
+  await activate('Back to desk');
+  await activate('Leave stopped');
+  await activate('Check action');
+  await heading('Check the exit and retry budget');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [action,detail,next] of [
+    ['Retry','Failure detected. Retry 1 of 2.','Next test'],
+    ['Leave stopped','Clean exit. Leave the service stopped.','Next test'],
+    ['Retry','Failure detected. Retry 2 of 2.','Next test'],
+    ['Leave stopped','Retry limit reached. Leave the service stopped.','Replay tests'],
+  ]){
+    await activate(action);
+    await activate('Check action');
+    await heading('Restart policy matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
 }
