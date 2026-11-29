@@ -9,6 +9,8 @@ module.exports = [
  ['C01-016','TXT Joinery','txt-joinery',verifyJoinery],
  ['C01-017','Wildcard Orchard','wildcard-orchard',verifyWildcard],
  ['C01-018','Resolver Refresh Budget','resolver-refresh-budget',verifyBudget],
+ ['C01-019','Two Resolver Timelines','two-resolver-timelines',verifyTimelines],
+ ['C01-020','DNS Views Desk','dns-views-desk',verifyViews],
 ];
 
 async function verifyRecords(page,activate,heading) {
@@ -170,6 +172,44 @@ async function verifyBudget(page,activate,heading) {
     await activate('Run');
     await heading('Budget met');
     assert.equal(await page.locator('#result-detail').textContent(),count+' fresh lookups. 0 stale replies.');
+    await activate(next);
+  }
+}
+async function verifyTimelines(page,activate,heading) {
+  await activate('Query');
+  await heading('Check the clocks');
+  await activate('Back to timelines');
+  await activate('North, cached at 0, predicts Old');
+  await activate('Reset predictions');
+  for (const [choices,detail,next] of [
+    [['North, cached at 0, predicts Old'],'North returned new (expiry 4). South returned old (expiry 6).','Next comparison'],
+    [['South, cached at 1, predicts Old'],'North returned old (expiry 8). South returned new (expiry 6).','Next comparison'],
+    [['North, cached at 1, predicts Old','South, cached at 2, predicts Old'],'North returned new (expiry 4). South returned new (expiry 5).','Replay comparisons'],
+  ]) {
+    for (const choice of choices) await activate(choice);
+    await activate('Query');
+    await heading('Timelines matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyViews(page,activate,heading) {
+  await activate('Lobby, Visitor view');
+  await activate('Test');
+  await heading('Check assignments');
+  await activate('Back to desk');
+  await activate('Reset assignments');
+  for (const [clients,answers,next] of [
+    [['Bench'],['192.0.2.31','198.51.100.31','198.51.100.31'],'Next setup'],
+    [['Classroom'],['198.51.100.32','198.51.100.32','192.0.2.32'],'Next setup'],
+    [['Bench','Classroom'],['192.0.2.33','198.51.100.33','192.0.2.33'],'Replay setups'],
+  ]) {
+    for (const client of clients) await activate(client+', Visitor view');
+    await activate('Test');
+    await heading('Views match');
+    assert.deepEqual(await page.locator('#result-detail li').allTextContents(),
+      ['Bench','Lobby','Classroom'].map((client,i)=>client+' → '+answers[i]));
     await activate(next);
   }
 }
