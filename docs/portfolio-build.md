@@ -499,3 +499,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-096 | Write Quorum Desk | Form a majority of reachable replicas or hold the write. |
 | C03-097 | Circuit Breaker Desk | Step through failures, cooldown, and recovery probes. |
 | C03-098 | Checkpoint Recovery Desk | Minimize checkpoint writes while keeping replay within the recovery limit. |
+| C03-099 | Canary Rollout Desk | Advance, hold, or roll back a rollout using sample count, errors, and p95 latency. |

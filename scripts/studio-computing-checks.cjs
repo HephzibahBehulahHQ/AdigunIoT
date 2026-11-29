@@ -98,6 +98,7 @@ module.exports = [
   ['C03-096','Write Quorum Desk','write-quorum-desk',verifyWriteQuorum,'Computers & Operating Systems'],
   ['C03-097','Circuit Breaker Desk','circuit-breaker-desk',verifyCircuitBreaker,'Computers & Operating Systems'],
   ['C03-098','Checkpoint Recovery Desk','checkpoint-recovery-desk',verifyCheckpointRecovery,'Computers & Operating Systems'],
+  ['C03-099','Canary Rollout Desk','canary-rollout-desk',verifyCanaryRollout,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -2223,6 +2224,29 @@ async function verifyCheckpointRecovery(page,activate,heading) {
     await activate('Run recovery');
     await heading('Recovery plan confirmed');
     assert.equal(await page.locator('#result-detail').textContent(),'Resume from step '+step+'. Replay · '+replay+' steps. Checkpoints written · '+writes+'.');
+    await activate(next);
+  }
+}
+
+async function verifyCanaryRollout(page,activate,heading) {
+  await activate('Apply decision');
+  await heading('Choose a rollout decision');
+  await activate('Back to desk');
+  await activate('Hold');
+  await activate('Apply decision');
+  await heading('Review the rollout evidence');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [decision,detail,next] of [
+    ['Advance','Both metrics met their limits with enough samples.','Next test'],
+    ['Hold','Collect 20 more samples before advancing.','Next test'],
+    ['Roll back','p95 latency exceeded the limit.','Next test'],
+    ['Roll back','Error rate exceeded the limit.','Replay tests']
+  ]){
+    await activate(decision);
+    await activate('Apply decision');
+    await heading('Rollout decision confirmed');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
 }
