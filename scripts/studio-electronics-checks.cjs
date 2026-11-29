@@ -25,6 +25,7 @@ module.exports = [
   ['C04-022','Half-Wave Rectifier Desk','half-wave-rectifier-desk',verifyHalfWave,'Electronics & Circuits'],
   ['C04-023','Bridge Rectifier Desk','bridge-rectifier-desk',verifyBridgeRectifier,'Electronics & Circuits'],
   ['C04-024','Ripple Smoothing Desk','ripple-smoothing-desk',verifyRippleSmoothing,'Electronics & Circuits'],
+  ['C04-025','Zener Regulation Desk','zener-regulation-desk',verifyZenerRegulation,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -491,6 +492,27 @@ async function verifyRippleSmoothing(page,activate,heading) {
     await activate('Check ripple');
     await heading('Ripple within budget');
     assert.equal(await page.locator('#result-detail').textContent(),'Ripple · '+ripple+' V. Smallest fit · '+value+' µF.');
+    await activate(next);
+  }
+}
+
+async function verifyZenerRegulation(page,activate,heading) {
+  await activate('Check regulation');
+  await heading('Choose a regulation state');
+  await activate('Back to desk');
+  await activate('Too little current');
+  await activate('Check regulation');
+  await heading('Check the current budget');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [state,current,next] of [
+    ['Regulates',2,'Next test'],['Too little current',1,'Next test'],
+    ['Too much current',17,'Next test'],['Regulates',15,'Replay tests']
+  ]){
+    await activate(state);
+    await activate('Check regulation');
+    await heading('Regulation state matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Current available to Zener at 5 V · '+current+' mA. '+state+'.');
     await activate(next);
   }
 }
