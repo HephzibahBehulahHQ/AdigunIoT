@@ -12,6 +12,8 @@ module.exports = [
  ['C02-010','Coverage Handoff Lab','coverage-handoff-lab',verifyHandoff,'Signals & Wireless'],
  ['C02-011','Wave Period Scope','wave-period-scope',verifyPeriod,'Signals & Wireless'],
  ['C02-012','Phase Alignment Desk','phase-alignment-desk',verifyPhase,'Signals & Wireless'],
+ ['C02-013','Wave Interference Mixer','wave-interference-mixer',verifyInterference,'Signals & Wireless'],
+ ['C02-014','Pulse Timing Gate','pulse-timing-gate',verifyTiming,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -225,6 +227,36 @@ async function verifyPhase(page,activate,heading) {
     assert.ok(await page.getByRole('img',{name:'Blue wave peak at tick '+peak}).isVisible());
     await activate('Check phase');
     await heading('Peaks aligned');
+    await activate(next);
+  }
+}
+
+async function verifyInterference(page,activate,heading) {
+  await activate('Set wave B to 4');
+  await activate('Check mix');
+  await heading('Adjust wave B');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [value,target,next] of [[-2,1,'Next test'],[2,4,'Next test'],[-4,0,'Replay tests']]) {
+    await activate('Set wave B to '+value);
+    await activate('Check mix');
+    await heading('Target matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Combined amplitude '+target+'. Target '+target+'.');
+    await activate(next);
+  }
+}
+
+async function verifyTiming(page,activate,heading) {
+  await activate('Open at tick 2');
+  await activate('Open gate');
+  await heading('Gate missed the pulse');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [tick,next] of [[4,'Next test'],[5,'Next test'],[3,'Replay tests']]) {
+    await activate('Open at tick '+tick);
+    await activate('Open gate');
+    await heading('Pulse received');
+    assert.equal(await page.locator('#result-detail').textContent(),'Gate at tick '+tick+'. Pulse arrived at tick '+tick+'.');
     await activate(next);
   }
 }
