@@ -79,6 +79,7 @@ module.exports = [
   ['C04-076','Non-Retriggerable Pulse Desk','non-retriggerable-pulse-desk',verifyNonRetriggerablePulse,'Electronics & Circuits'],
   ['C04-077','PWM Heating Desk','pwm-heating-desk',verifyPwmHeating,'Electronics & Circuits'],
   ['C04-078','Sample-and-Hold Desk','sample-hold-timing-desk',verifySampleHoldTiming,'Electronics & Circuits'],
+  ['C04-079','Sample Hold Droop Desk','sample-hold-droop-desk',verifySampleHoldDroop,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1582,6 +1583,24 @@ async function verifySampleHoldTiming(page,activate,heading) {
     await activate('Check trace');
     await heading('Trace matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Output trace · '+voltages+' V.');
+    await activate(next);
+  }
+}
+
+async function verifySampleHoldDroop(page,activate,heading) {
+  await activate('Measure droop');
+  await heading('Choose a voltage drop');
+  await activate('Back to desk');
+  await activate('40 mV');
+  await activate('Measure droop');
+  await heading('Check the lost charge');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [droop,next] of [[20,'Next test'],[10,'Next test'],[30,'Replay tests']]){
+    await activate(droop+' mV');
+    await activate('Measure droop');
+    await heading('Droop matched');
+    assert.equal(await page.locator('#result-detail').textContent(),droop+' mV lost during the hold.');
     await activate(next);
   }
 }

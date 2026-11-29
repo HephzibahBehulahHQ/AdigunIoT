@@ -584,3 +584,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-076 | Non-Retriggerable Pulse Desk | Identify which triggers a fixed-width one-shot accepts and when its final pulse ends. |
 | C04-077 | PWM Heating Desk | Predict average resistive heating from pulse voltage and duty cycle. |
 | C04-078 | Sample-and-Hold Desk | Trace the stored voltage as a control signal alternates between sample and hold. |
+| C04-079 | Sample Hold Droop Desk | Calculate voltage loss during a hold from leakage current, duration, and capacitance. |
