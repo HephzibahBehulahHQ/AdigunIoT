@@ -55,6 +55,7 @@ module.exports = [
   ['C04-052','Active High-Pass Desk','active-high-pass-desk',verifyActiveHighPass,'Electronics & Circuits'],
   ['C04-053','Band-Pass Filter Desk','band-pass-filter-desk',verifyBandPass,'Electronics & Circuits'],
   ['C04-054','Notch Selectivity Lab','notch-selectivity-lab',verifyNotchSelectivity,'Electronics & Circuits'],
+  ['C04-055','All-Pass Phase Desk','all-pass-phase-desk',verifyAllPassPhase,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1117,6 +1118,24 @@ async function verifyNotchSelectivity(page,activate,heading) {
     await activate('Test Q');
     await heading('Design passed');
     assert.equal(await page.locator('#result-detail').textContent(),'Signal amplitude · '+amplitude+'%. Minimum · '+minimum+'%.');
+    await activate(next);
+  }
+}
+
+async function verifyAllPassPhase(page,activate,heading) {
+  await activate('Measure phase');
+  await heading('Choose a phase shift');
+  await activate('Back to desk');
+  await activate('-45°');
+  await activate('Measure phase');
+  await heading('Check the phase lag');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [degrees,next] of [[0,'Next test'],[-90,'Next test'],[-127,'Replay tests']]){
+    await activate(degrees+'°');
+    await activate('Measure phase');
+    await heading('Phase matched');
+    assert.equal(await page.locator('#result-detail').textContent(),degrees+'° phase shift · 100% amplitude.');
     await activate(next);
   }
 }
