@@ -44,6 +44,13 @@ module.exports = [
   ['C04-041','Inverting Amplifier Desk','inverting-amplifier-desk',verifyInvertingAmplifier,'Electronics & Circuits'],
   ['C04-042','Non-Inverting Amplifier Desk','non-inverting-amplifier-desk',verifyNonInvertingAmplifier,'Electronics & Circuits'],
   ['C04-043','Amplifier Rail Desk','amplifier-rail-desk',verifyAmplifierRail,'Electronics & Circuits'],
+  ['C04-044','Amplifier Slew Desk','amplifier-slew-desk',verifyAmplifierSlew,'Electronics & Circuits'],
+  ['C04-045','Amplifier Offset Desk','amplifier-offset-desk',verifyAmplifierOffset,'Electronics & Circuits'],
+  ['C04-046','Differential Amplifier Desk','differential-amplifier-desk',verifyDifferentialAmplifier,'Electronics & Circuits'],
+  ['C04-047','Common-Mode Rejection Desk','common-mode-rejection-desk',verifyCommonModeRejection,'Electronics & Circuits'],
+  ['C04-048','Amplifier Bandwidth Desk','amplifier-bandwidth-desk',verifyAmplifierBandwidth,'Electronics & Circuits'],
+  ['C04-049','Summing Amplifier Desk','summing-amplifier-desk',verifySummingAmplifier,'Electronics & Circuits'],
+  ['C04-050','Amplifier Design Lab','amplifier-design-lab',verifyAmplifierDesign,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -904,6 +911,134 @@ async function verifyAmplifierRail(page,activate,heading) {
     await activate('Measure output');
     await heading('Output matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Ideal · '+ideal+' V. Output · '+output+' V.');
+    await activate(next);
+  }
+}
+
+async function verifyAmplifierSlew(page,activate,heading) {
+  await activate('Measure output');
+  await heading('Choose an output');
+  await activate('Back to desk');
+  await activate('8 V');
+  await activate('Measure output');
+  await heading('Check the slew rate');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [change,output,next] of [[6,6,'Next test'],[6,-2,'Next test'],[4,1,'Replay tests']]){
+    await activate(output+' V');
+    await activate('Measure output');
+    await heading('Output matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Maximum change · '+change+' V. Output · '+output+' V.');
+    await activate(next);
+  }
+}
+
+async function verifyAmplifierOffset(page,activate,heading) {
+  await activate('Measure output');
+  await heading('Choose an output');
+  await activate('Back to desk');
+  await activate('0 mV');
+  await activate('Measure output');
+  await heading('Check the input offset');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [input,output,next] of [[2,20,'Next test'],[-2,-40,'Next test'],[0,0,'Replay tests']]){
+    await activate(output+' mV');
+    await activate('Measure output');
+    await heading('Output matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Effective input · '+input+' mV. Output · '+output+' mV.');
+    await activate(next);
+  }
+}
+
+async function verifyDifferentialAmplifier(page,activate,heading) {
+  await activate('Measure output');
+  await heading('Choose an output');
+  await activate('Back to desk');
+  await activate('880 mV');
+  await activate('Measure output');
+  await heading('Check the input difference');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [difference,output,next] of [[20,80,'Next test'],[-20,-100,'Next test'],[0,0,'Replay tests']]){
+    await activate(output+' mV');
+    await activate('Measure output');
+    await heading('Output matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Difference · '+difference+' mV. Output · '+output+' mV.');
+    await activate(next);
+  }
+}
+
+async function verifyCommonModeRejection(page,activate,heading) {
+  await activate('Check leakage');
+  await heading('Choose an error');
+  await activate('Back to desk');
+  await activate('0 mV');
+  await activate('Check leakage');
+  await heading('Check the rejection ratio');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [common,ratio,error,next] of [[400,100,4,'Next test'],[-800,200,-4,'Next test'],[1500,1000,1.5,'Replay tests']]){
+    await activate(error+' mV');
+    await activate('Check leakage');
+    await heading('Leakage matched');
+    assert.equal(await page.locator('#result-detail').textContent(),common+' mV ÷ '+ratio+' = '+error+' mV.');
+    await activate(next);
+  }
+}
+
+async function verifyAmplifierBandwidth(page,activate,heading) {
+  await activate('Check bandwidth');
+  await heading('Choose a bandwidth');
+  await activate('Back to desk');
+  await activate('10 kHz');
+  await activate('Check bandwidth');
+  await heading('Check the gain');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [product,gain,bandwidth,next] of [[1000,10,100,'Next test'],[2400,40,60,'Next test'],[500,4,125,'Replay tests']]){
+    await activate(bandwidth+' kHz');
+    await activate('Check bandwidth');
+    await heading('Bandwidth matched');
+    assert.equal(await page.locator('#result-detail').textContent(),product+' kHz ÷ '+gain+' = '+bandwidth+' kHz.');
+    await activate(next);
+  }
+}
+
+async function verifySummingAmplifier(page,activate,heading) {
+  await activate('Measure output');
+  await heading('Choose an output');
+  await activate('Back to desk');
+  await activate('4 V');
+  await activate('Measure output');
+  await heading('Check the weighted sum');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [sum,output,next] of [[4,-4,'Next test'],[-1,1,'Next test'],[0,0,'Replay tests']]){
+    await activate(output+' V');
+    await activate('Measure output');
+    await heading('Output matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Weighted sum · '+sum+' V. Output · '+output+' V.');
+    await activate(next);
+  }
+}
+
+async function verifyAmplifierDesign(page,activate,heading) {
+  await activate('Test gain');
+  await heading('Choose a gain');
+  await activate('Back to desk');
+  for(const gain of [2,6]){
+    await activate(gain+'×');
+    await activate('Test gain');
+    await heading('Design missed a limit');
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [output,bandwidth,next] of [[2,25,'Next test'],[4,60,'Next test'],[2,50,'Replay tests']]){
+    await activate('4×');
+    await activate('Test gain');
+    await heading('Design passed');
+    assert.equal(await page.locator('#result-detail').textContent(),'Peak demand · '+output+' V. Bandwidth · '+bandwidth+' kHz.');
     await activate(next);
   }
 }

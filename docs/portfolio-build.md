@@ -549,3 +549,10 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-041 | Inverting Amplifier Desk | Choose the feedback resistor to reach a signed output voltage. |
 | C04-042 | Non-Inverting Amplifier Desk | Set a feedback ratio that amplifies an input while preserving its polarity. |
 | C04-043 | Amplifier Rail Desk | Predict the actual output of an amplifier limited by its supply rails. |
+| C04-044 | Amplifier Slew Desk | Predict the transient output of an amplifier with a limited rate of change. |
+| C04-045 | Amplifier Offset Desk | Calculate how a small input offset changes the amplified output. |
+| C04-046 | Differential Amplifier Desk | Amplify the difference between two inputs and see how a shared signal cancels. |
+| C04-047 | Common-Mode Rejection Desk | Calculate the input-equivalent signal that leaks through a finite rejection ratio. |
+| C04-048 | Amplifier Bandwidth Desk | Estimate small-signal bandwidth as the amplifier gain changes. |
+| C04-049 | Summing Amplifier Desk | Mix two independently weighted input signals in an inverting amplifier. |
+| C04-050 | Amplifier Design Lab | Choose a gain that meets signal swing and bandwidth requirements together. |
