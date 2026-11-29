@@ -43,6 +43,7 @@ module.exports = [
   ['C03-041','Input Polling Desk','input-polling-desk',verifyInputPolling,'Computers & Operating Systems'],
   ['C03-042','Interrupt Queue Desk','interrupt-queue-desk',verifyInterruptQueue,'Computers & Operating Systems'],
   ['C03-043','Interrupt Mask Desk','interrupt-mask-desk',verifyInterruptMask,'Computers & Operating Systems'],
+  ['C03-044','DMA Transfer Desk','dma-transfer-desk',verifyDmaTransfer,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -947,6 +948,30 @@ async function verifyInterruptMask(page,activate,heading) {
     for(const line of toggles) await activate(line);
     await activate('Apply mask');
     await heading('Mask applied');
+    await activate(next);
+  }
+}
+
+async function verifyDmaTransfer(page,activate,heading) {
+  await activate('Start DMA');
+  await heading('Descriptor incomplete');
+  await activate('Back to desk');
+  for(const choice of ['Source · —','Destination · —','Destination · Buffer','Length · —']) await activate(choice);
+  await activate('Start DMA');
+  await heading('Descriptor mismatch');
+  assert.equal(await page.locator('#result-detail').textContent(),'Check the destination against the requested transfer.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  const cases=[
+    [['Source · —','Destination · —','Length · —'],'16 bytes copied from Input to Buffer.','Next test'],
+    [['Source · —','Source · Input','Destination · —','Destination · Buffer','Length · —','Length · 16'],'32 bytes copied from Buffer to Display.','Next test'],
+    [['Source · —','Source · Input','Source · Buffer','Destination · —','Length · —','Length · 16','Length · 32'],'64 bytes copied from Audio to Buffer.','Replay tests']
+  ];
+  for(const [choices,message,next] of cases){
+    for(const choice of choices) await activate(choice);
+    await activate('Start DMA');
+    await heading('Transfer complete');
+    assert.equal(await page.locator('#result-detail').textContent(),message+' Completion interrupt raised.');
     await activate(next);
   }
 }

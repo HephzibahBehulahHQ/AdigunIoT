@@ -444,3 +444,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-041 | Input Polling Desk | Find the first scheduled processor poll that can read a buffered input. |
 | C03-042 | Interrupt Queue Desk | Drain pending hardware interrupts by priority and break ties by arrival time. |
 | C03-043 | Interrupt Mask Desk | Mask and unmask interrupt lines to admit only the required pending requests. |
+| C03-044 | DMA Transfer Desk | Configure a source, destination, and byte count for a direct memory access transfer. |
