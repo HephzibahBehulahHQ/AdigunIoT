@@ -342,3 +342,4 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | C02-076 | Bluetooth Scan Window | Select the shortest listening window that catches every candidate arrival. |
 | C02-077 | Bluetooth Fragment Recovery | Resume a simulated transfer by selecting only missing fragments. |
 | C02-078 | Bluetooth Indication Pacer | Wait for confirmation and fresh data before scheduling the next indication. |
+| C02-079 | Bluetooth Event Batcher | Size the smallest packet batch that clears a queue in the allotted connection events. |

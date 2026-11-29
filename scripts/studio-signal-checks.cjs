@@ -78,6 +78,7 @@ module.exports = [
  ['C02-076','Bluetooth Scan Window','bluetooth-scan-window',verifyBluetoothScanWindow,'Signals & Wireless'],
  ['C02-077','Bluetooth Fragment Recovery','bluetooth-fragment-recovery',verifyBluetoothFragments,'Signals & Wireless'],
  ['C02-078','Bluetooth Indication Pacer','bluetooth-indication-pacer',verifyIndicationPacer,'Signals & Wireless'],
+ ['C02-079','Bluetooth Event Batcher','bluetooth-event-batcher',verifyBluetoothBatch,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1375,6 +1376,20 @@ async function verifyIndicationPacer(page,activate,heading) {
     await activate('Send at T'+tick);
     await heading('Indication scheduled');
     assert.equal(await page.locator('#result-detail').textContent(),'Confirmed at T'+confirmation+'. Earliest available send: T'+tick+'.');
+    await activate(next);
+  }
+}
+
+async function verifyBluetoothBatch(page,activate,heading) {
+  await activate('1 packet/event');
+  await heading('Check the event budget');
+  assert.equal(await page.locator('#result-detail').textContent(),'Capacity 3 packets. Minimum batch: 2.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [size,capacity,next] of [[2,6,'Next test'],[2,8,'Next test'],[3,9,'Replay tests']]) {
+    await activate(size+' packets/event');
+    await heading('Batch size matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Capacity '+capacity+' packets. Minimum batch: '+size+'.');
     await activate(next);
   }
 }
