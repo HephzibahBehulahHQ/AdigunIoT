@@ -461,3 +461,13 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-058 | Reader Writer Desk | Schedule shared reads and exclusive writes through a reader-writer lock. |
 | C03-059 | Condition Wait Desk | Recheck a shared queue after each condition-variable wake-up. |
 | C03-060 | Synchronization Pipeline Lab | Choose synchronization primitives for each stage of three worker pipelines. |
+| C03-061 | File Permission Desk | Grant only the read, write, or execute rights a role needs. |
+| C03-062 | Storage Quota Desk | Evaluate simulated writes against a user quota and shared disk capacity. |
+| C03-063 | Owner Group Desk | Resolve file access using the owner, group, or other permission row. |
+| C03-064 | Memory Budget Desk | Set per-workload limits that cover peak demand and fit a shared host budget. |
+| C03-065 | Read-Only Mount Desk | Evaluate file operations against mount and file permissions. |
+| C03-066 | CPU Quota Desk | Predict the CPU time each isolated group can use within its own quota. |
+| C03-067 | Process Limit Desk | Fill the available process slots of an isolated group without exceeding its limit. |
+| C03-068 | Mount Namespace Desk | Resolve identical paths against isolated workspace mount tables. |
+| C03-069 | File Descriptor Desk | Free the minimum number of spare handles required to open a job’s files. |
+| C03-070 | Workspace Policy Lab | Review workspace operations against file rights, mount policy, quotas, and descriptor limits. |

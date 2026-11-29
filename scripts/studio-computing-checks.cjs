@@ -60,6 +60,16 @@ module.exports = [
   ['C03-058','Reader Writer Desk','reader-writer-desk',verifyReaderWriter,'Computers & Operating Systems'],
   ['C03-059','Condition Wait Desk','condition-wait-desk',verifyConditionWait,'Computers & Operating Systems'],
   ['C03-060','Synchronization Pipeline Lab','synchronization-pipeline-lab',verifySyncPipeline,'Computers & Operating Systems'],
+  ['C03-061','File Permission Desk','file-permission-desk',verifyFilePermission,'Computers & Operating Systems'],
+  ['C03-062','Storage Quota Desk','storage-quota-desk',verifyStorageQuota,'Computers & Operating Systems'],
+  ['C03-063','Owner Group Desk','owner-group-desk',verifyOwnerGroup,'Computers & Operating Systems'],
+  ['C03-064','Memory Budget Desk','memory-budget-desk',verifyMemoryBudget,'Computers & Operating Systems'],
+  ['C03-065','Read-Only Mount Desk','read-only-mount-desk',verifyReadOnlyMount,'Computers & Operating Systems'],
+  ['C03-066','CPU Quota Desk','cpu-quota-desk',verifyCpuQuota,'Computers & Operating Systems'],
+  ['C03-067','Process Limit Desk','process-limit-desk',verifyProcessLimit,'Computers & Operating Systems'],
+  ['C03-068','Mount Namespace Desk','mount-namespace-desk',verifyMountNamespace,'Computers & Operating Systems'],
+  ['C03-069','File Descriptor Desk','file-descriptor-desk',verifyFileDescriptors,'Computers & Operating Systems'],
+  ['C03-070','Workspace Policy Lab','workspace-policy-lab',verifyWorkspacePolicy,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1337,6 +1347,233 @@ async function verifySyncPipeline(page,activate,heading) {
       await activate('Apply');
     }
     await heading('Pipeline synchronized');
+    await activate(next);
+  }
+}
+
+async function verifyFilePermission(page,activate,heading) {
+  await activate('Read');
+  await activate('Apply permissions');
+  await heading('Adjust permissions');
+  assert.equal(await page.locator('#result-detail').textContent(),'Grant Read. Remove Write.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [toggles,granted,next] of [
+    [['Write'],'Read','Next test'],
+    [['Write','Execute'],'Read and Write','Next test'],
+    [['Execute'],'Execute','Replay tests']
+  ]){
+    for(const right of toggles) await activate(right);
+    await activate('Apply permissions');
+    await heading('Permissions applied');
+    assert.equal(await page.locator('#result-detail').textContent(),'Granted '+granted+'.');
+    await activate(next);
+  }
+}
+
+async function verifyStorageQuota(page,activate,heading) {
+  await activate('Check write');
+  await heading('Choose a decision');
+  await activate('Back to desk');
+  await activate('Quota only');
+  await activate('Check write');
+  await heading('Check both limits');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [decision,summary,next] of [
+    ['Allow','Write fits.','Next test'],
+    ['Quota only','The quota blocks the write.','Next test'],
+    ['Disk only','Disk capacity blocks the write.','Next test'],
+    ['Both limits','Both limits block the write.','Replay tests']
+  ]){
+    await activate(decision);
+    await activate('Check write');
+    await heading('Write decision confirmed');
+    assert.ok((await page.locator('#result-detail').textContent()).startsWith(summary));
+    await activate(next);
+  }
+}
+
+async function verifyOwnerGroup(page,activate,heading) {
+  await activate('Check access');
+  await heading('Choose a row and decision');
+  await activate('Back to desk');
+  await activate('Group · Read, Write');
+  await activate('Allow');
+  await activate('Check access');
+  await heading('Review the access decision');
+  assert.equal(await page.locator('#result-detail').textContent(),'Owner applies. Write is denied.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [row,decision,next] of [
+    ['Owner · Read','Deny','Next test'],
+    ['Group · Read, Write','Allow','Next test'],
+    ['Other · None','Deny','Replay tests']
+  ]){
+    await activate(row);
+    await activate(decision);
+    await activate('Check access');
+    await heading('Access decision confirmed');
+    await activate(next);
+  }
+}
+
+async function verifyMemoryBudget(page,activate,heading) {
+  const configure=async(cache,indexer)=>{
+    for(const [name,limit] of [['Cache',cache],['Indexer',indexer]]){
+      for(let current=1;current<limit;current++) await activate(name+' · '+current+' GiB');
+    }
+  };
+  await activate('Apply budget');
+  await heading('Workload under budget');
+  await activate('Back to desk');
+  await configure(4,4);
+  await activate('Apply budget');
+  await heading('Host budget exceeded');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [cache,indexer,free,next] of [[2,4,0,'Next test'],[4,2,0,'Next test'],[1,3,1,'Replay tests']]){
+    await configure(cache,indexer);
+    await activate('Apply budget');
+    await heading('Budget applied');
+    assert.equal(await page.locator('#result-detail').textContent(),(cache+indexer)+' GiB assigned. '+free+' GiB remains unassigned.');
+    await activate(next);
+  }
+}
+
+async function verifyReadOnlyMount(page,activate,heading) {
+  await activate('Check operation');
+  await heading('Choose a policy decision');
+  await activate('Back to desk');
+  await activate('Mount only');
+  await activate('Check operation');
+  await heading('Check both policies');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [choice,detail,next] of [
+    ['Allow','The operation is allowed.','Next test'],
+    ['Mount only','The read-only mount blocks this write.','Next test'],
+    ['File only','File permissions block this operation.','Next test'],
+    ['Both policies','The mount and file permissions both block this write.','Replay tests']
+  ]){
+    await activate(choice);
+    await activate('Check operation');
+    await heading('Policy decision confirmed');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyCpuQuota(page,activate,heading) {
+  await activate('Check period');
+  await heading('Check each quota');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [a,b,remaining,next] of [
+    [4,2,'A 2 / B 0','Next test'],
+    [2,4,'A 0 / B 2','Next test'],
+    [2,4,'A 2 / B 0','Replay tests']
+  ]){
+    for(const [name,used] of [['A',a],['B',b]]){
+      for(let time=0;time<used;time+=2) await activate(name+' · '+time+' ms');
+    }
+    await activate('Check period');
+    await heading('Period traced');
+    assert.equal(await page.locator('#result-detail').textContent(),'CPU used · A '+a+' / B '+b+' ms. Remaining · '+remaining+' ms.');
+    await activate(next);
+  }
+}
+
+async function verifyProcessLimit(page,activate,heading) {
+  await activate('Launch jobs');
+  await heading('Slots still available');
+  await activate('Back to desk');
+  await activate('Import · 3');
+  await activate('Index · 2');
+  await activate('Launch jobs');
+  await heading('Process limit exceeded');
+  await activate('Back to desk');
+  await activate('Index · 2');
+  assert.equal(await page.locator('#state').textContent(),'Selected · 3 processes');
+  await activate('Reset activity');
+  for(const [jobs,limit,next] of [
+    [['Import · 3','Report · 1'],7,'Next test'],
+    [['Export · 3'],8,'Next test'],
+    [['Search · 2','Sync · 3'],9,'Replay tests']
+  ]){
+    for(const job of jobs) await activate(job);
+    await activate('Launch jobs');
+    await heading('Jobs admitted');
+    assert.equal(await page.locator('#result-detail').textContent(),'The group now uses all '+limit+' process slots.');
+    await activate(next);
+  }
+}
+
+async function verifyMountNamespace(page,activate,heading) {
+  await activate('Resolve path');
+  await heading('Choose a resource');
+  await activate('Back to desk');
+  await activate('Reports');
+  await activate('Resolve path');
+  await heading('Check the workspace');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [choice,detail,next] of [
+    ['Samples','/data maps to Samples in workspace A.','Next test'],
+    ['Reports','/data maps to Reports in workspace B.','Next test'],
+    ['Missing','/logs is absent in workspace B.','Next test'],
+    ['Scratch','/tmp maps to Scratch in workspace B.','Replay tests']
+  ]){
+    await activate(choice);
+    await activate('Resolve path');
+    await heading('Namespace resolved');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyFileDescriptors(page,activate,heading) {
+  await activate('Open job files');
+  await heading('Too few free handles');
+  await activate('Back to desk');
+  await activate('Log · Essential');
+  await activate('Open job files');
+  await heading('Essential handle selected');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [handles,detail,next] of [
+    [['Temp · Spare'],'2 new handles opened. 5 of 5 slots in use.','Next test'],
+    [['Preview · Spare','Scratch · Spare'],'3 new handles opened. 4 of 4 slots in use.','Next test'],
+    [[], '1 new handle opened. 4 of 5 slots in use.','Replay tests']
+  ]){
+    for(const handle of handles) await activate(handle);
+    await activate('Open job files');
+    await heading('Job files opened');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyWorkspacePolicy(page,activate,heading) {
+  await activate('Apply');
+  await heading('Choose an option');
+  await activate('Back to desk');
+  await activate('Mount policy');
+  await activate('Apply');
+  await heading('Review your choice');
+  assert.equal(await page.locator('#task').textContent(),'Read a report');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [choices,next] of [
+    [['Allow','Descriptor limit','Storage quota'],'Next test'],
+    [['Mount policy','Allow','File rights'],'Next test'],
+    [['Allow','File rights','Descriptor limit'],'Replay tests']
+  ]){
+    for(const choice of choices){
+      await activate(choice);
+      await activate('Apply');
+    }
+    await heading('Workspace reviewed');
     await activate(next);
   }
 }
