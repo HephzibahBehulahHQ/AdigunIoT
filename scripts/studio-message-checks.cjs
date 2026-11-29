@@ -9,6 +9,8 @@ module.exports = [
  ['C01-076','Message Parts Studio','message-parts-studio',verifyMessageParts],
  ['C01-077','Conversation Thread Loom','conversation-thread-loom',verifyThread],
  ['C01-078','Receipt Notice Rack','receipt-notice-rack',verifyNotices],
+ ['C01-079','Subscription Lane Planner','subscription-lane-planner',verifySubscriptions],
+ ['C01-080','Inbox Delivery Ledger','inbox-delivery-ledger',verifyInboxLedger],
 ];
 
 async function verifyMailEnvelope(page,activate,heading) {
@@ -147,6 +149,43 @@ async function verifyNotices(page,activate,heading) {
     await activate(address+' · '+status);
     await heading('Notice filed');
     assert.equal(await page.locator('#result-detail').textContent(),status+' notice filed for '+address+'.');
+    await activate(next);
+  }
+}
+async function verifySubscriptions(page,activate,heading) {
+  await activate('Pine · Studio');
+  await activate('Check');
+  await heading('Check the selection');
+  await activate('Back to messages');
+  await activate('Reset activity');
+  for (const [rows,next] of [
+    [['Atlas · Maps','Ridge · Maps + Studio'],'Next response'],
+    [['Pine · Studio'],'Next response'],
+    [[],'Replay responses'],
+  ]) {
+    for (const row of rows) await activate(row);
+    await activate('Check');
+    await heading('Selection matched');
+    assert.equal(await page.locator('#result-detail').textContent(),rows.length?'Matching rows: '+rows.join('; ')+'.':'No rows match this round.');
+    await activate(next);
+  }
+}
+
+async function verifyInboxLedger(page,activate,heading) {
+  await activate('Map · 1 copy');
+  await activate('Check');
+  await heading('Check the selection');
+  await activate('Back to messages');
+  await activate('Reset activity');
+  for (const [rows,ledger,next] of [
+    [['Note · 2 copies','Log · 0 copies'],'Map 1 · Note 1 · Log 1','Next response'],
+    [['Guide · 0 copies'],'Guide 1 · Card 1 · Invite 1','Next response'],
+    [['Photo · 3 copies','Receipt · 2 copies'],'Alert 1 · Photo 1 · Receipt 1','Replay responses'],
+  ]) {
+    for (const row of rows) await activate(row);
+    await activate('Check');
+    await heading('Selection matched');
+    assert.equal(await page.locator('#state').textContent(),'Corrected · '+ledger);
     await activate(next);
   }
 }
