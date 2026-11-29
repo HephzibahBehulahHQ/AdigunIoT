@@ -464,3 +464,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-061 | File Permission Desk | Grant only the read, write, or execute rights a role needs. |
 | C03-062 | Storage Quota Desk | Evaluate simulated writes against a user quota and shared disk capacity. |
 | C03-063 | Owner Group Desk | Resolve file access using the owner, group, or other permission row. |
+| C03-064 | Memory Budget Desk | Set per-workload limits that cover peak demand and fit a shared host budget. |

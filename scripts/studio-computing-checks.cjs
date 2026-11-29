@@ -63,6 +63,7 @@ module.exports = [
   ['C03-061','File Permission Desk','file-permission-desk',verifyFilePermission,'Computers & Operating Systems'],
   ['C03-062','Storage Quota Desk','storage-quota-desk',verifyStorageQuota,'Computers & Operating Systems'],
   ['C03-063','Owner Group Desk','owner-group-desk',verifyOwnerGroup,'Computers & Operating Systems'],
+  ['C03-064','Memory Budget Desk','memory-budget-desk',verifyMemoryBudget,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1407,6 +1408,29 @@ async function verifyOwnerGroup(page,activate,heading) {
     await activate(decision);
     await activate('Check access');
     await heading('Access decision confirmed');
+    await activate(next);
+  }
+}
+
+async function verifyMemoryBudget(page,activate,heading) {
+  const configure=async(cache,indexer)=>{
+    for(const [name,limit] of [['Cache',cache],['Indexer',indexer]]){
+      for(let current=1;current<limit;current++) await activate(name+' · '+current+' GiB');
+    }
+  };
+  await activate('Apply budget');
+  await heading('Workload under budget');
+  await activate('Back to desk');
+  await configure(4,4);
+  await activate('Apply budget');
+  await heading('Host budget exceeded');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [cache,indexer,free,next] of [[2,4,0,'Next test'],[4,2,0,'Next test'],[1,3,1,'Replay tests']]){
+    await configure(cache,indexer);
+    await activate('Apply budget');
+    await heading('Budget applied');
+    assert.equal(await page.locator('#result-detail').textContent(),(cache+indexer)+' GiB assigned. '+free+' GiB remains unassigned.');
     await activate(next);
   }
 }
