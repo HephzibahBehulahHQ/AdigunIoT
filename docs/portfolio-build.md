@@ -591,3 +591,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-083 | R–2R Ladder DAC Desk | Add binary-weighted contributions to find the voltage produced by a three-bit ladder. |
 | C04-084 | ADC Code Step Desk | Calculate the voltage width of an ideal ADC code bin from input span and bit depth. |
 | C04-085 | ADC Calibration Desk | Correct a digitized voltage reading for signed offset and gain error. |
+| C04-086 | ADC Missing Code Desk | Diagnose a missing ADC code from adjacent transition voltages. |

@@ -86,6 +86,7 @@ module.exports = [
   ['C04-083','R–2R Ladder DAC Desk','r-2r-ladder-dac-desk',verifyLadderDac,'Electronics & Circuits'],
   ['C04-084','ADC Code Step Desk','adc-code-step-desk',verifyAdcCodeStep,'Electronics & Circuits'],
   ['C04-085','ADC Calibration Desk','adc-calibration-desk',verifyAdcCalibration,'Electronics & Circuits'],
+  ['C04-086','ADC Missing Code Desk','adc-missing-code-desk',verifyAdcMissingCode,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1718,6 +1719,25 @@ async function verifyAdcCalibration(page,activate,heading) {
     await activate('Check correction');
     await heading('Correction matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Corrected input · '+voltage+' mV.');
+    await activate(next);
+  }
+}
+
+async function verifyAdcMissingCode(page,activate,heading) {
+  await activate('Check bin');
+  await heading('Choose a missing code');
+  await activate('Back to desk');
+  await activate('Code 2');
+  await activate('Check bin');
+  await heading('This code has a bin');
+  assert.equal(await page.locator('#result-detail').textContent(),'Code 2 · 20 mV wide · DNL 1 LSB.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [code,next] of [[1,'Next test'],[0,'Next test'],[2,'Replay tests']]){
+    await activate('Code '+code);
+    await activate('Check bin');
+    await heading('Missing code found');
+    assert.equal(await page.locator('#result-detail').textContent(),'Code '+code+' · 0 mV wide · DNL -1 LSB.');
     await activate(next);
   }
 }
