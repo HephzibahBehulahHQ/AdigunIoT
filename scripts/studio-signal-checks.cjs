@@ -33,6 +33,7 @@ module.exports = [
  ['C02-031','Amplitude Keying Bench','amplitude-keying-bench',verifyAmplitudeKeying,'Signals & Wireless'],
  ['C02-032','Frequency Keying Receiver','frequency-keying-receiver',verifyFrequencyKeying,'Signals & Wireless'],
  ['C02-033','Differential Phase Encoder','differential-phase-encoder',verifyDifferentialPhase,'Signals & Wireless'],
+ ['C02-034','Constellation Decoder','constellation-decoder',verifyConstellation,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -599,6 +600,22 @@ async function verifyDifferentialPhase(page,activate,heading) {
     await activate('Decode frame');
     await heading('Phase frame decoded');
     assert.equal(await page.locator('#result-detail').textContent(),'Receiver decoded '+frame+'. Target '+frame+'.');
+    await activate(next);
+  }
+}
+
+async function verifyConstellation(page,activate,heading) {
+  await activate('Lower right · 10');
+  await heading('Check the quadrant');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [quadrant,bits,next] of [
+    ['Upper right','00','Next test'],['Upper left','01','Next test'],
+    ['Lower left','11','Next test'],['Lower right','10','Replay tests'],
+  ]) {
+    await activate(quadrant+' · '+bits);
+    await heading('Symbol decoded');
+    assert.equal(await page.locator('#result-detail').textContent(),'Receiver decoded '+bits+'.');
     await activate(next);
   }
 }
