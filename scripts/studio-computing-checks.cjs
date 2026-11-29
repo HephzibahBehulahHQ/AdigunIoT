@@ -86,6 +86,7 @@ module.exports = [
   ['C03-084','Cache Hit Rate Desk','cache-hit-rate-desk',verifyCacheHitRate,'Computers & Operating Systems'],
   ['C03-085','Profiler Sample Desk','profiler-sample-desk',verifyProfilerSample,'Computers & Operating Systems'],
   ['C03-086','Memory Retention Desk','memory-retention-desk',verifyMemoryRetention,'Computers & Operating Systems'],
+  ['C03-087','Benchmark Speedup Desk','benchmark-speedup-desk',verifyBenchmarkSpeedup,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1933,6 +1934,28 @@ async function verifyMemoryRetention(page,activate,heading) {
     await activate(trend);
     await activate('Check trend');
     await heading('Trend confirmed');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyBenchmarkSpeedup(page,activate,heading) {
+  await activate('Check speedup');
+  await heading('Choose a speedup');
+  await activate('Back to desk');
+  await activate('3×');
+  await activate('Check speedup');
+  await heading('Check the whole workload');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [choice,detail,next] of [
+    ['2×','80 ms before, 40 ms after. Overall speedup · 2×.','Next test'],
+    ['1.33×','80 ms before, 60 ms after. Overall speedup · 1.33×.','Next test'],
+    ['2.5×','50 ms before, 20 ms after. Overall speedup · 2.5×.','Replay tests']
+  ]){
+    await activate(choice);
+    await activate('Check speedup');
+    await heading('Speedup confirmed');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }

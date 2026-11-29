@@ -487,3 +487,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-084 | Cache Hit Rate Desk | Compare cache hit rates against performance targets. |
 | C03-085 | Profiler Sample Desk | Attribute sampled call stacks to self and inclusive CPU counts. |
 | C03-086 | Memory Retention Desk | Interpret retained memory baselines after repeated cleanup cycles. |
+| C03-087 | Benchmark Speedup Desk | Calculate whole-workload speedup when only one stage improves. |
