@@ -315,3 +315,4 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | C02-055 | Radio Airtime Split | Share four transmission ticks while respecting both radios’ deadlines. |
 | C02-056 | Guard Band Planner | Choose a channel center that preserves clearance on both edges. |
 | C02-057 | Fair Airtime Meter | Balance delivered packets between devices with different rates. |
+| C02-058 | Channel Switch Planner | Compare remaining transmission time with the cost of switching channels. |

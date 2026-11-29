@@ -57,6 +57,7 @@ module.exports = [
  ['C02-055','Radio Airtime Split','radio-airtime-split',verifyAirtimeSplit,'Signals & Wireless'],
  ['C02-056','Guard Band Planner','guard-band-planner',verifyGuardBand,'Signals & Wireless'],
  ['C02-057','Fair Airtime Meter','fair-airtime-meter',verifyFairAirtime,'Signals & Wireless'],
+ ['C02-058','Channel Switch Planner','channel-switch-planner',verifyChannelSwitch,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1014,6 +1015,22 @@ async function verifyFairAirtime(page,activate,heading) {
     await activate('Check balance');
     await heading('Packet counts balanced');
     assert.equal(await page.locator('#result-detail').textContent(),'Delivered packets: A '+packets+' · B '+packets+'.');
+    await activate(next);
+  }
+}
+
+async function verifyChannelSwitch(page,activate,heading) {
+  await activate('Switch to A');
+  await heading('Include the switch delay');
+  assert.equal(await page.locator('#result-detail').textContent(),'Switch to A takes 16 ticks. Fastest plan: 11 ticks.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [plan,time,next] of [
+    ['Switch to B',11,'Next test'],['Switch to A',8,'Next test'],['Stay',6,'Replay tests'],
+  ]) {
+    await activate(plan);
+    await heading('Channel plan matched');
+    assert.equal(await page.locator('#result-detail').textContent(),plan+' takes '+time+' ticks. Fastest plan: '+time+' ticks.');
     await activate(next);
   }
 }
