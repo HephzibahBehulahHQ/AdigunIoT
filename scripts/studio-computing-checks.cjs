@@ -82,6 +82,7 @@ module.exports = [
   ['C03-080','Shell Workflow Lab','shell-workflow-lab',verifyShellWorkflow,'Computers & Operating Systems'],
   ['C03-081','Bottleneck Trace Desk','bottleneck-trace-desk',verifyBottleneckTrace,'Computers & Operating Systems'],
   ['C03-082','Throughput Window Desk','throughput-window-desk',verifyThroughputWindow,'Computers & Operating Systems'],
+  ['C03-083','Tail Latency Desk','tail-latency-desk',verifyTailLatency,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1842,6 +1843,28 @@ async function verifyThroughputWindow(page,activate,heading) {
     for(const choice of choices) await activate(choice);
     await activate('Check rate');
     await heading('Throughput confirmed');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyTailLatency(page,activate,heading) {
+  await activate('Check p95');
+  await heading('Choose a latency');
+  await activate('Back to desk');
+  await activate('90 ms × 1');
+  await activate('Check p95');
+  await heading('Check the nearest rank');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [choice,detail,next] of [
+    ['40 ms × 1','Rank 19 of 20 is 40 ms.','Next test'],
+    ['8 ms × 19','Rank 19 of 20 is 8 ms.','Next test'],
+    ['60 ms × 1','Rank 10 of 10 is 60 ms.','Replay tests']
+  ]){
+    await activate(choice);
+    await activate('Check p95');
+    await heading('Tail latency confirmed');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }

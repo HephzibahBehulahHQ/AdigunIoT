@@ -483,3 +483,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-080 | Shell Workflow Lab | Assemble workflows with pipelines, stream redirection, and conditional execution. |
 | C03-081 | Bottleneck Trace Desk | Compare stage durations in a sequential request trace. |
 | C03-082 | Throughput Window Desk | Compare jobs per second across unequal windows and identify ties. |
+| C03-083 | Tail Latency Desk | Calculate nearest-rank p95 from grouped request durations. |
