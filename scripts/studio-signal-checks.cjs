@@ -97,6 +97,7 @@ module.exports = [
  ['C02-095','Link Retest Desk','link-retest-desk',verifyLinkRetest,'Signals & Wireless'],
  ['C02-096','Goodput Load Bench','goodput-load-bench',verifyGoodputLoad,'Signals & Wireless'],
  ['C02-097','Link Loss Isolation','link-loss-isolation',verifyLinkLossIsolation,'Signals & Wireless'],
+ ['C02-098','Signal & Noise Diagnosis','signal-noise-diagnosis',verifySignalNoiseDiagnosis,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1789,6 +1790,29 @@ async function verifyLinkLossIsolation(page,activate,heading) {
     await activate('Check stage');
     await heading('Fault isolated');
     assert.equal(await page.locator('#result-detail').textContent(),stage+': '+loss+' dB excess. Largest: '+loss+' dB.');
+    await activate(next);
+  }
+}
+
+async function verifySignalNoiseDiagnosis(page,activate,heading) {
+  await activate('Check diagnosis');
+  await heading('Choose a diagnosis');
+  await activate('Back to desk');
+  await activate('Raised noise');
+  await activate('Check diagnosis');
+  await heading('Check signal and noise separately');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [diagnosis,signal,noise,next] of [
+    ['Weak signal',-7,1,'Next test'],
+    ['Raised noise',1,8,'Next test'],
+    ['Both changes',-6,6,'Next test'],
+    ['Within limits',4,4,'Replay tests'],
+  ]) {
+    await activate(diagnosis);
+    await activate('Check diagnosis');
+    await heading('Diagnosis matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Signal change: '+signal+' dB. Noise change: '+noise+' dB.');
     await activate(next);
   }
 }
