@@ -6,6 +6,7 @@ module.exports = [
   ['C05-005','Sensor Repeatability Desk','sensor-repeatability-desk',verifyRepeatability,'Sensors & Measurement'],
   ['C05-006','Sensor Hysteresis Desk','sensor-hysteresis-desk',verifySensorHysteresis,'Sensors & Measurement'],
   ['C05-007','Sensor Drift Desk','sensor-drift-desk',verifySensorDrift,'Sensors & Measurement'],
+  ['C05-008','Sensor Linearity Desk','sensor-linearity-desk',verifySensorLinearity,'Sensors & Measurement'],
 ];
 
 async function verifySensitivity(page,activate,heading) {
@@ -94,6 +95,24 @@ async function verifySensorDrift(page,activate,heading) {
     await activate('Check drift');
     await heading('Drift rate matched');
     assert.equal(await page.locator('#result-detail').textContent(),change+' mV ÷ '+hours+' h = '+rate+' mV/h.');
+    await activate(next);
+  }
+}
+
+async function verifySensorLinearity(page,activate,heading) {
+  await activate('Check residuals');
+  await heading('Choose a temperature');
+  await activate('Back to desk');
+  await activate('20 °C');
+  await activate('Check residuals');
+  await heading('Compare with the ideal line');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [temperature,error,next] of [[10,4,'Next test'],[20,7,'Next test'],[30,5,'Replay tests']]){
+    await activate(temperature+' °C');
+    await activate('Check residuals');
+    await heading('Residual matched');
+    assert.equal(await page.locator('#result-detail').textContent(),error+' mV absolute error at '+temperature+' °C.');
     await activate(next);
   }
 }
