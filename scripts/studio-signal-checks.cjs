@@ -83,6 +83,7 @@ module.exports = [
  ['C02-081','Telemetry Duty Cycle Desk','telemetry-duty-cycle-desk',verifyTelemetryDutyCycle,'Signals & Wireless'],
  ['C02-082','Telemetry Wake Batcher','telemetry-wake-batcher',verifyTelemetryWakeBatch,'Signals & Wireless'],
  ['C02-083','Telemetry Freshness Desk','telemetry-freshness-desk',verifyTelemetryFreshness,'Signals & Wireless'],
+ ['C02-084','Telemetry Change Reporter','telemetry-change-reporter',verifyTelemetryChange,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1460,6 +1461,21 @@ async function verifyTelemetryFreshness(page,activate,heading) {
     await activate('Sample T'+tick);
     await heading('Fresh sample matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Sample T'+tick+' arrives at T'+arrival+' aged '+age+' ticks.');
+    await activate(next);
+  }
+}
+
+async function verifyTelemetryChange(page,activate,heading) {
+  await activate('T1 · 21');
+  await activate('Check reports');
+  await heading('Compare with the last sent value');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [ticks,next] of [[[2,4],'Next test'],[[1,3],'Next test'],[[2,4],'Replay tests']]) {
+    for (const tick of ticks) await activate(new RegExp('^T'+tick+' ·'));
+    await activate('Check reports');
+    await heading('Report list matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Send '+ticks.map(tick=>'T'+tick).join(', ')+'.');
     await activate(next);
   }
 }
