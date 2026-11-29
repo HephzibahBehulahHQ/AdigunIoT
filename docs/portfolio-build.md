@@ -595,3 +595,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-087 | ADC Reference Drift Desk | Recover an input voltage using the measured rather than nominal reference. |
 | C04-088 | DAC Monotonicity Desk | Find downward voltage steps in a DAC measured at increasing codes. |
 | C04-089 | DAC Settling Trace Desk | Find when measured DAC error enters and stays within tolerance after a code change. |
+| C04-090 | ADC Selection Lab | Choose an ADC that meets voltage resolution and sampling requirements together. |

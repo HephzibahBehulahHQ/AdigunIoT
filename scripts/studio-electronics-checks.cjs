@@ -90,6 +90,7 @@ module.exports = [
   ['C04-087','ADC Reference Drift Desk','adc-reference-drift-desk',verifyAdcReferenceDrift,'Electronics & Circuits'],
   ['C04-088','DAC Monotonicity Desk','dac-monotonicity-desk',verifyDacMonotonicity,'Electronics & Circuits'],
   ['C04-089','DAC Settling Trace Desk','dac-settling-trace-desk',verifyDacSettlingTrace,'Electronics & Circuits'],
+  ['C04-090','ADC Selection Lab','adc-selection-lab',verifyAdcSelection,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1795,6 +1796,26 @@ async function verifyDacSettlingTrace(page,activate,heading) {
     await activate('Check settling');
     await heading('Settling time matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Last outside at '+(settling-1)+' µs. Settled at '+settling+' µs.');
+    await activate(next);
+  }
+}
+
+async function verifyAdcSelection(page,activate,heading) {
+  await activate('Test ADC');
+  await heading('Choose an ADC');
+  await activate('Back to desk');
+  for(const option of ['8 bit / 40 kS/s','12 bit / 20 kS/s']){
+    await activate(option);
+    await activate('Test ADC');
+    await heading('Design missed a limit');
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [option,width,rate,next] of [['10 bit / 25 kS/s',4,25,'Next test'],['12 bit / 8 kS/s',0.5,8,'Next test'],['8 bit / 60 kS/s',4,60,'Replay tests']]){
+    await activate(option);
+    await activate('Test ADC');
+    await heading('Design passed');
+    assert.equal(await page.locator('#result-detail').textContent(),'Step · '+width+' mV. Sample rate · '+rate+' kS/s.');
     await activate(next);
   }
 }
