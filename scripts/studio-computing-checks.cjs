@@ -70,6 +70,7 @@ module.exports = [
   ['C03-068','Mount Namespace Desk','mount-namespace-desk',verifyMountNamespace,'Computers & Operating Systems'],
   ['C03-069','File Descriptor Desk','file-descriptor-desk',verifyFileDescriptors,'Computers & Operating Systems'],
   ['C03-070','Workspace Policy Lab','workspace-policy-lab',verifyWorkspacePolicy,'Computers & Operating Systems'],
+  ['C03-071','Shell Pipeline Desk','shell-pipeline-desk',verifyShellPipeline,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1574,6 +1575,29 @@ async function verifyWorkspacePolicy(page,activate,heading) {
       await activate('Apply');
     }
     await heading('Workspace reviewed');
+    await activate(next);
+  }
+}
+
+async function verifyShellPipeline(page,activate,heading) {
+  await activate('Run pipeline');
+  await heading('Choose two commands');
+  await activate('Back to desk');
+  for(const command of ['uniq','sort','Run pipeline']) await activate(command);
+  await heading('Output differs');
+  assert.equal(await page.locator('#result-detail').textContent(),'Output · A B B.');
+  await activate('Back to desk');
+  await activate('Undo');
+  assert.equal(await page.locator('#state').textContent(),'Pipeline · uniq');
+  await activate('Reset activity');
+  for(const [first,second,output,next] of [
+    ['sort','uniq','A B','Next test'],
+    ['uniq','wc -l','3','Next test'],
+    ['sort','uniq','A B C','Replay tests']
+  ]){
+    for(const command of [first,second,'Run pipeline']) await activate(command);
+    await heading('Pipeline matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Output · '+output+'.');
     await activate(next);
   }
 }

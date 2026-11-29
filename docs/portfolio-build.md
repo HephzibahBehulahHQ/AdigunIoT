@@ -471,3 +471,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-068 | Mount Namespace Desk | Resolve identical paths against isolated workspace mount tables. |
 | C03-069 | File Descriptor Desk | Free the minimum number of spare handles required to open a job’s files. |
 | C03-070 | Workspace Policy Lab | Review workspace operations against file rights, mount policy, quotas, and descriptor limits. |
+| C03-071 | Shell Pipeline Desk | Chain simulated shell commands to match a target output. |
