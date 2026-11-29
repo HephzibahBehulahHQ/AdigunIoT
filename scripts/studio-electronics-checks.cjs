@@ -16,6 +16,7 @@ module.exports = [
   ['C04-013','Parallel Capacitor Desk','parallel-capacitor-desk',verifyParallelCapacitor,'Electronics & Circuits'],
   ['C04-014','Series Capacitor Desk','series-capacitor-desk',verifySeriesCapacitor,'Electronics & Circuits'],
   ['C04-015','Capacitor Energy Desk','capacitor-energy-desk',verifyCapacitorEnergy,'Electronics & Circuits'],
+  ['C04-016','Charge Threshold Desk','charge-threshold-desk',verifyChargeThreshold,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -305,6 +306,26 @@ async function verifyCapacitorEnergy(page,activate,heading) {
     await activate('Check energy');
     await heading('Energy matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Stored energy · '+stored+' µJ.');
+    await activate(next);
+  }
+}
+
+async function verifyChargeThreshold(page,activate,heading) {
+  await activate('Check timing');
+  await heading('Choose a time');
+  await activate('Back to desk');
+  for(const [time,result] of [[0,'Threshold still ahead'],[2,'Threshold reached earlier']]){
+    await activate(time+' τ');
+    await activate('Check timing');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [time,voltage,next] of [[1,6.32,'Next test'],[2,4.32,'Next test'],[3,11.4,'Replay tests']]){
+    await activate(time+' τ');
+    await activate('Check timing');
+    await heading('Threshold reached');
+    assert.equal(await page.locator('#result-detail').textContent(),'At '+time+' τ · '+voltage+' V. First crossing · '+time+' τ.');
     await activate(next);
   }
 }

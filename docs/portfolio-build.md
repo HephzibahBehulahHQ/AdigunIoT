@@ -521,3 +521,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-013 | Parallel Capacitor Desk | Choose two capacitors whose parallel capacitances add to the target. |
 | C04-014 | Series Capacitor Desk | Choose a second capacitor to reach a target series capacitance. |
 | C04-015 | Capacitor Energy Desk | Calculate stored energy and compare how voltage and capacitance affect it. |
+| C04-016 | Charge Threshold Desk | Find the first whole time constant at which an RC circuit reaches a target voltage. |
