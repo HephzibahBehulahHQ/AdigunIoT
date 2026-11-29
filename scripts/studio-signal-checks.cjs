@@ -53,6 +53,7 @@ module.exports = [
  ['C02-051','Channel Airtime Survey','channel-airtime-survey',verifyChannelAirtime,'Signals & Wireless'],
  ['C02-052','Channel Overlap Desk','channel-overlap-desk',verifyOverlap,'Signals & Wireless'],
  ['C02-053','Airtime Window Scheduler','airtime-window-scheduler',verifyAirtimeWindow,'Signals & Wireless'],
+ ['C02-054','Channel Bonding Desk','channel-bonding-desk',verifyBonding,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -951,6 +952,19 @@ async function verifyAirtimeWindow(page,activate,heading) {
     await activate('T'+start+' · Free');
     await heading('Airtime reserved');
     assert.equal(await page.locator('#result-detail').textContent(),'Earliest free window: T'+start+' to T'+end+'.');
+    await activate(next);
+  }
+}
+
+async function verifyBonding(page,activate,heading) {
+  await activate('80 MHz');
+  await heading('Check the bonded slots');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [width,slots,next] of [[40,'1, 2','Next test'],[20,'3','Next test'],[80,'1, 2, 3, 4','Replay tests']]) {
+    await activate(width+' MHz');
+    await heading('Channel width matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Widest clear block: '+width+' MHz on slots '+slots+'.');
     await activate(next);
   }
 }
