@@ -56,6 +56,7 @@ module.exports = [
   ['C04-053','Band-Pass Filter Desk','band-pass-filter-desk',verifyBandPass,'Electronics & Circuits'],
   ['C04-054','Notch Selectivity Lab','notch-selectivity-lab',verifyNotchSelectivity,'Electronics & Circuits'],
   ['C04-055','All-Pass Phase Desk','all-pass-phase-desk',verifyAllPassPhase,'Electronics & Circuits'],
+  ['C04-056','Filter Roll-Off Desk','filter-roll-off-desk',verifyFilterRollOff,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1136,6 +1137,24 @@ async function verifyAllPassPhase(page,activate,heading) {
     await activate('Measure phase');
     await heading('Phase matched');
     assert.equal(await page.locator('#result-detail').textContent(),degrees+'° phase shift · 100% amplitude.');
+    await activate(next);
+  }
+}
+
+async function verifyFilterRollOff(page,activate,heading) {
+  await activate('Check order');
+  await heading('Choose a filter order');
+  await activate('Back to desk');
+  await activate('Order 2');
+  await activate('Check order');
+  await heading('Check the roll-off');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [order,slope,next] of [[1,20,'Next test'],[2,40,'Next test'],[3,60,'Replay tests']]){
+    await activate('Order '+order);
+    await activate('Check order');
+    await heading('Order matched');
+    assert.equal(await page.locator('#result-detail').textContent(),slope+' dB/decade · Order '+order+'.');
     await activate(next);
   }
 }

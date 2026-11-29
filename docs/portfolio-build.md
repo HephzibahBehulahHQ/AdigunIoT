@@ -561,3 +561,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-053 | Band-Pass Filter Desk | Combine buffered high-pass and low-pass stages to predict their amplitude response. |
 | C04-054 | Notch Selectivity Lab | Choose the lowest quality factor that preserves a neighboring signal while rejecting the notch center. |
 | C04-055 | All-Pass Phase Desk | Measure phase lag while the signal keeps its amplitude. |
+| C04-056 | Filter Roll-Off Desk | Infer low-pass filter order from stopband measurements one decade apart. |
