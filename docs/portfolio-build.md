@@ -547,3 +547,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-039 | Pull-Up Resistor Desk | Choose a pull-up that satisfies both sink current and bus rise time limits. |
 | C04-040 | Switching Design Lab | Match duty cycle, dead time, and conduction loss requirements across three designs. |
 | C04-041 | Inverting Amplifier Desk | Choose the feedback resistor to reach a signed output voltage. |
+| C04-042 | Non-Inverting Amplifier Desk | Set a feedback ratio that amplifies an input while preserving its polarity. |
