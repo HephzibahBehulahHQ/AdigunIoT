@@ -16,6 +16,7 @@ module.exports = [
  ['C02-014','Pulse Timing Gate','pulse-timing-gate',verifyTiming,'Signals & Wireless'],
  ['C02-015','Echo Distance Scope','echo-distance-scope',verifyEcho,'Signals & Wireless'],
  ['C02-016','Cycle Rate Divider','cycle-rate-divider',verifyDivider,'Signals & Wireless'],
+ ['C02-017','Pulse Width Bench','pulse-width-bench',verifyPulseWidth,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -291,6 +292,26 @@ async function verifyDivider(page,activate,heading) {
     await activate('Check rate');
     await heading('Rate matched');
     assert.equal(await page.locator('#result-detail').textContent(),input+' Hz ÷ '+divisor+' = '+output.toFixed(1)+' Hz.');
+    await activate(next);
+  }
+}
+
+async function verifyPulseWidth(page,activate,heading) {
+  assert.ok(await page.getByRole('button',{name:'9 ticks',exact:true}).isDisabled());
+  await activate('4 ticks');
+  await activate('Check pulse');
+  await heading('Adjust the pulse width');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  assert.ok(await page.getByRole('img',{name:'High ticks: 1 of 8'}).isVisible());
+  for (const [width,period,duty,next] of [
+    [2,8,25,'Next test'],[6,10,60,'Next test'],[9,12,75,'Replay tests'],
+  ]) {
+    await activate(width+' ticks');
+    assert.ok(await page.getByRole('img',{name:'High ticks: '+width+' of '+period}).isVisible());
+    await activate('Check pulse');
+    await heading('Duty cycle matched');
+    assert.equal(await page.locator('#result-detail').textContent(),width+' of '+period+' ticks high · '+duty.toFixed(1)+'%.');
     await activate(next);
   }
 }
