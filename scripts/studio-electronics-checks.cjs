@@ -35,6 +35,7 @@ module.exports = [
   ['C04-032','Transistor Region Desk','transistor-region-desk',verifyTransistorRegion,'Electronics & Circuits'],
   ['C04-033','MOSFET Gate Desk','mosfet-gate-desk',verifyMosfetGate,'Electronics & Circuits'],
   ['C04-034','MOSFET Loss Desk','mosfet-loss-desk',verifyMosfetLoss,'Electronics & Circuits'],
+  ['C04-035','Push-Pull Switch Desk','push-pull-switch-desk',verifyPushPullSwitch,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -703,6 +704,29 @@ async function verifyMosfetLoss(page,activate,heading) {
     await activate('Measure loss');
     await heading('Loss within budget');
     assert.equal(await page.locator('#result-detail').textContent(),'Conduction loss · '+loss+' mW. Largest fit · '+value+' mΩ.');
+    await activate(next);
+  }
+}
+
+async function verifyPushPullSwitch(page,activate,heading) {
+  await activate('Test output');
+  await heading('Output differs');
+  await activate('Back to desk');
+  await activate('Upper switch · Off');
+  await activate('Lower switch · Off');
+  await activate('Test output');
+  await heading('Supply short');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [choice,output,next] of [
+    ['Upper switch · Off','High','Next test'],
+    ['Lower switch · Off','Low','Next test'],
+    [null,'High impedance','Replay tests']
+  ]){
+    if(choice) await activate(choice);
+    await activate('Test output');
+    await heading('Output matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Output · '+output+'.');
     await activate(next);
   }
 }
