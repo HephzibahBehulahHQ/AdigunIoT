@@ -26,6 +26,7 @@ module.exports = [
   ['C04-023','Bridge Rectifier Desk','bridge-rectifier-desk',verifyBridgeRectifier,'Electronics & Circuits'],
   ['C04-024','Ripple Smoothing Desk','ripple-smoothing-desk',verifyRippleSmoothing,'Electronics & Circuits'],
   ['C04-025','Zener Regulation Desk','zener-regulation-desk',verifyZenerRegulation,'Electronics & Circuits'],
+  ['C04-026','Diode Clipper Desk','diode-clipper-desk',verifyDiodeClipper,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -513,6 +514,24 @@ async function verifyZenerRegulation(page,activate,heading) {
     await activate('Check regulation');
     await heading('Regulation state matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Current available to Zener at 5 V · '+current+' mA. '+state+'.');
+    await activate(next);
+  }
+}
+
+async function verifyDiodeClipper(page,activate,heading) {
+  await activate('Check trace');
+  await heading('Choose an output');
+  await activate('Back to desk');
+  await activate('-4, -1, 1, 2 V');
+  await activate('Check trace');
+  await heading('Check both voltage limits');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [output,next] of [['-2, -1, 1, 2','Next test'],['-1, -1, 3, 3','Next test'],['0, 0, 1, 2','Replay tests']]){
+    await activate(output+' V');
+    await activate('Check trace');
+    await heading('Clipped trace matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Output · '+output+' V.');
     await activate(next);
   }
 }
