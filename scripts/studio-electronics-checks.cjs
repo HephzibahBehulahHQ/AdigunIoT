@@ -32,6 +32,7 @@ module.exports = [
   ['C04-029','Flyback Diode Desk','flyback-diode-desk',verifyFlybackDiode,'Electronics & Circuits'],
   ['C04-030','Diode Circuit Lab','diode-circuit-lab',verifyDiodeCircuit,'Electronics & Circuits'],
   ['C04-031','Transistor Switch Desk','transistor-switch-desk',verifyTransistorSwitch,'Electronics & Circuits'],
+  ['C04-032','Transistor Region Desk','transistor-region-desk',verifyTransistorRegion,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -642,6 +643,25 @@ async function verifyTransistorSwitch(page,activate,heading) {
     await activate('Test switch');
     await heading('Switch drive matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Base current · '+current+' mA.');
+    await activate(next);
+  }
+}
+
+async function verifyTransistorRegion(page,activate,heading) {
+  await activate('Check region');
+  await heading('Choose a region');
+  await activate('Back to desk');
+  await activate('Active');
+  await activate('Check region');
+  await heading('Check the load limit');
+  await activate('Back to desk');
+  for(const [region,current,next] of [
+    ['Cutoff',0,'Next test'],['Active',10,'Next test'],['Saturation',20,'Next test'],['Saturation',25,'Replay tests']
+  ]){
+    await activate(region);
+    await activate('Check region');
+    await heading('Region matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Collector current · '+current+' mA. '+region+'.');
     await activate(next);
   }
 }
