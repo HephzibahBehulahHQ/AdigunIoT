@@ -19,6 +19,16 @@ module.exports = [
   ['C05-018','Signed Temperature Register Desk','signed-temperature-register-desk',verifySignedTemperature,'Sensors & Measurement'],
   ['C05-019','Temperature Current Loop Desk','temperature-current-loop-desk',verifyTemperatureCurrentLoop,'Sensors & Measurement'],
   ['C05-020','Sensor Excitation Design Lab','sensor-excitation-design-lab',verifySensorExcitation,'Sensors & Measurement'],
+  ['C05-021','Load Cell Force Desk','load-cell-force-desk',verifyLoadCellForce,'Sensors & Measurement'],
+  ['C05-022','Load Cell Tare Desk','load-cell-tare-desk',verifyLoadCellTare,'Sensors & Measurement'],
+  ['C05-023','Load Cell Creep Desk','load-cell-creep-desk',verifyLoadCellCreep,'Sensors & Measurement'],
+  ['C05-024','Strain Gauge Factor Desk','strain-gauge-factor-desk',verifyStrainGaugeFactor,'Sensors & Measurement'],
+  ['C05-025','Quarter-Bridge Strain Desk','quarter-bridge-strain-desk',verifyQuarterBridgeStrain,'Sensors & Measurement'],
+  ['C05-026','Half-Bridge Strain Desk','half-bridge-strain-desk',verifyHalfBridgeStrain,'Sensors & Measurement'],
+  ['C05-027','Bridge Common-Mode Desk','bridge-common-mode-desk',verifyBridgeCommonMode,'Sensors & Measurement'],
+  ['C05-028','Load Cell Gain Desk','load-cell-gain-desk',verifyLoadCellGain,'Sensors & Measurement'],
+  ['C05-029','Load Cell Capacity Desk','load-cell-capacity-desk',verifyLoadCellCapacity,'Sensors & Measurement'],
+  ['C05-030','Weighing System Design Lab','weighing-system-design-lab',verifyWeighingSystemDesign,'Sensors & Measurement'],
 ];
 
 async function verifySensitivity(page,activate,heading) {
@@ -345,6 +355,198 @@ async function verifySensorExcitation(page,activate,heading) {
     await activate('Test current');
     await heading('Design passed');
     assert.equal(await page.locator('#result-detail').textContent(),'Signal · '+voltage+' V. Rise · '+rise+' °C.');
+    await activate(next);
+  }
+}
+
+async function verifyLoadCellForce(page,activate,heading) {
+  await activate('Check force');
+  await heading('Choose a force');
+  await activate('Back to desk');
+  await activate('25 N');
+  await activate('Check force');
+  await heading('Check the full-load signal');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [fullLoad,force,next] of [[10,50,'Next test'],[20,25,'Next test'],[16,75,'Replay tests']]){
+    await activate(force+' N');
+    await activate('Check force');
+    await heading('Force matched');
+    assert.equal(await page.locator('#result-detail').textContent(),fullLoad+' mV at 100 N · '+force+' N measured.');
+    await activate(next);
+  }
+}
+
+async function verifyLoadCellTare(page,activate,heading) {
+  await activate('Check force');
+  await heading('Capture the tare');
+  await activate('Back to desk');
+  await activate('Tare');
+  await activate('42 N');
+  await activate('Check force');
+  await heading('Subtract the tare');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  await activate('Check force');
+  await heading('Capture the tare');
+  await activate('Back to desk');
+  for(const [empty,gross,net,next] of [[12,42,30,'Next test'],[25,65,40,'Next test'],[18,18,0,'Replay tests']]){
+    await activate('Tare');
+    assert.equal(await page.locator('#tare').isDisabled(),true);
+    await activate(net+' N');
+    await activate('Check force');
+    await heading('Net force matched');
+    assert.equal(await page.locator('#result-detail').textContent(),gross+' N − '+empty+' N = '+net+' N net.');
+    await activate(next);
+  }
+}
+
+async function verifyLoadCellCreep(page,activate,heading) {
+  await activate('Check creep');
+  await heading('Choose a creep value');
+  await activate('Back to desk');
+  await activate('3.33%');
+  await activate('Check creep');
+  await heading('Use the full-scale rating');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [change,percent,next] of [[2,2,'Next test'],[-4,-2,'Next test'],[0.25,0.5,'Replay tests']]){
+    await activate(percent+'%');
+    await activate('Check creep');
+    await heading('Creep matched');
+    assert.equal(await page.locator('#result-detail').textContent(),change+' N change · '+percent+'% of full scale.');
+    await activate(next);
+  }
+}
+
+async function verifyStrainGaugeFactor(page,activate,heading) {
+  await activate('Check strain');
+  await heading('Choose a strain');
+  await activate('Back to desk');
+  await activate('1000 µε');
+  await activate('Check strain');
+  await heading('Apply the gauge factor');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [change,strain,next] of [[120,500,'Next test'],[-140,-200,'Next test'],[350,400,'Replay tests']]){
+    await activate(strain+' µε');
+    await activate('Check strain');
+    await heading('Strain matched');
+    assert.equal(await page.locator('#result-detail').textContent(),change+' mΩ change · '+strain+' µε.');
+    await activate(next);
+  }
+}
+
+async function verifyQuarterBridgeStrain(page,activate,heading) {
+  await activate('Check bridge');
+  await heading('Choose an output voltage');
+  await activate('Back to desk');
+  await activate('4 mV');
+  await activate('Check bridge');
+  await heading('Check the quarter-bridge factor');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [voltage,next] of [[1,'Next test'],[-1,'Next test'],[4,'Replay tests']]){
+    await activate(voltage+' mV');
+    await activate('Check bridge');
+    await heading('Output matched');
+    assert.equal(await page.locator('#result-detail').textContent(),voltage+' mV differential output.');
+    await activate(next);
+  }
+}
+
+async function verifyHalfBridgeStrain(page,activate,heading) {
+  await activate('Check bridge');
+  await heading('Choose an output voltage');
+  await activate('Back to desk');
+  await activate('1 mV');
+  await activate('Check bridge');
+  await heading('Subtract gauge B');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [difference,voltage,next] of [[800,2,'Next test'],[0,0,'Next test'],[-500,-1,'Replay tests']]){
+    await activate(voltage+' mV');
+    await activate('Check bridge');
+    await heading('Output matched');
+    assert.equal(await page.locator('#result-detail').textContent(),difference+' µε difference · '+voltage+' mV output.');
+    await activate(next);
+  }
+}
+
+async function verifyBridgeCommonMode(page,activate,heading) {
+  await activate('Check input range');
+  await heading('Choose a range verdict');
+  await activate('Back to desk');
+  await activate('Out of range');
+  await activate('Check input range');
+  await heading('Check the input average');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [verdict,common,differential,next] of [['In range',2500,12,'Next test'],['Out of range',3400,6,'Next test'],['In range',1000,-20,'Replay tests']]){
+    await activate(verdict);
+    await activate('Check input range');
+    await heading('Range matched');
+    assert.equal(await page.locator('#result-detail').textContent(),common+' mV common mode · '+differential+' mV differential.');
+    await activate(next);
+  }
+}
+
+async function verifyLoadCellGain(page,activate,heading) {
+  await activate('Test gain');
+  await heading('Choose a gain');
+  await activate('Back to desk');
+  for(const gain of [50,200]){
+    await activate(gain+'×');
+    await activate('Test gain');
+    await heading('Design missed a limit');
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [gain,minimum,maximum,next] of [[100,200,1200,'Next test'],[50,200,1000,'Next test'],[200,200,1600,'Replay tests']]){
+    await activate(gain+'×');
+    await activate('Test gain');
+    await heading('Design passed');
+    assert.equal(await page.locator('#result-detail').textContent(),'Small signal · '+minimum+' mV. Large signal · '+maximum+' mV.');
+    await activate(next);
+  }
+}
+
+async function verifyLoadCellCapacity(page,activate,heading) {
+  await activate('Test capacity');
+  await heading('Choose a capacity');
+  await activate('Back to desk');
+  for(const [capacity,result] of [[80,'Capacity too low'],[150,'A smaller rating fits']]){
+    await activate(capacity+' N');
+    await activate('Test capacity');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [capacity,gross,required,next] of [[100,80,100,'Next test'],[150,100,150,'Next test'],[200,170,170,'Replay tests']]){
+    await activate(capacity+' N');
+    await activate('Test capacity');
+    await heading('Capacity matched');
+    assert.equal(await page.locator('#result-detail').textContent(),gross+' N gross · '+required+' N required.');
+    await activate(next);
+  }
+}
+
+async function verifyWeighingSystemDesign(page,activate,heading) {
+  await activate('Test setup');
+  await heading('Choose a setup');
+  await activate('Back to desk');
+  for(const choice of ['64 N / 128 bins','128 N / 64 bins']){
+    await activate(choice);
+    await activate('Test setup');
+    await heading('Design missed a limit');
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [choice,gross,step,next] of [['128 N / 128 bins',80,1,'Next test'],['256 N / 256 bins',160,1,'Next test'],['64 N / 128 bins',45,0.5,'Replay tests']]){
+    await activate(choice);
+    await activate('Test setup');
+    await heading('Design passed');
+    assert.equal(await page.locator('#result-detail').textContent(),'Gross · '+gross+' N. Step · '+step+' N per bin.');
     await activate(next);
   }
 }

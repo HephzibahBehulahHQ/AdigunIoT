@@ -631,3 +631,13 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C05-018 | Signed Temperature Register Desk | Decode a two’s-complement temperature byte and apply its scale. |
 | C05-019 | Temperature Current Loop Desk | Scale a 4–20 mA transmitter reading to its configured temperature range. |
 | C05-020 | Sensor Excitation Design Lab | Choose a current that meets sensor voltage and self-heating limits. |
+| C05-021 | Load Cell Force Desk | Convert bridge voltage to force using rated sensitivity and excitation. |
+| C05-022 | Load Cell Tare Desk | Capture an empty container reading and subtract it to determine net force. |
+| C05-023 | Load Cell Creep Desk | Express the change under constant load as a signed percentage of full scale. |
+| C05-024 | Strain Gauge Factor Desk | Convert a resistance change to signed microstrain using the gauge factor. |
+| C05-025 | Quarter-Bridge Strain Desk | Estimate the signed differential voltage of a one-active-gauge bridge. |
+| C05-026 | Half-Bridge Strain Desk | Calculate signed output from two active gauges wired with opposing contributions. |
+| C05-027 | Bridge Common-Mode Desk | Check readout input range using the average of the two bridge node voltages. |
+| C05-028 | Load Cell Gain Desk | Choose gain that resolves a small bridge signal and avoids full-load clipping. |
+| C05-029 | Load Cell Capacity Desk | Choose a load cell rating that covers gross force and a stated margin. |
+| C05-030 | Weighing System Design Lab | Match load capacity and readout resolution to a weighing task. |
