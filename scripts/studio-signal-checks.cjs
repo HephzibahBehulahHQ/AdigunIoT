@@ -79,6 +79,7 @@ module.exports = [
  ['C02-077','Bluetooth Fragment Recovery','bluetooth-fragment-recovery',verifyBluetoothFragments,'Signals & Wireless'],
  ['C02-078','Bluetooth Indication Pacer','bluetooth-indication-pacer',verifyIndicationPacer,'Signals & Wireless'],
  ['C02-079','Bluetooth Event Batcher','bluetooth-event-batcher',verifyBluetoothBatch,'Signals & Wireless'],
+ ['C02-080','Bluetooth Transfer Lab','bluetooth-transfer-lab',verifyBluetoothTransferLab,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1390,6 +1391,24 @@ async function verifyBluetoothBatch(page,activate,heading) {
     await activate(size+' packets/event');
     await heading('Batch size matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Capacity '+capacity+' packets. Minimum batch: '+size+'.');
+    await activate(next);
+  }
+}
+
+async function verifyBluetoothTransferLab(page,activate,heading) {
+  await activate('Check transfer');
+  await heading('Check the transfer plan');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [mode,count,capacity,next] of [
+    ['Indicate',2,40,'Next test'],['Notify',3,90,'Next test'],['Indicate',1,20,'Replay tests'],
+  ]) {
+    const messages=count+(count===1?' message':' messages');
+    await activate(mode);
+    await activate(messages);
+    await activate('Check transfer');
+    await heading('Transfer plan matched');
+    assert.equal(await page.locator('#result-detail').textContent(),mode+' selected. Capacity '+capacity+' bytes. Required plan: '+mode+', '+messages+'.');
     await activate(next);
   }
 }
