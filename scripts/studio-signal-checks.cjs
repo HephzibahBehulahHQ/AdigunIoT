@@ -7,6 +7,9 @@ module.exports = [
  ['C02-005','Link Margin Meter','link-margin-meter',verifyMargin,'Signals & Wireless'],
  ['C02-006','Receiver Threshold Desk','receiver-threshold-desk',verifyThreshold,'Signals & Wireless'],
  ['C02-007','Coverage Survey Grid','coverage-survey-grid',verifySurvey,'Signals & Wireless'],
+ ['C02-008','Relay Placement Board','relay-placement-board',verifyRelay,'Signals & Wireless'],
+ ['C02-009','Fade Recovery Track','fade-recovery-track',verifyFade,'Signals & Wireless'],
+ ['C02-010','Coverage Handoff Lab','coverage-handoff-lab',verifyHandoff,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -130,5 +133,62 @@ async function verifySurvey(page,activate,heading) {
     await heading('Survey matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Coverage gaps: '+detail+'.');
     await activate(next);
+  }
+}
+
+async function verifyRelay(page,activate,heading) {
+  await activate('West · -68 / -80');
+  await heading('Check both legs');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [site,detail,next] of [
+    ['Center · -73 / -74','Center clears both legs at -73 and -74 dBm.','Next test'],
+    ['West · -64 / -67','West clears both legs at -64 and -67 dBm.','Next test'],
+    ['East · -77 / -71','East clears both legs at -77 and -71 dBm.','Replay tests'],
+  ]) {
+    await activate(site);
+    await heading('Relay connected');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyFade(page,activate,heading) {
+  await activate(/^A · -64/);
+  await heading('Check the weakest sample');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [trace,low,next] of [
+    ['B',-73,'Next test'],['A',-69,'Next test'],['C',-77,'Replay tests'],
+  ]) {
+    await activate(new RegExp('^'+trace+' ·'));
+    await heading('Trace stayed usable');
+    assert.equal(await page.locator('#result-detail').textContent(),trace+' stays usable. Lowest sample: '+low+' dBm.');
+    await activate(next);
+  }
+}
+
+async function verifyHandoff(page,activate,heading) {
+  await activate('South hall · B');
+  await heading('Connection dropped');
+  await activate('Back to desk');
+  await activate('North hall · A');
+  await heading('Continue to the destination');
+  await activate('Alcove · A');
+  await heading('Handoff incomplete');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [waypoint,destination,next] of [
+    ['Center hall','Lobby','Next test'],
+    ['Crossing','Exit','Next test'],
+    ['Doorway','Yard','Replay tests'],
+  ]) {
+    await activate(waypoint+' · A + B');
+    assert.equal(await page.locator('#state').textContent(),'Connected to B');
+    await activate(destination+' · B');
+    await heading('Handoff complete');
+    assert.equal(await page.locator('#result-detail').textContent(),'The receiver reached '+destination+' on access point B.');
+    await activate(next);
+    assert.equal(await page.locator('#state').textContent(),'Connected to A');
   }
 }
