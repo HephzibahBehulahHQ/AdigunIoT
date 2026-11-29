@@ -357,3 +357,7 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | C02-088 | Telemetry Report Interval | Choose a reporting interval that respects freshness and battery limits. |
 | C02-089 | Telemetry Outage Recovery | Dispatch the oldest unexpired samples within the recovered link capacity. |
 | C02-090 | Telemetry Planning Lab | Combine sample spacing and packet batching to meet data and battery limits. |
+
+| Position | Concept | Visitor action and result |
+| --- | --- | --- |
+| C02-091 | Packet Delivery Bench | Compare distinct packet delivery ratios across measured links. |

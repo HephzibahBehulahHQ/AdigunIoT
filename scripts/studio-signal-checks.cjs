@@ -90,6 +90,7 @@ module.exports = [
  ['C02-088','Telemetry Report Interval','telemetry-report-interval',verifyTelemetryInterval,'Signals & Wireless'],
  ['C02-089','Telemetry Outage Recovery','telemetry-outage-recovery',verifyTelemetryOutage,'Signals & Wireless'],
  ['C02-090','Telemetry Planning Lab','telemetry-planning-lab',verifyTelemetryPlan,'Signals & Wireless'],
+ ['C02-091','Packet Delivery Bench','packet-delivery-bench',verifyPacketDelivery,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1628,6 +1629,25 @@ async function verifyTelemetryPlan(page,activate,heading) {
     await activate('Check plan');
     await heading('Telemetry plan matched');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyPacketDelivery(page,activate,heading) {
+  await activate('Check link');
+  await heading('Choose a link');
+  await activate('Back to desk');
+  await activate('C · 10 / 12 / 4');
+  await activate('Check link');
+  await heading('Compare distinct deliveries');
+  assert.equal(await page.locator('#result-detail').textContent(),'Link C: 80% delivered. Best: 90%.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [link,percent,next] of [['B','90%','Next test'],['D','85%','Next test'],['C','100%','Replay tests']]) {
+    await activate(new RegExp('^'+link+' ·'));
+    await activate('Check link');
+    await heading('Delivery test matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Link '+link+': '+percent+' delivered. Best: '+percent+'.');
     await activate(next);
   }
 }
