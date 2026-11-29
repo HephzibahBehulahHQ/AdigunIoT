@@ -19,6 +19,7 @@ module.exports = [
   ['C04-016','Charge Threshold Desk','charge-threshold-desk',verifyChargeThreshold,'Electronics & Circuits'],
   ['C04-017','Low-Pass Cutoff Desk','low-pass-cutoff-desk',verifyLowPassCutoff,'Electronics & Circuits'],
   ['C04-018','High-Pass Signal Desk','high-pass-signal-desk',verifyHighPassSignal,'Electronics & Circuits'],
+  ['C04-019','Pulse Filter Desk','pulse-filter-desk',verifyPulseFilter,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -364,6 +365,26 @@ async function verifyHighPassSignal(page,activate,heading) {
     await activate('Measure signal');
     await heading('Signal measured');
     assert.equal(await page.locator('#result-detail').textContent(),'Output amplitude · '+amplitude+' V.');
+    await activate(next);
+  }
+}
+
+async function verifyPulseFilter(page,activate,heading) {
+  await activate('0.2 τ');
+  await activate('Test pulses');
+  await heading('Review the pulse peaks');
+  await activate('Back to desk');
+  await activate('0.2 τ');
+  assert.equal(await page.getByRole('button',{name:'0.2 τ',exact:true}).getAttribute('aria-pressed'),'false');
+  for(const [widths,detail,next] of [
+    [[1,2],'0.2 τ → 0.91 V · 1 τ → 3.16 V · 2 τ → 4.32 V.','Next test'],
+    [[2],'0.5 τ → 3.93 V · 1 τ → 6.32 V · 2 τ → 8.65 V.','Next test'],
+    [[2.5],'1 τ → 3.16 V · 1.5 τ → 3.88 V · 2.5 τ → 4.59 V.','Replay tests']
+  ]){
+    for(const width of widths) await activate(width+' τ');
+    await activate('Test pulses');
+    await heading('Pulses classified');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
 }

@@ -524,3 +524,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-016 | Charge Threshold Desk | Find the first whole time constant at which an RC circuit reaches a target voltage. |
 | C04-017 | Low-Pass Cutoff Desk | Select capacitance to bring an RC filter cutoff into a requested band. |
 | C04-018 | High-Pass Signal Desk | Predict output amplitude at DC, cutoff, and above cutoff. |
+| C04-019 | Pulse Filter Desk | Identify which input pulses charge an RC filter past a switching threshold. |
