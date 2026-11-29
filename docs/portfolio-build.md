@@ -639,3 +639,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C05-026 | Half-Bridge Strain Desk | Calculate signed output from two active gauges wired with opposing contributions. |
 | C05-027 | Bridge Common-Mode Desk | Check readout input range using the average of the two bridge node voltages. |
 | C05-028 | Load Cell Gain Desk | Choose gain that resolves a small bridge signal and avoids full-load clipping. |
+| C05-029 | Load Cell Capacity Desk | Choose a load cell rating that covers gross force and a stated margin. |

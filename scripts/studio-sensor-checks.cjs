@@ -27,6 +27,7 @@ module.exports = [
   ['C05-026','Half-Bridge Strain Desk','half-bridge-strain-desk',verifyHalfBridgeStrain,'Sensors & Measurement'],
   ['C05-027','Bridge Common-Mode Desk','bridge-common-mode-desk',verifyBridgeCommonMode,'Sensors & Measurement'],
   ['C05-028','Load Cell Gain Desk','load-cell-gain-desk',verifyLoadCellGain,'Sensors & Measurement'],
+  ['C05-029','Load Cell Capacity Desk','load-cell-capacity-desk',verifyLoadCellCapacity,'Sensors & Measurement'],
 ];
 
 async function verifySensitivity(page,activate,heading) {
@@ -505,6 +506,26 @@ async function verifyLoadCellGain(page,activate,heading) {
     await activate('Test gain');
     await heading('Design passed');
     assert.equal(await page.locator('#result-detail').textContent(),'Small signal · '+minimum+' mV. Large signal · '+maximum+' mV.');
+    await activate(next);
+  }
+}
+
+async function verifyLoadCellCapacity(page,activate,heading) {
+  await activate('Test capacity');
+  await heading('Choose a capacity');
+  await activate('Back to desk');
+  for(const [capacity,result] of [[80,'Capacity too low'],[150,'A smaller rating fits']]){
+    await activate(capacity+' N');
+    await activate('Test capacity');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [capacity,gross,required,next] of [[100,80,100,'Next test'],[150,100,150,'Next test'],[200,170,170,'Replay tests']]){
+    await activate(capacity+' N');
+    await activate('Test capacity');
+    await heading('Capacity matched');
+    assert.equal(await page.locator('#result-detail').textContent(),gross+' N gross · '+required+' N required.');
     await activate(next);
   }
 }
