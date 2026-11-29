@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Waiting Time Meter · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#14281e; --light:#356b4c; --panel:#244433f5; --accent:#b9ffd1; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 7px; font-size:clamp(15px,4vw,22px); }
+.board p { margin:0 0 10px; color:var(--accent); }
+.choices { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; }
+.choices button { width:100%; min-height:34px; height:auto; padding:3px; overflow-wrap:anywhere; font-size:clamp(12px,3.5vw,16px); }
+dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+.choices button[aria-pressed=true] { border-color:var(--accent); background:#2c5840; }
+#check { padding:0 8px; width:auto; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Waiting Time Meter">
+ <section class="playfield" aria-label="CPU scheduling trace">
+  <div class="board"><h1 id="task"></h1><p id="state" aria-live="polite"></p><div class="choices" aria-label="CPU trace in tick order"></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress"></p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="check">Check wait</button><button id="reset" aria-label="Reset activity">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title"><h2 id="help-title">Waiting Time Meter</h2><p>Each tile shows which job runs during one tick. Select the ticks when the target job is ready but waiting. Count only from its arrival until its last run ends. The target stays ready whenever it is waiting.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title"><h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C03-006">Return to Computers &amp; Operating Systems</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to desk</button></form><button id="next">Next test</button></div>
+ </dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const choices=document.querySelector('.choices');
+const result=$('result');
+let index=0;
+function show(title,detail,success){
+ $('result-title').textContent=title;
+ $('result-detail').textContent=detail;
+ $('next').hidden=!success;
+ $('next').textContent=index===rounds.length-1?'Replay tests':'Next test';
+ result.showModal();
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',()=>{index=0;restart();});
+$('next').addEventListener('click',()=>{
+ index=(index+1)%rounds.length;
+ restart();
+ result.close();
+ choices.firstElementChild.focus();
+});
+const rounds=[
+ {job:'A',arrival:0,trace:'BAACAB'},
+ {job:'B',arrival:1,trace:'ACBABB'},
+ {job:'C',arrival:2,trace:'AACBBC'}
+];
+const selected=new Set();
+function restart(){
+ selected.clear();
+ render();
+}
+function waitingTicks({job,arrival,trace}){
+ const lastRun=trace.lastIndexOf(job);
+ return Array.from(trace,(running,tick)=>tick>=arrival&&tick<lastRun&&running!==job?tick:null)
+  .filter(tick=>tick!==null);
+}
+function render(){
+ const {job,arrival,trace}=rounds[index];
+ $('task').textContent='Mark '+job+' waiting';
+ $('state').textContent=job+' arrives at T'+arrival;
+ $('progress').textContent='🖥️ '+(index+1)+'/'+rounds.length;
+ choices.replaceChildren(...Array.from(trace,(running,tick)=>{
+  const button=document.createElement('button');
+  button.textContent='T'+tick+' · '+running;
+  button.setAttribute('aria-pressed','false');
+  button.addEventListener('click',()=>{
+   if(selected.has(tick)) selected.delete(tick);
+   else selected.add(tick);
+   button.setAttribute('aria-pressed',String(selected.has(tick)));
+  });
+  return button;
+ }));
+}
+$('check').addEventListener('click',()=>{
+ const {job}=rounds[index];
+ const waiting=waitingTicks(rounds[index]);
+ const success=selected.size===waiting.length&&waiting.every(tick=>selected.has(tick));
+ show(success?'Waiting time matched':'Check the ready intervals',
+  job+' waits '+waiting.length+' ticks at '+waiting.map(tick=>'T'+tick).join(', ')+'.',success);
+});
+restart();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>

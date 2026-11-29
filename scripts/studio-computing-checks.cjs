@@ -5,6 +5,7 @@ module.exports = [
   ['C03-003','Round Robin Queue','round-robin-queue',verifyRoundRobin,'Computers & Operating Systems'],
   ['C03-004','Priority Dispatch Desk','priority-dispatch-desk',verifyPriorityDispatch,'Computers & Operating Systems'],
   ['C03-005','Preemption Timeline','preemption-timeline',verifyPreemption,'Computers & Operating Systems'],
+  ['C03-006','Waiting Time Meter','waiting-time-meter',verifyWaitingTime,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -127,6 +128,25 @@ async function verifyPreemption(page,activate,heading) {
     }
     await heading('Timeline complete');
     assert.equal(await page.locator('#result-detail').textContent(),timeline);
+    await activate(next);
+  }
+}
+
+async function verifyWaitingTime(page,activate,heading) {
+  await activate('T5 · B');
+  await activate('Check wait');
+  await heading('Check the ready intervals');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [ticks,detail,next] of [
+    [['T0 · B','T3 · C'],'A waits 2 ticks at T0, T3.','Next test'],
+    [['T1 · C','T3 · A'],'B waits 2 ticks at T1, T3.','Next test'],
+    [['T3 · B','T4 · B'],'C waits 2 ticks at T3, T4.','Replay tests'],
+  ]) {
+    for (const tick of ticks) await activate(tick);
+    await activate('Check wait');
+    await heading('Waiting time matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
 }
