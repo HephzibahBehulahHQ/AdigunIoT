@@ -36,6 +36,7 @@ module.exports = [
   ['C03-034','Service Startup Timing','service-startup-timing',verifyStartupTiming,'Computers & Operating Systems'],
   ['C03-035','Service Watchdog Desk','service-watchdog-desk',verifyWatchdog,'Computers & Operating Systems'],
   ['C03-036','Service Shutdown Desk','service-shutdown-desk',verifyShutdown,'Computers & Operating Systems'],
+  ['C03-037','Boot Log Triage','boot-log-triage',verifyBootTriage,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -790,6 +791,25 @@ async function verifyShutdown(page,activate,heading) {
     for(const service of sequence) await activate(new RegExp('^'+service+' ·'));
     await heading('Shutdown complete');
     assert.equal(await page.locator('#result-detail').textContent(),sequence.join(' → ')+'.');
+    await activate(next);
+  }
+}
+
+
+async function verifyBootTriage(page,activate,heading) {
+  await activate('Check event');
+  await heading('Choose an event');
+  await activate('Back to desk');
+  await activate('T2 · Services skipped');
+  await activate('Check event');
+  await heading('Check events in order');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [tick,event,next] of [[1,'Root mount refused','Next test'],[1,'Network timeout','Next test'],[2,'Login config invalid','Replay tests']]){
+    await activate('T'+tick+' · '+event);
+    await activate('Check event');
+    await heading('Failure isolated');
+    assert.equal(await page.locator('#result-detail').textContent(),'First failure at T'+tick+' · '+event+'.');
     await activate(next);
   }
 }

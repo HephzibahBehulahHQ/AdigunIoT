@@ -437,3 +437,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-034 | Service Startup Timing | Find the finish time of a service with parallel dependencies. |
 | C03-035 | Service Watchdog Desk | Compare heartbeat age with the watchdog timeout to decide whether to restart a service. |
 | C03-036 | Service Shutdown Desk | Stop running services before stopping the dependencies they still need. |
+| C03-037 | Boot Log Triage | Isolate the first failure in a boot trace with warnings and skipped steps. |
