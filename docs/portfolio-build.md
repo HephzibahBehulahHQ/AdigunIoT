@@ -283,3 +283,4 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | Position | Concept | Visitor action and result |
 | --- | --- | --- |
 | C02-031 | Amplitude Keying Bench | Set low and high carrier amplitudes to encode a target bit frame. |
+| C02-032 | Frequency Keying Receiver | Decode a four-symbol frame from its two carrier frequencies. |

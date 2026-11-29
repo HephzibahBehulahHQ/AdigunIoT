@@ -31,6 +31,7 @@ module.exports = [
  ['C02-029','Repeatability Meter','repeatability-meter',verifyRepeatability,'Signals & Wireless'],
  ['C02-030','Noise Recovery Lab','noise-recovery-lab',verifyNoiseRecovery,'Signals & Wireless'],
  ['C02-031','Amplitude Keying Bench','amplitude-keying-bench',verifyAmplitudeKeying,'Signals & Wireless'],
+ ['C02-032','Frequency Keying Receiver','frequency-keying-receiver',verifyFrequencyKeying,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -559,6 +560,24 @@ async function verifyAmplitudeKeying(page,activate,heading) {
     await activate('Decode frame');
     await heading('Frame decoded');
     assert.equal(await page.locator('#result-detail').textContent(),'Receiver decoded '+frame+'.');
+    await activate(next);
+  }
+}
+
+async function verifyFrequencyKeying(page,activate,heading) {
+  await activate('Symbol 1, 2 kHz, decoded 0');
+  await activate('Decode frame');
+  await heading('Check the frequency mapping');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  assert.equal(await page.locator('.choices button[aria-pressed=true]').count(),0);
+  for (const [frame,next] of [['0110','Next test'],['1011','Next test'],['0010','Replay tests']]) {
+    for (const [slot,bit] of [...frame].entries()) {
+      if(bit==='1') await activate('Symbol '+(slot+1)+', 5 kHz, decoded 0');
+    }
+    await activate('Decode frame');
+    await heading('Frame received');
+    assert.equal(await page.locator('#result-detail').textContent(),'Decoded '+frame+'. Expected '+frame+'.');
     await activate(next);
   }
 }
