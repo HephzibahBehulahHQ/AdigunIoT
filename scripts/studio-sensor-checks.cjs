@@ -13,6 +13,7 @@ module.exports = [
   ['C05-012','RTD Lead Compensation Desk','rtd-lead-compensation-desk',verifyRtdLeadCompensation,'Sensors & Measurement'],
   ['C05-013','NTC Calibration Desk','ntc-calibration-desk',verifyNtcCalibration,'Sensors & Measurement'],
   ['C05-014','NTC Interpolation Desk','ntc-interpolation-desk',verifyNtcInterpolation,'Sensors & Measurement'],
+  ['C05-015','Thermistor Self-Heating Desk','thermistor-self-heating-desk',verifyThermistorSelfHeating,'Sensors & Measurement'],
 ];
 
 async function verifySensitivity(page,activate,heading) {
@@ -229,6 +230,24 @@ async function verifyNtcInterpolation(page,activate,heading) {
     await activate('Check temperature');
     await heading('Temperature matched');
     assert.equal(await page.locator('#result-detail').textContent(),percent+'% of the interval · '+temperature+' °C.');
+    await activate(next);
+  }
+}
+
+async function verifyThermistorSelfHeating(page,activate,heading) {
+  await activate('Check heating');
+  await heading('Choose a temperature rise');
+  await activate('Back to desk');
+  await activate('2 °C');
+  await activate('Check heating');
+  await heading('Check power and dissipation');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [power,rise,next] of [[2,1,'Next test'],[8,4,'Next test'],[8,2,'Replay tests']]){
+    await activate(rise+' °C');
+    await activate('Check heating');
+    await heading('Rise matched');
+    assert.equal(await page.locator('#result-detail').textContent(),power+' mW · '+rise+' °C above ambient.');
     await activate(next);
   }
 }
