@@ -331,3 +331,16 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | C02-068 | Handoff Preparation Desk | Choose a scan or fresh cached neighbor before the connection window closes. |
 | C02-069 | Roaming Packet Buffer | Reserve just enough queue capacity to hold arrivals during a handoff. |
 | C02-070 | Wi-Fi Roaming Lab | Match signal gain, handoff timing, and packet buffering in one decision. |
+
+| Position | Concept | Visitor action and result |
+| --- | --- | --- |
+| C02-071 | Bluetooth Discovery Desk | Find a connectable device that advertises the requested service. |
+| C02-072 | Pairing Decision Bench | Confirm, reject, or restart a simulated Bluetooth numeric comparison. |
+| C02-073 | Bluetooth Transfer Mode Desk | Match a read, notification, or indication to a delivery requirement. |
+| C02-074 | Bluetooth Payload Budget | Account for message overhead when sizing a simulated transfer. |
+| C02-075 | Connection Interval Planner | Reduce connection events while respecting a packet wait limit. |
+| C02-076 | Bluetooth Scan Window | Select the shortest listening window that catches every candidate arrival. |
+| C02-077 | Bluetooth Fragment Recovery | Resume a simulated transfer by selecting only missing fragments. |
+| C02-078 | Bluetooth Indication Pacer | Wait for confirmation and fresh data before scheduling the next indication. |
+| C02-079 | Bluetooth Event Batcher | Size the smallest packet batch that clears a queue in the allotted connection events. |
+| C02-080 | Bluetooth Transfer Lab | Choose confirmation behavior and size a complete simulated transfer. |

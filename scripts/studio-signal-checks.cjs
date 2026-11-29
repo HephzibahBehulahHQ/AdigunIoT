@@ -70,6 +70,16 @@ module.exports = [
  ['C02-068','Handoff Preparation Desk','handoff-preparation-desk',verifyHandoffPreparation,'Signals & Wireless'],
  ['C02-069','Roaming Packet Buffer','roaming-packet-buffer',verifyRoamingBuffer,'Signals & Wireless'],
  ['C02-070','Wi-Fi Roaming Lab','wifi-roaming-lab',verifyWifiRoamingLab,'Signals & Wireless'],
+ ['C02-071','Bluetooth Discovery Desk','bluetooth-discovery-desk',verifyBluetoothDiscovery,'Signals & Wireless'],
+ ['C02-072','Pairing Decision Bench','pairing-decision-bench',verifyPairingDecision,'Signals & Wireless'],
+ ['C02-073','Bluetooth Transfer Mode Desk','bluetooth-transfer-mode-desk',verifyBluetoothMode,'Signals & Wireless'],
+ ['C02-074','Bluetooth Payload Budget','bluetooth-payload-budget',verifyBluetoothPayload,'Signals & Wireless'],
+ ['C02-075','Connection Interval Planner','connection-interval-planner',verifyConnectionInterval,'Signals & Wireless'],
+ ['C02-076','Bluetooth Scan Window','bluetooth-scan-window',verifyBluetoothScanWindow,'Signals & Wireless'],
+ ['C02-077','Bluetooth Fragment Recovery','bluetooth-fragment-recovery',verifyBluetoothFragments,'Signals & Wireless'],
+ ['C02-078','Bluetooth Indication Pacer','bluetooth-indication-pacer',verifyIndicationPacer,'Signals & Wireless'],
+ ['C02-079','Bluetooth Event Batcher','bluetooth-event-batcher',verifyBluetoothBatch,'Signals & Wireless'],
+ ['C02-080','Bluetooth Transfer Lab','bluetooth-transfer-lab',verifyBluetoothTransferLab,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1239,6 +1249,166 @@ async function verifyWifiRoamingLab(page,activate,heading) {
     await activate('Check handoff');
     await heading('Handoff plan matched');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyBluetoothDiscovery(page,activate,heading) {
+  await activate('Badge · Temperature · Broadcast only');
+  await heading('Check the advertisement');
+  assert.equal(await page.locator('#result-detail').textContent(),'This advertisement does not accept connections.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [device,service,next] of [
+    ['Desk sensor','Temperature','Next test'],['Chest strap','Heart rate','Next test'],['Meter','Battery','Replay tests'],
+  ]) {
+    await activate(device+' · '+service+' · Connectable');
+    await heading('Device matched');
+    assert.equal(await page.locator('#result-detail').textContent(),device+' offers '+service+' and accepts connections.');
+    await activate(next);
+  }
+}
+
+async function verifyPairingDecision(page,activate,heading) {
+  await activate('Reject mismatch');
+  await heading('Review both numbers and the prompt state');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [action,detail,next] of [
+    ['Confirm match','The displayed numbers match.','Next test'],
+    ['Reject mismatch','The displayed numbers differ. Reject this attempt.','Next test'],
+    ['Restart comparison','The prompt expired. Start a new comparison.','Replay tests'],
+  ]) {
+    await activate(action);
+    await heading('Pairing decision matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyBluetoothMode(page,activate,heading) {
+  await activate('Notify');
+  await heading('Review the delivery requirement');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [action,detail,next] of [
+    ['Read','A read returns a value on request.','Next test'],
+    ['Notify','Notifications send updates without an application confirmation.','Next test'],
+    ['Indicate','The client confirms each indication.','Replay tests'],
+  ]) {
+    await activate(action);
+    await heading('Transfer method matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyBluetoothPayload(page,activate,heading) {
+  await activate('2 messages');
+  await heading('Check the payload budget');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [messages,payload,next] of [[3,20,'Next test'],[3,30,'Next test'],[2,40,'Replay tests']]) {
+    await activate(messages+' messages');
+    await heading('Payload plan matched');
+    assert.equal(await page.locator('#result-detail').textContent(),payload+' payload bytes per message. Minimum messages: '+messages+'.');
+    await activate(next);
+  }
+}
+
+async function verifyConnectionInterval(page,activate,heading) {
+  await activate('80 ms interval');
+  await heading('Compare wait and event rate');
+  assert.equal(await page.locator('#result-detail').textContent(),'This interval exceeds the wait limit.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [interval,next] of [[20,'Next test'],[40,'Next test'],[80,'Replay tests']]) {
+    await activate(interval+' ms interval');
+    await heading('Interval matched');
+    assert.equal(await page.locator('#result-detail').textContent(),1000/interval+' events/s at this interval.');
+    await activate(next);
+  }
+}
+
+async function verifyBluetoothScanWindow(page,activate,heading) {
+  await activate('5 ticks listening');
+  await heading('Compare the listening windows');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [width,next] of [[3,'Next test'],[5,'Next test'],[7,'Replay tests']]) {
+    if(width===7){
+      await activate('5 ticks listening');
+      await heading('Compare the listening windows');
+      assert.match(await page.locator('#result-detail').textContent(),/hears 2\/3/);
+      await activate('Back to desk');
+    }
+    await activate(width+' ticks listening');
+    await heading('Scan window matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'This window hears 3/3 possible arrivals. Shortest complete window: '+width+' ticks.');
+    await activate(next);
+  }
+}
+
+async function verifyBluetoothFragments(page,activate,heading) {
+  await activate('Fragment 3');
+  await activate('Check fragments');
+  await heading('Check the received fragments');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [parts,detail,next] of [
+    [[2,4],'Resend fragments 2, 4.','Next test'],
+    [[1],'Resend fragments 1.','Next test'],
+    [[],'All fragments received.','Replay tests'],
+  ]) {
+    for(const part of parts) await activate('Fragment '+part);
+    await activate('Check fragments');
+    await heading('Transfer recovery matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyIndicationPacer(page,activate,heading) {
+  await activate('Send at T2');
+  await heading('Check confirmation and data readiness');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [tick,confirmation,next] of [[4,4,'Next test'],[6,4,'Next test'],[6,6,'Replay tests']]) {
+    await activate('Send at T'+tick);
+    await heading('Indication scheduled');
+    assert.equal(await page.locator('#result-detail').textContent(),'Confirmed at T'+confirmation+'. Earliest available send: T'+tick+'.');
+    await activate(next);
+  }
+}
+
+async function verifyBluetoothBatch(page,activate,heading) {
+  await activate('1 packet/event');
+  await heading('Check the event budget');
+  assert.equal(await page.locator('#result-detail').textContent(),'Capacity 3 packets. Minimum batch: 2.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [size,capacity,next] of [[2,6,'Next test'],[2,8,'Next test'],[3,9,'Replay tests']]) {
+    await activate(size+' packets/event');
+    await heading('Batch size matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Capacity '+capacity+' packets. Minimum batch: '+size+'.');
+    await activate(next);
+  }
+}
+
+async function verifyBluetoothTransferLab(page,activate,heading) {
+  await activate('Check transfer');
+  await heading('Check the transfer plan');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [mode,count,capacity,next] of [
+    ['Indicate',2,40,'Next test'],['Notify',3,90,'Next test'],['Indicate',1,20,'Replay tests'],
+  ]) {
+    const messages=count+(count===1?' message':' messages');
+    await activate(mode);
+    await activate(messages);
+    await activate('Check transfer');
+    await heading('Transfer plan matched');
+    assert.equal(await page.locator('#result-detail').textContent(),mode+' selected. Capacity '+capacity+' bytes. Required plan: '+mode+', '+messages+'.');
     await activate(next);
   }
 }
