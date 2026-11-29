@@ -510,3 +510,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-002 | Series Resistor Desk | Select two series resistors to reach a target equivalent resistance. |
 | C04-003 | Parallel Resistor Desk | Choose a branch resistor to reach a target parallel resistance. |
 | C04-004 | Voltage Divider Desk | Set an unloaded divider’s output voltage by choosing its lower resistor. |
+| C04-005 | Resistor Power Desk | Calculate resistor dissipation and select the smallest matching power rating. |

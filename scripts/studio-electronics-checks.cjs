@@ -5,6 +5,7 @@ module.exports = [
   ['C04-002','Series Resistor Desk','series-resistor-desk',verifySeriesResistor,'Electronics & Circuits'],
   ['C04-003','Parallel Resistor Desk','parallel-resistor-desk',verifyParallelResistor,'Electronics & Circuits'],
   ['C04-004','Voltage Divider Desk','voltage-divider-desk',verifyVoltageDivider,'Electronics & Circuits'],
+  ['C04-005','Resistor Power Desk','resistor-power-desk',verifyResistorPower,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -84,6 +85,26 @@ async function verifyVoltageDivider(page,activate,heading) {
     await activate('Check voltage');
     await heading('Output target reached');
     assert.equal(await page.locator('#result-detail').textContent(),supply+' V × '+lower+' / ('+upper+' + '+lower+') = '+output+' V.');
+    await activate(next);
+  }
+}
+
+async function verifyResistorPower(page,activate,heading) {
+  await activate('Check rating');
+  await heading('Choose a rating');
+  await activate('Back to desk');
+  for(const [rating,result] of [[0.125,'Rating too low'],[0.5,'Smaller rating fits']]){
+    await activate(rating+' W');
+    await activate('Check rating');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [power,rating,next] of [[0.25,0.25,'Next test'],[0.5,0.5,'Next test'],[0.8,1,'Replay tests']]){
+    await activate(rating+' W');
+    await activate('Check rating');
+    await heading('Rating matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Dissipation · '+power+' W. Smallest matching rating · '+rating+' W.');
     await activate(next);
   }
 }
