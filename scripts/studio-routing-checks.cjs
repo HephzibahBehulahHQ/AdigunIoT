@@ -9,6 +9,8 @@ module.exports = [
  ['C01-036','Return Path Sketch','return-path-sketch',verifyReturnPath],
  ['C01-037','Packet Size Gauge','packet-size-gauge',verifyPacketSize],
  ['C01-038','Route Summary Press','route-summary-press',verifyRouteSummary],
+ ['C01-039','Flow Lane Balancer','flow-lane-balancer',verifyFlowLanes],
+ ['C01-040','Source Route Policy Desk','source-route-policy-desk',verifyPolicy],
 ];
 
 async function verifyPrefixRoute(page,activate,heading) {
@@ -202,6 +204,55 @@ async function verifyRouteSummary(page,activate,heading) {
     await activate(choice);
     await activate('Check');
     await heading('Coverage matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+async function verifyFlowLanes(page,activate,heading) {
+  await activate('Send');
+  await heading('Lane overloaded');
+  await activate('Back to flows');
+  await activate('Audio, 4 units, West');
+  await activate('Reset lanes');
+  for (const [moves,load,detail,next] of [
+    [['Audio, 4 units, West','Photos, 1 unit, West'],5,'Audio ×2 → East. Maps ×2 → West. Notes ×2 → West. Photos ×2 → East.','Next set'],
+    [['Audio, 5 units, West','Photos, 1 unit, West'],6,'Audio ×2 → East. Maps ×2 → West. Notes ×2 → West. Photos ×2 → East.','Next set'],
+    [['Audio, 6 units, West'],6,'Audio ×2 → East. Maps ×2 → West. Notes ×2 → West. Photos ×2 → West.','Replay sets'],
+  ]) {
+    for (const move of moves) await activate(move);
+    assert.equal(await page.locator('#loads').textContent(),'West '+load+' · East '+load);
+    await activate('Send');
+    await heading('Lanes balanced');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyPolicy(page,activate,heading) {
+  await activate('Apply');
+  await heading('Choose an entry');
+  await activate('Back to policy');
+  await activate('Main, Any source');
+  await activate('Apply');
+  await heading('Check the source');
+  await activate('Back to policy');
+  await activate('Lab, 192.0.2.0/24');
+  await activate('Apply');
+  await activate('Lab uplink, 0.0.0.0/0');
+  await activate('Forward');
+  await heading('Check the destination');
+  await activate('Back to policy');
+  await activate('Reset policy');
+  for (const [rule,route,detail,next] of [
+    ['Lab, 192.0.2.0/24','Lab peer, 203.0.113.0/24','Lab uses Lab peer for 203.0.113.31.','Next packet'],
+    ['Main, Any source','Main peer, 203.0.113.0/24','Main uses Main peer for 203.0.113.31.','Next packet'],
+    ['Lab, 192.0.2.0/24','Lab uplink, 0.0.0.0/0','Lab uses Lab uplink for 198.51.100.50.','Replay packets'],
+  ]) {
+    await activate(rule);
+    await activate('Apply');
+    await activate(route);
+    await activate('Forward');
+    await heading('Packet forwarded');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
