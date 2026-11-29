@@ -96,6 +96,7 @@ module.exports = [
  ['C02-094','Burst Loss Trace','burst-loss-trace',verifyBurstLoss,'Signals & Wireless'],
  ['C02-095','Link Retest Desk','link-retest-desk',verifyLinkRetest,'Signals & Wireless'],
  ['C02-096','Goodput Load Bench','goodput-load-bench',verifyGoodputLoad,'Signals & Wireless'],
+ ['C02-097','Link Loss Isolation','link-loss-isolation',verifyLinkLossIsolation,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1766,6 +1767,28 @@ async function verifyGoodputLoad(page,activate,heading) {
     await activate('Check load');
     await heading('Goodput matched');
     assert.equal(await page.locator('#result-detail').textContent(),rate+' kb/s at '+rtt+' ms. Best within limit: '+rate+' kb/s.');
+    await activate(next);
+  }
+}
+
+async function verifyLinkLossIsolation(page,activate,heading) {
+  await activate('Check stage');
+  await heading('Choose a stage');
+  await activate('Back to desk');
+  await activate('Radio path · 16 → 18 dB');
+  await activate('Check stage');
+  await heading('Compare the excess loss');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [stage,loss,next] of [
+    ['Connector',4,'Next test'],
+    ['Feedline',4,'Next test'],
+    ['Adapter',5,'Replay tests'],
+  ]) {
+    await activate(new RegExp('^'+stage+' ·'));
+    await activate('Check stage');
+    await heading('Fault isolated');
+    assert.equal(await page.locator('#result-detail').textContent(),stage+': '+loss+' dB excess. Largest: '+loss+' dB.');
     await activate(next);
   }
 }
