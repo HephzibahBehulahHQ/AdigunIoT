@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Back and Forward Tracks · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#1d1610; --light:#493427; --panel:#34271ff5; --accent:#f8c78b; }
+.track { width:min(620px,100% - 32px); text-align:center; }
+.track h1 { font-size:clamp(16px,4vw,22px); margin:0 0 12px; }
+.stop-list { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; padding:0; margin:0 0 12px; list-style:none; }
+.stop-list li { border:1px solid #ad8e73; background:#38291e; padding:5px 7px; border-radius:8px; font-size:clamp(12px,3vw,16px); }
+.stop-list li[aria-current] { background:var(--accent); color:#291d14; border-color:var(--accent); }
+.controls { display:flex; justify-content:center; flex-wrap:wrap; gap:5px; }
+.controls button,dialog button { width:auto; min-width:44px; padding:0 7px; }
+dialog .dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Back and Forward Tracks">
+ <section class="playfield" aria-label="Browser history track">
+  <div class="track">
+   <h1 id="task"></h1>
+   <ol class="stop-list" aria-label="History entries"></ol>
+   <div class="controls">
+    <button id="back">← Back</button>
+    <button id="forward">Forward →</button>
+    <button id="visit"></button>
+   </div>
+  </div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress">🚋 1/3</p>
+  <div class="toolbar">
+   <button id="help" aria-label="Help">?</button>
+   <button id="menu" aria-label="Menu">☰</button>
+  </div>
+  <div class="actions">
+   <button id="reset" aria-label="Reset track">↺</button>
+  </div>
+ </div>
+ <dialog id="instructions" aria-labelledby="instructions-title">
+  <h2 id="instructions-title">Back and Forward Tracks</h2>
+  <p>Move along the saved browser history with Back and Forward. The highlighted entry is the current page. Select the new destination when you have reached the requested page.</p>
+  <p>Predict what happens to the forward history before navigating. Try again from the original track if needed.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="options-title">
+  <h2 id="options-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C01-006">Return to Internet &amp; Protocols</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="predict" aria-labelledby="prediction-title">
+  <h2 id="prediction-title">What happens to the forward history?</h2>
+  <div class="dialog-actions">
+   <button id="replace">It is discarded</button>
+   <button id="keep">No entries are discarded</button>
+  </div>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2>
+  <p id="detail"></p>
+  <div class="dialog-actions">
+   <form method="dialog"><button>Back to track</button></form>
+   <button id="continue">Next track</button>
+  </div>
+ </dialog>
+</main>
+<script>
+const tracks = [
+ { pages:['Home','Maps','Trails'], start:2, from:'Maps', destination:'Weather' },
+ { pages:['Home','Music','Shows','Tickets'], start:0, from:'Shows', destination:'Schedule' },
+ { pages:['Home','Tools','Notes'], start:1, from:'Notes', destination:'Drafts' },
+];
+const $ = id => document.getElementById(id);
+const track = document.querySelector('.stop-list');
+const result = $('result');
+let index = 0;
+let pages;
+let cursor;
+let visited;
+const current = () => tracks[index];
+
+function render() {
+ const scenario = current();
+ $('task').textContent = visited
+  ? scenario.destination + ' opened'
+  : 'Open ' + scenario.destination + ' from ' + scenario.from;
+ $('progress').textContent = '🚋 ' + (index+1) + '/' + tracks.length;
+ $('visit').textContent = '↗ ' + scenario.destination;
+ $('visit').disabled = visited;
+ $('back').disabled = cursor === 0;
+ $('forward').disabled = cursor === pages.length-1;
+ track.replaceChildren();
+ for (const [position,label] of pages.entries()) {
+  const stop = document.createElement('li');
+  if (position === cursor) stop.ariaCurrent = 'page';
+  stop.textContent = label;
+  track.append(stop);
+ }
+}
+
+function reset() {
+ pages = [...current().pages];
+ cursor = current().start;
+ visited = false;
+ render();
+}
+
+function show(title,detail,advance) {
+ $('result-title').textContent = title;
+ $('detail').textContent = detail;
+ $('continue').hidden = !advance;
+ $('continue').textContent = index === tracks.length-1 ? 'Replay tracks' : 'Next track';
+ result.showModal();
+}
+
+function branch(drop) {
+ const discarded = pages.slice(cursor+1);
+ const correct = drop === Boolean(discarded.length);
+ const destination = current().destination;
+ pages = [...pages.slice(0,cursor+1),destination];
+ cursor = pages.length-1;
+ visited = true;
+ render();
+ $('predict').close();
+ const outcome = discarded.length
+  ? 'The browser removed ' + discarded.join(', ') + ' from this track’s forward history.'
+  : 'There was no forward history. The browser appended ' + destination + '.';
+ show(correct ? 'Prediction matched' : 'Track updated', outcome, true);
+}
+
+$('help').addEventListener('click', () => $('instructions').showModal());
+$('menu').addEventListener('click', () => $('options').showModal());
+$('reset').addEventListener('click', reset);
+$('back').addEventListener('click', () => { cursor--; render(); });
+$('forward').addEventListener('click', () => { cursor++; render(); });
+$('visit').addEventListener('click', () => {
+ if (pages[cursor] === current().from) $('predict').showModal();
+ else show('Choose the starting page','Use Back or Forward until ' + current().from + ' is highlighted.',false);
+});
+$('replace').addEventListener('click', () => branch(true));
+$('keep').addEventListener('click', () => branch(false));
+$('continue').addEventListener('click', () => {
+ index = (index + 1) % tracks.length;
+ reset();
+ result.close();
+ $('visit').focus();
+});
+reset();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>
