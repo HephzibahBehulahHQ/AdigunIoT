@@ -43,6 +43,7 @@ module.exports = [
   ['C04-040','Switching Design Lab','switching-design-lab',verifySwitchingDesign,'Electronics & Circuits'],
   ['C04-041','Inverting Amplifier Desk','inverting-amplifier-desk',verifyInvertingAmplifier,'Electronics & Circuits'],
   ['C04-042','Non-Inverting Amplifier Desk','non-inverting-amplifier-desk',verifyNonInvertingAmplifier,'Electronics & Circuits'],
+  ['C04-043','Amplifier Rail Desk','amplifier-rail-desk',verifyAmplifierRail,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -885,6 +886,24 @@ async function verifyNonInvertingAmplifier(page,activate,heading) {
     await activate('Measure output');
     await heading('Output matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Gain · '+gain+'×. Output · '+output+' V.');
+    await activate(next);
+  }
+}
+
+async function verifyAmplifierRail(page,activate,heading) {
+  await activate('Measure output');
+  await heading('Choose an output');
+  await activate('Back to desk');
+  await activate('6 V');
+  await activate('Measure output');
+  await heading('Check the rail limits');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [ideal,output,next] of [[6,5,'Next test'],[-8,-6,'Next test'],[-2,-2,'Replay tests']]){
+    await activate(output+' V');
+    await activate('Measure output');
+    await heading('Output matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Ideal · '+ideal+' V. Output · '+output+' V.');
     await activate(next);
   }
 }
