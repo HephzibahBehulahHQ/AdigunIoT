@@ -458,3 +458,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-055 | Producer Consumer Desk | Schedule a producer and consumer through a bounded FIFO queue. |
 | C03-056 | Barrier Sync Desk | Coordinate three workers through reusable barriers across multiple phases. |
 | C03-057 | Thread Join Desk | Collect required worker results and observe a coordinator block on an unfinished thread. |
+| C03-058 | Reader Writer Desk | Schedule shared reads and exclusive writes through a reader-writer lock. |

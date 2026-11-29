@@ -57,6 +57,7 @@ module.exports = [
   ['C03-055','Producer Consumer Desk','producer-consumer-desk',verifyProducerConsumer,'Computers & Operating Systems'],
   ['C03-056','Barrier Sync Desk','barrier-sync-desk',verifyBarrier,'Computers & Operating Systems'],
   ['C03-057','Thread Join Desk','thread-join-desk',verifyThreadJoin,'Computers & Operating Systems'],
+  ['C03-058','Reader Writer Desk','reader-writer-desk',verifyReaderWriter,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1274,4 +1275,25 @@ async function verifyThreadJoin(page,activate,heading) {
     assert.equal(await page.locator('#result-detail').textContent(),'Collected '+result+'.');
     await activate(next);
   }
+}
+
+async function verifyReaderWriter(page,activate,heading) {
+  for(const move of ['A · Read','A · Release','B · Read','B · Release','W · Write','W · Release']) await activate(move);
+  await heading('Access pattern missed');
+  await activate('Retry round');
+  for(const move of ['A · Read','B · Read','A · Release','B · Release','W · Write','W · Release']) await activate(move);
+  await heading('Access pattern complete');
+  await activate('Next test');
+  for(const move of ['A · Read','B · Read','W · Write','A · Release']) await activate(move);
+  assert.equal(await page.getByRole('button',{name:'W · Waiting',exact:true}).isDisabled(),true);
+  await activate('B · Release');
+  assert.equal(await page.locator('#state').textContent(),'Readers · 0 | Writer · Active');
+  await activate('W · Release');
+  await heading('Access pattern complete');
+  await activate('Next test');
+  await activate('W · Write');
+  assert.equal(await page.getByRole('button',{name:'A · Read',exact:true}).isDisabled(),true);
+  for(const move of ['W · Release','A · Read','A · Release','B · Read','B · Release']) await activate(move);
+  await heading('Access pattern complete');
+  await activate('Replay tests');
 }
