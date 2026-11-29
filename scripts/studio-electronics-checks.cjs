@@ -98,6 +98,7 @@ module.exports = [
   ['C04-095','Relay Coil Fault Desk','relay-coil-fault-desk',verifyRelayCoilFault,'Electronics & Circuits'],
   ['C04-096','Supply Sag Desk','supply-sag-desk',verifySupplySag,'Electronics & Circuits'],
   ['C04-097','Ground Return Fault Desk','ground-return-fault-desk',verifyGroundReturnFault,'Electronics & Circuits'],
+  ['C04-098','Amplifier Chain Fault Desk','amplifier-chain-fault-desk',verifyAmplifierChainFault,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1949,6 +1950,24 @@ async function verifyGroundReturnFault(page,activate,heading) {
     await activate('Check diagnosis');
     await heading('Diagnosis matched');
     assert.equal(await page.locator('#result-detail').textContent(),voltage+' mV across '+connection+'.');
+    await activate(next);
+  }
+}
+
+async function verifyAmplifierChainFault(page,activate,heading) {
+  await activate('Check diagnosis');
+  await heading('Choose a diagnosis');
+  await activate('Back to desk');
+  await activate('Stage 3');
+  await activate('Check diagnosis');
+  await heading('Check each stage gain');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [stage,gains,next] of [[1,'1× → 2× → 2×','Next test'],[2,'2× → 1× → 2×','Next test'],[3,'2× → 2× → 1×','Replay tests']]){
+    await activate('Stage '+stage);
+    await activate('Check diagnosis');
+    await heading('Diagnosis matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Stage '+stage+' gain 1×. Chain gains · '+gains+'.');
     await activate(next);
   }
 }

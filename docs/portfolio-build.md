@@ -603,3 +603,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-095 | Relay Coil Fault Desk | Identify an open, low-resistance, or healthy relay coil from steady voltage and current. |
 | C04-096 | Supply Sag Desk | Separate excessive source resistance from a low supply set point. |
 | C04-097 | Ground Return Fault Desk | Locate a high-resistance return connection using adjacent voltage readings under load. |
+| C04-098 | Amplifier Chain Fault Desk | Locate a stage with reduced gain using successive amplitude measurements. |
