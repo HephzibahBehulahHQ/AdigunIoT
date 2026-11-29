@@ -24,6 +24,7 @@ module.exports = [
   ['C03-022','File Allocation Chain','file-allocation-chain',verifyAllocationChain,'Computers & Operating Systems'],
   ['C03-023','Directory Lookup Desk','directory-lookup-desk',verifyDirectoryLookup,'Computers & Operating Systems'],
   ['C03-024','Hard Link Lifetime Desk','hard-link-lifetime-desk',verifyHardLinkLifetime,'Computers & Operating Systems'],
+  ['C03-025','Symbolic Link Resolver','symbolic-link-resolver',verifySymbolicLink,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -545,6 +546,25 @@ async function verifyHardLinkLifetime(page,activate,heading) {
     await activate('Check unlink');
     await heading('Lifetime matched');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+
+async function verifySymbolicLink(page,activate,heading) {
+  await activate('Resolve link');
+  await heading('Choose a target');
+  await activate('Back to desk');
+  await activate('/home/art/draft.txt');
+  await activate('Resolve link');
+  await heading('Check the starting directory');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [path,next] of [['/home/draft.txt','Next test'],['/shared/report','Next test'],['/data/logs/today','Replay tests']]) {
+    await activate(path);
+    await activate('Resolve link');
+    await heading('Target resolved');
+    assert.equal(await page.locator('#result-detail').textContent(),'Resolved path '+path+'.');
     await activate(next);
   }
 }
