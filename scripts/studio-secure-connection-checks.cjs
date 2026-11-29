@@ -3,6 +3,8 @@ const assert = require('node:assert/strict');
 module.exports = [
  ['C01-061','Certificate Name Desk','certificate-name-desk',verifyCertificateName],
  ['C01-062','Trust Chain Assembly','trust-chain-assembly',verifyChain],
+ ['C01-063','Certificate Calendar','certificate-calendar',verifyCalendar],
+ ['C01-064','Trust Store Switchboard','trust-store-switchboard',verifyTrustStores],
 ];
 
 async function verifyCertificateName(page,activate,heading) {
@@ -43,6 +45,39 @@ async function verifyChain(page,activate,heading) {
     await activate(anchor);
     await activate('Check');
     await heading('Trust path assembled');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+async function verifyCalendar(page,activate,heading) {
+  await activate('Expired');
+  await heading('Check the dates');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [answer,next] of [
+    ['Not yet valid','Next response'],['Valid at this time','Next response'],
+    ['Valid at this time','Next response'],['Expired','Replay responses'],
+  ]) {
+    await activate(answer);
+    await heading('Validity matched');
+    assert.ok((await page.locator('#result-detail').textContent()).endsWith(answer.toLowerCase()+'.'));
+    await activate(next);
+  }
+}
+
+async function verifyTrustStores(page,activate,heading) {
+  await activate('Check');
+  await heading('Check the trust stores');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [clients,detail,next] of [
+    [[/^Tablet ·/],'Tablet: trusts. Laptop: rejects.','Next response'],
+    [[/^Tablet ·/,/^Laptop ·/],'Tablet: trusts. Laptop: trusts.','Next response'],
+    [[],'Tablet: rejects. Laptop: rejects.','Replay responses'],
+  ]) {
+    for (const client of clients) await activate(client);
+    await activate('Check');
+    await heading('Trust decisions matched');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }

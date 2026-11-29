@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trust Store Switchboard · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#15222b; --light:#37556c; --panel:#24394bf5; --accent:#b7e9ff; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 7px; font-size:clamp(15px,4vw,22px); }
+.board p { margin:0 0 10px; color:var(--accent); }
+.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.choices button { width:100%; min-height:48px; height:auto; padding:3px; overflow-wrap:anywhere; font-size:clamp(12px,3.5vw,16px); }
+dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Trust Store Switchboard">
+ <section class="playfield" aria-label="Simulated cache decision">
+  <div class="board"><h1 id="task"></h1><p id="state" aria-live="polite"></p><div class="choices"></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress"></p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="check" style="width:auto;padding:0 8px">Check</button><button id="reset" aria-label="Reset activity">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title"><h2 id="help-title">Trust Store Switchboard</h2><p>Select every client whose local trust store includes the root. Receiving a root in the server chain does not add it to the local store.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title"><h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C01-064">Return to Internet &amp; Protocols</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to desk</button></form><button id="next">Next response</button></div>
+ </dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const choices=document.querySelector('.choices');
+const result=$('result');
+let index=0;
+function show(title,detail,success){
+ $('result-title').textContent=title;
+ $('result-detail').textContent=detail;
+ $('next').hidden=!success;
+ $('next').textContent=index===rounds.length-1?'Replay responses':'Next response';
+ result.showModal();
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',()=>{index=0;render();});
+$('next').addEventListener('click',()=>{
+ index=(index+1)%rounds.length;
+ render();
+ result.close();
+ choices.firstElementChild.focus();
+});
+const rounds=[
+ ['North Root',[['North Root'],['South Root']]],
+ ['South Root',[['South Root','North Root'],['South Root']]],
+ ['Harbor Root',[['North Root'],['South Root']]],
+];
+let selected;
+function render(){
+ selected=[false,false];
+ const [anchor,stores]=rounds[index];
+ $('task').textContent='Chain ends at '+anchor;
+ $('state').textContent='Select clients that trust the chain';
+ $('progress').textContent='🧰 '+(index+1)+'/'+rounds.length;
+ choices.replaceChildren(...stores.map((store,i)=>{
+  const button=document.createElement('button');
+  button.textContent=['Tablet','Laptop'][i]+' · '+store.join(' + ');
+  button.setAttribute('aria-pressed','false');
+  button.addEventListener('click',()=>{
+   selected[i]=!selected[i];
+   button.setAttribute('aria-pressed',String(selected[i]));
+  });
+  return button;
+ }));
+}
+$('check').addEventListener('click',()=>{
+ const [anchor,stores]=rounds[index];
+ const trusted=stores.map(store=>store.includes(anchor));
+ const success=trusted.every((value,i)=>value===selected[i]);
+ show(success?'Trust decisions matched':'Check the trust stores',
+  'Tablet: '+(trusted[0]?'trusts':'rejects')+'. Laptop: '+(trusted[1]?'trusts':'rejects')+'.',success);
+});
+render();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>
