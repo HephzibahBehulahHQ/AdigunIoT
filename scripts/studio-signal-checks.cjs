@@ -70,6 +70,7 @@ module.exports = [
  ['C02-068','Handoff Preparation Desk','handoff-preparation-desk',verifyHandoffPreparation,'Signals & Wireless'],
  ['C02-069','Roaming Packet Buffer','roaming-packet-buffer',verifyRoamingBuffer,'Signals & Wireless'],
  ['C02-070','Wi-Fi Roaming Lab','wifi-roaming-lab',verifyWifiRoamingLab,'Signals & Wireless'],
+ ['C02-071','Bluetooth Discovery Desk','bluetooth-discovery-desk',verifyBluetoothDiscovery,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1239,6 +1240,22 @@ async function verifyWifiRoamingLab(page,activate,heading) {
     await activate('Check handoff');
     await heading('Handoff plan matched');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyBluetoothDiscovery(page,activate,heading) {
+  await activate('Badge · Temperature · Broadcast only');
+  await heading('Check the advertisement');
+  assert.equal(await page.locator('#result-detail').textContent(),'This advertisement does not accept connections.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [device,service,next] of [
+    ['Desk sensor','Temperature','Next test'],['Chest strap','Heart rate','Next test'],['Meter','Battery','Replay tests'],
+  ]) {
+    await activate(device+' · '+service+' · Connectable');
+    await heading('Device matched');
+    assert.equal(await page.locator('#result-detail').textContent(),device+' offers '+service+' and accepts connections.');
     await activate(next);
   }
 }

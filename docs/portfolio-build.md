@@ -331,3 +331,7 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | C02-068 | Handoff Preparation Desk | Choose a scan or fresh cached neighbor before the connection window closes. |
 | C02-069 | Roaming Packet Buffer | Reserve just enough queue capacity to hold arrivals during a handoff. |
 | C02-070 | Wi-Fi Roaming Lab | Match signal gain, handoff timing, and packet buffering in one decision. |
+
+| Position | Concept | Visitor action and result |
+| --- | --- | --- |
+| C02-071 | Bluetooth Discovery Desk | Find a connectable device that advertises the requested service. |
