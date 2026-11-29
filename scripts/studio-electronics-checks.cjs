@@ -87,6 +87,7 @@ module.exports = [
   ['C04-084','ADC Code Step Desk','adc-code-step-desk',verifyAdcCodeStep,'Electronics & Circuits'],
   ['C04-085','ADC Calibration Desk','adc-calibration-desk',verifyAdcCalibration,'Electronics & Circuits'],
   ['C04-086','ADC Missing Code Desk','adc-missing-code-desk',verifyAdcMissingCode,'Electronics & Circuits'],
+  ['C04-087','ADC Reference Drift Desk','adc-reference-drift-desk',verifyAdcReferenceDrift,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1738,6 +1739,24 @@ async function verifyAdcMissingCode(page,activate,heading) {
     await activate('Check bin');
     await heading('Missing code found');
     assert.equal(await page.locator('#result-detail').textContent(),'Code '+code+' · 0 mV wide · DNL -1 LSB.');
+    await activate(next);
+  }
+}
+
+async function verifyAdcReferenceDrift(page,activate,heading) {
+  await activate('Check voltage');
+  await heading('Choose an input voltage');
+  await activate('Back to desk');
+  await activate('2500 mV');
+  await activate('Check voltage');
+  await heading('Check the measured reference');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [input,estimate,next] of [[2400,2500,'Next test'],[1300,1250,'Next test'],[3000,3072,'Replay tests']]){
+    await activate(input+' mV');
+    await activate('Check voltage');
+    await heading('Voltage matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Measured ref · '+input+' mV. Nominal ref · '+estimate+' mV.');
     await activate(next);
   }
 }
