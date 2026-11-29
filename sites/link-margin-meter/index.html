@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Link Margin Meter · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#14281e; --light:#356b4c; --panel:#244433f5; --accent:#b9ffd1; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 7px; font-size:clamp(15px,4vw,22px); }
+.board p { margin:0 0 10px; color:var(--accent); }
+.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.choices button { width:100%; min-height:48px; height:auto; padding:3px; overflow-wrap:anywhere; font-size:clamp(12px,3.5vw,16px); }
+dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+.choices { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.choices button { min-height:38px; }
+.choices button[aria-pressed=true] { border-color:var(--accent); background:#2c5840; }
+#check { padding:0 8px; width:auto; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Link Margin Meter">
+ <section class="playfield" aria-label="Simulated signal measurement">
+  <div class="board"><h1 id="task"></h1><p id="state" aria-live="polite"></p><div class="choices"></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress"></p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="check">Check links</button><button id="reset" aria-label="Reset activity">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title"><h2 id="help-title">Link Margin Meter</h2><p>Estimate each link after the simulated drop by subtracting the drop from received power. Select all links whose remaining power meets or exceeds the receiver limit, then check the set.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title"><h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C02-005">Return to Signals &amp; Wireless</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to desk</button></form><button id="next">Next test</button></div>
+ </dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const choices=document.querySelector('.choices');
+const result=$('result');
+let index=0;
+function show(title,detail,success){
+ $('result-title').textContent=title;
+ $('result-detail').textContent=detail;
+ $('next').hidden=!success;
+ $('next').textContent=index===rounds.length-1?'Replay tests':'Next test';
+ result.showModal();
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',()=>{index=0;render();});
+$('next').addEventListener('click',()=>{
+ index=(index+1)%rounds.length;
+ render();
+ result.close();
+ choices.firstElementChild.focus();
+});
+const rounds=[
+ {drop:6,links:[['A',-64,-71],['B',-69,-75],['C',-72,-76]]},
+ {drop:9,links:[['A',-68,-76],['B',-66,-73],['C',-63,-75]]},
+ {drop:4,links:[['A',-58,-61],['B',-68,-71],['C',-77,-80]]},
+];
+const selected=new Set();
+function render(){
+ const {drop,links}=rounds[index];
+ selected.clear();
+ $('task').textContent='Links that survive the drop';
+ $('state').textContent='Drop '+drop+' dB · Power / Limit (dBm)';
+ $('progress').textContent='📶 '+(index+1)+'/'+rounds.length;
+ choices.replaceChildren(...links.map(([name,power,limit])=>{
+  const button=document.createElement('button');
+  button.textContent=name+' · '+power+' / '+limit;
+  button.setAttribute('aria-pressed','false');
+  button.addEventListener('click',()=>{
+   if (selected.has(name)) selected.delete(name);
+   else selected.add(name);
+   button.setAttribute('aria-pressed',String(selected.has(name)));
+  });
+  return button;
+ }));
+}
+$('check').addEventListener('click',()=>{
+ const {drop,links}=rounds[index];
+ const usable=links.filter(([,power,limit])=>power-drop>=limit).map(([name])=>name);
+ const success=usable.length===selected.size&&usable.every(name=>selected.has(name));
+ const detail=usable.length?'Usable links: '+usable.join(', ')+'.':'No link meets its limit.';
+ show(success?'Margin set matched':'Check the link margins',detail,success);
+});
+render();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>

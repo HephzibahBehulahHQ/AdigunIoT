@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Coverage Survey Grid · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#14281e; --light:#356b4c; --panel:#244433f5; --accent:#b9ffd1; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 7px; font-size:clamp(15px,4vw,22px); }
+.board p { margin:0 0 10px; color:var(--accent); }
+.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.choices button { width:100%; min-height:48px; height:auto; padding:3px; overflow-wrap:anywhere; font-size:clamp(12px,3.5vw,16px); }
+dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+.choices { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.choices button { min-height:38px; }
+.choices button[aria-pressed=true] { border-color:var(--accent); background:#2c5840; }
+#check { padding:0 8px; width:auto; }
+.choices { grid-template-columns:repeat(3,minmax(0,1fr)); }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Coverage Survey Grid">
+ <section class="playfield" aria-label="Simulated signal measurement">
+  <div class="board"><h1 id="task"></h1><p id="state" aria-live="polite"></p><div class="choices"></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress"></p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="check">Check survey</button><button id="reset" aria-label="Reset activity">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title"><h2 id="help-title">Coverage Survey Grid</h2><p>Sample every square to reveal its received power. Once the grid is measured, mark all squares with readings below the receiver limit. A reading equal to the limit still has coverage.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title"><h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C02-007">Return to Signals &amp; Wireless</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to desk</button></form><button id="next">Next test</button></div>
+ </dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const choices=document.querySelector('.choices');
+const result=$('result');
+let index=0;
+function show(title,detail,success){
+ $('result-title').textContent=title;
+ $('result-detail').textContent=detail;
+ $('next').hidden=!success;
+ $('next').textContent=index===rounds.length-1?'Replay tests':'Next test';
+ result.showModal();
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',()=>{index=0;render();});
+$('next').addEventListener('click',()=>{
+ index=(index+1)%rounds.length;
+ render();
+ result.close();
+ choices.firstElementChild.focus();
+});
+const rounds=[
+ [-72,[-67,-75,-71,-72,-81,-69]],
+ [-68,[-71,-64,-67,-75,-65,-68]],
+ [-76,[-73,-76,-74,-78,-70,-75]],
+];
+const labels=['A1','A2','A3','B1','B2','B3'];
+const measured=new Set();
+const gaps=new Set();
+function sync(buttons){
+ const [limit,readings]=rounds[index];
+ const sampling=measured.size<labels.length;
+ $('task').textContent=sampling?'Sample the coverage grid':'Mark the coverage gaps';
+ $('state').textContent='Receiver limit '+limit+' dBm';
+ $('check').disabled=sampling;
+ buttons.forEach((button,cell)=>{
+  const reading=measured.has(cell)?' · '+readings[cell]+' dBm':'';
+  button.textContent=labels[cell]+reading;
+  button.setAttribute('aria-pressed',String(sampling?measured.has(cell):gaps.has(cell)));
+ });
+}
+function render(){
+ measured.clear();
+ gaps.clear();
+ $('progress').textContent='📍 '+(index+1)+'/'+rounds.length;
+ const buttons=labels.map((_,cell)=>{
+  const button=document.createElement('button');
+  button.addEventListener('click',()=>{
+   if (measured.size<labels.length) measured.add(cell);
+   else if (gaps.has(cell)) gaps.delete(cell);
+   else gaps.add(cell);
+   sync(buttons);
+  });
+  return button;
+ });
+ choices.replaceChildren(...buttons);
+ sync(buttons);
+}
+$('check').addEventListener('click',()=>{
+ const [limit,readings]=rounds[index];
+ const expected=readings.map(power=>power<limit);
+ const success=expected.every((gap,cell)=>gaps.has(cell)===gap);
+ const locations=labels.filter((_,cell)=>expected[cell]);
+ show(success?'Survey matched':'Check the marked squares','Coverage gaps: '+locations.join(', ')+'.',success);
+});
+render();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>

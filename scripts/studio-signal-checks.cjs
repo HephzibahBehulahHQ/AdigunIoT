@@ -3,6 +3,13 @@ const assert = require('node:assert/strict');
 module.exports = [
  ['C02-002','Signal Strength Bench','signal-strength-bench',verifyStrength,'Signals & Wireless'],
  ['C02-003','Distance Loss Track','distance-loss-track',verifyDistance,'Signals & Wireless'],
+ ['C02-004','Wall Loss Mapper','wall-loss-mapper',verifyWalls,'Signals & Wireless'],
+ ['C02-005','Link Margin Meter','link-margin-meter',verifyMargin,'Signals & Wireless'],
+ ['C02-006','Receiver Threshold Desk','receiver-threshold-desk',verifyThreshold,'Signals & Wireless'],
+ ['C02-007','Coverage Survey Grid','coverage-survey-grid',verifySurvey,'Signals & Wireless'],
+ ['C02-008','Relay Placement Board','relay-placement-board',verifyRelay,'Signals & Wireless'],
+ ['C02-009','Fade Recovery Track','fade-recovery-track',verifyFade,'Signals & Wireless'],
+ ['C02-010','Coverage Handoff Lab','coverage-handoff-lab',verifyHandoff,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -40,5 +47,148 @@ async function verifyDistance(page,activate,heading) {
     assert.equal(await page.locator('#result-detail').textContent(),'Farthest usable point: '+metres+' m.');
     await activate(next);
     assert.match(await page.locator('#state').textContent(),/^2 m/);
+  }
+}
+
+async function verifyWalls(page,activate,heading) {
+  await activate('North path');
+  await heading('Compare the wall losses');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [route,loss,next] of [
+    ['East',8,'Next test'],
+    ['South',7,'Next test'],
+    ['North',6,'Replay tests'],
+  ]) {
+    await activate(route+' path');
+    await heading('Path mapped');
+    assert.equal(await page.locator('#result-detail').textContent(),route+' loses '+loss+' dB. Lowest path loss: '+loss+' dB.');
+    await activate(next);
+  }
+}
+
+async function verifyMargin(page,activate,heading) {
+  await activate('C · -72 / -76');
+  await activate('Check links');
+  await heading('Check the link margins');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [choices,detail,next] of [
+    [['A · -64 / -71','B · -69 / -75'],'Usable links: A, B.','Next test'],
+    [['C · -63 / -75'],'Usable links: C.','Next test'],
+    [[], 'No link meets its limit.','Replay tests'],
+  ]) {
+    for (const choice of choices) await activate(choice);
+    await activate('Check links');
+    await heading('Margin set matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyThreshold(page,activate,heading) {
+  await activate('Check assignments');
+  await heading('Check the sensitivity');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  const limits=[-64,-72,-80];
+  for (const [signals,receivers,next] of [
+    [[-59,-64,-74],[0,1,2],'Next test'],
+    [[-66,-58,-73],[1,0,2],'Next test'],
+    [[-75,-61,-67],[2,0,1],'Replay tests'],
+  ]) {
+    for (const [row,signal] of signals.entries()) {
+      for (let choice=0;choice<receivers[row];choice++) {
+        await activate(signal+' dBm → R'+(choice+1)+' ('+limits[choice]+' dBm)');
+      }
+    }
+    await activate('Check assignments');
+    await heading('Receivers matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Best fits: '+receivers.map(receiver=>'R'+(receiver+1)).join(' · ')+'.');
+    await activate(next);
+  }
+}
+
+async function verifySurvey(page,activate,heading) {
+  const squares=['A1','A2','A3','B1','B2','B3'];
+  const measure=async()=> {
+    for (const square of squares) await activate(square);
+    await heading('Mark the coverage gaps');
+  };
+  assert.ok(await page.getByRole('button',{name:'Check survey'}).isDisabled());
+  await measure();
+  await activate('B1 · -72 dBm');
+  await activate('Check survey');
+  await heading('Check the marked squares');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [gaps,detail,next] of [
+    [['A2 · -75 dBm','B2 · -81 dBm'],'A2, B2','Next test'],
+    [['A1 · -71 dBm','B1 · -75 dBm'],'A1, B1','Next test'],
+    [['B1 · -78 dBm'],'B1','Replay tests'],
+  ]) {
+    await measure();
+    for (const gap of gaps) await activate(gap);
+    await activate('Check survey');
+    await heading('Survey matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Coverage gaps: '+detail+'.');
+    await activate(next);
+  }
+}
+
+async function verifyRelay(page,activate,heading) {
+  await activate('West · -68 / -80');
+  await heading('Check both legs');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [site,detail,next] of [
+    ['Center · -73 / -74','Center clears both legs at -73 and -74 dBm.','Next test'],
+    ['West · -64 / -67','West clears both legs at -64 and -67 dBm.','Next test'],
+    ['East · -77 / -71','East clears both legs at -77 and -71 dBm.','Replay tests'],
+  ]) {
+    await activate(site);
+    await heading('Relay connected');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyFade(page,activate,heading) {
+  await activate(/^A · -64/);
+  await heading('Check the weakest sample');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [trace,low,next] of [
+    ['B',-73,'Next test'],['A',-69,'Next test'],['C',-77,'Replay tests'],
+  ]) {
+    await activate(new RegExp('^'+trace+' ·'));
+    await heading('Trace stayed usable');
+    assert.equal(await page.locator('#result-detail').textContent(),trace+' stays usable. Lowest sample: '+low+' dBm.');
+    await activate(next);
+  }
+}
+
+async function verifyHandoff(page,activate,heading) {
+  await activate('South hall · B');
+  await heading('Connection dropped');
+  await activate('Back to desk');
+  await activate('North hall · A');
+  await heading('Continue to the destination');
+  await activate('Alcove · A');
+  await heading('Handoff incomplete');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [waypoint,destination,next] of [
+    ['Center hall','Lobby','Next test'],
+    ['Crossing','Exit','Next test'],
+    ['Doorway','Yard','Replay tests'],
+  ]) {
+    await activate(waypoint+' · A + B');
+    assert.equal(await page.locator('#state').textContent(),'Connected to B');
+    await activate(destination+' · B');
+    await heading('Handoff complete');
+    assert.equal(await page.locator('#result-detail').textContent(),'The receiver reached '+destination+' on access point B.');
+    await activate(next);
+    assert.equal(await page.locator('#state').textContent(),'Connected to A');
   }
 }
