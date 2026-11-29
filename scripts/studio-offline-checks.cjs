@@ -5,6 +5,8 @@ module.exports = [
  ['C01-092','Offline Draft Queue','offline-draft-queue',verifyOfflineDraft],
  ['C01-093','Reconnect Conflict Desk','reconnect-conflict-desk',verifyConflictDesk],
  ['C01-094','Download Resume Marker','download-resume-marker',verifyResumeMarker],
+ ['C01-095','Offline Pack Selector','offline-pack-selector',verifyPack],
+ ['C01-096','Connection Backoff Track','connection-backoff-track',verifyBackoff],
 ];
 
 async function verifyOfflineRoute(page,activate,heading) {
@@ -74,6 +76,36 @@ async function verifyResumeMarker(page,activate,heading) {
     await activate(choice);
     await heading('Recovery choice matched');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+async function verifyPack(page,activate,heading) {
+  for (const [choice,detail] of [
+    ['Map · 5 MB','The pack omits a required resource.'],
+    ['Map + Guide + Photos · 12 MB','The pack exceeds the storage limit.'],
+  ]) {
+    await activate(choice);
+    await heading('Check the pack');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for (const [choice,next] of [['Map + Guide · 8 MB','Next response'],['Notes + Index · 6 MB','Next response'],['Guide + Index · 5 MB','Replay responses']]) {
+    await activate(choice);
+    await heading('Offline pack ready');
+    await activate(next);
+  }
+}
+
+async function verifyBackoff(page,activate,heading) {
+  await activate('1 → 3 → 7');
+  await heading('Check the retry delays');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [timeline,next] of [['1 → 3','Next response'],['3 → 5 → 9','Next response'],['11','Replay responses']]) {
+    await activate(timeline);
+    await heading('Backoff schedule matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Retry at '+timeline+', then stop.');
     await activate(next);
   }
 }
