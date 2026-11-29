@@ -70,6 +70,7 @@ module.exports = [
   ['C04-067','Output Ripple Desk','output-ripple-desk',verifyOutputRipple,'Electronics & Circuits'],
   ['C04-068','Converter Efficiency Desk','converter-efficiency-desk',verifyConverterEfficiency,'Electronics & Circuits'],
   ['C04-069','Peak Current Limit Desk','peak-current-limit-desk',verifyPeakCurrentLimit,'Electronics & Circuits'],
+  ['C04-070','Buck Power Design Lab','buck-power-design-lab',verifyBuckPowerDesign,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1409,6 +1410,26 @@ async function verifyPeakCurrentLimit(page,activate,heading) {
     await activate('Test load');
     await heading('Limit matched');
     assert.equal(await page.locator('#result-detail').textContent(),load+' mA load · '+peak+' mA peak.');
+    await activate(next);
+  }
+}
+
+async function verifyBuckPowerDesign(page,activate,heading) {
+  await activate('Test stage');
+  await heading('Choose an output stage');
+  await activate('Back to desk');
+  for(const option of ['300 mA / 20 µF','600 mA / 80 µF']){
+    await activate(option);
+    await activate('Test stage');
+    await heading('Design missed a limit');
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [option,peak,ripple,next] of [['400 mA / 40 µF',1000,10,'Next test'],['400 mA / 40 µF',1200,10,'Next test'],['600 mA / 80 µF',800,7.5,'Replay tests']]){
+    await activate(option);
+    await activate('Test stage');
+    await heading('Design passed');
+    assert.equal(await page.locator('#result-detail').textContent(),'Peak · '+peak+' mA. Ripple · '+ripple+' mV.');
     await activate(next);
   }
 }
