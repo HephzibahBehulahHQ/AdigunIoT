@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Request Envelope Bench · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#111526; --light:#303652; --panel:#192237f5; --accent:#ffdf9d; }
+.envelope { width:min(480px,100% - 32px); transform:translateY(-25px); }
+.envelope h1 { margin:0 0 8px; font-size:clamp(17px,4vw,23px); text-align:center; }
+.targets { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+.targets button { width:100%; padding:0 2px; font:600 clamp(12px,3vw,16px)/1.15 system-ui,sans-serif; }
+.dock button { font-weight:700; }
+.actions button:first-child { width:auto; padding:0 10px; }
+dialog button { width:auto; min-width:44px; padding:0 9px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Request Envelope Bench">
+ <section class="playfield" aria-label="Request envelope">
+  <div class="envelope">
+   <h1 id="ticket"></h1>
+   <div class="targets" aria-label="Resource">
+    <button type="button" aria-pressed="false">/notes</button>
+    <button type="button" aria-pressed="false">/notes/1</button>
+    <button type="button" aria-pressed="false">/notes/2</button>
+   </div>
+  </div>
+ </section>
+ <div class="hud">
+  <p class="sr-only" id="progress" aria-live="polite"></p>
+  <div class="toolbar">
+   <button id="help" aria-label="Help">?</button>
+   <button id="menu" aria-label="Menu">☰</button>
+  </div>
+  <div class="dock" aria-label="Request method">
+   <button type="button" aria-label="GET" aria-pressed="false">📖<small>GET</small></button>
+   <button type="button" aria-label="POST" aria-pressed="false">✉️<small>POST</small></button>
+   <button type="button" aria-label="DELETE" aria-pressed="false">🗑️<small>DEL</small></button>
+  </div>
+  <div class="actions">
+   <button id="send">Send</button>
+
+  </div>
+ </div>
+ <dialog id="instructions" aria-labelledby="instructions-title">
+  <h2 id="instructions-title">Request Envelope Bench</h2>
+  <p>Build a request for the task shown. Pick a method and a target, then send it to the fictional notes server.</p>
+  <p>Here, GET reads a resource, POST to the collection creates a note, and DELETE removes the selected note.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="options-title">
+  <h2 id="options-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C01-003">Return to Internet &amp; Protocols</a></header>
+  <div class="dialog-actions"><form method="dialog"><button>Resume</button></form><button id="reset">Reset envelope</button></div>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2>
+  <p id="result-detail"></p>
+  <div class="dialog-actions">
+   <form method="dialog"><button>Back to bench</button></form>
+   <button id="next">Next request</button>
+  </div>
+ </dialog>
+</main>
+<script>
+const tickets = [
+ { prompt:'Read note 2', method:'GET', path:'/notes/2' },
+ { prompt:'Create a note', method:'POST', path:'/notes' },
+ { prompt:'Remove note 1', method:'DELETE', path:'/notes/1' },
+ { prompt:'List all notes', method:'GET', path:'/notes' },
+];
+const $ = id => document.getElementById(id);
+const targets = [...document.querySelectorAll('.targets button')];
+const methods = [...document.querySelectorAll('.dock button')];
+const result = $('result');
+let index = 0;
+let path;
+let method;
+
+function choose(buttons, selected) {
+ for (const button of buttons) button.setAttribute('aria-pressed', String(button === selected));
+}
+
+function reset() {
+ path = '';
+ method = '';
+ choose(targets);
+ choose(methods);
+ $('ticket').textContent = tickets[index].prompt;
+ $('progress').textContent = '✉️ ' + (index + 1) + '/' + tickets.length;
+}
+
+function response(method, path) {
+ const collection = path === '/notes';
+ const number = path.at(-1);
+ if (method === 'GET') {
+  return '200 OK. ' + (collection ? 'The server returned the notes list.' : 'The server returned note ' + number + '.') + ' No notes changed.';
+ }
+ if (method === 'POST' && collection) return '201 Created. The server added a new note to the collection.';
+ if (method === 'DELETE' && !collection) return '204 No Content. The server removed note ' + number + '.';
+ return '405 Method Not Allowed. This fictional server does not accept that method for the selected resource.';
+}
+
+for (const button of targets) button.addEventListener('click', () => {
+ path = button.textContent;
+ choose(targets, button);
+});
+for (const button of methods) button.addEventListener('click', () => {
+ method = button.getAttribute('aria-label');
+ choose(methods, button);
+});
+$('help').addEventListener('click', () => $('instructions').showModal());
+$('menu').addEventListener('click', () => $('options').showModal());
+$('reset').addEventListener('click', () => { reset(); document.getElementById('options').close(); });
+$('send').addEventListener('click', () => {
+ const ticket = tickets[index];
+ const ready = Boolean(method && path);
+ const correct = method === ticket.method && path === ticket.path;
+ $('result-title').textContent = correct ? 'Task complete' : ready ? 'Review the result' : 'Envelope incomplete';
+ $('result-detail').textContent = ready ? response(method, path) : 'Choose a method and a resource before sending.';
+ $('next').hidden = !correct;
+ $('next').textContent = index === tickets.length - 1 ? 'Replay requests' : 'Next request';
+ result.showModal();
+});
+$('next').addEventListener('click', () => {
+ index = (index + 1) % tickets.length;
+ reset();
+ result.close();
+ targets[0].focus();
+});
+reset();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>
