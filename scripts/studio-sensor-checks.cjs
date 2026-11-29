@@ -7,6 +7,7 @@ module.exports = [
   ['C05-006','Sensor Hysteresis Desk','sensor-hysteresis-desk',verifySensorHysteresis,'Sensors & Measurement'],
   ['C05-007','Sensor Drift Desk','sensor-drift-desk',verifySensorDrift,'Sensors & Measurement'],
   ['C05-008','Sensor Linearity Desk','sensor-linearity-desk',verifySensorLinearity,'Sensors & Measurement'],
+  ['C05-009','Sensor Response Time Desk','sensor-response-time-desk',verifySensorResponseTime,'Sensors & Measurement'],
 ];
 
 async function verifySensitivity(page,activate,heading) {
@@ -113,6 +114,24 @@ async function verifySensorLinearity(page,activate,heading) {
     await activate('Check residuals');
     await heading('Residual matched');
     assert.equal(await page.locator('#result-detail').textContent(),error+' mV absolute error at '+temperature+' °C.');
+    await activate(next);
+  }
+}
+
+async function verifySensorResponseTime(page,activate,heading) {
+  await activate('Check response');
+  await heading('Choose a time');
+  await activate('Back to desk');
+  await activate('20 ms');
+  await activate('Check response');
+  await heading('Check the first crossing');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [threshold,time,next] of [[90,10,'Next test'],[180,20,'Next test'],[135,30,'Replay tests']]){
+    await activate(time+' ms');
+    await activate('Check response');
+    await heading('Response time matched');
+    assert.equal(await page.locator('#result-detail').textContent(),threshold+' mV threshold · First reached at '+time+' ms.');
     await activate(next);
   }
 }
