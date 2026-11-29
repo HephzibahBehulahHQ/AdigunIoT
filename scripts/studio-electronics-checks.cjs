@@ -77,6 +77,7 @@ module.exports = [
   ['C04-074','Switch Debounce Desk','switch-debounce-desk',verifySwitchDebounce,'Electronics & Circuits'],
   ['C04-075','Retriggerable Pulse Desk','retriggerable-pulse-desk',verifyRetriggerablePulse,'Electronics & Circuits'],
   ['C04-076','Non-Retriggerable Pulse Desk','non-retriggerable-pulse-desk',verifyNonRetriggerablePulse,'Electronics & Circuits'],
+  ['C04-077','PWM Heating Desk','pwm-heating-desk',verifyPwmHeating,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1544,6 +1545,24 @@ async function verifyNonRetriggerablePulse(page,activate,heading) {
     await activate('Check pulse');
     await heading('End time matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Final pulse ends at '+end+' ms.');
+    await activate(next);
+  }
+}
+
+async function verifyPwmHeating(page,activate,heading) {
+  await activate('Measure heating');
+  await heading('Choose a power');
+  await activate('Back to desk');
+  await activate('1.5 W');
+  await activate('Measure heating');
+  await heading('Check the on-time power');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [average,onPower,next] of [[6,24,'Next test'],[10,20,'Next test'],[12,16,'Replay tests']]){
+    await activate(average+' W');
+    await activate('Measure heating');
+    await heading('Heating matched');
+    assert.equal(await page.locator('#result-detail').textContent(),onPower+' W while on · '+average+' W average.');
     await activate(next);
   }
 }
