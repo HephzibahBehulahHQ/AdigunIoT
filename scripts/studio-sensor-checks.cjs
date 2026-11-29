@@ -4,6 +4,7 @@ module.exports = [
   ['C05-003','Sensor Sensitivity Desk','sensor-sensitivity-desk',verifySensitivity,'Sensors & Measurement'],
   ['C05-004','Sensor Display Resolution Desk','sensor-display-resolution-desk',verifyDisplayResolution,'Sensors & Measurement'],
   ['C05-005','Sensor Repeatability Desk','sensor-repeatability-desk',verifyRepeatability,'Sensors & Measurement'],
+  ['C05-006','Sensor Hysteresis Desk','sensor-hysteresis-desk',verifySensorHysteresis,'Sensors & Measurement'],
 ];
 
 async function verifySensitivity(page,activate,heading) {
@@ -56,6 +57,24 @@ async function verifyRepeatability(page,activate,heading) {
     await activate('Check repeatability');
     await heading('Verdict matched');
     assert.equal(await page.locator('#result-detail').textContent(),spread+' mV spread · '+limit+' mV limit.');
+    await activate(next);
+  }
+}
+
+async function verifySensorHysteresis(page,activate,heading) {
+  await activate('Check sweeps');
+  await heading('Choose a temperature');
+  await activate('Back to desk');
+  await activate('20 °C');
+  await activate('Check sweeps');
+  await heading('Compare the paired readings');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [temperature,gap,next] of [[10,5,'Next test'],[20,7,'Next test'],[30,8,'Replay tests']]){
+    await activate(temperature+' °C');
+    await activate('Check sweeps');
+    await heading('Hysteresis matched');
+    assert.equal(await page.locator('#result-detail').textContent(),gap+' mV maximum gap at '+temperature+' °C.');
     await activate(next);
   }
 }
