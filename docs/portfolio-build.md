@@ -585,3 +585,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-077 | PWM Heating Desk | Predict average resistive heating from pulse voltage and duty cycle. |
 | C04-078 | Sample-and-Hold Desk | Trace the stored voltage as a control signal alternates between sample and hold. |
 | C04-079 | Sample Hold Droop Desk | Calculate voltage loss during a hold from leakage current, duration, and capacitance. |
+| C04-080 | Hold Capacitor Design Lab | Choose a capacitor that meets acquisition time and hold droop limits. |

@@ -80,6 +80,7 @@ module.exports = [
   ['C04-077','PWM Heating Desk','pwm-heating-desk',verifyPwmHeating,'Electronics & Circuits'],
   ['C04-078','Sample-and-Hold Desk','sample-hold-timing-desk',verifySampleHoldTiming,'Electronics & Circuits'],
   ['C04-079','Sample Hold Droop Desk','sample-hold-droop-desk',verifySampleHoldDroop,'Electronics & Circuits'],
+  ['C04-080','Hold Capacitor Design Lab','hold-capacitor-design-lab',verifyHoldCapacitorDesign,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1601,6 +1602,27 @@ async function verifySampleHoldDroop(page,activate,heading) {
     await activate('Measure droop');
     await heading('Droop matched');
     assert.equal(await page.locator('#result-detail').textContent(),droop+' mV lost during the hold.');
+    await activate(next);
+  }
+}
+
+async function verifyHoldCapacitorDesign(page,activate,heading) {
+  await activate('Test capacitor');
+  await heading('Choose a capacitor');
+  await activate('Back to desk');
+  for(const [value,time,droop] of [[2,20,20],[8,80,5]]){
+    await activate(value+' µF');
+    await activate('Test capacitor');
+    await heading('Design missed a limit');
+    assert.equal(await page.locator('#result-detail').textContent(),'Acquisition · '+time+' ms. Droop · '+droop+' mV.');
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [value,time,droop,next] of [[4,40,10,'Next test'],[3,15,10,'Next test'],[2,40,12,'Replay tests']]){
+    await activate(value+' µF');
+    await activate('Test capacitor');
+    await heading('Design passed');
+    assert.equal(await page.locator('#result-detail').textContent(),'Acquisition · '+time+' ms. Droop · '+droop+' mV.');
     await activate(next);
   }
 }
