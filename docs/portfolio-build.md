@@ -551,3 +551,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-043 | Amplifier Rail Desk | Predict the actual output of an amplifier limited by its supply rails. |
 | C04-044 | Amplifier Slew Desk | Predict the transient output of an amplifier with a limited rate of change. |
 | C04-045 | Amplifier Offset Desk | Calculate how a small input offset changes the amplified output. |
+| C04-046 | Differential Amplifier Desk | Amplify the difference between two inputs and see how a shared signal cancels. |

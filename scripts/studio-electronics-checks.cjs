@@ -46,6 +46,7 @@ module.exports = [
   ['C04-043','Amplifier Rail Desk','amplifier-rail-desk',verifyAmplifierRail,'Electronics & Circuits'],
   ['C04-044','Amplifier Slew Desk','amplifier-slew-desk',verifyAmplifierSlew,'Electronics & Circuits'],
   ['C04-045','Amplifier Offset Desk','amplifier-offset-desk',verifyAmplifierOffset,'Electronics & Circuits'],
+  ['C04-046','Differential Amplifier Desk','differential-amplifier-desk',verifyDifferentialAmplifier,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -942,6 +943,24 @@ async function verifyAmplifierOffset(page,activate,heading) {
     await activate('Measure output');
     await heading('Output matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Effective input · '+input+' mV. Output · '+output+' mV.');
+    await activate(next);
+  }
+}
+
+async function verifyDifferentialAmplifier(page,activate,heading) {
+  await activate('Measure output');
+  await heading('Choose an output');
+  await activate('Back to desk');
+  await activate('880 mV');
+  await activate('Measure output');
+  await heading('Check the input difference');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [difference,output,next] of [[20,80,'Next test'],[-20,-100,'Next test'],[0,0,'Replay tests']]){
+    await activate(output+' mV');
+    await activate('Measure output');
+    await heading('Output matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Difference · '+difference+' mV. Output · '+output+' mV.');
     await activate(next);
   }
 }
