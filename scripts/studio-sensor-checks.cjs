@@ -22,6 +22,7 @@ module.exports = [
   ['C05-021','Load Cell Force Desk','load-cell-force-desk',verifyLoadCellForce,'Sensors & Measurement'],
   ['C05-022','Load Cell Tare Desk','load-cell-tare-desk',verifyLoadCellTare,'Sensors & Measurement'],
   ['C05-023','Load Cell Creep Desk','load-cell-creep-desk',verifyLoadCellCreep,'Sensors & Measurement'],
+  ['C05-024','Strain Gauge Factor Desk','strain-gauge-factor-desk',verifyStrainGaugeFactor,'Sensors & Measurement'],
 ];
 
 async function verifySensitivity(page,activate,heading) {
@@ -408,6 +409,24 @@ async function verifyLoadCellCreep(page,activate,heading) {
     await activate('Check creep');
     await heading('Creep matched');
     assert.equal(await page.locator('#result-detail').textContent(),change+' N change · '+percent+'% of full scale.');
+    await activate(next);
+  }
+}
+
+async function verifyStrainGaugeFactor(page,activate,heading) {
+  await activate('Check strain');
+  await heading('Choose a strain');
+  await activate('Back to desk');
+  await activate('1000 µε');
+  await activate('Check strain');
+  await heading('Apply the gauge factor');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [change,strain,next] of [[120,500,'Next test'],[-140,-200,'Next test'],[350,400,'Replay tests']]){
+    await activate(strain+' µε');
+    await activate('Check strain');
+    await heading('Strain matched');
+    assert.equal(await page.locator('#result-detail').textContent(),change+' mΩ change · '+strain+' µε.');
     await activate(next);
   }
 }
