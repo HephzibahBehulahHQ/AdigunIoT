@@ -93,6 +93,7 @@ module.exports = [
   ['C04-090','ADC Selection Lab','adc-selection-lab',verifyAdcSelection,'Electronics & Circuits'],
   ['C04-091','Divider Fault Desk','divider-fault-desk',verifyDividerFault,'Electronics & Circuits'],
   ['C04-092','LED Fault Desk','led-fault-desk',verifyLedFault,'Electronics & Circuits'],
+  ['C04-093','MOSFET Switch Fault Desk','mosfet-switch-fault-desk',verifyMosfetSwitchFault,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1854,6 +1855,24 @@ async function verifyLedFault(page,activate,heading) {
     await activate('Check diagnosis');
     await heading('Diagnosis matched');
     assert.equal(await page.locator('#result-detail').textContent(),diagnosis+' · '+voltage+' V across LED · '+current+' mA.');
+    await activate(next);
+  }
+}
+
+async function verifyMosfetSwitchFault(page,activate,heading) {
+  await activate('Check diagnosis');
+  await heading('Choose a diagnosis');
+  await activate('Back to desk');
+  await activate('Healthy switch');
+  await activate('Check diagnosis');
+  await heading('Check both gate states');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [diagnosis,low,high,next] of [['Stuck open',5,5,'Next test'],['Stuck closed',0,0,'Next test'],['Healthy switch',5,0,'Replay tests']]){
+    await activate(diagnosis);
+    await activate('Check diagnosis');
+    await heading('Diagnosis matched');
+    assert.equal(await page.locator('#result-detail').textContent(),diagnosis+' · Drain '+low+' V → '+high+' V.');
     await activate(next);
   }
 }
