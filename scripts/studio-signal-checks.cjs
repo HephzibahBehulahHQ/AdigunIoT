@@ -29,6 +29,7 @@ module.exports = [
  ['C02-027','Quantization Staircase','quantization-staircase',verifyQuantization,'Signals & Wireless'],
  ['C02-028','Detection Threshold Bench','detection-threshold-bench',verifyDetection,'Signals & Wireless'],
  ['C02-029','Repeatability Meter','repeatability-meter',verifyRepeatability,'Signals & Wireless'],
+ ['C02-030','Noise Recovery Lab','noise-recovery-lab',verifyNoiseRecovery,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -521,6 +522,23 @@ async function verifyRepeatability(page,activate,heading) {
     await activate(meter+' · '+reading);
     await heading('Repeatability matched');
     assert.equal(await page.locator('#result-detail').textContent(),meter+' has mean '+mean+' and spread '+spread+'.');
+    await activate(next);
+  }
+}
+
+async function verifyNoiseRecovery(page,activate,heading) {
+  await activate('Check receiver');
+  await heading('Tune the receiver');
+  await activate('Back to desk');
+  await activate('Median filter');
+  await activate('Reset activity');
+  assert.equal(await page.getByRole('button',{name:'Raw center'}).getAttribute('aria-pressed'),'true');
+  for (const [noise,signal,threshold,next] of [[2,5,4,'Next test'],[4,7,6,'Next test'],[5,8,8,'Replay tests']]) {
+    await activate('Median filter');
+    await activate('Threshold '+threshold);
+    await activate('Check receiver');
+    await heading('Signal recovered');
+    assert.equal(await page.locator('#result-detail').textContent(),'Filtered noise '+noise+'. Filtered signal '+signal+'. Threshold '+threshold+'.');
     await activate(next);
   }
 }
