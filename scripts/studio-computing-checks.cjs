@@ -55,6 +55,7 @@ module.exports = [
   ['C03-053','Semaphore Permit Desk','semaphore-permit-desk',verifySemaphore,'Computers & Operating Systems'],
   ['C03-054','Deadlock Order Desk','deadlock-order-desk',verifyDeadlockOrder,'Computers & Operating Systems'],
   ['C03-055','Producer Consumer Desk','producer-consumer-desk',verifyProducerConsumer,'Computers & Operating Systems'],
+  ['C03-056','Barrier Sync Desk','barrier-sync-desk',verifyBarrier,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1222,6 +1223,28 @@ async function verifyProducerConsumer(page,activate,heading) {
     for(const move of moves) await activate(move==='P'?'Produce':'Consume');
     await heading('Queue drained');
     assert.equal(await page.locator('#result-detail').textContent(),'Consumed · '+records+'.');
+    await activate(next);
+  }
+}
+
+async function verifyBarrier(page,activate,heading) {
+  await activate('B · 2 left');
+  await activate('B · 1 left');
+  await heading('Worker arrived early');
+  await activate('Retry round');
+  for(const [moves,next] of [
+    [['A1','C1','B2','B1'],'Next test'],
+    [['B1','C1','A2','A1','A1','B1','C2','C1'],'Next test'],
+    [['A2','B2','A1','B1','C1','A1','C2','C1','B2','B1'],'Replay tests']
+  ]){
+    for(const [index,[worker,work]] of moves.entries()){
+      await activate(worker+' · '+work+' left');
+      if(index===0&&moves.length===4){
+        assert.equal(await page.getByRole('button',{name:'A · Waiting',exact:true}).isDisabled(),true);
+        assert.equal(await page.locator('#state').textContent(),'Barrier · 1/3 arrived');
+      }
+    }
+    await heading('Barrier cleared');
     await activate(next);
   }
 }
