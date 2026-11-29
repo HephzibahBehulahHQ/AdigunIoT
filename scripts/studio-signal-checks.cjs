@@ -50,6 +50,7 @@ module.exports = [
  ['C02-048','Antenna Diversity Desk','antenna-diversity-desk',verifyDiversity,'Signals & Wireless'],
  ['C02-049','Downtilt Footprint Desk','downtilt-footprint-desk',verifyDowntilt,'Signals & Wireless'],
  ['C02-050','Antenna Coverage Lab','antenna-coverage-lab',verifyAntennaCoverage,'Signals & Wireless'],
+ ['C02-051','Channel Airtime Survey','channel-airtime-survey',verifyChannelAirtime,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -907,6 +908,20 @@ async function verifyAntennaCoverage(page,activate,heading) {
     await activate('Check coverage');
     await heading('Coverage plan matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Receivers covered: 2/2. Quiet zone: outside the beam.');
+    await activate(next);
+  }
+}
+
+async function verifyChannelAirtime(page,activate,heading) {
+  await activate('Ch 11 · -80 dBm · 5%');
+  await heading('Compare coverage and airtime');
+  assert.equal(await page.locator('#result-detail').textContent(),'Channel 11 falls below the receiver limit.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [channel,power,busy,next] of [[6,-69,30,'Next test'],[1,-71,20,'Next test'],[11,-68,35,'Replay tests']]) {
+    await activate('Ch '+channel+' · '+power+' dBm · '+busy+'%');
+    await heading('Channel selected');
+    assert.equal(await page.locator('#result-detail').textContent(),'Channel '+channel+' has '+(100-busy)+'% free airtime.');
     await activate(next);
   }
 }

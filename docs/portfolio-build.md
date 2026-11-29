@@ -305,3 +305,7 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | C02-048 | Antenna Diversity Desk | Select the strongest receive branch at each measurement tick. |
 | C02-049 | Downtilt Footprint Desk | Adjust the downtilt until the beam center lands in the target patch. |
 | C02-050 | Antenna Coverage Lab | Configure heading and beamwidth for two receivers and a quiet zone. |
+
+| Position | Concept | Visitor action and result |
+| --- | --- | --- |
+| C02-051 | Channel Airtime Survey | Compare channel occupancy and signal limits to find the least busy usable channel. |
