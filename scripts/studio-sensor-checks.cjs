@@ -11,6 +11,7 @@ module.exports = [
   ['C05-010','Sensor Selection Lab','sensor-selection-lab',verifySensorSelection,'Sensors & Measurement'],
   ['C05-011','RTD Resistance Desk','rtd-resistance-desk',verifyRtdResistance,'Sensors & Measurement'],
   ['C05-012','RTD Lead Compensation Desk','rtd-lead-compensation-desk',verifyRtdLeadCompensation,'Sensors & Measurement'],
+  ['C05-013','NTC Calibration Desk','ntc-calibration-desk',verifyNtcCalibration,'Sensors & Measurement'],
 ];
 
 async function verifySensitivity(page,activate,heading) {
@@ -191,6 +192,24 @@ async function verifyRtdLeadCompensation(page,activate,heading) {
     await activate('Check compensation');
     await heading('Temperature matched');
     assert.equal(await page.locator('#result-detail').textContent(),element+' Ω element · '+temperature+' °C.');
+    await activate(next);
+  }
+}
+
+async function verifyNtcCalibration(page,activate,heading) {
+  await activate('Check temperature');
+  await heading('Choose a temperature');
+  await activate('Back to desk');
+  await activate('20 °C');
+  await activate('Check temperature');
+  await heading('Check the calibration row');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [resistance,temperature,next] of [[10,25,'Next test'],[8,30,'Next test'],[12.5,20,'Replay tests']]){
+    await activate(temperature+' °C');
+    await activate('Check temperature');
+    await heading('Temperature matched');
+    assert.equal(await page.locator('#result-detail').textContent(),resistance+' kΩ corresponds to '+temperature+' °C.');
     await activate(next);
   }
 }
