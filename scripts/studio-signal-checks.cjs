@@ -99,6 +99,7 @@ module.exports = [
  ['C02-097','Link Loss Isolation','link-loss-isolation',verifyLinkLossIsolation,'Signals & Wireless'],
  ['C02-098','Signal & Noise Diagnosis','signal-noise-diagnosis',verifySignalNoiseDiagnosis,'Signals & Wireless'],
  ['C02-099','Directional Link Test','directional-link-test',verifyDirectionalLink,'Signals & Wireless'],
+ ['C02-100','Wireless Acceptance Lab','wireless-acceptance-lab',verifyWirelessAcceptance,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1837,6 +1838,41 @@ async function verifyDirectionalLink(page,activate,heading) {
     await activate('Check directions');
     await heading('Link directions matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Uplink '+up+'% · Downlink '+down+'%.');
+    await activate(next);
+  }
+}
+
+async function verifyWirelessAcceptance(page,activate,heading) {
+  await activate('Check link');
+  await heading('Choose both settings');
+  await activate('Back to desk');
+  await activate(/^Channel A ·/);
+  await activate(/^20 kb\/s ·/);
+  await activate('Check link');
+  await heading('Round-trip limit exceeded');
+  await activate('Back to desk');
+  await activate(/^Channel B ·/);
+  await activate(/^40 kb\/s ·/);
+  await activate('Check link');
+  await heading('SNR below profile minimum');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [channel,rate,detail,next] of [
+    ['B',20,'20 kb/s · 14 / 12 dB · 15 / 30 ms.','Next test'],
+    ['A',60,'60 kb/s · 25 / 24 dB · 25 / 28 ms.','Next test'],
+    ['A',40,'40 kb/s · 19 / 18 dB · 24 / 26 ms.','Replay tests'],
+  ]) {
+    await activate(new RegExp('^Channel '+channel+' ·'));
+    if (rate===60) {
+      await activate(/^20 kb\/s ·/);
+      await activate('Check link');
+      await heading('A faster profile qualifies');
+      await activate('Back to desk');
+    }
+    await activate(new RegExp('^'+rate+' kb/s ·'));
+    await activate('Check link');
+    await heading('Link accepted');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
 }

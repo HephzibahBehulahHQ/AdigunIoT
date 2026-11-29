@@ -369,3 +369,4 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | C02-097 | Link Loss Isolation | Isolate the link stage with the most excess loss above its expected value. |
 | C02-098 | Signal & Noise Diagnosis | Separate signal drops from noise-floor rises by comparing both measurements with baseline. |
 | C02-099 | Directional Link Test | Compare independent uplink and downlink probe delivery against the same threshold. |
+| C02-100 | Wireless Acceptance Lab | Qualify the fastest channel and profile combination within SNR and latency limits. |
