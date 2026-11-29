@@ -310,3 +310,4 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | --- | --- | --- |
 | C02-051 | Channel Airtime Survey | Compare channel occupancy and signal limits to find the least busy usable channel. |
 | C02-052 | Channel Overlap Desk | Pick a frequency band with zero shared width against occupied bands. |
+| C02-053 | Airtime Window Scheduler | Reserve the earliest block of free airtime that meets a deadline. |

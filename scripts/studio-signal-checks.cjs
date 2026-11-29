@@ -52,6 +52,7 @@ module.exports = [
  ['C02-050','Antenna Coverage Lab','antenna-coverage-lab',verifyAntennaCoverage,'Signals & Wireless'],
  ['C02-051','Channel Airtime Survey','channel-airtime-survey',verifyChannelAirtime,'Signals & Wireless'],
  ['C02-052','Channel Overlap Desk','channel-overlap-desk',verifyOverlap,'Signals & Wireless'],
+ ['C02-053','Airtime Window Scheduler','airtime-window-scheduler',verifyAirtimeWindow,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -937,6 +938,19 @@ async function verifyOverlap(page,activate,heading) {
     await activate(channel);
     await heading('Channel clear');
     assert.equal(await page.locator('#result-detail').textContent(),channel+' overlaps 0 MHz of occupied spectrum.');
+    await activate(next);
+  }
+}
+
+async function verifyAirtimeWindow(page,activate,heading) {
+  await activate('T4 · Free');
+  await heading('Check the full window');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [start,end,next] of [[1,3,'Next test'],[2,5,'Next test'],[3,6,'Replay tests']]) {
+    await activate('T'+start+' · Free');
+    await heading('Airtime reserved');
+    assert.equal(await page.locator('#result-detail').textContent(),'Earliest free window: T'+start+' to T'+end+'.');
     await activate(next);
   }
 }
