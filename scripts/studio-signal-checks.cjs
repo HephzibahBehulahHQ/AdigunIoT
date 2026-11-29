@@ -34,6 +34,7 @@ module.exports = [
  ['C02-032','Frequency Keying Receiver','frequency-keying-receiver',verifyFrequencyKeying,'Signals & Wireless'],
  ['C02-033','Differential Phase Encoder','differential-phase-encoder',verifyDifferentialPhase,'Signals & Wireless'],
  ['C02-034','Constellation Decoder','constellation-decoder',verifyConstellation,'Signals & Wireless'],
+ ['C02-035','Gray Code Loop','gray-code-loop',verifyGrayLoop,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -616,6 +617,26 @@ async function verifyConstellation(page,activate,heading) {
     await activate(quadrant+' · '+bits);
     await heading('Symbol decoded');
     assert.equal(await page.locator('#result-detail').textContent(),'Receiver decoded '+bits+'.');
+    await activate(next);
+  }
+}
+
+async function verifyGrayLoop(page,activate,heading) {
+  await activate('11');
+  await heading('Two bits changed');
+  await activate('Back to desk');
+  await activate('Check loop');
+  await heading('Complete the loop');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [loop,next] of [
+    [['00','01','11','10'],'Next test'],[['11','10','00','01'],'Next test'],
+    [['01','11','10','00'],'Replay tests'],
+  ]) {
+    for (const symbol of loop.slice(1)) await activate(symbol);
+    await activate('Check loop');
+    await heading('Gray loop complete');
+    assert.equal(await page.locator('#result-detail').textContent(),loop.concat(loop[0]).join(' → '));
     await activate(next);
   }
 }

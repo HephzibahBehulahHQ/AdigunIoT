@@ -286,3 +286,4 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | C02-032 | Frequency Keying Receiver | Decode a four-symbol frame from its two carrier frequencies. |
 | C02-033 | Differential Phase Encoder | Encode a frame with changes between successive carrier phases. |
 | C02-034 | Constellation Decoder | Locate a received point in the I/Q plane and decode its bit pair. |
+| C02-035 | Gray Code Loop | Arrange bit pairs in a loop where adjacent symbols differ by one bit. |
