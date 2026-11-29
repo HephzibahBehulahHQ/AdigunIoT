@@ -364,3 +364,4 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | C02-092 | Latency Median Desk | Sort probe measurements to find the middle round-trip time. |
 | C02-093 | Delay Variation Trace | Find the biggest absolute change between consecutive one-way delay measurements. |
 | C02-094 | Burst Loss Trace | Identify the longest consecutive run of missing packets. |
+| C02-095 | Link Retest Desk | Compare baseline and retest latency at the same traffic load. |

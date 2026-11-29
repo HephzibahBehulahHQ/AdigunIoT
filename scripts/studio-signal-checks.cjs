@@ -94,6 +94,7 @@ module.exports = [
  ['C02-092','Latency Median Desk','latency-median-desk',verifyLatencyMedian,'Signals & Wireless'],
  ['C02-093','Delay Variation Trace','delay-variation-trace',verifyDelayVariation,'Signals & Wireless'],
  ['C02-094','Burst Loss Trace','burst-loss-trace',verifyBurstLoss,'Signals & Wireless'],
+ ['C02-095','Link Retest Desk','link-retest-desk',verifyLinkRetest,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1716,6 +1717,30 @@ async function verifyBurstLoss(page,activate,heading) {
     await activate('Check burst');
     await heading('Loss burst matched');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyLinkRetest(page,activate,heading) {
+  await activate('Check retest');
+  await heading('Choose a retest');
+  await activate('Back to desk');
+  for (const [trial,title] of [['20 pkt/s · 14 ms','Traffic load changed'],['40 pkt/s · 36 ms','Compare same-load times']]) {
+    await activate(trial);
+    await activate('Check retest');
+    await heading(title);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for (const [trial,before,after,next] of [
+    ['40 pkt/s · 26 ms',32,26,'Next test'],
+    ['60 pkt/s · 39 ms',47,39,'Next test'],
+    ['30 pkt/s · 19 ms',24,19,'Replay tests'],
+  ]) {
+    await activate(trial);
+    await activate('Check retest');
+    await heading('Retest matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'RTT: '+before+' → '+after+' ms. Best at this load: '+after+' ms.');
     await activate(next);
   }
 }
