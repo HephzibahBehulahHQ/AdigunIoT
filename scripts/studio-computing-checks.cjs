@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 module.exports = [
   ['C03-001','Process Dispatch Desk','process-dispatch-desk',verifyProcessDispatch,'Computers & Operating Systems'],
   ['C03-002','Short Job Scheduler','short-job-scheduler',verifyShortJob,'Computers & Operating Systems'],
+  ['C03-003','Round Robin Queue','round-robin-queue',verifyRoundRobin,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -50,6 +51,31 @@ async function verifyShortJob(page,activate,heading) {
       await activate('Dispatch');
     }
     await heading('Dispatch complete');
+    assert.equal(await page.locator('#result-detail').textContent(),timeline);
+    await activate(next);
+  }
+}
+
+async function verifyRoundRobin(page,activate,heading) {
+  await activate(/^A ·/);
+  await activate('Dispatch');
+  await heading('Check queue order');
+  await activate('Back to desk');
+  await activate(/^B ·/);
+  await activate('Dispatch');
+  assert.equal(await page.locator('#state').textContent(),'Queue A → C → B');
+  assert.equal(await page.getByRole('button',{name:'B · 1 ticks left'}).count(),1);
+  await activate('Reset activity');
+  for (const [order,timeline,next] of [
+    ['BACB','B 2 → A 2 → C 1 → B 1 ticks.','Next test'],
+    ['YXY','Y 1 → X 1 → Y 1 ticks.','Next test'],
+    ['MKLM','M 3 → K 2 → L 3 → M 1 ticks.','Replay tests'],
+  ]) {
+    for (const id of order) {
+      await activate(new RegExp('^'+id+' ·'));
+      await activate('Dispatch');
+    }
+    await heading('Queue complete');
     assert.equal(await page.locator('#result-detail').textContent(),timeline);
     await activate(next);
   }
