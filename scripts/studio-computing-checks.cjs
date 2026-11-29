@@ -78,6 +78,7 @@ module.exports = [
   ['C03-076','Filename Glob Desk','filename-glob-desk',verifyFilenameGlob,'Computers & Operating Systems'],
   ['C03-077','Shell Quoting Desk','shell-quoting-desk',verifyShellQuoting,'Computers & Operating Systems'],
   ['C03-078','Command Lookup Desk','command-lookup-desk',verifyCommandLookup,'Computers & Operating Systems'],
+  ['C03-079','Background Wait Desk','background-wait-desk',verifyBackgroundWait,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1753,6 +1754,24 @@ async function verifyCommandLookup(page,activate,heading) {
     await activate('Resolve command');
     await heading('Lookup resolved');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyBackgroundWait(page,activate,heading) {
+  await activate('Check trace');
+  await heading('Choose a trace');
+  await activate('Back to desk');
+  await activate('T2 · Status 0');
+  await activate('Check trace');
+  await heading('Trace differs');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [time,status,next] of [[5,0,'Next test'],[7,2,'Next test'],[8,1,'Replay tests']]){
+    await activate('T'+time+' · Status '+status);
+    await activate('Check trace');
+    await heading('Wait traced');
+    assert.equal(await page.locator('#result-detail').textContent(),'wait returns at T'+time+' with status '+status+'.');
     await activate(next);
   }
 }
