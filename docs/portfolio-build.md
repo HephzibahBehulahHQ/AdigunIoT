@@ -557,3 +557,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-049 | Summing Amplifier Desk | Mix two independently weighted input signals in an inverting amplifier. |
 | C04-050 | Amplifier Design Lab | Choose a gain that meets signal swing and bandwidth requirements together. |
 | C04-051 | Active Low-Pass Desk | Predict how much amplitude passes at three frequencies relative to cutoff. |
+| C04-052 | Active High-Pass Desk | Measure how a high-pass filter blocks constant input and passes higher frequencies. |
