@@ -76,6 +76,7 @@ module.exports = [
   ['C04-073','Window Comparator Desk','window-comparator-desk',verifyWindowComparator,'Electronics & Circuits'],
   ['C04-074','Switch Debounce Desk','switch-debounce-desk',verifySwitchDebounce,'Electronics & Circuits'],
   ['C04-075','Retriggerable Pulse Desk','retriggerable-pulse-desk',verifyRetriggerablePulse,'Electronics & Circuits'],
+  ['C04-076','Non-Retriggerable Pulse Desk','non-retriggerable-pulse-desk',verifyNonRetriggerablePulse,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1521,6 +1522,24 @@ async function verifyRetriggerablePulse(page,activate,heading) {
   await activate('Back to desk');
   await activate('Reset activity');
   for(const [end,next] of [[8,'Next test'],[13,'Next test'],[10,'Replay tests']]){
+    await activate(end+' ms');
+    await activate('Check pulse');
+    await heading('End time matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Final pulse ends at '+end+' ms.');
+    await activate(next);
+  }
+}
+
+async function verifyNonRetriggerablePulse(page,activate,heading) {
+  await activate('Check pulse');
+  await heading('Choose an end time');
+  await activate('Back to desk');
+  await activate('8 ms');
+  await activate('Check pulse');
+  await heading('Check which triggers count');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [end,next] of [[5,'Next test'],[10,'Next test'],[12,'Replay tests']]){
     await activate(end+' ms');
     await activate('Check pulse');
     await heading('End time matched');
