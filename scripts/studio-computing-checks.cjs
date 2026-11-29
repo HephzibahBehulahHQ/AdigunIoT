@@ -93,6 +93,7 @@ module.exports = [
   ['C03-091','Restore Point Desk','restore-point-desk',verifyRestorePoint,'Computers & Operating Systems'],
   ['C03-092','Replica Failover Desk','replica-failover-desk',verifyReplicaFailover,'Computers & Operating Systems'],
   ['C03-093','Recovery Objective Desk','recovery-objective-desk',verifyRecoveryObjectives,'Computers & Operating Systems'],
+  ['C03-094','Safe Retry Desk','safe-retry-desk',verifySafeRetry,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -2100,6 +2101,30 @@ async function verifyRecoveryObjectives(page,activate,heading) {
     await activate('Check plans');
     await heading('Objectives met');
     assert.equal(await page.locator('#result-detail').textContent(),'Qualifying plans · '+plans+'.');
+    await activate(next);
+  }
+}
+
+async function verifySafeRetry(page,activate,heading) {
+  await activate('Apply action');
+  await heading('Choose a retry action');
+  await activate('Back to desk');
+  for(const [choice,detail,next] of [
+    ['Replay unchanged','Volume remains at 40.','Next test'],
+    ['Replay with same key','The stored result was returned. No duplicate item was added.','Next test'],
+    ['Check operation record','The record confirms the original increment.','Replay tests']
+  ]){
+    if(choice==='Replay with same key'){
+      await activate('Replay unchanged');
+      await activate('Apply action');
+      await heading('Review retry safety');
+      assert.equal(await page.locator('#result-detail').textContent(),'A second item was added.');
+      await activate('Back to desk');
+    }
+    await activate(choice);
+    await activate('Apply action');
+    await heading('Result recovered');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
 }
