@@ -566,3 +566,13 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-058 | Filter Rise Time Desk | Predict the 10% to 90% step rise time from single-pole bandwidth. |
 | C04-059 | Filter Settling Time Desk | Predict when a single-pole response settles within a specified error band. |
 | C04-060 | Filter Design Lab | Select a cutoff that preserves a desired tone and suppresses an unwanted tone. |
+| C04-061 | Regulator Dropout Desk | Predict the output of a linear regulator as its supply headroom changes. |
+| C04-062 | Regulator Thermal Desk | Estimate junction temperature from power dissipation and thermal resistance. |
+| C04-063 | Buck Converter Desk | Choose the switch duty cycle that produces a target voltage in an ideal buck converter. |
+| C04-064 | Boost Converter Desk | Choose an on-time fraction that raises the input to a specified voltage. |
+| C04-065 | Inverting Buck-Boost Desk | Match negative output targets below, at, and above the input magnitude. |
+| C04-066 | Inductor Ripple Desk | Compare buck inductor ripple as switch on-time and inductance change. |
+| C04-067 | Output Ripple Desk | Estimate the output voltage ripple from current ripple, switching period, and ideal capacitance. |
+| C04-068 | Converter Efficiency Desk | Compare measured input and output power to find efficiency and loss. |
+| C04-069 | Peak Current Limit Desk | Find the maximum steady load for a given peak limit and inductor ripple. |
+| C04-070 | Buck Power Design Lab | Select an output stage that meets peak current and voltage ripple limits together. |

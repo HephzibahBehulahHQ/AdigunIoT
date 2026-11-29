@@ -61,6 +61,16 @@ module.exports = [
   ['C04-058','Filter Rise Time Desk','filter-rise-time-desk',verifyFilterRiseTime,'Electronics & Circuits'],
   ['C04-059','Filter Settling Time Desk','filter-settling-time-desk',verifyFilterSettlingTime,'Electronics & Circuits'],
   ['C04-060','Filter Design Lab','filter-design-lab',verifyFilterDesign,'Electronics & Circuits'],
+  ['C04-061','Regulator Dropout Desk','regulator-dropout-desk',verifyRegulatorDropout,'Electronics & Circuits'],
+  ['C04-062','Regulator Thermal Desk','regulator-thermal-desk',verifyRegulatorThermal,'Electronics & Circuits'],
+  ['C04-063','Buck Converter Desk','buck-converter-desk',verifyBuckConverter,'Electronics & Circuits'],
+  ['C04-064','Boost Converter Desk','boost-converter-desk',verifyBoostConverter,'Electronics & Circuits'],
+  ['C04-065','Inverting Buck-Boost Desk','inverting-buck-boost-desk',verifyInvertingBuckBoost,'Electronics & Circuits'],
+  ['C04-066','Inductor Ripple Desk','inductor-ripple-desk',verifyInductorRipple,'Electronics & Circuits'],
+  ['C04-067','Output Ripple Desk','output-ripple-desk',verifyOutputRipple,'Electronics & Circuits'],
+  ['C04-068','Converter Efficiency Desk','converter-efficiency-desk',verifyConverterEfficiency,'Electronics & Circuits'],
+  ['C04-069','Peak Current Limit Desk','peak-current-limit-desk',verifyPeakCurrentLimit,'Electronics & Circuits'],
+  ['C04-070','Buck Power Design Lab','buck-power-design-lab',verifyBuckPowerDesign,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1233,6 +1243,193 @@ async function verifyFilterDesign(page,activate,heading) {
     await activate('Test cutoff');
     await heading('Design passed');
     assert.equal(await page.locator('#result-detail').textContent(),'Wanted · '+wanted+'%. Noise · '+noise+'%.');
+    await activate(next);
+  }
+}
+
+async function verifyRegulatorDropout(page,activate,heading) {
+  await activate('Measure output');
+  await heading('Choose an output');
+  await activate('Back to desk');
+  await activate('5.5 V');
+  await activate('Measure output');
+  await heading('Check the headroom');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [output,mode,next] of [[5,'Regulating','Next test'],[4.7,'Dropout','Next test'],[3.3,'Regulating','Replay tests']]){
+    await activate(output+' V');
+    await activate('Measure output');
+    await heading('Output matched');
+    assert.equal(await page.locator('#result-detail').textContent(),mode+' · '+output+' V output.');
+    await activate(next);
+  }
+}
+
+async function verifyRegulatorThermal(page,activate,heading) {
+  await activate('Measure temperature');
+  await heading('Choose a temperature');
+  await activate('Back to desk');
+  await activate('50 °C');
+  await activate('Measure temperature');
+  await heading('Check the heat rise');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [temperature,power,next] of [[75,1,'Next test'],[90,2,'Next test'],[55,0.2,'Replay tests']]){
+    await activate(temperature+' °C');
+    await activate('Measure temperature');
+    await heading('Temperature matched');
+    assert.equal(await page.locator('#result-detail').textContent(),power+' W dissipated · '+temperature+' °C junction.');
+    await activate(next);
+  }
+}
+
+async function verifyBuckConverter(page,activate,heading) {
+  await activate('Test duty cycle');
+  await heading('Choose a duty cycle');
+  await activate('Back to desk');
+  await activate('50%');
+  await activate('Test duty cycle');
+  await heading('Check the duty cycle');
+  assert.equal(await page.locator('#result-detail').textContent(),'50% on-time · 6 V output.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [duty,output,next] of [[25,3,'Next test'],[60,12,'Next test'],[80,8,'Replay tests']]){
+    await activate(duty+'%');
+    await activate('Test duty cycle');
+    await heading('Target matched');
+    assert.equal(await page.locator('#result-detail').textContent(),duty+'% on-time · '+output+' V output.');
+    await activate(next);
+  }
+}
+
+async function verifyBoostConverter(page,activate,heading) {
+  await activate('Test duty cycle');
+  await heading('Choose a duty cycle');
+  await activate('Back to desk');
+  await activate('25%');
+  await activate('Test duty cycle');
+  await heading('Check the duty cycle');
+  assert.equal(await page.locator('#result-detail').textContent(),'25% on-time · 8 V output.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [duty,output,next] of [[50,12,'Next test'],[40,15,'Next test'],[75,20,'Replay tests']]){
+    await activate(duty+'%');
+    await activate('Test duty cycle');
+    await heading('Target matched');
+    assert.equal(await page.locator('#result-detail').textContent(),duty+'% on-time · '+output+' V output.');
+    await activate(next);
+  }
+}
+
+async function verifyInvertingBuckBoost(page,activate,heading) {
+  await activate('Test duty cycle');
+  await heading('Choose a duty cycle');
+  await activate('Back to desk');
+  await activate('50%');
+  await activate('Test duty cycle');
+  await heading('Check the duty cycle');
+  assert.equal(await page.locator('#result-detail').textContent(),'50% on-time · -12 V output.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [duty,output,next] of [[25,-4,'Next test'],[50,-8,'Next test'],[75,-15,'Replay tests']]){
+    await activate(duty+'%');
+    await activate('Test duty cycle');
+    await heading('Target matched');
+    assert.equal(await page.locator('#result-detail').textContent(),duty+'% on-time · '+output+' V output.');
+    await activate(next);
+  }
+}
+
+async function verifyInductorRipple(page,activate,heading) {
+  await activate('Measure ripple');
+  await heading('Choose a ripple current');
+  await activate('Back to desk');
+  await activate('150 mA');
+  await activate('Measure ripple');
+  await heading('Check the current rise');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [ripple,next] of [[300,'Next test'],[600,'Next test'],[300,'Replay tests']]){
+    await activate(ripple+' mA');
+    await activate('Measure ripple');
+    await heading('Ripple matched');
+    assert.equal(await page.locator('#result-detail').textContent(),ripple+' mA peak-to-peak.');
+    await activate(next);
+  }
+}
+
+async function verifyOutputRipple(page,activate,heading) {
+  await activate('Measure ripple');
+  await heading('Choose a ripple voltage');
+  await activate('Back to desk');
+  await activate('20 mV');
+  await activate('Measure ripple');
+  await heading('Check the capacitor ripple');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [ripple,next] of [[10,'Next test'],[5,'Next test'],[25,'Replay tests']]){
+    await activate(ripple+' mV');
+    await activate('Measure ripple');
+    await heading('Ripple matched');
+    assert.equal(await page.locator('#result-detail').textContent(),ripple+' mV peak-to-peak.');
+    await activate(next);
+  }
+}
+
+async function verifyConverterEfficiency(page,activate,heading) {
+  await activate('Measure efficiency');
+  await heading('Choose an efficiency');
+  await activate('Back to desk');
+  await activate('80%');
+  await activate('Measure efficiency');
+  await heading('Check the power ratio');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [efficiency,loss,next] of [[90,'1.0','Next test'],[80,'2.4','Next test'],[95,'0.5','Replay tests']]){
+    await activate(efficiency+'%');
+    await activate('Measure efficiency');
+    await heading('Efficiency matched');
+    assert.equal(await page.locator('#result-detail').textContent(),efficiency+'% efficient · '+loss+' W lost.');
+    await activate(next);
+  }
+}
+
+async function verifyPeakCurrentLimit(page,activate,heading) {
+  await activate('Test load');
+  await heading('Choose a load current');
+  await activate('Back to desk');
+  for(const [load,result] of [[600,'Load can increase'],[1000,'Peak exceeds limit']]){
+    await activate(load+' mA');
+    await activate('Test load');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [load,peak,next] of [[800,1000,'Next test'],[1200,1500,'Next test'],[750,900,'Replay tests']]){
+    await activate(load+' mA');
+    await activate('Test load');
+    await heading('Limit matched');
+    assert.equal(await page.locator('#result-detail').textContent(),load+' mA load · '+peak+' mA peak.');
+    await activate(next);
+  }
+}
+
+async function verifyBuckPowerDesign(page,activate,heading) {
+  await activate('Test stage');
+  await heading('Choose an output stage');
+  await activate('Back to desk');
+  for(const option of ['300 mA / 20 µF','600 mA / 80 µF']){
+    await activate(option);
+    await activate('Test stage');
+    await heading('Design missed a limit');
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [option,peak,ripple,next] of [['400 mA / 40 µF',1000,10,'Next test'],['400 mA / 40 µF',1200,10,'Next test'],['600 mA / 80 µF',800,7.5,'Replay tests']]){
+    await activate(option);
+    await activate('Test stage');
+    await heading('Design passed');
+    assert.equal(await page.locator('#result-detail').textContent(),'Peak · '+peak+' mA. Ripple · '+ripple+' mV.');
     await activate(next);
   }
 }
