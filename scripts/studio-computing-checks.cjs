@@ -7,6 +7,7 @@ module.exports = [
   ['C03-005','Preemption Timeline','preemption-timeline',verifyPreemption,'Computers & Operating Systems'],
   ['C03-006','Waiting Time Meter','waiting-time-meter',verifyWaitingTime,'Computers & Operating Systems'],
   ['C03-007','CPU Utilization Trace','cpu-utilization-trace',verifyCpuUtilization,'Computers & Operating Systems'],
+  ['C03-008','Priority Aging Desk','priority-aging-desk',verifyPriorityAging,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -167,6 +168,21 @@ async function verifyCpuUtilization(page,activate,heading) {
     await activate('Check usage');
     await heading('Utilization matched');
     assert.equal(await page.locator('#result-detail').textContent(),ticks.length+' of 8 ticks busy · '+usage+'% utilization.');
+    await activate(next);
+  }
+}
+
+async function verifyPriorityAging(page,activate,heading) {
+  await activate(/^A ·/);
+  await activate('Dispatch');
+  await heading('Check the aging boost');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [job,priority,wait,next] of [['B',6,8,'Next test'],['D',5,6,'Next test'],['G',4,7,'Replay tests']]) {
+    await activate(new RegExp('^'+job+' ·'));
+    await activate('Dispatch');
+    await heading('Dispatch matched');
+    assert.equal(await page.locator('#result-detail').textContent(),job+' has adjusted priority '+priority+'. Best: '+priority+' with '+wait+' ticks waiting.');
     await activate(next);
   }
 }
