@@ -62,6 +62,7 @@ module.exports = [
  ['C02-060','Coexistence Planning Lab','coexistence-planning-lab',verifyCoexistence,'Signals & Wireless'],
  ['C02-061','Wi-Fi Beacon Match','wifi-beacon-match',verifyWifiBeacon,'Signals & Wireless'],
  ['C02-062','Wi-Fi Association Track','wifi-association-track',verifyWifiAssociation,'Signals & Wireless'],
+ ['C02-063','Roaming Margin Desk','roaming-margin-desk',verifyRoamingMargin,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1097,6 +1098,19 @@ async function verifyWifiAssociation(page,activate,heading) {
     for (const action of actions.slice(skip)) await activate(action);
     await heading('Access confirmed');
     assert.equal(await page.locator('#result-detail').textContent(),name+' is associated and ready.');
+    await activate(next);
+  }
+}
+
+async function verifyRoamingMargin(page,activate,heading) {
+  await activate('Roam to B');
+  await heading('Check the roaming margin');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [action,gain,next] of [['Stay',5,'Next test'],['Roam to B',10,'Next test'],['Roam to A',6,'Replay tests']]) {
+    await activate(action);
+    await heading('Roaming decision matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Best improvement '+gain+' dB. Required margin 6 dB.');
     await activate(next);
   }
 }
