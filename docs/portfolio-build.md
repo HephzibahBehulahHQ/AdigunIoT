@@ -420,3 +420,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | --- | --- | --- |
 | C03-021 | File Block Map | Resolve a file byte position through its logical-to-disk block map. |
 | C03-022 | File Allocation Chain | Follow next-block pointers to read a file stored across scattered disk blocks. |
+| C03-023 | Directory Lookup Desk | Follow an absolute path to identify the correct file and inode. |

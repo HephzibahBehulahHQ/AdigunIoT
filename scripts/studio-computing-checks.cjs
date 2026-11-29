@@ -22,6 +22,7 @@ module.exports = [
   ['C03-020','Page Fault Budget Lab','page-fault-budget-lab',verifyPageFaultBudget,'Computers & Operating Systems'],
   ['C03-021','File Block Map','file-block-map',verifyFileBlockMap,'Computers & Operating Systems'],
   ['C03-022','File Allocation Chain','file-allocation-chain',verifyAllocationChain,'Computers & Operating Systems'],
+  ['C03-023','Directory Lookup Desk','directory-lookup-desk',verifyDirectoryLookup,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -501,6 +502,25 @@ async function verifyAllocationChain(page,activate,heading) {
     }
     await heading('File chain complete');
     assert.equal(await page.locator('#result-detail').textContent(),blocks.join(' → ')+' · End of file.');
+    await activate(next);
+  }
+}
+
+
+async function verifyDirectoryLookup(page,activate,heading) {
+  await activate('shared/');
+  await heading('Check the next path component');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [folders,file,inode,next] of [
+    [['home','art'],'draft.txt',21,'Next test'],
+    [['shared','logs'],'day.txt',51,'Next test'],
+    [['shared','art'],'draft.txt',42,'Replay tests'],
+  ]) {
+    for (const folder of folders) await activate(folder+'/');
+    await activate(file);
+    await heading('File located');
+    assert.equal(await page.locator('#result-detail').textContent(),'/'+folders.join('/')+'/'+file+' → inode '+inode+'.');
     await activate(next);
   }
 }
