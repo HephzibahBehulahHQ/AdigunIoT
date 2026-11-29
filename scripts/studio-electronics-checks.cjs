@@ -91,6 +91,7 @@ module.exports = [
   ['C04-088','DAC Monotonicity Desk','dac-monotonicity-desk',verifyDacMonotonicity,'Electronics & Circuits'],
   ['C04-089','DAC Settling Trace Desk','dac-settling-trace-desk',verifyDacSettlingTrace,'Electronics & Circuits'],
   ['C04-090','ADC Selection Lab','adc-selection-lab',verifyAdcSelection,'Electronics & Circuits'],
+  ['C04-091','Divider Fault Desk','divider-fault-desk',verifyDividerFault,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1816,6 +1817,24 @@ async function verifyAdcSelection(page,activate,heading) {
     await activate('Test ADC');
     await heading('Design passed');
     assert.equal(await page.locator('#result-detail').textContent(),'Step · '+width+' mV. Sample rate · '+rate+' kS/s.');
+    await activate(next);
+  }
+}
+
+async function verifyDividerFault(page,activate,heading) {
+  await activate('Check diagnosis');
+  await heading('Choose a diagnosis');
+  await activate('Back to desk');
+  await activate('Lower leg open');
+  await activate('Check diagnosis');
+  await heading('Check the midpoint');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [diagnosis,reading,next] of [['Upper leg open',0,'Next test'],['Lower leg open',8,'Next test'],['Both legs intact',5,'Replay tests']]){
+    await activate(diagnosis);
+    await activate('Check diagnosis');
+    await heading('Diagnosis matched');
+    assert.equal(await page.locator('#result-detail').textContent(),diagnosis+' · '+reading+' V measured.');
     await activate(next);
   }
 }
