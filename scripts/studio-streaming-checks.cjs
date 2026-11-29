@@ -10,6 +10,7 @@ module.exports = [
  ['C01-087','Subscriber Pace Valve','subscriber-pace-valve',verifySubscriberPace],
  ['C01-088','Clock Skew Mixer','clock-skew-mixer',verifyClockSkew],
  ['C01-089','Replay Window Rack','replay-window-rack',verifyReplayWindow],
+ ['C01-090','Caption Cue Track','caption-cue-track',verifyCaptionCues],
 ];
 
 async function verifyPlaybackBuffer(page,activate,heading) {
@@ -153,6 +154,27 @@ async function verifyReplayWindow(page,activate,heading) {
   ]) {
     await activate(choice);
     await heading('Recovery matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+async function verifyCaptionCues(page,activate,heading) {
+  await activate('0–3 s');
+  await heading('Check the cue interval');
+  await activate('Back to track');
+  await activate('1–4 s');
+  await activate('No caption');
+  await heading('Check the sample time');
+  await activate('Back to track');
+  await activate('Reset activity');
+  for (const [slot,choice,detail,next] of [
+    ['1–4 s','Door opens','Door opens is visible at 2 s.','Next response'],
+    ['3–6 s','No caption','The cue has ended at 6 s.','Next response'],
+    ['5–7 s','Bell rings','Bell rings is visible at 5 s.','Replay responses'],
+  ]) {
+    await activate(slot);
+    await activate(choice);
+    await heading('Caption track matched');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
