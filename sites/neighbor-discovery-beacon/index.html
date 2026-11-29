@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Neighbor Discovery Beacon · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#151c2d; --light:#314962; --panel:#26364cf5; --accent:#a3e6fa; }
+.board { width:min(580px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 10px; font:600 clamp(15px,3.8vw,22px) ui-monospace,monospace; }
+.target { display:flex; justify-content:center; align-items:center; gap:4px; }
+.target code,.target button { font:600 clamp(13px,4vw,20px) ui-monospace,monospace; }
+.target button { width:auto; min-width:52px; padding:0 7px; }
+.candidates { margin:8px 0 0; font-size:13px; color:var(--accent); }
+.actions button:first-child,dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+dialog a { color:var(--accent); }
+#exit { margin-left:0; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Neighbor Discovery Beacon">
+ <section class="playfield" aria-label="IPv6 multicast destination">
+  <div class="board">
+   <h1 id="neighbor"></h1>
+   <div class="target"><code>ff02::1:ff</code><button id="byte"></button><code>:</code><button id="word"></button></div>
+   <p id="candidates" class="candidates"></p>
+  </div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress">📡 1/3</p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="send">Send</button><button id="reset" aria-label="Reset destination">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title">
+  <h2 id="help-title">Neighbor Discovery Beacon</h2>
+  <p>Copy the final six hex digits of the neighbor’s address onto the multicast prefix. The first tile takes two digits and the second takes four.</p>
+  <p>Send shows which simulated neighbors listen to the selected address. Different unicast addresses with the same last six digits share this multicast group.</p>
+  <p><a href="https://datatracker.ietf.org/doc/html/rfc4291#section-2.7.1" target="_blank" rel="noopener">Solicited-node multicast addressing</a></p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title">
+  <h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C01-025">Return to Internet &amp; Protocols</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to beacon</button></form><button id="next">Next neighbor</button></div>
+ </dialog>
+</main>
+<script>
+const rounds = [
+ { target:'2001:db8:1::12:3456', choices:[['00','12','ff'],['0001','3456','1234']], neighbors:[['Map','2001:db8:1::12:3456'],['Lamp','2001:db8:1::1']] },
+ { target:'2001:db8:1::fabc:0010', choices:[['fa','00','bc'],['0010','1010','fabc']], neighbors:[['Panel','2001:db8:1::fabc:0010'],['Meter','2001:db8:1::bc:0010']] },
+ { target:'2001:db8:2::a7:2040', choices:[['a0','a7','20'],['0020','0400','2040']], neighbors:[['Board','2001:db8:2::a7:2040'],['Clock','2001:db8:2::20:0400']] },
+];
+const $ = id => document.getElementById(id);
+const fields = [$('byte'),$('word')];
+const result = $('result');
+const titles = ['Suffix byte','Suffix word'];
+let round = 0;
+let picked;
+const current = () => rounds[round];
+function suffix(address) {
+ const [left,right] = address.split('::');
+ const first = left.split(':');
+ const rest = right.split(':');
+ const expanded = [...first,...Array(8-first.length-rest.length).fill('0'),...rest];
+ return expanded.map(group=>group.padStart(4,'0')).join('').slice(-6);
+}
+function render() {
+ const setup = current();
+ $('neighbor').textContent = setup.target;
+ $('candidates').textContent = setup.neighbors.map(([name])=>name).join(' · ');
+ $('progress').textContent = '📡 '+(round+1)+'/'+rounds.length;
+ for(const [i,field] of fields.entries()) {
+  field.textContent = setup.choices[i][picked[i]];
+  field.setAttribute('aria-label',titles[i]+': '+field.textContent);
+ }
+}
+function reset() { picked = [0,0]; render(); }
+for (const [i,field] of fields.entries()) field.addEventListener('click', () => {
+ picked[i] = (picked[i]+1)%current().choices[i].length;
+ render();
+});
+$('help').addEventListener('click', () => $('instructions').showModal());
+$('menu').addEventListener('click', () => $('options').showModal());
+$('reset').addEventListener('click', reset);
+$('send').addEventListener('click', () => {
+ const setup = current();
+ const selection = setup.choices.map((values,i)=>values[picked[i]]).join('');
+ const received = setup.neighbors.filter(([,address])=>suffix(address)===selection);
+ const correct = selection === suffix(setup.target);
+ $('result-title').textContent = correct ? 'Neighbor heard the beacon' : 'Check the suffix';
+ $('result-detail').textContent = received.length ? 'Received by '+received.map(([name])=>name).join(' and ')+'.' : 'No simulated neighbor listens to this destination.';
+ $('next').hidden = !correct;
+ $('next').textContent = round === rounds.length-1 ? 'Replay beacons' : 'Next neighbor';
+ result.showModal();
+});
+$('next').addEventListener('click', () => {
+ round = (round+1) % rounds.length;
+ reset();
+ result.close();
+ fields[0].focus();
+});
+reset();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>

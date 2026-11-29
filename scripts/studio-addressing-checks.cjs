@@ -4,6 +4,8 @@ module.exports = [
  ['C01-021','Subnet Picnic','subnet-picnic',verifySubnet],
  ['C01-022','Address Block Fit','address-block-fit',verifyBlockFit],
  ['C01-023','Neighbor Table Trace','neighbor-table-trace',verifyNeighborTrace],
+ ['C01-024','IPv6 Shorthand Press','ipv6-shorthand-press',verifyShorthand],
+ ['C01-025','Neighbor Discovery Beacon','neighbor-discovery-beacon',verifyBeacon],
 ];
 
 async function verifySubnet(page,activate,heading) {
@@ -75,6 +77,51 @@ async function verifyNeighborTrace(page,activate,heading) {
     await activate('Step');
     await heading('Frame delivered');
     assert.match(await page.locator('#result-detail').textContent(),new RegExp(device));
+    await activate(next);
+  }
+}
+async function verifyShorthand(page,activate,heading) {
+  await activate('Check');
+  await heading('Choose a shorthand');
+  await activate('Back to choices');
+  await activate('2001:db8:0::2a');
+  await activate('Check');
+  await heading('Same address, noncanonical form');
+  await activate('Back to choices');
+  await activate('2001:db8::a2');
+  await activate('Check');
+  await heading('Different address');
+  await activate('Back to choices');
+  await activate('Reset shorthand');
+  for (const [choice,next] of [
+    ['2001:db8::2a','Next address'],
+    ['2001:db8::7:0:0:9','Next address'],
+    ['2001:db8:20:0:ff::','Replay addresses'],
+  ]) {
+    const original = await page.locator('#original').textContent();
+    await activate(choice);
+    await activate('Check');
+    await heading('Canonical shorthand');
+    assert.equal(await page.locator('#expansion').textContent(),original);
+    await activate(next);
+  }
+}
+async function verifyBeacon(page,activate,heading) {
+  await activate('Send');
+  await heading('Check the suffix');
+  assert.equal(await page.locator('#result-detail').textContent(),'Received by Lamp.');
+  await activate('Back to beacon');
+  await activate('Suffix byte: 00');
+  await activate('Reset destination');
+  for (const [labels,outcome,next] of [
+    [['Suffix byte: 00','Suffix word: 0001'],'Received by Map.','Next neighbor'],
+    [['Suffix byte: fa','Suffix byte: 00'],'Received by Panel and Meter.','Next neighbor'],
+    [['Suffix byte: a0','Suffix word: 0020','Suffix word: 0400'],'Received by Board.','Replay beacons'],
+  ]) {
+    for (const label of labels) await activate(label);
+    await activate('Send');
+    await heading('Neighbor heard the beacon');
+    assert.equal(await page.locator('#result-detail').textContent(),outcome);
     await activate(next);
   }
 }
