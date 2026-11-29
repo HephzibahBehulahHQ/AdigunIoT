@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Two Resolver Timelines · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#10222a; --light:#254954; --panel:#193640f5; --accent:#9cf2ec; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 6px; font-size:clamp(15px,4vw,22px); }
+.board p { margin:0 0 10px; color:var(--accent); }
+.resolvers { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.resolvers button { width:100%; height:60px; padding:0 3px; font:600 clamp(12px,3.4vw,17px) system-ui,sans-serif; }
+.resolvers small { display:block; font:12px ui-monospace,monospace; }
+.actions button:first-child,dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; gap:8px; flex-wrap:wrap; }
+#exit { color:var(--accent); margin-left:0; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Two Resolver Timelines">
+ <section class="playfield" aria-label="Resolver cache snapshots">
+  <div class="board">
+   <h1 id="sample"></h1><p id="change"></p>
+   <div class="resolvers"><button id="north">North<small></small><small></small></button><button id="south">South<small></small><small></small></button></div>
+  </div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress">🕰️ 1/3</p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="query">Query</button><button id="reset" aria-label="Reset predictions">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title">
+  <h2 id="help-title">Two Resolver Timelines</h2>
+  <p>Each resolver last refreshed at the tick shown. Both held the old address then. Tap their cards to predict Old or New for the next lookup.</p>
+  <p>A cache remains usable until the refresh tick plus its lifetime. On or after that expiry tick the resolver fetches the current address.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title">
+  <h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C01-019">Return to Internet &amp; Protocols</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to timelines</button></form><button id="next">Next comparison</button></div>
+ </dialog>
+</main>
+<script>
+const rounds = [
+ { picked:[0,2], ttl:4, change:3, query:4 },
+ { picked:[3,1], ttl:5, change:4, query:6 },
+ { picked:[1,2], ttl:3, change:3, query:5 },
+];
+const $ = id => document.getElementById(id);
+const cards = [$('north'),$('south')];
+const names = ['North','South'];
+const result = $('result');
+let round = 0;
+let predictions;
+function render() {
+ const current = rounds[round];
+ $('sample').textContent = 'Query at tick ' + current.query;
+ $('change').textContent = 'Address changed at ' + current.change + ' · TTL ' + current.ttl;
+ $('progress').textContent = '🕰️ ' + (round+1) + '/' + rounds.length;
+ for (const [i,card] of cards.entries()) {
+  const choice = predictions[i] ? 'New' : 'Old';
+  card.firstElementChild.textContent = 'Cached at ' + current.picked[i];
+  card.lastElementChild.textContent = choice;
+  card.setAttribute('aria-label', names[i] + ', cached at ' + current.picked[i] + ', predicts ' + choice);
+ }
+}
+function reset() { predictions = [false,false]; render(); }
+for (const [i,card] of cards.entries()) card.addEventListener('click', () => {
+ predictions[i] = !predictions[i];
+ render();
+});
+$('help').addEventListener('click', () => $('instructions').showModal());
+$('menu').addEventListener('click', () => $('options').showModal());
+$('reset').addEventListener('click', reset);
+$('query').addEventListener('click', () => {
+ const current = rounds[round];
+ const expiry = current.picked.map(tick => tick+current.ttl);
+ const answers = expiry.map(tick => current.query >= tick);
+ const success = answers.every((answer,i) => answer === predictions[i]);
+ $('result-title').textContent = success ? 'Timelines matched' : 'Check the clocks';
+ $('result-detail').textContent = answers.map((answer,i) => names[i]+' returned '+(answer?'new':'old')+' (expiry '+expiry[i]+').').join(' ');
+ $('next').hidden = !success;
+ $('next').textContent = round === rounds.length-1 ? 'Replay comparisons' : 'Next comparison';
+ result.showModal();
+});
+$('next').addEventListener('click', () => {
+ round = (round+1) % rounds.length;
+ reset(); result.close(); cards[0].focus();
+});
+reset();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>
