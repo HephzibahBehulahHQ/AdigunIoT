@@ -23,6 +23,7 @@ module.exports = [
   ['C05-022','Load Cell Tare Desk','load-cell-tare-desk',verifyLoadCellTare,'Sensors & Measurement'],
   ['C05-023','Load Cell Creep Desk','load-cell-creep-desk',verifyLoadCellCreep,'Sensors & Measurement'],
   ['C05-024','Strain Gauge Factor Desk','strain-gauge-factor-desk',verifyStrainGaugeFactor,'Sensors & Measurement'],
+  ['C05-025','Quarter-Bridge Strain Desk','quarter-bridge-strain-desk',verifyQuarterBridgeStrain,'Sensors & Measurement'],
 ];
 
 async function verifySensitivity(page,activate,heading) {
@@ -427,6 +428,24 @@ async function verifyStrainGaugeFactor(page,activate,heading) {
     await activate('Check strain');
     await heading('Strain matched');
     assert.equal(await page.locator('#result-detail').textContent(),change+' mΩ change · '+strain+' µε.');
+    await activate(next);
+  }
+}
+
+async function verifyQuarterBridgeStrain(page,activate,heading) {
+  await activate('Check bridge');
+  await heading('Choose an output voltage');
+  await activate('Back to desk');
+  await activate('4 mV');
+  await activate('Check bridge');
+  await heading('Check the quarter-bridge factor');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [voltage,next] of [[1,'Next test'],[-1,'Next test'],[4,'Replay tests']]){
+    await activate(voltage+' mV');
+    await activate('Check bridge');
+    await heading('Output matched');
+    assert.equal(await page.locator('#result-detail').textContent(),voltage+' mV differential output.');
     await activate(next);
   }
 }

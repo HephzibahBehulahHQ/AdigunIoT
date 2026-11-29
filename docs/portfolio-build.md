@@ -635,3 +635,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C05-022 | Load Cell Tare Desk | Capture an empty container reading and subtract it to determine net force. |
 | C05-023 | Load Cell Creep Desk | Express the change under constant load as a signed percentage of full scale. |
 | C05-024 | Strain Gauge Factor Desk | Convert a resistance change to signed microstrain using the gauge factor. |
+| C05-025 | Quarter-Bridge Strain Desk | Estimate the signed differential voltage of a one-active-gauge bridge. |
