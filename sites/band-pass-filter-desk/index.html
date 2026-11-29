@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Band-Pass Filter Desk · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#322819; --light:#805c38; --panel:#563e28f5; --accent:#ffe1b5; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 7px; font-size:clamp(15px,4vw,22px); }
+.board p { margin:0 0 10px; color:var(--accent); }
+.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.choices button { width:100%; min-height:34px; height:auto; padding:3px; overflow-wrap:anywhere; font-size:clamp(12px,3.5vw,16px); }
+dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+.choices button[aria-pressed=true] { border-color:var(--accent); background:#735435; }
+#check { padding:0 8px; width:auto; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Band-Pass Filter Desk">
+ <section class="playfield" aria-label="Buffered band-pass filter simulation">
+  <div class="board"><h1 id="task"></h1><p id="state" aria-live="polite"></p><div class="choices"></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress"></p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="check">Measure amplitude</button><button id="reset" aria-label="Reset activity">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title"><h2 id="help-title">Band-Pass Filter Desk</h2><p>A buffered high-pass stage feeds a low-pass stage. Each stage attenuates part of the signal. Multiply their amplitude fractions to find the combined response, then round the percentage. The two stage cutoffs define the filter settings.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title"><h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C04-053">Return to Electronics &amp; Circuits</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to desk</button></form><button id="next">Next test</button></div>
+ </dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const choices=document.querySelector('.choices');
+const result=$('result');
+let index=0;
+function show(title,detail,success){
+ $('result-title').textContent=title;
+ $('result-detail').textContent=detail;
+ $('next').hidden=!success;
+ $('next').textContent=index===traces.length-1?'Replay tests':'Next test';
+ result.showModal();
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',()=>{index=0;restart();});
+$('next').addEventListener('click',()=>{
+ index=(index+1)%traces.length;
+ restart();
+ result.close();
+ choices.firstElementChild.focus();
+});
+
+const traces=[
+ {frequency:0,low:100,high:400,options:[0,20,100]},
+ {frequency:200,low:100,high:400,options:[45,80,89]},
+ {frequency:400,low:100,high:400,options:[69,71,97]}
+];
+let selected;
+function restart(){
+ selected=null;
+ const {frequency,low,high,options}=traces[index];
+ $('task').textContent='Test signal '+frequency+' Hz';
+ $('state').textContent='Stage cutoffs '+low+' · '+high+' Hz';
+ $('progress').textContent='⚡ '+(index+1)+'/'+traces.length;
+ choices.replaceChildren(...options.map(percent=>{
+  const button=document.createElement('button');
+  button.textContent=percent+'%';
+  button.setAttribute('aria-pressed','false');
+  button.onclick=()=>{
+   selected=percent;
+   for(const choice of choices.children) choice.setAttribute('aria-pressed',String(choice===button));
+  };
+  return button;
+ }));
+}
+$('check').addEventListener('click',()=>{
+ if(selected===null){
+  show('Choose an amplitude','Select the percentage of input amplitude that passes through.',false);
+  return;
+ }
+ const {frequency,low,high}=traces[index];
+ const highPass=frequency/Math.hypot(low,frequency);
+ const lowPass=high/Math.hypot(high,frequency);
+ const percent=Math.round(100*highPass*lowPass);
+ const success=selected===percent;
+ const stages=Math.round(100*highPass)+'% × '+Math.round(100*lowPass)+'%';
+ show(success?'Amplitude matched':'Check both stages','Stage amplitudes ≈ '+stages+'. Combined · '+percent+'%.',success);
+});
+restart();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>

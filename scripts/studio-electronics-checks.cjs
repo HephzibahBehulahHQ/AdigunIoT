@@ -53,6 +53,7 @@ module.exports = [
   ['C04-050','Amplifier Design Lab','amplifier-design-lab',verifyAmplifierDesign,'Electronics & Circuits'],
   ['C04-051','Active Low-Pass Desk','active-low-pass-desk',verifyActiveLowPass,'Electronics & Circuits'],
   ['C04-052','Active High-Pass Desk','active-high-pass-desk',verifyActiveHighPass,'Electronics & Circuits'],
+  ['C04-053','Band-Pass Filter Desk','band-pass-filter-desk',verifyBandPass,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1077,6 +1078,24 @@ async function verifyActiveHighPass(page,activate,heading) {
     await activate('Measure amplitude');
     await heading('Amplitude matched');
     assert.equal(await page.locator('#result-detail').textContent(),ratio+'× cutoff · '+percent+'% of input amplitude.');
+    await activate(next);
+  }
+}
+
+async function verifyBandPass(page,activate,heading) {
+  await activate('Measure amplitude');
+  await heading('Choose an amplitude');
+  await activate('Back to desk');
+  await activate('100%');
+  await activate('Measure amplitude');
+  await heading('Check both stages');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [stages,percent,next] of [['0% × 100%',0,'Next test'],['89% × 89%',80,'Next test'],['97% × 71%',69,'Replay tests']]){
+    await activate(percent+'%');
+    await activate('Measure amplitude');
+    await heading('Amplitude matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Stage amplitudes ≈ '+stages+'. Combined · '+percent+'%.');
     await activate(next);
   }
 }
