@@ -35,6 +35,7 @@ module.exports = [
   ['C03-033','Service Restart Desk','service-restart-desk',verifyServiceRestart,'Computers & Operating Systems'],
   ['C03-034','Service Startup Timing','service-startup-timing',verifyStartupTiming,'Computers & Operating Systems'],
   ['C03-035','Service Watchdog Desk','service-watchdog-desk',verifyWatchdog,'Computers & Operating Systems'],
+  ['C03-036','Service Shutdown Desk','service-shutdown-desk',verifyShutdown,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -771,6 +772,24 @@ async function verifyWatchdog(page,activate,heading) {
     await activate('Check action');
     await heading('Watchdog response matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Heartbeat age '+age+'t · Timeout '+timeout+'t · '+action+'.');
+    await activate(next);
+  }
+}
+
+
+async function verifyShutdown(page,activate,heading) {
+  await activate(/^Disk ·/);
+  await heading('A dependent is still online');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [sequence,next] of [
+    [['Dashboard','Database','Disk','Network'],'Next test'],
+    [['Backup','Network','Disk'],'Next test'],
+    [['Login','Accounts','Disk'],'Replay tests'],
+  ]){
+    for(const service of sequence) await activate(new RegExp('^'+service+' ·'));
+    await heading('Shutdown complete');
+    assert.equal(await page.locator('#result-detail').textContent(),sequence.join(' → ')+'.');
     await activate(next);
   }
 }
