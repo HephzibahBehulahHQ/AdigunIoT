@@ -66,6 +66,7 @@ module.exports = [
   ['C03-064','Memory Budget Desk','memory-budget-desk',verifyMemoryBudget,'Computers & Operating Systems'],
   ['C03-065','Read-Only Mount Desk','read-only-mount-desk',verifyReadOnlyMount,'Computers & Operating Systems'],
   ['C03-066','CPU Quota Desk','cpu-quota-desk',verifyCpuQuota,'Computers & Operating Systems'],
+  ['C03-067','Process Limit Desk','process-limit-desk',verifyProcessLimit,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1476,6 +1477,31 @@ async function verifyCpuQuota(page,activate,heading) {
     await activate('Check period');
     await heading('Period traced');
     assert.equal(await page.locator('#result-detail').textContent(),'CPU used · A '+a+' / B '+b+' ms. Remaining · '+remaining+' ms.');
+    await activate(next);
+  }
+}
+
+async function verifyProcessLimit(page,activate,heading) {
+  await activate('Launch jobs');
+  await heading('Slots still available');
+  await activate('Back to desk');
+  await activate('Import · 3');
+  await activate('Index · 2');
+  await activate('Launch jobs');
+  await heading('Process limit exceeded');
+  await activate('Back to desk');
+  await activate('Index · 2');
+  assert.equal(await page.locator('#state').textContent(),'Selected · 3 processes');
+  await activate('Reset activity');
+  for(const [jobs,limit,next] of [
+    [['Import · 3','Report · 1'],7,'Next test'],
+    [['Export · 3'],8,'Next test'],
+    [['Search · 2','Sync · 3'],9,'Replay tests']
+  ]){
+    for(const job of jobs) await activate(job);
+    await activate('Launch jobs');
+    await heading('Jobs admitted');
+    assert.equal(await page.locator('#result-detail').textContent(),'The group now uses all '+limit+' process slots.');
     await activate(next);
   }
 }
