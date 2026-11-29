@@ -44,6 +44,7 @@ module.exports = [
   ['C03-042','Interrupt Queue Desk','interrupt-queue-desk',verifyInterruptQueue,'Computers & Operating Systems'],
   ['C03-043','Interrupt Mask Desk','interrupt-mask-desk',verifyInterruptMask,'Computers & Operating Systems'],
   ['C03-044','DMA Transfer Desk','dma-transfer-desk',verifyDmaTransfer,'Computers & Operating Systems'],
+  ['C03-045','Input Buffer Desk','input-buffer-desk',verifyInputBuffer,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -972,6 +973,24 @@ async function verifyDmaTransfer(page,activate,heading) {
     await activate('Start DMA');
     await heading('Transfer complete');
     assert.equal(await page.locator('#result-detail').textContent(),message+' Completion interrupt raised.');
+    await activate(next);
+  }
+}
+
+async function verifyInputBuffer(page,activate,heading) {
+  await activate('Check buffer');
+  await heading('Choose the buffer contents');
+  await activate('Back to desk');
+  await activate('D B');
+  await activate('Check buffer');
+  await heading('Check the buffer order');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [remaining,dropped,next] of [['B D','C','Next test'],['Empty','B','Next test'],['B C D','E','Replay tests']]){
+    await activate(remaining);
+    await activate('Check buffer');
+    await heading('Buffer traced');
+    assert.equal(await page.locator('#result-detail').textContent(),'Remaining · '+remaining+'. Dropped · '+dropped+'.');
     await activate(next);
   }
 }
