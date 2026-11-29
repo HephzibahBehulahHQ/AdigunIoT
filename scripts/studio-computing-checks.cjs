@@ -28,6 +28,7 @@ module.exports = [
   ['C03-026','Journal Replay Desk','journal-replay-desk',verifyJournalReplay,'Computers & Operating Systems'],
   ['C03-027','Free Space Bitmap','free-space-bitmap',verifyFreeSpaceBitmap,'Computers & Operating Systems'],
   ['C03-028','Disk Seek Scheduler','disk-seek-scheduler',verifyDiskSeek,'Computers & Operating Systems'],
+  ['C03-029','Snapshot Block Desk','snapshot-block-desk',verifySnapshotBlocks,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -626,6 +627,22 @@ async function verifyDiskSeek(page,activate,heading) {
     }
     await heading('Queue served');
     assert.equal(await page.locator('#result-detail').textContent(),'Head moved '+distance+' tracks.');
+    await activate(next);
+  }
+}
+
+
+async function verifySnapshotBlocks(page,activate,heading) {
+  await activate('Block C');
+  await activate('Check snapshot');
+  await heading('Check the first writes');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [copied,next] of [['AB','Next test'],['C','Next test'],['ABC','Replay tests']]){
+    for(const block of copied) await activate('Block '+block);
+    await activate('Check snapshot');
+    await heading('Snapshot preserved');
+    assert.equal(await page.locator('#result-detail').textContent(),copied.length+' new blocks · '+(3+copied.length)+' physical blocks total.');
     await activate(next);
   }
 }
