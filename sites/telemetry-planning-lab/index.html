@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Telemetry Planning Lab · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#14281e; --light:#356b4c; --panel:#244433f5; --accent:#b9ffd1; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 7px; font-size:clamp(15px,4vw,22px); }
+.board p { margin:0 0 10px; color:var(--accent); }
+.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.choices button { width:100%; min-height:34px; height:auto; padding:3px; overflow-wrap:anywhere; font-size:clamp(12px,3.5vw,16px); }
+.batch { grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:5px; }
+dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+.choices button[aria-pressed=true] { border-color:var(--accent); background:#2c5840; }
+#check { padding:0 8px; width:auto; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Telemetry Planning Lab">
+ <section class="playfield" aria-label="Simulated signal measurement">
+  <div class="board"><h1 id="task"></h1><p id="state" aria-live="polite"></p><p id="timeline"></p><div class="choices" aria-label="Sample spacing"></div><div class="choices batch" aria-label="Packet batch size"></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress"></p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="check">Check plan</button><button id="reset" aria-label="Reset activity">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title"><h2 id="help-title">Telemetry Planning Lab</h2><p>Set the sample spacing and the number of samples per packet. Over 12 ticks, each sample costs one energy unit and each packet adds two units. The gap between packets is the spacing multiplied by the batch size. Meet the sample target and gap limit using the least energy.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title"><h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C02-090">Return to Signals &amp; Wireless</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to desk</button></form><button id="next">Next test</button></div>
+ </dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const choices=document.querySelector('.choices');
+const result=$('result');
+let index=0;
+function show(title,detail,success){
+ $('result-title').textContent=title;
+ $('result-detail').textContent=detail;
+ $('next').hidden=!success;
+ $('next').textContent=index===rounds.length-1?'Replay tests':'Next test';
+ result.showModal();
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',()=>{index=0;restart();});
+$('next').addEventListener('click',()=>{
+ index=(index+1)%rounds.length;
+ restart();
+ result.close();
+ choices.firstElementChild.focus();
+});
+const windowTicks=12;
+const spacings=[1,2];
+const batches=[1,2,3];
+const rounds=[
+ {minimum:12,maxGap:3,budget:20},
+ {minimum:6,maxGap:6,budget:12},
+ {minimum:6,maxGap:4,budget:18}
+];
+const batchChoices=document.querySelector('.batch');
+let spacing=0;
+let batch=0;
+function restart(){
+ spacing=0;
+ batch=0;
+ render();
+}
+function evaluate(spacing,batch){
+ const samples=windowTicks/spacing;
+ const gap=spacing*batch;
+ return {samples,gap,energy:samples+2*windowTicks/gap};
+}
+function renderChoices(container,values,label,active,select){
+ container.replaceChildren(...values.map(value=>{
+  const button=document.createElement('button');
+  button.textContent=label(value);
+  button.setAttribute('aria-pressed',String(value===active));
+  button.addEventListener('click',()=>{
+   select(value);
+   for(const choice of container.children) choice.setAttribute('aria-pressed',String(choice===button));
+  });
+  return button;
+ }));
+}
+function render(){
+ const {minimum,maxGap,budget}=rounds[index];
+ $('task').textContent='Plan the sensor uplink';
+ $('state').textContent='Min samples '+minimum+' · Max gap '+maxGap;
+ $('timeline').textContent='12 ticks · ⚡ '+budget+' available';
+ $('progress').textContent='📡 '+(index+1)+'/'+rounds.length;
+ renderChoices(choices,spacings,value=>'Sample every '+value,spacing,value=>{spacing=value;});
+ renderChoices(batchChoices,batches,value=>'Batch '+value,batch,value=>{batch=value;});
+}
+$('check').addEventListener('click',()=>{
+ if(!spacing||!batch){
+  show('Choose both settings','Set the sample spacing and the batch size.',false);
+  return;
+ }
+ const {minimum,maxGap,budget}=rounds[index];
+ const {samples,gap,energy}=evaluate(spacing,batch);
+ const viable=spacings.flatMap(interval=>batches.map(size=>evaluate(interval,size)))
+  .filter(plan=>plan.samples>=minimum&&plan.gap<=maxGap);
+ const bestEnergy=Math.min(...viable.map(plan=>plan.energy));
+ let title='Telemetry plan matched';
+ if(samples<minimum||gap>maxGap) title='Check sampling and packet gap';
+ else if(energy>budget) title='Battery budget exceeded';
+ else if(energy>bestEnergy) title='A lower-energy plan works';
+ show(title,samples+' samples · Gap '+gap+' · Energy '+energy+'/'+budget+'.',title==='Telemetry plan matched');
+});
+restart();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>

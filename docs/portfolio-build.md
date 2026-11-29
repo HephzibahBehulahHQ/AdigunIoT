@@ -344,3 +344,16 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | C02-078 | Bluetooth Indication Pacer | Wait for confirmation and fresh data before scheduling the next indication. |
 | C02-079 | Bluetooth Event Batcher | Size the smallest packet batch that clears a queue in the allotted connection events. |
 | C02-080 | Bluetooth Transfer Lab | Choose confirmation behavior and size a complete simulated transfer. |
+
+| Position | Concept | Visitor action and result |
+| --- | --- | --- |
+| C02-081 | Telemetry Duty Cycle Desk | Maximize reports under a radio active-time budget. |
+| C02-082 | Telemetry Wake Batcher | Group fresh readings into the fewest radio wake windows. |
+| C02-083 | Telemetry Freshness Desk | Choose the oldest pending reading that meets its age limit at arrival. |
+| C02-084 | Telemetry Change Reporter | Select reports that cross a threshold relative to the last sent reading. |
+| C02-085 | Telemetry Buffer Sizer | Size the sample queue from arrivals and transmissions at each tick. |
+| C02-086 | Telemetry Retry Budget | Choose the minimum attempt limit that meets delivery and battery targets. |
+| C02-087 | Telemetry Duplicate Filter | Keep each sensor and frame ID pair once in a stream of repeated arrivals. |
+| C02-088 | Telemetry Report Interval | Choose a reporting interval that respects freshness and battery limits. |
+| C02-089 | Telemetry Outage Recovery | Dispatch the oldest unexpired samples within the recovered link capacity. |
+| C02-090 | Telemetry Planning Lab | Combine sample spacing and packet batching to meet data and battery limits. |

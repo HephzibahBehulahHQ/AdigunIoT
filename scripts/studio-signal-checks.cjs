@@ -80,6 +80,16 @@ module.exports = [
  ['C02-078','Bluetooth Indication Pacer','bluetooth-indication-pacer',verifyIndicationPacer,'Signals & Wireless'],
  ['C02-079','Bluetooth Event Batcher','bluetooth-event-batcher',verifyBluetoothBatch,'Signals & Wireless'],
  ['C02-080','Bluetooth Transfer Lab','bluetooth-transfer-lab',verifyBluetoothTransferLab,'Signals & Wireless'],
+ ['C02-081','Telemetry Duty Cycle Desk','telemetry-duty-cycle-desk',verifyTelemetryDutyCycle,'Signals & Wireless'],
+ ['C02-082','Telemetry Wake Batcher','telemetry-wake-batcher',verifyTelemetryWakeBatch,'Signals & Wireless'],
+ ['C02-083','Telemetry Freshness Desk','telemetry-freshness-desk',verifyTelemetryFreshness,'Signals & Wireless'],
+ ['C02-084','Telemetry Change Reporter','telemetry-change-reporter',verifyTelemetryChange,'Signals & Wireless'],
+ ['C02-085','Telemetry Buffer Sizer','telemetry-buffer-sizer',verifyTelemetryBuffer,'Signals & Wireless'],
+ ['C02-086','Telemetry Retry Budget','telemetry-retry-budget',verifyTelemetryRetry,'Signals & Wireless'],
+ ['C02-087','Telemetry Duplicate Filter','telemetry-duplicate-filter',verifyTelemetryDuplicates,'Signals & Wireless'],
+ ['C02-088','Telemetry Report Interval','telemetry-report-interval',verifyTelemetryInterval,'Signals & Wireless'],
+ ['C02-089','Telemetry Outage Recovery','telemetry-outage-recovery',verifyTelemetryOutage,'Signals & Wireless'],
+ ['C02-090','Telemetry Planning Lab','telemetry-planning-lab',verifyTelemetryPlan,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1409,6 +1419,215 @@ async function verifyBluetoothTransferLab(page,activate,heading) {
     await activate('Check transfer');
     await heading('Transfer plan matched');
     assert.equal(await page.locator('#result-detail').textContent(),mode+' selected. Capacity '+capacity+' bytes. Required plan: '+mode+', '+messages+'.');
+    await activate(next);
+  }
+}
+
+async function verifyTelemetryDutyCycle(page,activate,heading) {
+  await activate('2 active / 2 ticks');
+  await heading('Compare energy and reports');
+  assert.equal(await page.locator('#result-detail').textContent(),'6 reports use 12 active ticks.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [action,detail,next] of [
+    ['2 active / 3 ticks','4 reports use 8 active ticks.','Next test'],
+    ['1 active / 4 ticks','4 reports use 4 active ticks.','Next test'],
+    ['1 active / 4 ticks','6 reports use 6 active ticks.','Replay tests'],
+  ]) {
+    await activate(action);
+    await heading('Reporting schedule matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyTelemetryWakeBatch(page,activate,heading) {
+  await activate('Wake T0');
+  await activate('Check schedule');
+  await heading('Check sample age and wakes');
+  assert.equal(await page.locator('#result-detail').textContent(),'On time: 1/3. Minimum wakes: 2.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [wakes,next] of [[[1,3],'Next test'],[[0,3],'Next test'],[[2],'Replay tests']]) {
+    for (const tick of wakes) await activate('Wake T'+tick);
+    await activate('Check schedule');
+    await heading('Batch schedule matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'On time: 3/3. Minimum wakes: '+wakes.length+'.');
+    await activate(next);
+  }
+}
+
+async function verifyTelemetryFreshness(page,activate,heading) {
+  await activate('Sample T6');
+  await heading('Check age at delivery');
+  assert.equal(await page.locator('#result-detail').textContent(),'Sample T6 arrives at T13 aged 7 ticks.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [tick,arrival,age,next] of [[8,13,5,'Next test'],[18,22,4,'Next test'],[27,33,6,'Replay tests']]) {
+    await activate('Sample T'+tick);
+    await heading('Fresh sample matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Sample T'+tick+' arrives at T'+arrival+' aged '+age+' ticks.');
+    await activate(next);
+  }
+}
+
+async function verifyTelemetryChange(page,activate,heading) {
+  await activate('T1 · 21');
+  await activate('Check reports');
+  await heading('Compare with the last sent value');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [ticks,next] of [[[2,4],'Next test'],[[1,3],'Next test'],[[2,4],'Replay tests']]) {
+    for (const tick of ticks) await activate(new RegExp('^T'+tick+' ·'));
+    await activate('Check reports');
+    await heading('Report list matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Send '+ticks.map(tick=>'T'+tick).join(', ')+'.');
+    await activate(next);
+  }
+}
+
+async function verifyTelemetryBuffer(page,activate,heading) {
+  await activate('Check buffer');
+  await heading('Choose a buffer');
+  await activate('Back to desk');
+  await activate('3 samples');
+  await activate('Check buffer');
+  await heading('Samples overflow');
+  await activate('Back to desk');
+  await activate('6 samples');
+  await activate('Check buffer');
+  await heading('Buffer larger than needed');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [peak,next] of [[5,'Next test'],[3,'Next test'],[5,'Replay tests']]) {
+    await activate(peak+' samples');
+    await activate('Check buffer');
+    await heading('Buffer sized');
+    assert.equal(await page.locator('#result-detail').textContent(),'The queue peaks at '+peak+' samples before sending.');
+    await activate(next);
+  }
+}
+
+async function verifyTelemetryRetry(page,activate,heading) {
+  await activate('Check limit');
+  await heading('Choose a limit');
+  await activate('Back to desk');
+  await activate('1 attempt');
+  await activate('Check limit');
+  await heading('Too few packets delivered');
+  await activate('Back to desk');
+  await activate('4 attempts');
+  await activate('Check limit');
+  await heading('Battery budget exceeded');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [limit,detail,next] of [
+    [3,'Delivered 3/4 · Energy 9/9.','Next test'],
+    [2,'Delivered 3/4 · Energy 7/8.','Next test'],
+    [4,'Delivered 4/4 · Energy 11/11.','Replay tests'],
+  ]) {
+    await activate(limit+' attempts');
+    await activate('Check limit');
+    await heading('Retry budget matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyTelemetryDuplicates(page,activate,heading) {
+  await activate('2 · A / 1');
+  await activate('Check frames');
+  await heading('Check sensor and frame ID');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [arrivals,next] of [[[1,3,4],'Next test'],[[1,2],'Next test'],[[1,2,3],'Replay tests']]) {
+    for (const arrival of arrivals) await activate(new RegExp('^'+arrival+' ·'));
+    await activate('Check frames');
+    await heading('Duplicate filter matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Keep arrivals '+arrivals.join(', ')+'.');
+    await activate(next);
+  }
+}
+
+async function verifyTelemetryInterval(page,activate,heading) {
+  await activate('Check interval');
+  await heading('Choose an interval');
+  await activate('Back to desk');
+  for (const [interval,title] of [[2,'Battery budget exceeded'],[4,'Report gap too long']]) {
+    await activate(interval+' ticks');
+    await activate('Check interval');
+    await heading(title);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for (const [interval,detail,next] of [
+    [3,'4 reports · Energy 8/8.','Next test'],
+    [4,'3 reports · Energy 9/12.','Next test'],
+    [6,'2 reports · Energy 4/4.','Replay tests'],
+  ]) {
+    if (interval===4) {
+      await activate('3 ticks');
+      await activate('Check interval');
+      await heading('A longer interval works');
+      await activate('Back to desk');
+    }
+    await activate(interval+' ticks');
+    await activate('Check interval');
+    await heading('Reporting interval matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyTelemetryOutage(page,activate,heading) {
+  await activate('Reading 1 · Age 8');
+  await activate('Check dispatch');
+  await heading('Check age and capacity');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [readings,detail,next] of [
+    [[2,3],'Send readings 2, 3.','Next test'],
+    [[3,4],'Send readings 3, 4.','Next test'],
+    [[1],'Send reading 1.','Replay tests'],
+  ]) {
+    for (const reading of readings) await activate(new RegExp('^Reading '+reading+' ·'));
+    await activate('Check dispatch');
+    await heading('Dispatch matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyTelemetryPlan(page,activate,heading) {
+  await activate('Check plan');
+  await heading('Choose both settings');
+  await activate('Back to desk');
+  await activate('Sample every 2');
+  await activate('Batch 1');
+  await activate('Check plan');
+  await heading('Check sampling and packet gap');
+  await activate('Back to desk');
+  await activate('Sample every 1');
+  await activate('Check plan');
+  await heading('Battery budget exceeded');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [spacing,batch,detail,next] of [
+    [1,3,'12 samples · Gap 3 · Energy 20/20.','Next test'],
+    [2,3,'6 samples · Gap 6 · Energy 10/12.','Next test'],
+    [2,2,'6 samples · Gap 4 · Energy 12/18.','Replay tests'],
+  ]) {
+    await activate('Sample every '+spacing);
+    if (spacing===2) {
+      await activate('Batch '+(batch-1));
+      await activate('Check plan');
+      await heading('A lower-energy plan works');
+      await activate('Back to desk');
+    }
+    await activate('Batch '+batch);
+    await activate('Check plan');
+    await heading('Telemetry plan matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
 }
