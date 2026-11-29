@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stale Response Relay · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#15222b; --light:#37556c; --panel:#24394bf5; --accent:#b7e9ff; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 7px; font-size:clamp(15px,4vw,22px); }
+.board p { margin:0 0 10px; color:var(--accent); }
+.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.choices button { width:100%; height:48px; padding:2px; font-size:clamp(12px,3.5vw,16px); }
+dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Stale Response Relay">
+ <section class="playfield" aria-label="Simulated cache decision">
+  <div class="board"><h1 id="task"></h1><p id="state" aria-live="polite"></p><div class="choices"></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress"></p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="reset" aria-label="Reset activity">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title"><h2 id="help-title">Stale Response Relay</h2><p>Use a fresh response directly. Within the stale-while-revalidate window, this simulation serves a stale copy while fetching a replacement in the background. Within the stale-if-error window, it uses a stale copy after a simulated 503. If neither window applies, use the upstream outcome.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title"><h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C01-059">Return to Internet &amp; Protocols</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to cache</button></form><button id="next">Next response</button></div>
+ </dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const choices=document.querySelector('.choices');
+const result=$('result');
+let index=0;
+function show(title,detail,success){
+ $('result-title').textContent=title;
+ $('result-detail').textContent=detail;
+ $('next').hidden=!success;
+ $('next').textContent=index===rounds.length-1?'Replay responses':'Next response';
+ result.showModal();
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',()=>{index=0;render();});
+$('next').addEventListener('click',()=>{
+ index=(index+1)%rounds.length;
+ render();
+ result.close();
+ choices.firstElementChild.focus();
+});
+const rounds=[
+ [12,30,0,0,200],
+ [34,30,8,0,200],
+ [45,30,2,20,503],
+ [56,30,5,20,503],
+];
+const plans=['Fresh copy','Stale + background refresh','Stale after error','Upstream outcome'];
+function render(){
+ const [age,freshFor,background,errorWindow,response]=rounds[index];
+ const stale=age-freshFor;
+ let best=3;
+ if(stale<0) best=0;
+ else if(background>0&&stale<=background) best=1;
+ else if(response===503&&errorWindow>0&&stale<=errorWindow) best=2;
+ $('task').textContent='Age '+age+' · fresh for '+freshFor;
+ $('state').textContent='Background '+background+' · on error '+errorWindow+' · upstream '+response;
+ $('progress').textContent='♻️ '+(index+1)+'/'+rounds.length;
+ choices.replaceChildren(...plans.map((plan,i)=>{
+  const button=document.createElement('button');
+  button.textContent=plan;
+  button.addEventListener('click',()=>show(i===best?'Response use matched':'Check the stale window',
+   (stale<0?'Still fresh.':'Stale by '+stale+' ticks.')+' Use '+plans[best].toLowerCase()+'.',i===best));
+  return button;
+ }));
+}
+render();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>
