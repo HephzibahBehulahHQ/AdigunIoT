@@ -86,6 +86,7 @@ module.exports = [
  ['C02-084','Telemetry Change Reporter','telemetry-change-reporter',verifyTelemetryChange,'Signals & Wireless'],
  ['C02-085','Telemetry Buffer Sizer','telemetry-buffer-sizer',verifyTelemetryBuffer,'Signals & Wireless'],
  ['C02-086','Telemetry Retry Budget','telemetry-retry-budget',verifyTelemetryRetry,'Signals & Wireless'],
+ ['C02-087','Telemetry Duplicate Filter','telemetry-duplicate-filter',verifyTelemetryDuplicates,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1526,6 +1527,21 @@ async function verifyTelemetryRetry(page,activate,heading) {
     await activate('Check limit');
     await heading('Retry budget matched');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyTelemetryDuplicates(page,activate,heading) {
+  await activate('2 · A / 1');
+  await activate('Check frames');
+  await heading('Check sensor and frame ID');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [arrivals,next] of [[[1,3,4],'Next test'],[[1,2],'Next test'],[[1,2,3],'Replay tests']]) {
+    for (const arrival of arrivals) await activate(new RegExp('^'+arrival+' ·'));
+    await activate('Check frames');
+    await heading('Duplicate filter matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Keep arrivals '+arrivals.join(', ')+'.');
     await activate(next);
   }
 }
