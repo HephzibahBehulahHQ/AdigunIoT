@@ -518,3 +518,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-010 | Mixed Resistor Lab | Reduce a parallel pair and combine it with the series resistor. |
 | C04-011 | RC Time Constant Desk | Choose a capacitor to reach a target time constant with a fixed resistor. |
 | C04-012 | Capacitor Discharge Desk | Predict remaining capacitor voltage from the elapsed number of time constants. |
+| C04-013 | Parallel Capacitor Desk | Choose two capacitors whose parallel capacitances add to the target. |

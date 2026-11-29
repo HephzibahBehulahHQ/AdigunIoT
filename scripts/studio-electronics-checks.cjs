@@ -13,6 +13,7 @@ module.exports = [
   ['C04-010','Mixed Resistor Lab','mixed-resistor-lab',verifyMixedResistor,'Electronics & Circuits'],
   ['C04-011','RC Time Constant Desk','rc-time-constant-desk',verifyRcTimeConstant,'Electronics & Circuits'],
   ['C04-012','Capacitor Discharge Desk','capacitor-discharge-desk',verifyCapacitorDischarge,'Electronics & Circuits'],
+  ['C04-013','Parallel Capacitor Desk','parallel-capacitor-desk',verifyParallelCapacitor,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -242,6 +243,28 @@ async function verifyCapacitorDischarge(page,activate,heading) {
     await activate('Check voltage');
     await heading('Discharge matched');
     assert.equal(await page.locator('#result-detail').textContent(),'After '+elapsed+' τ, '+voltage+' V remains.');
+    await activate(next);
+  }
+}
+
+async function verifyParallelCapacitor(page,activate,heading) {
+  await activate('Check pair');
+  await heading('Choose two capacitors');
+  await activate('Back to desk');
+  await activate('10 µF');
+  await activate('15 µF');
+  await activate('Check pair');
+  await heading('Capacitance differs');
+  await activate('Back to desk');
+  await activate('15 µF');
+  assert.equal(await page.locator('#state').textContent(),'1/2 capacitors selected');
+  await activate('Reset activity');
+  for(const [first,second,next] of [[10,22,'Next test'],[16,47,'Next test'],[47,100,'Replay tests']]){
+    await activate(first+' µF');
+    await activate(second+' µF');
+    await activate('Check pair');
+    await heading('Capacitance matched');
+    assert.equal(await page.locator('#result-detail').textContent(),first+' µF + '+second+' µF = '+(first+second)+' µF.');
     await activate(next);
   }
 }
