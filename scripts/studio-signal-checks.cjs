@@ -54,6 +54,7 @@ module.exports = [
  ['C02-052','Channel Overlap Desk','channel-overlap-desk',verifyOverlap,'Signals & Wireless'],
  ['C02-053','Airtime Window Scheduler','airtime-window-scheduler',verifyAirtimeWindow,'Signals & Wireless'],
  ['C02-054','Channel Bonding Desk','channel-bonding-desk',verifyBonding,'Signals & Wireless'],
+ ['C02-055','Radio Airtime Split','radio-airtime-split',verifyAirtimeSplit,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -965,6 +966,21 @@ async function verifyBonding(page,activate,heading) {
     await activate(width+' MHz');
     await heading('Channel width matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Widest clear block: '+width+' MHz on slots '+slots+'.');
+    await activate(next);
+  }
+}
+
+async function verifyAirtimeSplit(page,activate,heading) {
+  await activate('T0 · A');
+  await activate('Check split');
+  await heading('Adjust the airtime split');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [ticks,next] of [[[2,3],'Next test'],[[0,1],'Next test'],[[1,2],'Replay tests']]) {
+    for(const tick of ticks) await activate('T'+tick+' · A');
+    await activate('Check split');
+    await heading('Both radios served');
+    assert.equal(await page.locator('#result-detail').textContent(),'Delivered ticks: A 2/2 · B 2/2.');
     await activate(next);
   }
 }

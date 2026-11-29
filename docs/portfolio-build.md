@@ -312,3 +312,4 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | C02-052 | Channel Overlap Desk | Pick a frequency band with zero shared width against occupied bands. |
 | C02-053 | Airtime Window Scheduler | Reserve the earliest block of free airtime that meets a deadline. |
 | C02-054 | Channel Bonding Desk | Select the widest clear aligned block that contains a primary channel. |
+| C02-055 | Radio Airtime Split | Share four transmission ticks while respecting both radios’ deadlines. |
