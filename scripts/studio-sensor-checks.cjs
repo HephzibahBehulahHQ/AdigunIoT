@@ -15,6 +15,7 @@ module.exports = [
   ['C05-014','NTC Interpolation Desk','ntc-interpolation-desk',verifyNtcInterpolation,'Sensors & Measurement'],
   ['C05-015','Thermistor Self-Heating Desk','thermistor-self-heating-desk',verifyThermistorSelfHeating,'Sensors & Measurement'],
   ['C05-016','Thermocouple Reference Desk','thermocouple-reference-desk',verifyThermocoupleReference,'Sensors & Measurement'],
+  ['C05-017','Analog Temperature Offset Desk','analog-temperature-offset-desk',verifyAnalogTemperatureOffset,'Sensors & Measurement'],
 ];
 
 async function verifySensitivity(page,activate,heading) {
@@ -267,6 +268,24 @@ async function verifyThermocoupleReference(page,activate,heading) {
     await activate('Check temperature');
     await heading('Temperature matched');
     assert.equal(await page.locator('#result-detail').textContent(),reference+' °C reference + ('+difference+' °C difference) = '+temperature+' °C.');
+    await activate(next);
+  }
+}
+
+async function verifyAnalogTemperatureOffset(page,activate,heading) {
+  await activate('Check temperature');
+  await heading('Choose a temperature');
+  await activate('Back to desk');
+  await activate('75 °C');
+  await activate('Check temperature');
+  await heading('Remove the offset first');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [difference,temperature,next] of [[250,25,'Next test'],[-80,-8,'Next test'],[0,0,'Replay tests']]){
+    await activate(temperature+' °C');
+    await activate('Check temperature');
+    await heading('Temperature matched');
+    assert.equal(await page.locator('#result-detail').textContent(),difference+' mV after offset · '+temperature+' °C.');
     await activate(next);
   }
 }
