@@ -177,6 +177,22 @@ The remaining browser-request positions use these proposed actions for editorial
 | C01-090 | Caption Cue Track | Place caption cues on a clip timeline and check which cue is active at each sample. |
 
 
+### Offline behavior and recovery
+
+| Position | Concept | Visitor action and result |
+| --- | --- | --- |
+| C01-091 | Offline Route Finder | Choose the network, an exact stored route, or the offline fallback from a simulated cache inventory. |
+| C01-092 | Offline Draft Queue | Drain queued drafts in saved order after reconnect and keep temporary failures at the head. |
+| C01-093 | Reconnect Conflict Desk | Resolve two fictional edits to one field without losing independent changes from either device. |
+| C01-094 | Download Resume Marker | Request the next byte only when the resumed representation still matches the partial copy. |
+| C01-095 | Offline Pack Selector | Choose resources that make a task fully usable offline within a storage limit. |
+| C01-096 | Connection Backoff Track | Schedule recovery attempts with an increasing delay and stop when the connection returns. |
+| C01-097 | Outbox Receipt Recovery | Reconcile acknowledged draft IDs after a simulated interruption and resend only unconfirmed items. |
+| C01-098 | Saved State Checkpoint | Restore the newest complete local checkpoint and replay durable changes after it. |
+| C01-099 | Deferred Action Review | Review queued actions at reconnect and discard ones whose required context has expired. |
+| C01-100 | Recovery Readiness Lab | Complete a simulated offline-to-online handoff by restoring the view, checking freshness, and draining the remaining actions. |
+
+
 ## Verified releases
 
 - C01-002 Redirect Route Planner passed every map, Help focus return, reset, replay, and both exit routes on the live release `387cb51`. Checks covered laptop, phone, and 320 × 360. [PR #186](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/186)
