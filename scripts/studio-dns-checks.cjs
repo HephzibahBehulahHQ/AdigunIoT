@@ -4,6 +4,7 @@ module.exports = [
  ['C01-011','DNS Record Sorter','dns-record-sorter',verifyRecords],
  ['C01-012','Negative Cache Clock','negative-cache-clock',verifyCache],
  ['C01-013','Mail Preference Queue','mail-preference-queue',verifyMail],
+ ['C01-014','Delegation Boundary Map','delegation-boundary-map',verifyDelegation],
 ];
 
 async function verifyRecords(page,activate,heading) {
@@ -56,6 +57,28 @@ async function verifyMail(page,activate,heading) {
     await heading('Delivery plan passed');
     assert.equal(await page.locator('#result-detail').textContent(),
       'Delivery first reaches ' + primary + '. If it is unavailable, the sender tries ' + backup + '.');
+    await activate(next);
+  }
+}
+async function verifyDelegation(page,activate,heading) {
+  await activate('Test');
+  await heading('Choose a boundary');
+  await activate('Back to tree');
+  await activate('orchard.example');
+  await activate('Test');
+  await heading('Check the boundary');
+  assert.match(await page.locator('#result-detail').textContent(),/inbox\.mail → Child/);
+  await activate('Back to tree');
+  await activate('Reset delegation');
+  for (const [cut,detail,next] of [
+    ['maps','tiles.maps → Child. inbox.mail → Parent.','Next delegation'],
+    ['mail','inbox.mail → Child. tiles.maps → Parent.','Next delegation'],
+    ['tiles.maps','tiles.maps → Child. maps → Parent.','Replay delegations'],
+  ]) {
+    await activate(cut);
+    await activate('Test');
+    await heading('Delegation matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
 }
