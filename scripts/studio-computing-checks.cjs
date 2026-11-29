@@ -83,6 +83,7 @@ module.exports = [
   ['C03-081','Bottleneck Trace Desk','bottleneck-trace-desk',verifyBottleneckTrace,'Computers & Operating Systems'],
   ['C03-082','Throughput Window Desk','throughput-window-desk',verifyThroughputWindow,'Computers & Operating Systems'],
   ['C03-083','Tail Latency Desk','tail-latency-desk',verifyTailLatency,'Computers & Operating Systems'],
+  ['C03-084','Cache Hit Rate Desk','cache-hit-rate-desk',verifyCacheHitRate,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1866,6 +1867,28 @@ async function verifyTailLatency(page,activate,heading) {
     await activate('Check p95');
     await heading('Tail latency confirmed');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyCacheHitRate(page,activate,heading) {
+  await activate('Check threshold');
+  await heading('Choose a verdict');
+  await activate('Back to desk');
+  await activate('Above target');
+  await activate('Check threshold');
+  await heading('Check the hit rate');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [verdict,detail,next] of [
+    ['At target','18 hits out of 24 lookups gives 75%.','Next test'],
+    ['Below target','32 hits out of 40 lookups gives 80%.','Next test'],
+    ['Above target','45 hits out of 50 lookups gives 90%.','Replay tests']
+  ]){
+    await activate(verdict);
+    await activate('Check threshold');
+    await heading('Hit rate confirmed');
+    assert.equal(await page.locator('#result-detail').textContent(),detail+' '+verdict+'.');
     await activate(next);
   }
 }
