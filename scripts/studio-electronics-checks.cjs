@@ -20,6 +20,7 @@ module.exports = [
   ['C04-017','Low-Pass Cutoff Desk','low-pass-cutoff-desk',verifyLowPassCutoff,'Electronics & Circuits'],
   ['C04-018','High-Pass Signal Desk','high-pass-signal-desk',verifyHighPassSignal,'Electronics & Circuits'],
   ['C04-019','Pulse Filter Desk','pulse-filter-desk',verifyPulseFilter,'Electronics & Circuits'],
+  ['C04-020','Two-Tone Filter Lab','two-tone-filter-lab',verifyTwoToneFilter,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -385,6 +386,28 @@ async function verifyPulseFilter(page,activate,heading) {
     await activate('Test pulses');
     await heading('Pulses classified');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyTwoToneFilter(page,activate,heading) {
+  await activate('Test filter');
+  await heading('Choose a cutoff');
+  await activate('Back to desk');
+  for(const [cutoff,result] of [[10,'Wanted signal too weak'],[40,'Too much interference']]){
+    await activate(cutoff+' Hz cutoff');
+    await activate('Test filter');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [cutoff,wanted,interference,next] of [
+    [20,'89.4','19.6','Next test'],[35,'86.8','21.4','Next test'],[100,'89.4','16.4','Replay tests']
+  ]){
+    await activate(cutoff+' Hz cutoff');
+    await activate('Test filter');
+    await heading('Filter tuned');
+    assert.equal(await page.locator('#result-detail').textContent(),'Wanted · '+wanted+'%. Interference · '+interference+'%.');
     await activate(next);
   }
 }
