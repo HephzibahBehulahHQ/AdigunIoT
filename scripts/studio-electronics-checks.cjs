@@ -7,6 +7,7 @@ module.exports = [
   ['C04-004','Voltage Divider Desk','voltage-divider-desk',verifyVoltageDivider,'Electronics & Circuits'],
   ['C04-005','Resistor Power Desk','resistor-power-desk',verifyResistorPower,'Electronics & Circuits'],
   ['C04-006','Current Junction Desk','current-junction-desk',verifyCurrentJunction,'Electronics & Circuits'],
+  ['C04-007','Voltage Loop Desk','voltage-loop-desk',verifyVoltageLoop,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -124,6 +125,24 @@ async function verifyCurrentJunction(page,activate,heading) {
     await activate('Check junction');
     await heading('Junction balanced');
     assert.equal(await page.locator('#result-detail').textContent(),'The missing branch carries '+current+'.');
+    await activate(next);
+  }
+}
+
+async function verifyVoltageLoop(page,activate,heading) {
+  await activate('Check loop');
+  await heading('Choose a voltage change');
+  await activate('Back to desk');
+  await activate('5 V rise');
+  await activate('Check loop');
+  await heading('Voltage sum differs');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [change,next] of [['5 V drop','Next test'],['6 V rise','Next test'],['0 V','Replay tests']]){
+    await activate(change);
+    await activate('Check loop');
+    await heading('Loop balanced');
+    assert.equal(await page.locator('#result-detail').textContent(),'Missing change · '+change+'.');
     await activate(next);
   }
 }
