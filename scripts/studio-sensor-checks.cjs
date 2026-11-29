@@ -9,6 +9,7 @@ module.exports = [
   ['C05-008','Sensor Linearity Desk','sensor-linearity-desk',verifySensorLinearity,'Sensors & Measurement'],
   ['C05-009','Sensor Response Time Desk','sensor-response-time-desk',verifySensorResponseTime,'Sensors & Measurement'],
   ['C05-010','Sensor Selection Lab','sensor-selection-lab',verifySensorSelection,'Sensors & Measurement'],
+  ['C05-011','RTD Resistance Desk','rtd-resistance-desk',verifyRtdResistance,'Sensors & Measurement'],
 ];
 
 async function verifySensitivity(page,activate,heading) {
@@ -153,6 +154,24 @@ async function verifySensorSelection(page,activate,heading) {
     await activate('Test sensor');
     await heading('Design passed');
     assert.equal(await page.locator('#result-detail').textContent(),'Resolution · '+resolution+' °C. T90 · '+time+' ms.');
+    await activate(next);
+  }
+}
+
+async function verifyRtdResistance(page,activate,heading) {
+  await activate('Check temperature');
+  await heading('Choose a temperature');
+  await activate('Back to desk');
+  await activate('8 °C');
+  await activate('Check temperature');
+  await heading('Check the resistance change');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [change,temperature,next] of [[8,20,'Next test'],[-4,-10,'Next test'],[20,50,'Replay tests']]){
+    await activate(temperature+' °C');
+    await activate('Check temperature');
+    await heading('Temperature matched');
+    assert.equal(await page.locator('#result-detail').textContent(),change+' Ω ÷ 0.4 Ω/°C = '+temperature+' °C.');
     await activate(next);
   }
 }
