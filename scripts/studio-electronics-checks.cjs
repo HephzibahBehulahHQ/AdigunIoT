@@ -39,6 +39,7 @@ module.exports = [
   ['C04-036','PWM Duty Desk','pwm-duty-desk',verifyPwmDuty,'Electronics & Circuits'],
   ['C04-037','Dead-Time Switch Desk','dead-time-switch-desk',verifyDeadTimeSwitch,'Electronics & Circuits'],
   ['C04-038','Open-Drain Bus Desk','open-drain-bus-desk',verifyOpenDrainBus,'Electronics & Circuits'],
+  ['C04-039','Pull-Up Resistor Desk','pull-up-resistor-desk',verifyPullUpResistor,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -794,6 +795,28 @@ async function verifyOpenDrainBus(page,activate,heading) {
     await activate('Read bus');
     await heading('Bus level matched');
     assert.equal(await page.locator('#result-detail').textContent(),reason);
+    await activate(next);
+  }
+}
+
+async function verifyPullUpResistor(page,activate,heading) {
+  await activate('Test pull-up');
+  await heading('Choose a pull-up');
+  await activate('Back to desk');
+  for(const [resistance,result] of [[1,'Sink current too high'],[4.7,'Rise too slow']]){
+    await activate(resistance+' kΩ');
+    await activate('Test pull-up');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [resistance,current,time,next] of [
+    [2.2,'1.50',483,'Next test'],[4.7,'0.70',516,'Next test'],[1,'5.00',439,'Replay tests']
+  ]){
+    await activate(resistance+' kΩ');
+    await activate('Test pull-up');
+    await heading('Pull-up matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Sink · '+current+' mA. Rise · '+time+' ns.');
     await activate(next);
   }
 }
