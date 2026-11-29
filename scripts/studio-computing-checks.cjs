@@ -16,6 +16,7 @@ module.exports = [
   ['C03-014','Translation Cache Desk','translation-cache-desk',verifyTranslationCache,'Computers & Operating Systems'],
   ['C03-015','Least Recently Used Desk','least-recently-used-desk',verifyLeastRecentlyUsed,'Computers & Operating Systems'],
   ['C03-016','Clock Replacement Desk','clock-replacement-desk',verifyClockReplacement,'Computers & Operating Systems'],
+  ['C03-017','Contiguous Allocation Desk','contiguous-allocation-desk',verifyContiguousAllocation,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -374,6 +375,29 @@ async function verifyClockReplacement(page,activate,heading) {
     await activate('Replace page');
     await heading('Frame replaced');
     assert.equal(await page.locator('#result-detail').textContent(),'Frame '+victim+' had reference bit 0.');
+    await activate(next);
+  }
+}
+
+
+async function verifyContiguousAllocation(page,activate,heading) {
+  await activate('Check allocation');
+  await heading('Choose a start');
+  await activate('Back to desk');
+  await activate('0 · Free');
+  await activate('Check allocation');
+  await heading('Check the free runs');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [choice,detail,next] of [
+    ['4 · Free','Blocks 4–6 can hold the request.','Next test'],
+    ['No fit','No free run holds 3 blocks.','Next test'],
+    ['6 · Free','Blocks 6–7 can hold the request.','Replay tests'],
+  ]) {
+    await activate(choice);
+    await activate('Check allocation');
+    await heading('Allocation matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
 }
