@@ -161,6 +161,22 @@ The remaining browser-request positions use these proposed actions for editorial
 | C01-080 | Inbox Delivery Ledger | Compare accepted deliveries with an offline inbox ledger and resolve duplicates or missing entries. |
 
 
+### Streaming and live updates
+
+| Position | Concept | Visitor action and result |
+| --- | --- | --- |
+| C01-081 | Playback Buffer Dock | Select the earliest smooth start based on a fictional segment arrival timeline. |
+| C01-082 | Bitrate Ladder Bench | Pick the highest-quality segment that fits the measured download budget. |
+| C01-083 | Playlist Live Edge | Choose the position that maintains a target delay behind the newest complete segment. |
+| C01-084 | Event Cursor Relay | Resume a fictional event feed after the last applied ID and verify which events replay. |
+| C01-085 | Live Sequence Inspector | Detect missing update numbers and choose the exact gap to request. |
+| C01-086 | Update Coalescing Desk | Merge several pending updates into one latest state per item before rendering. |
+| C01-087 | Subscriber Pace Valve | Adjust publishing speed to keep a limited notification queue from dropping events. |
+| C01-088 | Clock Skew Mixer | Align two source timestamps with offsets and inspect their order on a common clock. |
+| C01-089 | Replay Window Rack | Match delayed subscribers with either retained events or a full snapshot. |
+| C01-090 | Caption Cue Track | Place caption cues on a clip timeline and check which cue is active at each sample. |
+
+
 ## Verified releases
 
 - C01-002 Redirect Route Planner passed every map, Help focus return, reset, replay, and both exit routes on the live release `387cb51`. Checks covered laptop, phone, and 320 × 360. [PR #186](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/186)
