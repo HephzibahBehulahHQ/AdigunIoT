@@ -47,6 +47,7 @@ module.exports = [
  ['C02-045','Sector Coverage Planner','sector-coverage-planner',verifySector,'Signals & Wireless'],
  ['C02-046','Feedline Loss Planner','feedline-loss-planner',verifyFeedline,'Signals & Wireless'],
  ['C02-047','Roof Clearance Planner','roof-clearance-planner',verifyRoofClearance,'Signals & Wireless'],
+ ['C02-048','Antenna Diversity Desk','antenna-diversity-desk',verifyDiversity,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -856,6 +857,22 @@ async function verifyRoofClearance(page,activate,heading) {
     await activate(mast+' m mast');
     await heading('Path cleared');
     assert.equal(await page.locator('#result-detail').textContent(),'Roof clearance with this mast: '+gap+' m. Required: '+required+' m.');
+    await activate(next);
+  }
+}
+
+async function verifyDiversity(page,activate,heading) {
+  await activate('Check reception');
+  await heading('Compare the two antennas');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [ticks,received,next] of [
+    [[2],'-61, -65, -62','Next test'],[[1,3],'-59, -69, -60','Next test'],[[1],'-67, -62, -66','Replay tests'],
+  ]) {
+    for (const tick of ticks) await activate(new RegExp('^T'+tick+' ·'));
+    await activate('Check reception');
+    await heading('Diversity matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Selected readings: '+received+' dBm.');
     await activate(next);
   }
 }
