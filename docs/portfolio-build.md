@@ -65,6 +65,22 @@ The remaining browser-request positions use these proposed actions for editorial
 | C01-020 | DNS Views Desk | Assign fictional lab and visitor clients to their intended DNS views and confirm they see different answers. |
 
 
+### Addressing and local networks
+
+| Position | Concept | Visitor action and result |
+| --- | --- | --- |
+| C01-021 | Subnet Picnic | Select IPv4 addresses in the requested CIDR block and check both endpoints. |
+| C01-022 | Address Block Fit | Lay out subnet blocks sized for three groups while leaving the requested space free. |
+| C01-023 | Neighbor Table Trace | Advance a fictional LAN exchange and track which local address mappings are learned. |
+| C01-024 | IPv6 Shorthand Press | Compress an IPv6 address and re-expand the answer to verify it. |
+| C01-025 | Neighbor Discovery Beacon | Choose which IPv6 multicast destination receives a simulated neighbor solicitation. |
+| C01-026 | Lease Pool Planner | Allocate temporary addresses to arriving devices and reclaim expired leases within a limited pool. |
+| C01-027 | Address Collision Clinic | Move the fewest devices to resolve conflicts in a fictional static assignment table. |
+| C01-028 | Switch Segment Studio | Place devices in logical segments and check which simulated broadcasts they receive. |
+| C01-029 | Loopback Workshop | Choose a destination for local-only tests and verify which interfaces see the packets. |
+| C01-030 | Link-Local Interface Map | Select the interface for a scoped link-local address shared by two independent links. |
+
+
 ## Verified releases
 
 - C01-002 Redirect Route Planner passed every map, Help focus return, reset, replay, and both exit routes on the live release `387cb51`. Checks covered laptop, phone, and 320 × 360. [PR #186](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/186)
@@ -72,3 +88,5 @@ The remaining browser-request positions use these proposed actions for editorial
 - C01-003 Request Envelope Bench passed all four simulated requests, failure feedback, reset, replay, HUD, and both exit routes at all three sizes on live release `811cf3f`. [PR #187](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/187)
 
 - C01-004 through C01-006 passed live Chrome at all three sizes. The deployed studios and preview matched `a451fa5`. Verified address assembly, relative paths, history branching, reset, replay, and both entry and exit paths. [PR #188](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/188)
+
+- C01-007 through C01-010 passed live Chrome at all three sizes. The deployed preview and four studios matched `719eb32`. Verified outcomes, HUD and focus, reset, replay, and both route exits. [PR #189](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/189)

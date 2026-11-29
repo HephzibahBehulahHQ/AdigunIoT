@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IPv6 Shorthand Press · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#191e2a; --light:#393b65; --panel:#262a43f5; --accent:#cbd0ff; }
+.board { width:min(600px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 9px; font:600 clamp(12px,3.7vw,21px) ui-monospace,monospace; overflow-wrap:anywhere; }
+.choices { display:grid; gap:5px; }
+.choices button { width:100%; padding:2px 5px; font:600 clamp(13px,3.5vw,17px) ui-monospace,monospace; }
+.actions button:first-child,dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+dialog code { overflow-wrap:anywhere; }
+#exit { color:var(--accent); margin-left:0; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="IPv6 Shorthand Press">
+ <section class="playfield" aria-label="IPv6 address and shorthand choices">
+  <div class="board">
+   <h1 id="original"></h1>
+   <div class="choices"></div>
+  </div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress">🔤 1/3</p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="check">Check</button><button id="reset" aria-label="Reset shorthand">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title">
+  <h2 id="help-title">IPv6 Shorthand Press</h2>
+  <p>Choose the canonical shorthand for the full address. Remove leading zeros from each group and compress the longest run of two or more zero groups with a double colon.</p>
+  <p>If two zero runs tie, compress the first. Check expands your selection to show which address it represents.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title">
+  <h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C01-024">Return to Internet &amp; Protocols</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2>
+  <p id="result-detail"></p><p><code id="expansion"></code></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to choices</button></form><button id="next">Next address</button></div>
+ </dialog>
+</main>
+<script>
+const rounds = [
+ { full:'2001:0db8:0000:0000:0000:0000:0000:002a', canonical:'2001:db8::2a', choices:['2001:db8::2a','2001:db8:0::2a','2001:db8::a2'] },
+ { full:'2001:0db8:0000:0000:0007:0000:0000:0009', canonical:'2001:db8::7:0:0:9', choices:['2001:db8:0:0:7::9','2001:db8::7:0:0:9','2001:db8::7:0:9'] },
+ { full:'2001:0db8:0020:0000:00ff:0000:0000:0000', canonical:'2001:db8:20:0:ff::', choices:['2001:db8:20::ff:0:0:0','2001:db8:2:0:ff::','2001:db8:20:0:ff::'] },
+];
+const $ = id => document.getElementById(id);
+const container = document.querySelector('.choices');
+const result = $('result');
+let round = 0;
+let selected;
+const current = () => rounds[round];
+function expand(value) {
+ const [left,right] = value.split('::');
+ const first = left ? left.split(':') : [];
+ const last = right ? right.split(':') : [];
+ const groups = right === undefined ? first : [...first,...Array(8-first.length-last.length).fill('0'),...last];
+ return groups.map(group => group.padStart(4,'0')).join(':');
+}
+function reset() {
+ selected = null;
+ $('original').textContent = current().full;
+ $('progress').textContent = '🔤 '+(round+1)+'/'+rounds.length;
+ container.replaceChildren();
+ for (const choice of current().choices) {
+  const button = document.createElement('button');
+  button.textContent = choice;
+  button.setAttribute('aria-pressed','false');
+  button.addEventListener('click', () => {
+   selected = choice;
+   for (const option of container.children) option.setAttribute('aria-pressed',String(option === button));
+  });
+  container.append(button);
+ }
+}
+$('help').addEventListener('click', () => $('instructions').showModal());
+$('menu').addEventListener('click', () => $('options').showModal());
+$('reset').addEventListener('click', reset);
+$('check').addEventListener('click', () => {
+ const expanded = selected ? expand(selected) : '';
+ const same = expanded === current().full;
+ const correct = selected === current().canonical;
+ $('result-title').textContent = correct ? 'Canonical shorthand' : same ? 'Same address, noncanonical form' : selected ? 'Different address' : 'Choose a shorthand';
+ $('result-detail').textContent = correct ? 'Expansion preserves all eight groups.' : same ? 'Try the canonical rule for zero groups.' : selected ? 'Compare the expanded groups with the original.' : 'Select one of the address spellings.';
+ $('expansion').textContent = expanded;
+ $('next').hidden = !correct;
+ $('next').textContent = round === rounds.length-1 ? 'Replay addresses' : 'Next address';
+ result.showModal();
+});
+$('next').addEventListener('click', () => {
+ round = (round+1) % rounds.length;
+ reset();
+ result.close();
+ container.firstElementChild.focus();
+});
+reset();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>
