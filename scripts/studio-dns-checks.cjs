@@ -6,6 +6,8 @@ module.exports = [
  ['C01-013','Mail Preference Queue','mail-preference-queue',verifyMail],
  ['C01-014','Delegation Boundary Map','delegation-boundary-map',verifyDelegation],
  ['C01-015','Zone Revision Ledger','zone-revision-ledger',verifyLedger],
+ ['C01-016','TXT Joinery','txt-joinery',verifyJoinery],
+ ['C01-017','Wildcard Orchard','wildcard-orchard',verifyWildcard],
 ];
 
 async function verifyRecords(page,activate,heading) {
@@ -100,6 +102,54 @@ async function verifyLedger(page,activate,heading) {
     assert.equal(await page.locator('#result-detail').textContent(),detail);
     const serial = detail.match(/(\d+)\.$/)[1];
     assert.deepEqual(await page.locator('.replicas span').allTextContents(),[serial,serial]);
+    await activate(next);
+  }
+}
+async function verifyJoinery(page,activate,heading) {
+  await activate('green, 5 bytes');
+  await activate('orchard=, 8 bytes');
+  await activate('Read');
+  await heading('Check the pieces');
+  await activate('Back to pieces');
+  await activate('Reset text pieces');
+  await activate('orchard=, 8 bytes');
+  await activate('blue, 4 bytes');
+  await activate('blue, 4 bytes');
+  await activate('green, 5 bytes');
+  await activate('Read');
+  await heading('Record matched');
+  await activate('Next record');
+  for (const part of ['note=, 5 bytes','ca, 2 bytes','fé, 3 bytes']) await activate(part);
+  await activate('Read');
+  await heading('Record matched');
+  await activate('Next record');
+  await activate('256 × a, 256 bytes');
+  await activate('Read');
+  await heading('String too large');
+  await activate('Back to pieces');
+  await activate('Reset text pieces');
+  await activate('255 × a, 255 bytes');
+  await activate('é, 2 bytes');
+  await activate('Read');
+  await heading('Record matched');
+  assert.match(await page.locator('#result-detail').textContent(),/255 B.*2 B/);
+  await activate('Replay records');
+}
+async function verifyWildcard(page,activate,heading) {
+  await activate('Wildcard');
+  await heading('Check the zone');
+  await activate('Back to zone');
+  await activate('Reset lookups');
+  for (const [choice,detail,next] of [
+    ['Exact record',/own A record/,'Next lookup'],
+    ['Wildcard',/synthesized address/,'Next lookup'],
+    ['No A record',/exists but has no A record/,'Next lookup'],
+    ['No A record',/lab\.orchard\.example has no wildcard/,'Next lookup'],
+    ['Wildcard',/synthesized address/,'Replay lookups'],
+  ]) {
+    await activate(choice);
+    await heading('Source matched');
+    assert.match(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
 }

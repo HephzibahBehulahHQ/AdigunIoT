@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TXT Joinery · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#222017; --light:#4c4630; --panel:#302c1ff5; --accent:#f5dd94; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 10px; font-size:clamp(16px,4vw,22px); }
+.pieces { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+.pieces button { width:100%; height:52px; font:600 clamp(12px,3.5vw,15px) ui-monospace,monospace; }
+.pieces small { display:block; font:12px system-ui,sans-serif; }
+.order { display:block; min-height:32px; margin-top:8px; color:var(--accent); font:13px ui-monospace,monospace; overflow-wrap:anywhere; }
+.actions button:first-child,dialog button { width:auto; min-width:44px; padding:0 9px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+dialog a { color:var(--accent); }
+#exit { margin-left:0; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="TXT Joinery">
+ <section class="playfield" aria-label="Text record pieces">
+  <div class="board">
+   <h1 id="target"></h1>
+   <div class="pieces"></div>
+   <output class="order" id="order" aria-live="polite"></output>
+  </div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress">🧵 1/3</p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="read">Read</button><button id="reset" aria-label="Reset text pieces">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title">
+  <h2 id="help-title">TXT Joinery</h2>
+  <p>Choose pieces in the order the app should read them. Tap a selected piece again to remove it. Each string carries up to 255 bytes of text in this UTF-8 example.</p>
+  <p>Read shows the strings in one simulated DNS TXT record. This app joins those strings without adding separators.</p>
+  <p><a href="https://www.rfc-editor.org/rfc/rfc1035.html#section-3.3.14" target="_blank" rel="noopener">DNS TXT record format</a></p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title">
+  <h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C01-016">Return to Internet &amp; Protocols</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2>
+  <p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to pieces</button></form><button id="next">Next record</button></div>
+ </dialog>
+</main>
+<script>
+const long = 'a'.repeat(255);
+const piece = (label,text = label) => ({label,text});
+const rounds = [
+ { title:'Assemble orchard=green', target:'orchard=green', pieces:[piece('green'),piece('orchard='),piece('blue'),piece('mode=')] },
+ { title:'Assemble note=café', target:'note=café', pieces:[piece('note='),piece('ca'),piece('fé'),piece('fa')] },
+ { title:'Send 255 “a” characters, then “é”', target:long+'é', pieces:[piece('255 × a',long),piece('256 × a',long+'a'),piece('é'),piece('e')] },
+];
+const $ = id => document.getElementById(id);
+const container = document.querySelector('.pieces');
+const result = $('result');
+const encoder = new TextEncoder();
+let round = 0;
+let selected = [];
+const current = () => rounds[round];
+const size = text => encoder.encode(text).length;
+
+function render() {
+ $('order').textContent = selected.map(index => current().pieces[index].label).join(' → ');
+ for (const [index,button] of [...container.children].entries()) {
+  button.setAttribute('aria-pressed',String(selected.includes(index)));
+ }
+}
+
+function reset() {
+ selected = [];
+ $('target').textContent = current().title;
+ $('progress').textContent = '🧵 ' + (round+1) + '/' + rounds.length;
+ container.replaceChildren();
+ for (const [index,{label,text}] of current().pieces.entries()) {
+  const button = document.createElement('button');
+  const count = document.createElement('small');
+  count.textContent = size(text) + ' B';
+  button.append(label,count);
+  button.setAttribute('aria-label', label + ', ' + size(text) + ' bytes');
+  button.addEventListener('click', () => {
+   selected = selected.includes(index) ? selected.filter(value => value !== index) : [...selected,index];
+   render();
+  });
+  container.append(button);
+ }
+ render();
+}
+
+$('help').addEventListener('click', () => $('instructions').showModal());
+$('menu').addEventListener('click', () => $('options').showModal());
+$('reset').addEventListener('click', reset);
+$('read').addEventListener('click', () => {
+ const parts = selected.map(index => current().pieces[index]);
+ const oversized = parts.find(part => size(part.text) > 255);
+ const success = !oversized && parts.map(part => part.text).join('') === current().target;
+ $('result-title').textContent = oversized ? 'String too large' : success ? 'Record matched' : 'Check the pieces';
+ $('result-detail').textContent = oversized
+  ? oversized.label + ' exceeds the per-string limit.'
+  : parts.length ? 'Read ' + parts.map(part => '“'+part.label+'” ('+size(part.text)+' B)').join(', ') + ' in order.' : 'Select at least one string.';
+ $('next').hidden = !success;
+ $('next').textContent = round === rounds.length-1 ? 'Replay records' : 'Next record';
+ result.showModal();
+});
+$('next').addEventListener('click', () => {
+ round = (round+1) % rounds.length;
+ reset();
+ result.close();
+ container.firstElementChild.focus();
+});
+reset();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>
