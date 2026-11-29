@@ -77,6 +77,7 @@ module.exports = [
  ['C02-075','Connection Interval Planner','connection-interval-planner',verifyConnectionInterval,'Signals & Wireless'],
  ['C02-076','Bluetooth Scan Window','bluetooth-scan-window',verifyBluetoothScanWindow,'Signals & Wireless'],
  ['C02-077','Bluetooth Fragment Recovery','bluetooth-fragment-recovery',verifyBluetoothFragments,'Signals & Wireless'],
+ ['C02-078','Bluetooth Indication Pacer','bluetooth-indication-pacer',verifyIndicationPacer,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1361,6 +1362,19 @@ async function verifyBluetoothFragments(page,activate,heading) {
     await activate('Check fragments');
     await heading('Transfer recovery matched');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyIndicationPacer(page,activate,heading) {
+  await activate('Send at T2');
+  await heading('Check confirmation and data readiness');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [tick,confirmation,next] of [[4,4,'Next test'],[6,4,'Next test'],[6,6,'Replay tests']]) {
+    await activate('Send at T'+tick);
+    await heading('Indication scheduled');
+    assert.equal(await page.locator('#result-detail').textContent(),'Confirmed at T'+confirmation+'. Earliest available send: T'+tick+'.');
     await activate(next);
   }
 }
