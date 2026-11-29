@@ -27,6 +27,7 @@ module.exports = [
  ['C02-025','Notch Filter Desk','notch-filter-desk',verifyNotch,'Signals & Wireless'],
  ['C02-026','Gain and Clipping Desk','gain-and-clipping-desk',verifyGain,'Signals & Wireless'],
  ['C02-027','Quantization Staircase','quantization-staircase',verifyQuantization,'Signals & Wireless'],
+ ['C02-028','Detection Threshold Bench','detection-threshold-bench',verifyDetection,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -483,6 +484,26 @@ async function verifyQuantization(page,activate,heading) {
     await activate('Level '+level);
     await heading('Sample quantized');
     assert.equal(await page.locator('#result-detail').textContent(),'Nearest level: '+level+'. Error: '+error+'.');
+    await activate(next);
+  }
+}
+
+async function verifyDetection(page,activate,heading) {
+  await activate('Check detection');
+  await heading('Adjust the threshold');
+  assert.equal(await page.locator('#result-detail').textContent(),'False alarms: 1. Missed signals: 0.');
+  await activate('Back to desk');
+  await activate('Threshold 8');
+  await activate('Check detection');
+  await heading('Adjust the threshold');
+  assert.equal(await page.locator('#result-detail').textContent(),'False alarms: 0. Missed signals: 1.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [value,next] of [[6,'Next test'],[4,'Next test'],[7,'Replay tests']]) {
+    await activate('Threshold '+value);
+    await activate('Check detection');
+    await heading('Detection matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'False alarms: 0. Missed signals: 0.');
     await activate(next);
   }
 }

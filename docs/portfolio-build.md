@@ -276,3 +276,4 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | C02-025 | Notch Filter Desk | Remove an interfering tone while retaining the rest of the spectrum. |
 | C02-026 | Gain and Clipping Desk | Choose the largest available gain that preserves the waveform peak. |
 | C02-027 | Quantization Staircase | Map input samples to the nearest discrete level and inspect error. |
+| C02-028 | Detection Threshold Bench | Tune a detector and compare counts of false alarms and missed signals. |
