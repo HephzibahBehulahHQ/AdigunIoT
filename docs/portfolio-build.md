@@ -266,3 +266,7 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | C02-018 | Sampling Rate Scope | Find the lowest available sample rate above the aliasing boundary. |
 | C02-019 | Rising Edge Timeline | Mark each low-to-high transition in a sampled waveform. |
 | C02-020 | Clock Window Lab | Choose a read tick that tolerates a one-tick error in either direction. |
+
+| Position | Concept | Visitor action and result |
+| --- | --- | --- |
+| C02-021 | Signal-to-Noise Match | Compare signal and noise measurements to find the clearest channel. |

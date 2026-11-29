@@ -20,6 +20,7 @@ module.exports = [
  ['C02-018','Sampling Rate Scope','sampling-rate-scope',verifySampling,'Signals & Wireless'],
  ['C02-019','Rising Edge Timeline','rising-edge-timeline',verifyEdges,'Signals & Wireless'],
  ['C02-020','Clock Window Lab','clock-window-lab',verifyClockWindow,'Signals & Wireless'],
+ ['C02-021','Signal-to-Noise Match','signal-to-noise-match',verifySignalToNoise,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -362,6 +363,21 @@ async function verifyClockWindow(page,activate,heading) {
     await heading('Read window matched');
     const range='T'+(tick-1)+'–T'+(tick+1);
     assert.equal(await page.locator('#result-detail').textContent(),'Possible read range '+range+'. Stable range '+range+'.');
+    await activate(next);
+  }
+}
+
+async function verifySignalToNoise(page,activate,heading) {
+  await activate('C · -54 / -61');
+  await heading('Compare the noise floors');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [reading,channel,snr,next] of [
+    ['B · -62 / -80','B',18,'Next test'],['A · -69 / -95','A',26,'Next test'],['C · -70 / -88','C',18,'Replay tests'],
+  ]) {
+    await activate(reading);
+    await heading('Channel selected');
+    assert.equal(await page.locator('#result-detail').textContent(),channel+' has '+snr+' dB SNR. Best available: '+snr+' dB.');
     await activate(next);
   }
 }
