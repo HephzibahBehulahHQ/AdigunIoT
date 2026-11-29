@@ -62,6 +62,7 @@ module.exports = [
   ['C03-060','Synchronization Pipeline Lab','synchronization-pipeline-lab',verifySyncPipeline,'Computers & Operating Systems'],
   ['C03-061','File Permission Desk','file-permission-desk',verifyFilePermission,'Computers & Operating Systems'],
   ['C03-062','Storage Quota Desk','storage-quota-desk',verifyStorageQuota,'Computers & Operating Systems'],
+  ['C03-063','Owner Group Desk','owner-group-desk',verifyOwnerGroup,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1382,6 +1383,30 @@ async function verifyStorageQuota(page,activate,heading) {
     await activate('Check write');
     await heading('Write decision confirmed');
     assert.ok((await page.locator('#result-detail').textContent()).startsWith(summary));
+    await activate(next);
+  }
+}
+
+async function verifyOwnerGroup(page,activate,heading) {
+  await activate('Check access');
+  await heading('Choose a row and decision');
+  await activate('Back to desk');
+  await activate('Group · Read, Write');
+  await activate('Allow');
+  await activate('Check access');
+  await heading('Review the access decision');
+  assert.equal(await page.locator('#result-detail').textContent(),'Owner applies. Write is denied.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [row,decision,next] of [
+    ['Owner · Read','Deny','Next test'],
+    ['Group · Read, Write','Allow','Next test'],
+    ['Other · None','Deny','Replay tests']
+  ]){
+    await activate(row);
+    await activate(decision);
+    await activate('Check access');
+    await heading('Access decision confirmed');
     await activate(next);
   }
 }
