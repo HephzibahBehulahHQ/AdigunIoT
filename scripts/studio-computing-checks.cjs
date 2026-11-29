@@ -37,6 +37,7 @@ module.exports = [
   ['C03-035','Service Watchdog Desk','service-watchdog-desk',verifyWatchdog,'Computers & Operating Systems'],
   ['C03-036','Service Shutdown Desk','service-shutdown-desk',verifyShutdown,'Computers & Operating Systems'],
   ['C03-037','Boot Log Triage','boot-log-triage',verifyBootTriage,'Computers & Operating Systems'],
+  ['C03-038','Boot Target Desk','boot-target-desk',verifyBootTarget,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -810,6 +811,28 @@ async function verifyBootTriage(page,activate,heading) {
     await activate('Check event');
     await heading('Failure isolated');
     assert.equal(await page.locator('#result-detail').textContent(),'First failure at T'+tick+' · '+event+'.');
+    await activate(next);
+  }
+}
+
+async function verifyBootTarget(page,activate,heading) {
+  await activate('Boot target');
+  await heading('Choose a target');
+  await activate('Back to desk');
+  await activate('Rescue · Console');
+  await activate('Boot target');
+  await heading('Required service missing');
+  assert.equal(await page.locator('#result-detail').textContent(),'Disk would stay offline.');
+  await activate('Back to desk');
+  await activate('Desktop · Console, Disk, Link, Display');
+  await activate('Boot target');
+  await heading('Extra services online');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [profile,next] of [['Local · Console, Disk','Next test'],['Rescue · Console','Next test'],['Network · Console, Disk, Link','Replay tests']]){
+    await activate(profile);
+    await activate('Boot target');
+    await heading('Target ready');
     await activate(next);
   }
 }
