@@ -36,6 +36,7 @@ module.exports = [
  ['C02-034','Constellation Decoder','constellation-decoder',verifyConstellation,'Signals & Wireless'],
  ['C02-035','Gray Code Loop','gray-code-loop',verifyGrayLoop,'Signals & Wireless'],
  ['C02-036','Symbol Rate Planner','symbol-rate-planner',verifySymbolRate,'Signals & Wireless'],
+ ['C02-037','Manchester Transition Bench','manchester-transition-bench',verifyManchester,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -658,6 +659,25 @@ async function verifySymbolRate(page,activate,heading) {
     await activate('Check mode');
     await heading('Symbol rate matched');
     assert.equal(await page.locator('#result-detail').textContent(),mode+' needs '+rate+' symbols/s. Link limit: '+rate+'.');
+    await activate(next);
+  }
+}
+
+async function verifyManchester(page,activate,heading) {
+  await activate('1 · Low');
+  await activate('Decode transitions');
+  await heading('Check the transitions');
+  assert.equal(await page.locator('#result-detail').textContent(),'Each bit needs a mid-bit transition. Decoded 0?.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  assert.equal(await page.locator('.choices [aria-pressed=true]').count(),0);
+  for (const [frame,high,next] of [
+    ['01',[1,4],'Next test'],['10',[2,3],'Next test'],['11',[2,4],'Replay tests'],
+  ]) {
+    for (const slot of high) await activate(slot+' · Low');
+    await activate('Decode transitions');
+    await heading('Transitions decoded');
+    assert.equal(await page.locator('#result-detail').textContent(),'Receiver decoded '+frame+'.');
     await activate(next);
   }
 }
