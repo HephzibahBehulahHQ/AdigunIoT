@@ -432,3 +432,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | Position | Concept | Visitor action and result |
 | --- | --- | --- |
 | C03-031 | Boot Sequence Desk | Advance firmware, kernel, and userspace stages in the correct order. |
+| C03-032 | Service Dependency Desk | Start a set of services while respecting their dependency graph. |
