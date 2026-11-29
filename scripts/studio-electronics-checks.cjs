@@ -29,6 +29,7 @@ module.exports = [
   ['C04-026','Diode Clipper Desk','diode-clipper-desk',verifyDiodeClipper,'Electronics & Circuits'],
   ['C04-027','Diode Steering Desk','diode-steering-desk',verifyDiodeSteering,'Electronics & Circuits'],
   ['C04-028','Diode Clamper Desk','diode-clamper-desk',verifyDiodeClamper,'Electronics & Circuits'],
+  ['C04-029','Flyback Diode Desk','flyback-diode-desk',verifyFlybackDiode,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -575,6 +576,26 @@ async function verifyDiodeClamper(page,activate,heading) {
     await activate('Check trace');
     await heading('Clamped trace matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Output · '+output+' V.');
+    await activate(next);
+  }
+}
+
+async function verifyFlybackDiode(page,activate,heading) {
+  await activate('Switch off');
+  await heading('Choose a diode placement');
+  await activate('Back to desk');
+  for(const [choice,result] of [['No diode','No flyback path'],['Cathode at B','Diode reversed']]){
+    await activate(choice);
+    await activate('Switch off');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [terminal,next] of [['A','Next test'],['Right','Next test'],['2','Replay tests']]){
+    await activate('Cathode at '+terminal);
+    await activate('Switch off');
+    await heading('Switch protected');
+    assert.equal(await page.locator('#result-detail').textContent(),'The coil current recirculates through the diode after switch-off.');
     await activate(next);
   }
 }

@@ -534,3 +534,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-026 | Diode Clipper Desk | Predict the output of a diode limiter with fixed upper and lower bounds. |
 | C04-027 | Diode Steering Desk | Identify the source that supplies a shared output after diode voltage drops. |
 | C04-028 | Diode Clamper Desk | Shift a waveform to a reference voltage while preserving its swing. |
+| C04-029 | Flyback Diode Desk | Orient a diode to give coil current a path after switch-off. |
