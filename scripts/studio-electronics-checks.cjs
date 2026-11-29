@@ -18,6 +18,7 @@ module.exports = [
   ['C04-015','Capacitor Energy Desk','capacitor-energy-desk',verifyCapacitorEnergy,'Electronics & Circuits'],
   ['C04-016','Charge Threshold Desk','charge-threshold-desk',verifyChargeThreshold,'Electronics & Circuits'],
   ['C04-017','Low-Pass Cutoff Desk','low-pass-cutoff-desk',verifyLowPassCutoff,'Electronics & Circuits'],
+  ['C04-018','High-Pass Signal Desk','high-pass-signal-desk',verifyHighPassSignal,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -345,6 +346,24 @@ async function verifyLowPassCutoff(page,activate,heading) {
     await activate('Measure cutoff');
     await heading('Cutoff in range');
     assert.equal(await page.locator('#result-detail').textContent(),'Measured cutoff · '+cutoff+' Hz.');
+    await activate(next);
+  }
+}
+
+async function verifyHighPassSignal(page,activate,heading) {
+  await activate('Measure signal');
+  await heading('Choose a voltage');
+  await activate('Back to desk');
+  await activate('10 V');
+  await activate('Measure signal');
+  await heading('Check the frequency ratio');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [amplitude,next] of [[0,'Next test'],[7.07,'Next test'],[4.47,'Replay tests']]){
+    await activate(amplitude+' V');
+    await activate('Measure signal');
+    await heading('Signal measured');
+    assert.equal(await page.locator('#result-detail').textContent(),'Output amplitude · '+amplitude+' V.');
     await activate(next);
   }
 }
