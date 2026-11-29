@@ -48,6 +48,7 @@ module.exports = [
  ['C02-046','Feedline Loss Planner','feedline-loss-planner',verifyFeedline,'Signals & Wireless'],
  ['C02-047','Roof Clearance Planner','roof-clearance-planner',verifyRoofClearance,'Signals & Wireless'],
  ['C02-048','Antenna Diversity Desk','antenna-diversity-desk',verifyDiversity,'Signals & Wireless'],
+ ['C02-049','Downtilt Footprint Desk','downtilt-footprint-desk',verifyDowntilt,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -873,6 +874,21 @@ async function verifyDiversity(page,activate,heading) {
     await activate('Check reception');
     await heading('Diversity matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Selected readings: '+received+' dBm.');
+    await activate(next);
+  }
+}
+
+async function verifyDowntilt(page,activate,heading) {
+  await activate('25° down');
+  await activate('Check landing');
+  await heading('Adjust the downtilt');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [angle,distance,next] of [[10,113,'Next test'],[20,82,'Next test'],[10,136,'Replay tests']]) {
+    await activate(angle+'° down');
+    await activate('Check landing');
+    await heading('Beam landed');
+    assert.equal(await page.locator('#result-detail').textContent(),'Beam center at '+distance+' m.');
     await activate(next);
   }
 }
