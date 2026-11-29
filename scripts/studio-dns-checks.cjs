@@ -5,6 +5,7 @@ module.exports = [
  ['C01-012','Negative Cache Clock','negative-cache-clock',verifyCache],
  ['C01-013','Mail Preference Queue','mail-preference-queue',verifyMail],
  ['C01-014','Delegation Boundary Map','delegation-boundary-map',verifyDelegation],
+ ['C01-015','Zone Revision Ledger','zone-revision-ledger',verifyLedger],
 ];
 
 async function verifyRecords(page,activate,heading) {
@@ -79,6 +80,26 @@ async function verifyDelegation(page,activate,heading) {
     await activate('Test');
     await heading('Delegation matched');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+async function verifyLedger(page,activate,heading) {
+  await activate('Sync');
+  await heading('Check the revisions');
+  await activate('Back to ledger');
+  await activate('North serial 123');
+  await activate('Reset selection');
+  for (const [choices,detail,next] of [
+    [['North serial 123'],'North updated to serial 124.','Next ledger'],
+    [['South serial 4294967295'],'South updated to serial 0.','Next ledger'],
+    [['North serial 4294967295','South serial 0'],'North and South updated to serial 1.','Replay ledgers'],
+  ]) {
+    for (const choice of choices) await activate(choice);
+    await activate('Sync');
+    await heading('Copies in sync');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    const serial = detail.match(/(\d+)\.$/)[1];
+    assert.deepEqual(await page.locator('.replicas span').allTextContents(),[serial,serial]);
     await activate(next);
   }
 }
