@@ -5,6 +5,8 @@ module.exports = [
  ['C01-062','Trust Chain Assembly','trust-chain-assembly',verifyChain],
  ['C01-063','Certificate Calendar','certificate-calendar',verifyCalendar],
  ['C01-064','Trust Store Switchboard','trust-store-switchboard',verifyTrustStores],
+ ['C01-065','Protocol Offer Rack','protocol-offer-rack',verifyOffers],
+ ['C01-066','Identity Role Sorter','identity-role-sorter',verifyIdentityRoles],
 ];
 
 async function verifyCertificateName(page,activate,heading) {
@@ -79,6 +81,43 @@ async function verifyTrustStores(page,activate,heading) {
     await activate('Check');
     await heading('Trust decisions matched');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+async function verifyOffers(page,activate,heading) {
+  await activate('h2');
+  await heading('Check both offers');
+  await activate('Back to cards');
+  await activate('Reset activity');
+  for (const [choice,detail,next] of [
+    ['http/1.1','The first shared protocol in server order is http/1.1.','Next response'],
+    ['h2','The first shared protocol in server order is h2.','Next response'],
+    ['No agreement','The lists have no protocol in common.','Replay responses'],
+  ]) {
+    await activate(choice);
+    await heading('Offer matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyIdentityRoles(page,activate,heading) {
+  await activate('Client · Tablet A');
+  await heading('Check the identity role');
+  await activate('Back to cards');
+  await activate('Server · maps.example');
+  await heading('Choose client identity');
+  await activate('Reset activity');
+  for (const [service,device,next] of [
+    ['maps.example','Tablet A','Next response'],
+    ['notes.example','Kiosk B','Next response'],
+    ['studio.example','Panel C','Replay responses'],
+  ]) {
+    await activate('Server · '+service);
+    await heading('Choose client identity');
+    await activate('Client · '+device);
+    await heading('Both identities matched');
+    assert.equal(await page.locator('#result-detail').textContent(),service+' authenticated as server. '+device+' authenticated as client.');
     await activate(next);
   }
 }
