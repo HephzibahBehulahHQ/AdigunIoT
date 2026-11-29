@@ -60,6 +60,7 @@ module.exports = [
   ['C03-058','Reader Writer Desk','reader-writer-desk',verifyReaderWriter,'Computers & Operating Systems'],
   ['C03-059','Condition Wait Desk','condition-wait-desk',verifyConditionWait,'Computers & Operating Systems'],
   ['C03-060','Synchronization Pipeline Lab','synchronization-pipeline-lab',verifySyncPipeline,'Computers & Operating Systems'],
+  ['C03-061','File Permission Desk','file-permission-desk',verifyFilePermission,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1337,6 +1338,26 @@ async function verifySyncPipeline(page,activate,heading) {
       await activate('Apply');
     }
     await heading('Pipeline synchronized');
+    await activate(next);
+  }
+}
+
+async function verifyFilePermission(page,activate,heading) {
+  await activate('Read');
+  await activate('Apply permissions');
+  await heading('Adjust permissions');
+  assert.equal(await page.locator('#result-detail').textContent(),'Grant Read. Remove Write.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [toggles,granted,next] of [
+    [['Write'],'Read','Next test'],
+    [['Write','Execute'],'Read and Write','Next test'],
+    [['Execute'],'Execute','Replay tests']
+  ]){
+    for(const right of toggles) await activate(right);
+    await activate('Apply permissions');
+    await heading('Permissions applied');
+    assert.equal(await page.locator('#result-detail').textContent(),'Granted '+granted+'.');
     await activate(next);
   }
 }
