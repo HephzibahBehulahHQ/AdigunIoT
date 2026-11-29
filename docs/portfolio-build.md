@@ -300,3 +300,4 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | C02-043 | Beamwidth Selector | Pick the narrowest directional beam that covers two receivers. |
 | C02-044 | Antenna Null Finder | Rotate a receive pattern to keep a beacon at full gain while rejecting a noise source. |
 | C02-045 | Sector Coverage Planner | Aim a fixed beam to cover both receivers, including bearings that straddle north. |
+| C02-046 | Feedline Loss Planner | Select a cable that minimizes total attenuation within the budget. |

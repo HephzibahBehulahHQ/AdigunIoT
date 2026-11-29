@@ -45,6 +45,7 @@ module.exports = [
  ['C02-043','Beamwidth Selector','beamwidth-selector',verifyBeamwidth,'Signals & Wireless'],
  ['C02-044','Antenna Null Finder','antenna-null-finder',verifyAntennaNull,'Signals & Wireless'],
  ['C02-045','Sector Coverage Planner','sector-coverage-planner',verifySector,'Signals & Wireless'],
+ ['C02-046','Feedline Loss Planner','feedline-loss-planner',verifyFeedline,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -824,6 +825,21 @@ async function verifySector(page,activate,heading) {
     await activate('Check sector');
     await heading('Sector covered');
     assert.equal(await page.locator('#result-detail').textContent(),'Both receivers covered at '+bearing+'°.');
+    await activate(next);
+  }
+}
+
+async function verifyFeedline(page,activate,heading) {
+  await activate('C · 5 credits/m · 1 dB/m');
+  await heading('Compare cost and loss');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [cable,price,rate,length,next] of [
+    ['B',3,3,2,'Next test'],['B',3,3,3,'Next test'],['C',5,1,4,'Replay tests'],
+  ]) {
+    await activate(cable+' · '+price+' credits/m · '+rate+' dB/m');
+    await heading('Feedline selected');
+    assert.equal(await page.locator('#result-detail').textContent(),cable+' costs '+price*length+' credits and loses '+rate*length+' dB.');
     await activate(next);
   }
 }
