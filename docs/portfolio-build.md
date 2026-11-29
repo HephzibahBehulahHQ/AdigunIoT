@@ -413,3 +413,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-016 | Clock Replacement Desk | Advance a clock hand, clear reference bits, and replace the first unreferenced page. |
 | C03-017 | Contiguous Allocation Desk | Find a contiguous free span or rule out an allocation in fragmented memory. |
 | C03-018 | Page Write-Back Desk | Trace writes and storage syncs to decide whether eviction requires write-back. |
+| C03-019 | Working Set Desk | Mark distinct pages referenced inside a recent access window. |

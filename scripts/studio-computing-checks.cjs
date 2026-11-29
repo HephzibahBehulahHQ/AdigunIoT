@@ -18,6 +18,7 @@ module.exports = [
   ['C03-016','Clock Replacement Desk','clock-replacement-desk',verifyClockReplacement,'Computers & Operating Systems'],
   ['C03-017','Contiguous Allocation Desk','contiguous-allocation-desk',verifyContiguousAllocation,'Computers & Operating Systems'],
   ['C03-018','Page Write-Back Desk','page-write-back-desk',verifyWriteBack,'Computers & Operating Systems'],
+  ['C03-019','Working Set Desk','working-set-desk',verifyWorkingSet,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -423,6 +424,22 @@ async function verifyWriteBack(page,activate,heading) {
     await activate('Check eviction');
     await heading('Eviction matched');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+
+async function verifyWorkingSet(page,activate,heading) {
+  await activate('Page A');
+  await activate('Check set');
+  await heading('Check the recent window');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [pages,next] of [['BCD','Next test'],['AB','Next test'],['AD','Replay tests']]) {
+    for (const pageName of pages) await activate('Page '+pageName);
+    await activate('Check set');
+    await heading('Working set matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Pages '+Array.from(pages).join(', ')+' · '+pages.length+' distinct pages.');
     await activate(next);
   }
 }
