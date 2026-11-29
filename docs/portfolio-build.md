@@ -365,3 +365,4 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | C02-093 | Delay Variation Trace | Find the biggest absolute change between consecutive one-way delay measurements. |
 | C02-094 | Burst Loss Trace | Identify the longest consecutive run of missing packets. |
 | C02-095 | Link Retest Desk | Compare baseline and retest latency at the same traffic load. |
+| C02-096 | Goodput Load Bench | Find the highest usable payload rate within the round-trip delay limit. |

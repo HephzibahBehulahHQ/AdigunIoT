@@ -95,6 +95,7 @@ module.exports = [
  ['C02-093','Delay Variation Trace','delay-variation-trace',verifyDelayVariation,'Signals & Wireless'],
  ['C02-094','Burst Loss Trace','burst-loss-trace',verifyBurstLoss,'Signals & Wireless'],
  ['C02-095','Link Retest Desk','link-retest-desk',verifyLinkRetest,'Signals & Wireless'],
+ ['C02-096','Goodput Load Bench','goodput-load-bench',verifyGoodputLoad,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1741,6 +1742,30 @@ async function verifyLinkRetest(page,activate,heading) {
     await activate('Check retest');
     await heading('Retest matched');
     assert.equal(await page.locator('#result-detail').textContent(),'RTT: '+before+' → '+after+' ms. Best at this load: '+after+' ms.');
+    await activate(next);
+  }
+}
+
+async function verifyGoodputLoad(page,activate,heading) {
+  await activate('Check load');
+  await heading('Choose a load');
+  await activate('Back to desk');
+  for (const [run,title] of [['80 / 49 · 50 ms','Latency limit exceeded'],['20 / 18 · 12 ms','More goodput available']]) {
+    await activate(run);
+    await activate('Check load');
+    await heading(title);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for (const [run,rate,rtt,next] of [
+    ['60 / 45 · 30 ms',45,30,'Next test'],
+    ['40 / 36 · 24 ms',36,24,'Next test'],
+    ['20 / 19 · 19 ms',19,19,'Replay tests'],
+  ]) {
+    await activate(run);
+    await activate('Check load');
+    await heading('Goodput matched');
+    assert.equal(await page.locator('#result-detail').textContent(),rate+' kb/s at '+rtt+' ms. Best within limit: '+rate+' kb/s.');
     await activate(next);
   }
 }
