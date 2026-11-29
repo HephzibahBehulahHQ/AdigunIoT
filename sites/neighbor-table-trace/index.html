@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Neighbor Table Trace · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#152226; --light:#315956; --panel:#223c3df5; --accent:#b6f0c7; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 7px; font-size:clamp(15px,4vw,22px); }
+.devices { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+.devices button { width:100%; min-height:54px; height:auto; padding:2px; font:600 clamp(11px,3vw,15px) system-ui,sans-serif; }
+.devices small { display:block; margin-top:2px; font:11px ui-monospace,monospace; }
+.frame { display:block; margin-top:8px; color:var(--accent); font-size:13px; }
+.actions button:first-child,dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Neighbor Table Trace">
+ <section class="playfield" aria-label="Local network frame trace">
+  <div class="board">
+   <h1 id="task"></h1>
+   <div class="devices"></div>
+   <output class="frame" id="frame" aria-live="polite"></output>
+  </div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress">🔗 1/3</p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="step">Step</button><button id="reset" aria-label="Reset trace">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title">
+  <h2 id="help-title">Neighbor Table Trace</h2>
+  <p>Step sends a simulated ARP request to the LAN. Choose the device that owns the requested IPv4 address, then step through its reply and the first data frame.</p>
+  <p>The requester learns the reply’s IPv4-to-hardware address mapping before sending the data frame. This is a fictional local link.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title">
+  <h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C01-023">Return to Internet &amp; Protocols</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to trace</button></form><button id="next">Next link</button></div>
+ </dialog>
+</main>
+<script>
+const devices = ['Printer','Display','Storage'];
+const addresses = ['192.0.2.41','192.0.2.42','192.0.2.43'];
+const hardware = ['02:00:00:00:00:41','02:00:00:00:00:42','02:00:00:00:00:43'];
+const targets = [1,0,2];
+const $ = id => document.getElementById(id);
+const result = $('result');
+let round = 0;
+let phase;
+let selected;
+const cards = devices.map((device,index) => {
+ const button = document.createElement('button');
+ const address = document.createElement('small');
+ address.textContent = addresses[index];
+ button.append(device,address);
+ button.setAttribute('aria-label',device+', '+addresses[index]);
+ button.addEventListener('click', () => { selected = index; render(); });
+ document.querySelector('.devices').append(button);
+ return button;
+});
+function render() {
+ const target = targets[round];
+ $('task').textContent = 'Deliver to ' + addresses[target];
+ $('progress').textContent = '🔗 ' + (round+1) + '/' + targets.length;
+ $('frame').textContent = [
+  'Neighbor table empty',
+  'Broadcast · Who has ' + addresses[target] + '?',
+  'Learned · ' + addresses[target] + ' → ' + hardware[target],
+ ][phase];
+ for (const [index,card] of cards.entries()) {
+  card.disabled = phase !== 1;
+  card.setAttribute('aria-pressed',String(selected === index));
+ }
+}
+function reset() { selected = null; phase = 0; render(); }
+function show(title,detail,success) {
+ $('result-title').textContent = title;
+ $('result-detail').textContent = detail;
+ $('next').hidden = !success;
+ $('next').textContent = round === targets.length-1 ? 'Replay links' : 'Next link';
+ result.showModal();
+}
+$('help').addEventListener('click', () => $('instructions').showModal());
+$('menu').addEventListener('click', () => $('options').showModal());
+$('reset').addEventListener('click', reset);
+$('step').addEventListener('click', () => {
+ const target = targets[round];
+ if (phase === 0 || (phase === 1 && selected === target)) {
+  phase++;
+  render();
+  return;
+ }
+ if (phase === 1) {
+  show('Waiting for the owner','Choose the device with the requested IPv4 address.',false);
+  return;
+ }
+ show('Frame delivered','The local frame reached '+devices[target]+' using '+hardware[target]+'.',true);
+});
+$('next').addEventListener('click', () => {
+ round = (round+1) % targets.length;
+ reset();
+ result.close();
+ $('step').focus();
+});
+reset();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>
