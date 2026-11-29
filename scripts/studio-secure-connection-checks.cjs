@@ -7,6 +7,8 @@ module.exports = [
  ['C01-064','Trust Store Switchboard','trust-store-switchboard',verifyTrustStores],
  ['C01-065','Protocol Offer Rack','protocol-offer-rack',verifyOffers],
  ['C01-066','Identity Role Sorter','identity-role-sorter',verifyIdentityRoles],
+ ['C01-067','Signed Parcel Check','signed-parcel-check',verifyParcel],
+ ['C01-068','Renewal Window Planner','renewal-window-planner',verifyRenewal],
 ];
 
 async function verifyCertificateName(page,activate,heading) {
@@ -118,6 +120,36 @@ async function verifyIdentityRoles(page,activate,heading) {
     await activate('Client · '+device);
     await heading('Both identities matched');
     assert.equal(await page.locator('#result-detail').textContent(),service+' authenticated as server. '+device+' authenticated as client.');
+    await activate(next);
+  }
+}
+async function verifyParcel(page,activate,heading) {
+  await activate('Atlas · Q7 · MOP');
+  await heading('Parcel differs');
+  assert.match(await page.locator('#result-detail').textContent(),/contents/);
+  await activate('Back to choices');
+  await activate('Reset activity');
+  for (const [parcel,next] of [
+    ['Atlas · Q7 · MAP','Next response'],['Pine · M4 · NOTE','Next response'],['Hill · T8 · CARD','Replay responses'],
+  ]) {
+    await activate(parcel);
+    await heading('Parcel matches');
+    await activate(next);
+  }
+}
+
+async function verifyRenewal(page,activate,heading) {
+  await activate('Start 2');
+  await heading('Window missed');
+  await activate('Back to choices');
+  await activate('Start 6');
+  await heading('An earlier slot fits');
+  await activate('Back to choices');
+  await activate('Reset activity');
+  for (const [start,end,next] of [[4,6,'Next response'],[5,8,'Next response'],[13,15,'Replay responses']]) {
+    await activate('Start '+start);
+    await heading('Renewal scheduled');
+    assert.equal(await page.locator('#result-detail').textContent(),'Renewal runs from '+start+' to '+end+'.');
     await activate(next);
   }
 }
