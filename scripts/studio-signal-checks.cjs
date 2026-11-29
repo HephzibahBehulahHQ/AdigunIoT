@@ -60,6 +60,7 @@ module.exports = [
  ['C02-058','Channel Switch Planner','channel-switch-planner',verifyChannelSwitch,'Signals & Wireless'],
  ['C02-059','Burst Budget Desk','burst-budget-desk',verifyBurstBudget,'Signals & Wireless'],
  ['C02-060','Coexistence Planning Lab','coexistence-planning-lab',verifyCoexistence,'Signals & Wireless'],
+ ['C02-061','Wi-Fi Beacon Match','wifi-beacon-match',verifyWifiBeacon,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1062,6 +1063,22 @@ async function verifyCoexistence(page,activate,heading) {
     await activate('Check reservation');
     await heading('Coexistence plan matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Channel '+channel+' is clear from T'+start+' to T'+(start+2)+'. Earliest start: T'+start+'.');
+    await activate(next);
+  }
+}
+
+async function verifyWifiBeacon(page,activate,heading) {
+  await activate('Workshop · Open · -55 dBm');
+  await heading('Check the saved profile');
+  assert.equal(await page.locator('#result-detail').textContent(),'The security mode differs from the saved profile.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [name,mode,power,next] of [
+    ['Workshop','WPA3',-69,'Next test'],['Gallery','WPA2',-70,'Next test'],['Library','WPA3',-68,'Replay tests'],
+  ]) {
+    await activate(name+' · '+mode+' · '+power+' dBm');
+    await heading('Profile matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Joined '+name+' at '+power+' dBm.');
     await activate(next);
   }
 }
