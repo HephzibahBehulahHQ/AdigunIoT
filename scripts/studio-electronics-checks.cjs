@@ -95,6 +95,7 @@ module.exports = [
   ['C04-092','LED Fault Desk','led-fault-desk',verifyLedFault,'Electronics & Circuits'],
   ['C04-093','MOSFET Switch Fault Desk','mosfet-switch-fault-desk',verifyMosfetSwitchFault,'Electronics & Circuits'],
   ['C04-094','Capacitor Fault Desk','capacitor-fault-desk',verifyCapacitorFault,'Electronics & Circuits'],
+  ['C04-095','Relay Coil Fault Desk','relay-coil-fault-desk',verifyRelayCoilFault,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1892,6 +1893,24 @@ async function verifyCapacitorFault(page,activate,heading) {
     await activate('Check diagnosis');
     await heading('Diagnosis matched');
     assert.equal(await page.locator('#result-detail').textContent(),diagnosis+' · Node '+early+' V → '+late+' V.');
+    await activate(next);
+  }
+}
+
+async function verifyRelayCoilFault(page,activate,heading) {
+  await activate('Check diagnosis');
+  await heading('Choose a diagnosis');
+  await activate('Back to desk');
+  await activate('Open coil');
+  await activate('Check diagnosis');
+  await heading('Check voltage and current');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [diagnosis,detail,next] of [['Healthy coil','240 Ω from 12 V and 50 mA.','Next test'],['Open coil','No current at 12 V.','Next test'],['Low resistance','60 Ω from 6 V and 100 mA.','Replay tests']]){
+    await activate(diagnosis);
+    await activate('Check diagnosis');
+    await heading('Diagnosis matched');
+    assert.equal(await page.locator('#result-detail').textContent(),diagnosis+' · '+detail);
     await activate(next);
   }
 }
