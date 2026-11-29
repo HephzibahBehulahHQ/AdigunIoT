@@ -17,6 +17,7 @@ module.exports = [
  ['C02-015','Echo Distance Scope','echo-distance-scope',verifyEcho,'Signals & Wireless'],
  ['C02-016','Cycle Rate Divider','cycle-rate-divider',verifyDivider,'Signals & Wireless'],
  ['C02-017','Pulse Width Bench','pulse-width-bench',verifyPulseWidth,'Signals & Wireless'],
+ ['C02-018','Sampling Rate Scope','sampling-rate-scope',verifySampling,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -312,6 +313,22 @@ async function verifyPulseWidth(page,activate,heading) {
     await activate('Check pulse');
     await heading('Duty cycle matched');
     assert.equal(await page.locator('#result-detail').textContent(),width+' of '+period+' ticks high · '+duty.toFixed(1)+'%.');
+    await activate(next);
+  }
+}
+
+async function verifySampling(page,activate,heading) {
+  await activate('6 samples/s');
+  await activate('Check sampling');
+  await heading('Check the sample rate');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  assert.match(await page.locator('#state').textContent(),/4 samples\/s selected/);
+  for (const [rate,boundary,next] of [[8,6,'Next test'],[10,8,'Next test'],[12,10,'Replay tests']]) {
+    await activate(rate+' samples/s');
+    await activate('Check sampling');
+    await heading('Sampling rate matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'The lowest available rate above '+boundary+' samples/s is '+rate+' samples/s.');
     await activate(next);
   }
 }

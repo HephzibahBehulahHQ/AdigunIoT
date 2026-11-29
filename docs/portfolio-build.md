@@ -263,3 +263,4 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | C02-015 | Echo Distance Scope | Convert a simulated pulse round trip to reflector distance. |
 | C02-016 | Cycle Rate Divider | Select a divider to convert an input cycle rate to the required output. |
 | C02-017 | Pulse Width Bench | Set the high portion of a pulse train to match a target duty cycle. |
+| C02-018 | Sampling Rate Scope | Find the lowest available sample rate above the aliasing boundary. |
