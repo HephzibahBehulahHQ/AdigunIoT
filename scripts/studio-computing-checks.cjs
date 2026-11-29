@@ -87,6 +87,7 @@ module.exports = [
   ['C03-085','Profiler Sample Desk','profiler-sample-desk',verifyProfilerSample,'Computers & Operating Systems'],
   ['C03-086','Memory Retention Desk','memory-retention-desk',verifyMemoryRetention,'Computers & Operating Systems'],
   ['C03-087','Benchmark Speedup Desk','benchmark-speedup-desk',verifyBenchmarkSpeedup,'Computers & Operating Systems'],
+  ['C03-088','Error Budget Desk','error-budget-desk',verifyErrorBudget,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1957,6 +1958,28 @@ async function verifyBenchmarkSpeedup(page,activate,heading) {
     await activate('Check speedup');
     await heading('Speedup confirmed');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyErrorBudget(page,activate,heading) {
+  await activate('Check budget');
+  await heading('Choose a verdict');
+  await activate('Back to desk');
+  await activate('Over budget');
+  await activate('Check budget');
+  await heading('Review the failure budget');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [verdict,usage,next] of [
+    ['Budget remains','8 of 10','Next test'],
+    ['Budget exhausted','7 of 7','Next test'],
+    ['Over budget','10 of 8','Replay tests']
+  ]){
+    await activate(verdict);
+    await activate('Check budget');
+    await heading('Budget confirmed');
+    assert.equal(await page.locator('#result-detail').textContent(),usage+' failures. '+verdict+'.');
     await activate(next);
   }
 }

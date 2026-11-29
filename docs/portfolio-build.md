@@ -488,3 +488,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-085 | Profiler Sample Desk | Attribute sampled call stacks to self and inclusive CPU counts. |
 | C03-086 | Memory Retention Desk | Interpret retained memory baselines after repeated cleanup cycles. |
 | C03-087 | Benchmark Speedup Desk | Calculate whole-workload speedup when only one stage improves. |
+| C03-088 | Error Budget Desk | Compare recorded and projected failures with a service error budget. |
