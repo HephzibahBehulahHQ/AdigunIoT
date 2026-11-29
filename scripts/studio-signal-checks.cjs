@@ -41,6 +41,7 @@ module.exports = [
  ['C02-039','Symbol Clock Recovery','symbol-clock-recovery',verifySymbolClock,'Signals & Wireless'],
  ['C02-040','Adaptive Modulation Lab','adaptive-modulation-lab',verifyAdaptiveModulation,'Signals & Wireless'],
  ['C02-041','Antenna Heading Desk','antenna-heading-desk',verifyAntennaHeading,'Signals & Wireless'],
+ ['C02-042','Polarization Match','polarization-match',verifyPolarization,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -754,6 +755,25 @@ async function verifyAntennaHeading(page,activate,heading) {
     assert.match(await page.locator('#state').textContent(),/· 0 dB alignment loss$/);
     await activate('Check heading');
     await heading('Antenna aligned');
+    await activate(next);
+  }
+}
+
+async function verifyPolarization(page,activate,heading) {
+  assert.equal(await page.locator('#state').textContent(),'0% coupled power');
+  await activate('Check polarization');
+  await heading('Rotate the receiver');
+  await activate('Back to desk');
+  await activate('Rotate right');
+  assert.equal(await page.locator('#state').textContent(),'50% coupled power');
+  await activate('Reset activity');
+  for (const [direction,turns,next] of [
+    ['right',2,'Next test'],['right',2,'Next test'],['left',1,'Replay tests'],
+  ]) {
+    for(let turn=0;turn<turns;turn++) await activate('Rotate '+direction);
+    assert.equal(await page.locator('#state').textContent(),'100% coupled power');
+    await activate('Check polarization');
+    await heading('Polarization matched');
     await activate(next);
   }
 }
