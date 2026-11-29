@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Load Cell Creep Desk · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#1d302d; --light:#47796e; --panel:#2b4c44f5; --accent:#c3ffe9; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 7px; font-size:clamp(15px,4vw,22px); }
+.board p { margin:0 0 10px; color:var(--accent); }
+.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.choices button { width:100%; min-height:34px; height:auto; padding:3px; overflow-wrap:anywhere; font-size:clamp(12px,3.5vw,16px); }
+dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+.choices button[aria-pressed=true] { border-color:var(--accent); background:#386554; }
+#check { padding:0 8px; width:auto; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Load Cell Creep Desk">
+ <section class="playfield" aria-label="Load cell creep at fixed force">
+  <div class="board"><h1 id="task"></h1><p id="state" aria-live="polite"></p><div class="choices"></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress"></p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="check">Check creep</button><button id="reset" aria-label="Reset activity">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title"><h2 id="help-title">Load Cell Creep Desk</h2><p>The applied force stays constant throughout each hold. Find the signed change in the indicated force, then divide by the full-scale rating and multiply by 100. This reports creep over the stated hold as a percentage of full scale.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title"><h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C05-023">Return to Sensors &amp; Measurement</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to desk</button></form><button id="next">Next test</button></div>
+ </dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const choices=document.querySelector('.choices');
+const result=$('result');
+let index=0;
+function show(title,detail,success){
+ $('result-title').textContent=title;
+ $('result-detail').textContent=detail;
+ $('next').hidden=!success;
+ $('next').textContent=index===traces.length-1?'Replay tests':'Next test';
+ result.showModal();
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',()=>{index=0;restart();});
+$('next').addEventListener('click',()=>{
+ index=(index+1)%traces.length;
+ restart();
+ result.close();
+ choices.firstElementChild.focus();
+});
+
+const traces=[
+ {start:60,end:62,rating:100,options:[0,2,3.33]},
+ {start:80,end:76,rating:200,options:[-5,-2,2]},
+ {start:25,end:25.25,rating:50,options:[0.25,0.5,1]}
+];
+let selected;
+function restart(){
+ selected=null;
+ const {start,end,rating,options}=traces[index];
+ $('task').textContent=start+' → '+end+' N indicated';
+ $('state').textContent=rating+' N full scale · 30 min hold';
+ $('progress').textContent='⚡ '+(index+1)+'/'+traces.length;
+ choices.replaceChildren(...options.map(rate=>{
+  const button=document.createElement('button');
+  button.textContent=rate+'%';
+  button.setAttribute('aria-pressed','false');
+  button.onclick=()=>{
+   selected=rate;
+   for(const choice of choices.children) choice.setAttribute('aria-pressed',String(choice===button));
+  };
+  return button;
+ }));
+}
+$('check').addEventListener('click',()=>{
+ if(selected===null){
+  show('Choose a creep value','Select the signed change as a percentage of full scale.',false);
+  return;
+ }
+ const {start,end,rating}=traces[index];
+ const change=end-start;
+ const rate=100*change/rating;
+ const success=selected===rate;
+ show(success?'Creep matched':'Use the full-scale rating',change+' N change · '+rate+'% of full scale.',success);
+});
+restart();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>

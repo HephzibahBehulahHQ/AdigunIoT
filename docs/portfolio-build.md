@@ -633,3 +633,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C05-020 | Sensor Excitation Design Lab | Choose a current that meets sensor voltage and self-heating limits. |
 | C05-021 | Load Cell Force Desk | Convert bridge voltage to force using rated sensitivity and excitation. |
 | C05-022 | Load Cell Tare Desk | Capture an empty container reading and subtract it to determine net force. |
+| C05-023 | Load Cell Creep Desk | Express the change under constant load as a signed percentage of full scale. |

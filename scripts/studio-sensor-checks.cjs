@@ -21,6 +21,7 @@ module.exports = [
   ['C05-020','Sensor Excitation Design Lab','sensor-excitation-design-lab',verifySensorExcitation,'Sensors & Measurement'],
   ['C05-021','Load Cell Force Desk','load-cell-force-desk',verifyLoadCellForce,'Sensors & Measurement'],
   ['C05-022','Load Cell Tare Desk','load-cell-tare-desk',verifyLoadCellTare,'Sensors & Measurement'],
+  ['C05-023','Load Cell Creep Desk','load-cell-creep-desk',verifyLoadCellCreep,'Sensors & Measurement'],
 ];
 
 async function verifySensitivity(page,activate,heading) {
@@ -389,6 +390,24 @@ async function verifyLoadCellTare(page,activate,heading) {
     await activate('Check force');
     await heading('Net force matched');
     assert.equal(await page.locator('#result-detail').textContent(),gross+' N − '+empty+' N = '+net+' N net.');
+    await activate(next);
+  }
+}
+
+async function verifyLoadCellCreep(page,activate,heading) {
+  await activate('Check creep');
+  await heading('Choose a creep value');
+  await activate('Back to desk');
+  await activate('3.33%');
+  await activate('Check creep');
+  await heading('Use the full-scale rating');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [change,percent,next] of [[2,2,'Next test'],[-4,-2,'Next test'],[0.25,0.5,'Replay tests']]){
+    await activate(percent+'%');
+    await activate('Check creep');
+    await heading('Creep matched');
+    assert.equal(await page.locator('#result-detail').textContent(),change+' N change · '+percent+'% of full scale.');
     await activate(next);
   }
 }
