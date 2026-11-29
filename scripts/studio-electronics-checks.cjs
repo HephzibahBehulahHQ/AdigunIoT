@@ -24,6 +24,7 @@ module.exports = [
   ['C04-021','Diode Bias Desk','diode-bias-desk',verifyDiodeBias,'Electronics & Circuits'],
   ['C04-022','Half-Wave Rectifier Desk','half-wave-rectifier-desk',verifyHalfWave,'Electronics & Circuits'],
   ['C04-023','Bridge Rectifier Desk','bridge-rectifier-desk',verifyBridgeRectifier,'Electronics & Circuits'],
+  ['C04-024','Ripple Smoothing Desk','ripple-smoothing-desk',verifyRippleSmoothing,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -470,6 +471,26 @@ async function verifyBridgeRectifier(page,activate,heading) {
     await activate('Check trace');
     await heading('Bridge trace matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Output · '+output+' V.');
+    await activate(next);
+  }
+}
+
+async function verifyRippleSmoothing(page,activate,heading) {
+  await activate('Check ripple');
+  await heading('Choose a capacitor');
+  await activate('Back to desk');
+  for(const [value,result] of [[220,'Ripple too high'],[1000,'Smaller capacitor fits']]){
+    await activate(value+' µF');
+    await activate('Check ripple');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [value,ripple,next] of [[470,'0.43','Next test'],[220,'0.45','Next test'],[1000,'0.25','Replay tests']]){
+    await activate(value+' µF');
+    await activate('Check ripple');
+    await heading('Ripple within budget');
+    assert.equal(await page.locator('#result-detail').textContent(),'Ripple · '+ripple+' V. Smallest fit · '+value+' µF.');
     await activate(next);
   }
 }
