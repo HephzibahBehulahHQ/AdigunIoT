@@ -177,7 +177,25 @@ The remaining browser-request positions use these proposed actions for editorial
 | C01-090 | Caption Cue Track | Place caption cues on a clip timeline and check which cue is active at each sample. |
 
 
+### Offline behavior and recovery
+
+| Position | Concept | Visitor action and result |
+| --- | --- | --- |
+| C01-091 | Offline Route Finder | Choose the network, an exact stored route, or the offline fallback from a simulated cache inventory. |
+| C01-092 | Offline Draft Queue | Drain queued drafts in saved order after reconnect and keep temporary failures at the head. |
+| C01-093 | Reconnect Conflict Desk | Resolve two fictional edits to one field without losing independent changes from either device. |
+| C01-094 | Download Resume Marker | Request the next byte only when the resumed representation still matches the partial copy. |
+| C01-095 | Offline Pack Selector | Choose resources that make a task fully usable offline within a storage limit. |
+| C01-096 | Connection Backoff Track | Schedule recovery attempts with an increasing delay and stop when the connection returns. |
+| C01-097 | Outbox Receipt Recovery | Reconcile acknowledged draft IDs after a simulated interruption and resend only unconfirmed items. |
+| C01-098 | Saved State Checkpoint | Restore the newest complete local checkpoint and replay durable changes after it. |
+| C01-099 | Deferred Action Review | Review queued actions at reconnect and discard ones whose required context has expired. |
+| C01-100 | Recovery Readiness Lab | Complete a simulated offline-to-online handoff by restoring the view, checking freshness, and draining the remaining actions. |
+
+
 ## Verified releases
+
+- C01-001 Adigun Protocol Explorer passed live lesson launch, keyboard and touch steps, restart, and viewport checks at 1366 × 768, 390 × 844 and 320 × 360.
 
 - C01-002 Redirect Route Planner passed every map, Help focus return, reset, replay, and both exit routes on the live release `387cb51`. Checks covered laptop, phone, and 320 × 360. [PR #186](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/186)
 
@@ -186,3 +204,19 @@ The remaining browser-request positions use these proposed actions for editorial
 - C01-004 through C01-006 passed live Chrome at all three sizes. The deployed studios and preview matched `a451fa5`. Verified address assembly, relative paths, history branching, reset, replay, and both entry and exit paths. [PR #188](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/188)
 
 - C01-007 through C01-010 passed live Chrome at all three sizes. The deployed preview and four studios matched `719eb32`. Verified outcomes, HUD and focus, reset, replay, and both route exits. [PR #189](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/189)
+
+- C01-011 through C01-018 passed live gameplay and navigation. The deployed preview and eight studios matched `ef6a0f6`. [PR #190](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/190)
+
+- C01-019 and C01-020 passed live scenarios, HUD, Help focus, reset, replay, and navigation. The deployed preview and both studios matched `675893a`. [PR #191](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/191)
+
+- C01-021 through C01-030 passed live verification. The deployed preview and ten studios matched `312d4bf`. [PR #192](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/192)
+
+- C01-031 through C01-040 passed live verification. The deployed preview and ten studios matched `db1b46b`. [PR #193](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/193)
+
+- C01-041 through C01-050 passed live gameplay and navigation checks at all three sizes on release `787baeb`. [PR #194](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/194)
+
+- C01-051 through C01-060 passed live browser checks at all three sizes. The deployed catalog and ten studios matched `186b9a1`. [PR #195](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/195)
+
+- C01-061 through C01-070 passed live browser checks at all three sizes. The deployed catalog and ten studios matched `179a24c`. [PR #196](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/196)
+
+- C01-071 through C01-080 passed live browser checks at all three sizes. The deployed catalog and ten studios matched `3d012b6`. [PR #197](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/197)

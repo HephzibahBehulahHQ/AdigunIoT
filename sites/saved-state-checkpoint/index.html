@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Saved State Checkpoint · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#15222b; --light:#37556c; --panel:#24394bf5; --accent:#b7e9ff; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 7px; font-size:clamp(15px,4vw,22px); }
+.board p { margin:0 0 10px; color:var(--accent); }
+.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.choices button { width:100%; min-height:48px; height:auto; padding:3px; overflow-wrap:anywhere; font-size:clamp(12px,3.5vw,16px); }
+dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Saved State Checkpoint">
+ <section class="playfield" aria-label="Simulated cache decision">
+  <div class="board"><h1 id="task"></h1><p id="state" aria-live="polite"></p><div class="choices"></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress"></p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="check" style="width:auto;padding:0 8px">Check</button><button id="reset" aria-label="Reset activity">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title"><h2 id="help-title">Saved State Checkpoint</h2><p>Select the newest complete checkpoint and every committed change after it. Incomplete checkpoints and unsaved changes are skipped.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title"><h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C01-098">Return to Internet &amp; Protocols</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to desk</button></form><button id="next">Next response</button></div>
+ </dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const choices=document.querySelector('.choices');
+const result=$('result');
+let index=0;
+function show(title,detail,success){
+ $('result-title').textContent=title;
+ $('result-detail').textContent=detail;
+ $('next').hidden=!success;
+ $('next').textContent=index===rounds.length-1?'Replay responses':'Next response';
+ result.showModal();
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',()=>{index=0;render();});
+$('next').addEventListener('click',()=>{
+ index=(index+1)%rounds.length;
+ render();
+ result.close();
+ choices.firstElementChild.focus();
+});
+const rounds=[
+ [[['Checkpoint 4',4,true],['Checkpoint 7',7,false],['Change 3',3,true],['Change 8',8,true]]],
+ [[['Checkpoint 2',2,true],['Checkpoint 5',5,true],['Change 6',6,true],['Change 9',9,false]]],
+ [[['Checkpoint 9',9,true],['Checkpoint 10',10,false],['Change 11',11,true],['Change 12',12,true]]],
+];
+function puzzle(){
+ const [entries]=rounds[index];
+ const checkpoint=Math.max(...entries.filter(([label,,saved])=>label.startsWith('Checkpoint')&&saved).map(([,rev])=>rev));
+ const expected=entries.map(([label,rev,saved])=>saved&&(label.startsWith('Checkpoint')?rev===checkpoint:rev>checkpoint));
+ return {
+  task:'Restore durable state',
+  state:'Choose the checkpoint and changes',
+  labels:entries.map(([label,,saved])=>label+' · '+(saved?'Saved':'Incomplete')),
+  expected,
+  detail:'Restore: '+entries.filter((_,i)=>expected[i]).map(([label])=>label).join(' → ')+'.',
+ };
+}
+let selected;
+function render(){
+ const {task,state,labels}=puzzle();
+ selected=new Set();
+ $('task').textContent=task;
+ $('state').textContent=state;
+ $('progress').textContent='♻️ '+(index+1)+'/'+rounds.length;
+ choices.replaceChildren(...labels.map((label,position)=>{
+  const button=document.createElement('button');
+  button.textContent=label;
+  button.setAttribute('aria-pressed','false');
+  button.addEventListener('click',()=>{
+   if(selected.has(position)) selected.delete(position);
+   else selected.add(position);
+   button.setAttribute('aria-pressed',String(selected.has(position)));
+  });
+  return button;
+ }));
+}
+$('check').addEventListener('click',()=>{
+ const {expected,detail}=puzzle();
+ const success=expected.every((include,i)=>include===selected.has(i));
+ show(success?'Recovery set matched':'Check the recovery set',detail,success);
+});
+render();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>
