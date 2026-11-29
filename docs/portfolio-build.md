@@ -536,3 +536,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-028 | Diode Clamper Desk | Shift a waveform to a reference voltage while preserving its swing. |
 | C04-029 | Flyback Diode Desk | Orient a diode to give coil current a path after switch-off. |
 | C04-030 | Diode Circuit Lab | Match rectification, signal conditioning, and protection circuits to their requirements. |
+| C04-031 | Transistor Switch Desk | Choose a base resistor that meets the base current range of a simulated NPN switch. |

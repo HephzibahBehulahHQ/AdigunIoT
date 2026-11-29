@@ -31,6 +31,7 @@ module.exports = [
   ['C04-028','Diode Clamper Desk','diode-clamper-desk',verifyDiodeClamper,'Electronics & Circuits'],
   ['C04-029','Flyback Diode Desk','flyback-diode-desk',verifyFlybackDiode,'Electronics & Circuits'],
   ['C04-030','Diode Circuit Lab','diode-circuit-lab',verifyDiodeCircuit,'Electronics & Circuits'],
+  ['C04-031','Transistor Switch Desk','transistor-switch-desk',verifyTransistorSwitch,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -621,6 +622,26 @@ async function verifyDiodeCircuit(page,activate,heading) {
       await activate('Apply');
     }
     await heading('Circuit selection complete');
+    await activate(next);
+  }
+}
+
+async function verifyTransistorSwitch(page,activate,heading) {
+  await activate('Test switch');
+  await heading('Choose a base resistor');
+  await activate('Back to desk');
+  for(const [resistance,result] of [[470,'Base current too high'],[4700,'Base current too low']]){
+    await activate(resistance+' Ω');
+    await activate('Test switch');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [resistance,current,next] of [[1000,'2.60','Next test'],[2200,'1.95','Next test'],[470,'3.83','Replay tests']]){
+    await activate(resistance+' Ω');
+    await activate('Test switch');
+    await heading('Switch drive matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Base current · '+current+' mA.');
     await activate(next);
   }
 }
