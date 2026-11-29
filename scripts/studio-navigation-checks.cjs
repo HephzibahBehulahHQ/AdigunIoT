@@ -18,7 +18,7 @@ async function verifyNavigationStudios(page, frame, name, checkStrictHUD, studio
  for (const [slot,title,slug,verify,category='Internet & Protocols'] of studios) {
   await page.goto(origin + '/#slot/' + slot);
   await heading(title);
-  await page.getByRole('link',{name:'↗ Open site',exact:true}).click();
+  await page.getByRole('link',{name:slot.endsWith('-001')?'↗ Open preview':'↗ Open site',exact:true}).click();
   await page.waitForURL('**/sites/' + slug + '/');
   await activate('Menu');
   await page.getByRole('link',{name:'Return to '+category,exact:true}).click();
