@@ -54,6 +54,7 @@ module.exports = [
   ['C03-052','Mutex Lock Desk','mutex-lock-desk',verifyMutexLock,'Computers & Operating Systems'],
   ['C03-053','Semaphore Permit Desk','semaphore-permit-desk',verifySemaphore,'Computers & Operating Systems'],
   ['C03-054','Deadlock Order Desk','deadlock-order-desk',verifyDeadlockOrder,'Computers & Operating Systems'],
+  ['C03-055','Producer Consumer Desk','producer-consumer-desk',verifyProducerConsumer,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1199,6 +1200,28 @@ async function verifyDeadlockOrder(page,activate,heading) {
     await activate(order);
     await activate('Run');
     await heading('Both threads finished');
+    await activate(next);
+  }
+}
+
+async function verifyProducerConsumer(page,activate,heading) {
+  await activate('Consume');
+  await heading('Consumer blocked');
+  await activate('Back to desk');
+  await activate('Produce');
+  await activate('Produce');
+  await heading('Producer blocked');
+  await activate('Back to desk');
+  assert.equal(await page.locator('#state').textContent(),'Queue · A');
+  await activate('Reset activity');
+  for(const [moves,records,next] of [
+    ['PCPCPC','A → B → C','Next test'],
+    ['CCPPCC','A → B → C → D','Next test'],
+    ['PPCPCPCCC','A → B → C → D → E','Replay tests']
+  ]){
+    for(const move of moves) await activate(move==='P'?'Produce':'Consume');
+    await heading('Queue drained');
+    assert.equal(await page.locator('#result-detail').textContent(),'Consumed · '+records+'.');
     await activate(next);
   }
 }
