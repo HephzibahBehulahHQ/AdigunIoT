@@ -75,6 +75,7 @@ module.exports = [
  ['C02-073','Bluetooth Transfer Mode Desk','bluetooth-transfer-mode-desk',verifyBluetoothMode,'Signals & Wireless'],
  ['C02-074','Bluetooth Payload Budget','bluetooth-payload-budget',verifyBluetoothPayload,'Signals & Wireless'],
  ['C02-075','Connection Interval Planner','connection-interval-planner',verifyConnectionInterval,'Signals & Wireless'],
+ ['C02-076','Bluetooth Scan Window','bluetooth-scan-window',verifyBluetoothScanWindow,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1321,6 +1322,25 @@ async function verifyConnectionInterval(page,activate,heading) {
     await activate(interval+' ms interval');
     await heading('Interval matched');
     assert.equal(await page.locator('#result-detail').textContent(),1000/interval+' events/s at this interval.');
+    await activate(next);
+  }
+}
+
+async function verifyBluetoothScanWindow(page,activate,heading) {
+  await activate('5 ticks listening');
+  await heading('Compare the listening windows');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [width,next] of [[3,'Next test'],[5,'Next test'],[7,'Replay tests']]) {
+    if(width===7){
+      await activate('5 ticks listening');
+      await heading('Compare the listening windows');
+      assert.match(await page.locator('#result-detail').textContent(),/hears 2\/3/);
+      await activate('Back to desk');
+    }
+    await activate(width+' ticks listening');
+    await heading('Scan window matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'This window hears 3/3 possible arrivals. Shortest complete window: '+width+' ticks.');
     await activate(next);
   }
 }
