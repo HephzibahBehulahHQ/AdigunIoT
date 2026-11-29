@@ -12,6 +12,7 @@ module.exports = [
   ['C04-009','LED Current Desk','led-current-desk',verifyLedCurrent,'Electronics & Circuits'],
   ['C04-010','Mixed Resistor Lab','mixed-resistor-lab',verifyMixedResistor,'Electronics & Circuits'],
   ['C04-011','RC Time Constant Desk','rc-time-constant-desk',verifyRcTimeConstant,'Electronics & Circuits'],
+  ['C04-012','Capacitor Discharge Desk','capacitor-discharge-desk',verifyCapacitorDischarge,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -223,6 +224,24 @@ async function verifyRcTimeConstant(page,activate,heading) {
     await activate('Check timing');
     await heading('Timing matched');
     assert.equal(await page.locator('#result-detail').textContent(),resistance+' kΩ × '+capacitance+' µF = '+(resistance*capacitance)+' ms.');
+    await activate(next);
+  }
+}
+
+async function verifyCapacitorDischarge(page,activate,heading) {
+  await activate('Check voltage');
+  await heading('Choose a voltage');
+  await activate('Back to desk');
+  await activate('0 V');
+  await activate('Check voltage');
+  await heading('Check the decay');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [elapsed,voltage,next] of [[0,10,'Next test'],[1,3.68,'Next test'],[2,0.68,'Replay tests']]){
+    await activate(voltage+' V');
+    await activate('Check voltage');
+    await heading('Discharge matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'After '+elapsed+' τ, '+voltage+' V remains.');
     await activate(next);
   }
 }
