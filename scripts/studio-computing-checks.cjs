@@ -40,6 +40,7 @@ module.exports = [
   ['C03-038','Boot Target Desk','boot-target-desk',verifyBootTarget,'Computers & Operating Systems'],
   ['C03-039','Restart Backoff Desk','restart-backoff-desk',verifyBackoff,'Computers & Operating Systems'],
   ['C03-040','Boot Recovery Lab','boot-recovery-lab',verifyBootRecovery,'Computers & Operating Systems'],
+  ['C03-041','Input Polling Desk','input-polling-desk',verifyInputPolling,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -879,6 +880,26 @@ async function verifyBootRecovery(page,activate,heading) {
     }
     await heading('Service recovered');
     assert.match(await page.locator('#result-detail').textContent(),new RegExp('at '+time));
+    await activate(next);
+  }
+}
+
+async function verifyInputPolling(page,activate,heading) {
+  await activate('Check poll');
+  await heading('Choose a poll');
+  await activate('Back to desk');
+  for(const [choice,title] of [['4 ms','Input has not arrived'],['12 ms','An earlier poll can read it']]){
+    await activate(choice);
+    await activate('Check poll');
+    await heading(title);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [time,wait,next] of [['8 ms',1,'Next test'],['10 ms',0,'Next test'],['15 ms',2,'Replay tests']]){
+    await activate(time);
+    await activate('Check poll');
+    await heading('Input read');
+    assert.equal(await page.locator('#result-detail').textContent(),'First read at '+time+' · Input waited '+wait+' ms.');
     await activate(next);
   }
 }

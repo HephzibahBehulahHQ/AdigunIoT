@@ -441,3 +441,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-038 | Boot Target Desk | Choose the smallest boot target supplying the services required by a mission. |
 | C03-039 | Restart Backoff Desk | Schedule the earliest retry after consecutive failures using a capped exponential delay. |
 | C03-040 | Boot Recovery Lab | Diagnose a boot failure, choose a recovery profile, and schedule the retry. |
+| C03-041 | Input Polling Desk | Find the first scheduled processor poll that can read a buffered input. |
