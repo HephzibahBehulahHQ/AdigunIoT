@@ -7,6 +7,8 @@ module.exports = [
  ['C01-074','Delivery Trace Board','delivery-trace-board',verifyTraceBoard],
  ['C01-075','Mailbox Sync Desk','mailbox-sync-desk',verifyMailboxSync],
  ['C01-076','Message Parts Studio','message-parts-studio',verifyMessageParts],
+ ['C01-077','Conversation Thread Loom','conversation-thread-loom',verifyThread],
+ ['C01-078','Receipt Notice Rack','receipt-notice-rack',verifyNotices],
 ];
 
 async function verifyMailEnvelope(page,activate,heading) {
@@ -112,6 +114,39 @@ async function verifyMessageParts(page,activate,heading) {
     await activate(part);
     await heading('Preview assembled');
     assert.equal(await page.locator('#result-detail').textContent(),'text/plain · body → '+part+'.');
+    await activate(next);
+  }
+}
+async function verifyThread(page,activate,heading) {
+  await activate('A · replies to —');
+  await heading('Check the reply reference');
+  await activate('Back to messages');
+  await activate('Reset activity');
+  for (const [steps,detail,next] of [
+    [['B · replies to A','A · replies to —'],'D → B → A.','Next response'],
+    [['L · replies to K','K · replies to J','J · replies to —'],'M → L → K → J.','Next response'],
+    [['P · replies to —'],'T → P.','Replay responses'],
+  ]) {
+    for (const step of steps) await activate(step);
+    await heading('Thread rebuilt');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyNotices(page,activate,heading) {
+  await activate('desk@example.test · Queued');
+  await heading('Check recipient and status');
+  await activate('Back to messages');
+  await activate('Reset activity');
+  for (const [address,status,next] of [
+    ['desk@example.test','Delayed','Next response'],
+    ['team@example.test','Delivered','Next response'],
+    ['board@example.test','Failed','Replay responses'],
+  ]) {
+    await activate(address+' · '+status);
+    await heading('Notice filed');
+    assert.equal(await page.locator('#result-detail').textContent(),status+' notice filed for '+address+'.');
     await activate(next);
   }
 }
