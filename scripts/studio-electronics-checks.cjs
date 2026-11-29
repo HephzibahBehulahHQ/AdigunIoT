@@ -92,6 +92,7 @@ module.exports = [
   ['C04-089','DAC Settling Trace Desk','dac-settling-trace-desk',verifyDacSettlingTrace,'Electronics & Circuits'],
   ['C04-090','ADC Selection Lab','adc-selection-lab',verifyAdcSelection,'Electronics & Circuits'],
   ['C04-091','Divider Fault Desk','divider-fault-desk',verifyDividerFault,'Electronics & Circuits'],
+  ['C04-092','LED Fault Desk','led-fault-desk',verifyLedFault,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1835,6 +1836,24 @@ async function verifyDividerFault(page,activate,heading) {
     await activate('Check diagnosis');
     await heading('Diagnosis matched');
     assert.equal(await page.locator('#result-detail').textContent(),diagnosis+' · '+reading+' V measured.');
+    await activate(next);
+  }
+}
+
+async function verifyLedFault(page,activate,heading) {
+  await activate('Check diagnosis');
+  await heading('Choose a diagnosis');
+  await activate('Back to desk');
+  await activate('LED shorted');
+  await activate('Check diagnosis');
+  await heading('Check voltage and current');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [diagnosis,voltage,current,next] of [['LED open',6,0,'Next test'],['LED shorted',0,20,'Next test'],['LED healthy',2.1,13,'Replay tests']]){
+    await activate(diagnosis);
+    await activate('Check diagnosis');
+    await heading('Diagnosis matched');
+    assert.equal(await page.locator('#result-detail').textContent(),diagnosis+' · '+voltage+' V across LED · '+current+' mA.');
     await activate(next);
   }
 }
