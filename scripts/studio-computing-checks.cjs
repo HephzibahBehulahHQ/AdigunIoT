@@ -30,6 +30,7 @@ module.exports = [
   ['C03-028','Disk Seek Scheduler','disk-seek-scheduler',verifyDiskSeek,'Computers & Operating Systems'],
   ['C03-029','Snapshot Block Desk','snapshot-block-desk',verifySnapshotBlocks,'Computers & Operating Systems'],
   ['C03-030','Filesystem Recovery Lab','filesystem-recovery-lab',verifyFilesystemRecovery,'Computers & Operating Systems'],
+  ['C03-031','Boot Sequence Desk','boot-sequence-desk',verifyBootSequence,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -664,6 +665,24 @@ async function verifyFilesystemRecovery(page,activate,heading) {
     await activate('Check recovery');
     await heading('Filesystem reconciled');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+
+async function verifyBootSequence(page,activate,heading) {
+  await activate('Kernel');
+  await heading('Check the boot order');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [stages,next] of [
+    [['Firmware','Bootloader','Kernel','Service manager'],'Next test'],
+    [['Bootloader','Kernel','Initramfs','Root filesystem'],'Next test'],
+    [['Kernel','Root filesystem','Service manager','Login service'],'Replay tests'],
+  ]){
+    for(const stage of stages) await activate(stage);
+    await heading('Boot sequence matched');
+    assert.equal(await page.locator('#result-detail').textContent(),stages.join(' → ')+'.');
     await activate(next);
   }
 }

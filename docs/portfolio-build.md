@@ -428,3 +428,7 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-028 | Disk Seek Scheduler | Serve the nearest pending disk request and track total head movement. |
 | C03-029 | Snapshot Block Desk | Identify the first writes that allocate private blocks while a snapshot retains the original data. |
 | C03-030 | Filesystem Recovery Lab | Replay the committed file map and reclaim allocations it no longer references. |
+
+| Position | Concept | Visitor action and result |
+| --- | --- | --- |
+| C03-031 | Boot Sequence Desk | Advance firmware, kernel, and userspace stages in the correct order. |
