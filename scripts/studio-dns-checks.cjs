@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 module.exports = [
  ['C01-011','DNS Record Sorter','dns-record-sorter',verifyRecords],
  ['C01-012','Negative Cache Clock','negative-cache-clock',verifyCache],
+ ['C01-013','Mail Preference Queue','mail-preference-queue',verifyMail],
 ];
 
 async function verifyRecords(page,activate,heading) {
@@ -34,5 +35,27 @@ async function verifyCache(page,activate,heading) {
    await activate('Query');
    await heading('Address found on time');
    await activate(index===2?'Replay clocks':'Next clock');
+  }
+}
+
+async function verifyMail(page,activate,heading) {
+  await activate('Test');
+  await heading('Preference tie');
+  await activate('Back to queue');
+  await activate('North, preference 20');
+  await activate('Reset preferences');
+  for (const [primary,backup,last,next] of [
+    ['North','East','West','Next zone'],
+    ['West','North','East','Next zone'],
+    ['East','West','North','Replay zones'],
+  ]) {
+    await activate(primary + ', preference 20');
+    await activate(primary + ', preference 30');
+    await activate(last + ', preference 20');
+    await activate('Test');
+    await heading('Delivery plan passed');
+    assert.equal(await page.locator('#result-detail').textContent(),
+      'Delivery first reaches ' + primary + '. If it is unavailable, the sender tries ' + backup + '.');
+    await activate(next);
   }
 }
