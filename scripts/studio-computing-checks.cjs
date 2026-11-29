@@ -85,6 +85,7 @@ module.exports = [
   ['C03-083','Tail Latency Desk','tail-latency-desk',verifyTailLatency,'Computers & Operating Systems'],
   ['C03-084','Cache Hit Rate Desk','cache-hit-rate-desk',verifyCacheHitRate,'Computers & Operating Systems'],
   ['C03-085','Profiler Sample Desk','profiler-sample-desk',verifyProfilerSample,'Computers & Operating Systems'],
+  ['C03-086','Memory Retention Desk','memory-retention-desk',verifyMemoryRetention,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1910,6 +1911,28 @@ async function verifyProfilerSample(page,activate,heading) {
     await activate(name);
     await activate('Check profile');
     await heading('Profile confirmed');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyMemoryRetention(page,activate,heading) {
+  await activate('Check trend');
+  await heading('Choose a trend');
+  await activate('Back to desk');
+  await activate('Stable');
+  await activate('Check trend');
+  await heading('Review the baseline');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [trend,detail,next] of [
+    ['Rising','Retained memory grew by 17 MiB. Investigate which allocations remain.','Next test'],
+    ['Stable','Retained memory held at 28 MiB.','Next test'],
+    ['Falling','Retained memory fell by 16 MiB.','Replay tests']
+  ]){
+    await activate(trend);
+    await activate('Check trend');
+    await heading('Trend confirmed');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
