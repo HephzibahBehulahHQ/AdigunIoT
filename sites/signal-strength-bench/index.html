@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Signal Strength Bench · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#10232d; --light:#245267; --panel:#143747f5; --accent:#a5efff; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 7px; font-size:clamp(15px,4vw,22px); }
+.board p { margin:0 0 10px; color:var(--accent); }
+.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.choices button { width:100%; min-height:48px; height:auto; padding:3px; overflow-wrap:anywhere; font-size:clamp(12px,3.5vw,16px); }
+dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+.choices { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.bar { display:block; width:var(--level); height:4px; margin:5px auto 0; border-radius:4px; background:var(--accent); }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Signal Strength Bench">
+ <section class="playfield" aria-label="Simulated signal measurement">
+  <div class="board"><h1 id="task"></h1><p id="state" aria-live="polite"></p><div class="choices"></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress"></p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="reset" aria-label="Reset activity">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title"><h2 id="help-title">Signal Strength Bench</h2><p>Compare received power in dBm on a single receiver. A reading must meet or exceed the limit. Among usable readings, the largest number is strongest.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title"><h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C02-002">Return to Signals &amp; Wireless</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to desk</button></form><button id="next">Next test</button></div>
+ </dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const choices=document.querySelector('.choices');
+const result=$('result');
+let index=0;
+function show(title,detail,success){
+ $('result-title').textContent=title;
+ $('result-detail').textContent=detail;
+ $('next').hidden=!success;
+ $('next').textContent=index===rounds.length-1?'Replay tests':'Next test';
+ result.showModal();
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',()=>{index=0;render();});
+$('next').addEventListener('click',()=>{
+ index=(index+1)%rounds.length;
+ render();
+ result.close();
+ choices.firstElementChild.focus();
+});
+const rounds=[
+ {limit:-72,readings:[['A',-68],['B',-83],['C',-72]]},
+ {limit:-60,readings:[['A',-73],['B',-60],['C',-66]]},
+ {limit:-78,readings:[['A',-75],['B',-80],['C',-63]]},
+];
+function render(){
+ const {limit,readings}=rounds[index];
+ const strongest=Math.max(...readings.map(([,power])=>power));
+ $('task').textContent='Strongest usable signal';
+ $('state').textContent='Receiver limit '+limit+' dBm';
+ $('progress').textContent='📶 '+(index+1)+'/'+rounds.length;
+ choices.replaceChildren(...readings.map(([channel,power])=>{
+  const button=document.createElement('button');
+  button.textContent=channel+' · '+power+' dBm';
+  const bar=document.createElement('span');
+  bar.className='bar';
+  bar.setAttribute('aria-hidden','true');
+  bar.style.setProperty('--level',(power+100)*2.5+'%');
+  button.append(bar);
+  button.addEventListener('click',()=>{
+   const success=power===strongest&&power>=limit;
+   const detail='Strongest usable reading: '+strongest+' dBm.';
+   show(success?'Signal selected':'Compare the readings',detail,success);
+  });
+  return button;
+ }));
+}
+render();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>

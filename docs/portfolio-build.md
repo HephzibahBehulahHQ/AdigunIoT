@@ -220,3 +220,36 @@ The remaining browser-request positions use these proposed actions for editorial
 - C01-061 through C01-070 passed live browser checks at all three sizes. The deployed catalog and ten studios matched `179a24c`. [PR #196](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/196)
 
 - C01-071 through C01-080 passed live browser checks at all three sizes. The deployed catalog and ten studios matched `3d012b6`. [PR #197](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/197)
+
+- C01-081 through C01-090 passed live browser checks at all three sizes on release `710df90`. [PR #198](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/198)
+
+- C01-091 through C01-100 passed live browser checks at all three sizes. The deployed catalog, shared studio assets, and all 100 Internet & Protocols route files matched `e9d26f4`. The merged inventory has zero unfilled slots in the category. [PR #199](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/199)
+
+### C02 Signals & Wireless
+
+C02-001 is Signal Path Finder. Preserve its existing route and verify its gameplay and exits. The remaining slots use simulated measurements and distinct tasks.
+
+| Positions | Topic family |
+| --- | --- |
+| 001–010 | Signal strength, distance, and obstructions |
+| 011–020 | Waves, phase, and timing |
+| 021–030 | Noise, filtering, and measurement |
+| 031–040 | Modulation and symbol encoding |
+| 041–050 | Antenna orientation and coverage |
+| 051–060 | Channel selection and coexistence |
+| 061–070 | Wi-Fi association and roaming |
+| 071–080 | Bluetooth discovery, pairing, and transfer |
+| 081–090 | Low-power links and telemetry |
+| 091–100 | Link testing and troubleshooting |
+
+| Position | Concept | Visitor action and result |
+| --- | --- | --- |
+| C02-002 | Signal Strength Bench | Compare readings on one receiver and select the strongest usable signal. |
+| C02-003 | Distance Loss Track | Move a simulated receiver and find the farthest point that meets a receive threshold. |
+| C02-004 | Wall Loss Mapper | Use a floor plan to compare paths crossing different materials. |
+| C02-005 | Link Margin Meter | Predict which fictional links retain enough margin after a drop in received power. |
+| C02-006 | Receiver Threshold Desk | Match receivers to signals based on their sensitivity and required margin. |
+| C02-007 | Coverage Survey Grid | Sample locations and identify gaps in a simulated indoor coverage map. |
+| C02-008 | Relay Placement Board | Position a relay so both legs of a link clear their receive thresholds. |
+| C02-009 | Fade Recovery Track | Pick a link that remains usable through a series of short fades. |
+| C02-010 | Coverage Handoff Lab | Choose a continuous walking route across two coverage areas and verify each handoff. |
