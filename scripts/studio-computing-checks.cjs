@@ -23,6 +23,7 @@ module.exports = [
   ['C03-021','File Block Map','file-block-map',verifyFileBlockMap,'Computers & Operating Systems'],
   ['C03-022','File Allocation Chain','file-allocation-chain',verifyAllocationChain,'Computers & Operating Systems'],
   ['C03-023','Directory Lookup Desk','directory-lookup-desk',verifyDirectoryLookup,'Computers & Operating Systems'],
+  ['C03-024','Hard Link Lifetime Desk','hard-link-lifetime-desk',verifyHardLinkLifetime,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -521,6 +522,29 @@ async function verifyDirectoryLookup(page,activate,heading) {
     await activate(file);
     await heading('File located');
     assert.equal(await page.locator('#result-detail').textContent(),'/'+folders.join('/')+'/'+file+' → inode '+inode+'.');
+    await activate(next);
+  }
+}
+
+
+async function verifyHardLinkLifetime(page,activate,heading) {
+  await activate('Check unlink');
+  await heading('Choose an outcome');
+  await activate('Back to desk');
+  await activate('Free storage');
+  await activate('Check unlink');
+  await heading('Check links and handles');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [choice,detail,next] of [
+    ['Keep storage','Links 1 · Open handles 0 · Storage retained.','Next test'],
+    ['Keep storage','Links 0 · Open handles 1 · Storage retained.','Next test'],
+    ['Free storage','Links 0 · Open handles 0 · Storage freed.','Replay tests'],
+  ]) {
+    await activate(choice);
+    await activate('Check unlink');
+    await heading('Lifetime matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
 }
