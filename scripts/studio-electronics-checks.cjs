@@ -99,6 +99,7 @@ module.exports = [
   ['C04-096','Supply Sag Desk','supply-sag-desk',verifySupplySag,'Electronics & Circuits'],
   ['C04-097','Ground Return Fault Desk','ground-return-fault-desk',verifyGroundReturnFault,'Electronics & Circuits'],
   ['C04-098','Amplifier Chain Fault Desk','amplifier-chain-fault-desk',verifyAmplifierChainFault,'Electronics & Circuits'],
+  ['C04-099','Bench Supply Limit Desk','bench-supply-limit-desk',verifyBenchSupplyLimit,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1968,6 +1969,24 @@ async function verifyAmplifierChainFault(page,activate,heading) {
     await activate('Check diagnosis');
     await heading('Diagnosis matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Stage '+stage+' gain 1×. Chain gains · '+gains+'.');
+    await activate(next);
+  }
+}
+
+async function verifyBenchSupplyLimit(page,activate,heading) {
+  await activate('Check diagnosis');
+  await heading('Choose a diagnosis');
+  await activate('Back to desk');
+  await activate('Current limiting');
+  await activate('Check diagnosis');
+  await heading('Compare demand with the limit');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [mode,voltage,current,next] of [['Voltage regulation',12,0.5,'Next test'],['Current limiting',6,1,'Next test'],['At the boundary',10,0.5,'Replay tests']]){
+    await activate(mode);
+    await activate('Check diagnosis');
+    await heading('Diagnosis matched');
+    assert.equal(await page.locator('#result-detail').textContent(),mode+' · '+voltage+' V output · '+current+' A load.');
     await activate(next);
   }
 }
