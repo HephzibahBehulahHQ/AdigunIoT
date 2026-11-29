@@ -9,6 +9,8 @@ module.exports = [
  ['C01-056','Byte Range Splicer','byte-range-splicer',verifyByteRanges],
  ['C01-057','Retry-After Switchboard','retry-after-switchboard',verifyRetryAfter],
  ['C01-058','Cache Eviction Shelf','cache-eviction-shelf',verifyEviction],
+ ['C01-059','Stale Response Relay','stale-response-relay',verifyStale],
+ ['C01-060','Asset Version Trail','asset-version-trail',verifyAssetVersions],
 ];
 
 async function verifyFreshness(page,activate,heading) {
@@ -143,6 +145,43 @@ async function verifyEviction(page,activate,heading) {
     await activate('Install');
     await heading('Shelf optimized');
     assert.equal(await page.locator('#result-detail').textContent(),'Retained '+hits+' expected hits. Maximum '+hits+'.');
+    await activate(next);
+  }
+}
+async function verifyStale(page,activate,heading) {
+  await activate('Stale after error');
+  await heading('Check the stale window');
+  await activate('Back to cache');
+  await activate('Reset activity');
+  for (const [choice,detail,next] of [
+    ['Fresh copy','Still fresh.','Next response'],
+    ['Stale + background refresh','Stale by 4 ticks.','Next response'],
+    ['Stale after error','Stale by 15 ticks.','Next response'],
+    ['Upstream outcome','Stale by 26 ticks.','Replay responses'],
+  ]) {
+    await activate(choice);
+    await heading('Response use matched');
+    assert.ok((await page.locator('#result-detail').textContent()).startsWith(detail));
+    await activate(next);
+  }
+}
+
+async function verifyAssetVersions(page,activate,heading) {
+  await activate('Publish');
+  await heading('Check the references');
+  await activate('Back to cache');
+  await activate('style-v1.css');
+  await activate('Reset activity');
+  for (const [css,script,next] of [
+    ['style-v2.css','app-v1.js','Next response'],
+    ['style-v1.css','app-v2.js','Next response'],
+    ['style-v2.css','app-v2.js','Replay responses'],
+  ]) {
+    await activate(css);
+    await activate(script);
+    await activate('Publish');
+    await heading('Asset references published');
+    assert.equal(await page.locator('#result-detail').textContent(),'New page: '+css+' + '+script+'. The archive still points to both v1 files.');
     await activate(next);
   }
 }
