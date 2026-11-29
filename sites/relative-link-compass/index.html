@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Relative Link Compass · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#171423; --light:#41304e; --panel:#291f39f5; --accent:#f0adff; }
+.directory { width:min(620px,100% - 32px); text-align:center; }
+.directory h1 { font:600 clamp(14px,3.8vw,20px)/1.25 ui-monospace,monospace; margin:0 0 6px; overflow-wrap:anywhere; }
+.directory p { margin:0 0 14px; color:#e0cce9; }
+.entries { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+.entries button { min-width:0; width:100%; height:54px; padding:3px; font-size:clamp(11px,3vw,15px); }
+.entries button span { display:block; }
+.actions button:first-child, dialog button { width:auto; min-width:44px; padding:0 9px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Relative Link Compass">
+ <section class="playfield" aria-label="Directory tree">
+  <div class="directory">
+   <h1 id="relative-link"></h1>
+   <p id="folder" aria-live="polite"></p>
+   <div class="entries" aria-label="Folder contents"></div>
+  </div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress">🧭 1/3</p>
+  <div class="toolbar">
+   <button id="help" aria-label="Help">?</button>
+   <button id="menu" aria-label="Menu">☰</button>
+  </div>
+  <div class="actions">
+   <button id="open">Open</button>
+   <button id="reset" aria-label="Reset walk">↺</button>
+  </div>
+ </div>
+ <dialog id="instructions" aria-labelledby="instructions-title">
+  <h2 id="instructions-title">Relative Link Compass</h2>
+  <p>Start in the source document's folder. Use the folder tiles and Up to find the file the link points to. Select the file, then choose Open.</p>
+  <p>A leading slash starts at the site root. Each pair of dots climbs to the parent folder.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="options-title">
+  <h2 id="options-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C01-005">Return to Internet &amp; Protocols</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2>
+  <p id="detail"></p>
+  <div class="dialog-actions">
+   <form method="dialog"><button>Back to tree</button></form>
+   <button id="next">Next link</button>
+  </div>
+ </dialog>
+</main>
+<script>
+const root = 'https://archive.example';
+const tree = {
+ '/':['guides/','media/','index.html'],
+ '/guides/':['setup/','guide.html','index.html'],
+ '/guides/setup/':['install.html','notes.html'],
+ '/media/':['map.html','index.html'],
+};
+const challenges = [
+ { source:'/guides/setup/install.html', link:'../guide.html' },
+ { source:'/guides/guide.html', link:'setup/notes.html' },
+ { source:'/guides/setup/notes.html', link:'/media/map.html' },
+];
+const $ = id => document.getElementById(id);
+const entries = document.querySelector('.entries');
+const result = $('result');
+let index = 0;
+let folder;
+let selected;
+
+function enter(path, resetFocus = false) {
+ folder = path;
+ selected = '';
+ $('folder').textContent = folder;
+ const challenge = challenges[index];
+ $('relative-link').textContent = challenge.link;
+ $('progress').textContent = '🧭 ' + (index + 1) + '/' + challenges.length;
+ entries.replaceChildren();
+ const options = folder === '/' ? tree[folder] : ['../',...tree[folder]];
+ for (const item of options) {
+  const directory = item.endsWith('/');
+  const button = document.createElement('button');
+  const icon = document.createElement('span');
+  const title = item === '../' ? 'Up' : item;
+  icon.setAttribute('aria-hidden','true');
+  icon.textContent = item === '../' ? '⬆️' : directory ? '📁' : '📄';
+  button.append(icon,title);
+  if (!directory) button.setAttribute('aria-pressed','false');
+  button.addEventListener('click', () => {
+   if (directory) {
+    enter(new URL(item,root+folder).pathname,true);
+   } else {
+    selected = item;
+    for (const file of entries.querySelectorAll('[aria-pressed]')) {
+     file.setAttribute('aria-pressed',String(file === button));
+    }
+   }
+  });
+  entries.append(button);
+ }
+ if (resetFocus) entries.firstElementChild.focus();
+}
+
+function reset() {
+ enter(new URL('.',root+challenges[index].source).pathname);
+}
+
+$('help').addEventListener('click', () => $('instructions').showModal());
+$('menu').addEventListener('click', () => $('options').showModal());
+$('reset').addEventListener('click', reset);
+$('open').addEventListener('click', () => {
+ const challenge = challenges[index];
+ const expected = new URL(challenge.link,root+challenge.source).pathname;
+ const correct = !!selected && folder+selected === expected;
+ $('result-title').textContent = correct ? 'File found' : selected ? 'Try another path' : 'Choose a file';
+ $('detail').textContent = correct
+  ? challenge.source + ' resolves ' + challenge.link + ' to ' + expected + '.'
+  : selected ? 'You chose ' + folder + selected + '. Check how the link starts and where the source file lives.' : 'Select a file in the tree before opening it.';
+ $('next').hidden = !correct;
+ $('next').textContent = index === challenges.length - 1 ? 'Replay links' : 'Next link';
+ result.showModal();
+});
+$('next').addEventListener('click', () => {
+ index = (index + 1) % challenges.length;
+ result.close();
+ enter(new URL('.',root+challenges[index].source).pathname,true);
+});
+reset();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>

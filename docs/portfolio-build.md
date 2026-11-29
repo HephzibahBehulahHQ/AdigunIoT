@@ -34,7 +34,7 @@ C01-001 is Adigun Protocol Explorer. Keep its route and scenarios intact. The re
 | 081–090 | Streaming and live updates |
 | 091–100 | Offline behavior and recovery |
 
-C01-002 is proposed as a Redirect Route Planner. The visitor connects old and new addresses on an illustrated map, then routes a fictional browser request to its new destination. The exercise measures the result of the visitor's routing choices. The existing Protocol Explorer redirect lesson remains a walkthrough.
+C01-002 is Redirect Route Planner. The visitor connects old and new addresses on an illustrated map, then routes a fictional browser request to its new destination. The exercise measures the result of the visitor's routing choices. The existing Protocol Explorer redirect lesson remains a walkthrough.
 
 The remaining browser-request positions use these proposed actions for editorial review.
 
@@ -48,3 +48,7 @@ The remaining browser-request positions use these proposed actions for editorial
 | C01-008 | Bookmark Trail | Select the stable address for each fictional page by identifying filter, fragment, and session-only parts. Reopen the saved address to verify the result. |
 | C01-009 | Address Encoding Desk | Encode characters in fictional URL paths and query values. View the decoded text that reaches the app. |
 | C01-010 | Request Scope Board | Sort fictional resource requests by origin using scheme, host, and port. The browser labels first-party and cross-origin requests. |
+
+## Verified releases
+
+- C01-002 Redirect Route Planner passed every map, Help focus return, reset, replay, and both exit routes on the live release `387cb51`. Checks covered laptop, phone, and 320 × 360. [PR #186](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/186)
