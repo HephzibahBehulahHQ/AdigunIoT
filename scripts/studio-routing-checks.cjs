@@ -8,6 +8,7 @@ module.exports = [
  ['C01-035','Loop Stop Board','loop-stop-board',verifyLoopStop],
  ['C01-036','Return Path Sketch','return-path-sketch',verifyReturnPath],
  ['C01-037','Packet Size Gauge','packet-size-gauge',verifyPacketSize],
+ ['C01-038','Route Summary Press','route-summary-press',verifyRouteSummary],
 ];
 
 async function verifyPrefixRoute(page,activate,heading) {
@@ -177,6 +178,31 @@ async function verifyPacketSize(page,activate,heading) {
     await activate('Send');
     await heading('Largest payload delivered');
     assert.match(await page.locator('#result-detail').textContent(),new RegExp('maximum payload is '+payload));
+    await activate(next);
+  }
+}
+async function verifyRouteSummary(page,activate,heading) {
+  for (const [choice,title,detail] of [
+    ['192.0.2.64/27','Coverage differs','32 missing. 0 extra.'],
+    ['192.0.2.0/24','Coverage differs','0 missing. 192 extra.'],
+    ['Keep separate','A summary is possible','The advertised addresses form one aligned block.'],
+  ]) {
+    await activate(choice);
+    await activate('Check');
+    await heading(title);
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate('Back to blocks');
+  }
+  await activate('Reset summary');
+  for (const [choice,detail,next] of [
+    ['192.0.2.64/26','0 missing. 0 extra.','Next pair'],
+    ['198.51.100.0/27','0 missing. 0 extra.','Next pair'],
+    ['Keep separate','The separate blocks preserve the gap.','Replay pairs'],
+  ]) {
+    await activate(choice);
+    await activate('Check');
+    await heading('Coverage matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
 }
