@@ -89,6 +89,7 @@ module.exports = [
   ['C03-087','Benchmark Speedup Desk','benchmark-speedup-desk',verifyBenchmarkSpeedup,'Computers & Operating Systems'],
   ['C03-088','Error Budget Desk','error-budget-desk',verifyErrorBudget,'Computers & Operating Systems'],
   ['C03-089','Queue Capacity Desk','queue-capacity-desk',verifyQueueCapacity,'Computers & Operating Systems'],
+  ['C03-090','Performance Diagnosis Lab','performance-diagnosis-lab',verifyPerformanceDiagnosis,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -2001,6 +2002,30 @@ async function verifyQueueCapacity(page,activate,heading) {
     await activate('Run queue');
     await heading('Queue cleared');
     assert.equal(await page.locator('#result-detail').textContent(),'Backlog · '+trace+'. Minimum capacity · '+capacity+' jobs/tick.');
+    await activate(next);
+  }
+}
+
+async function verifyPerformanceDiagnosis(page,activate,heading) {
+  await activate('Apply');
+  await heading('Choose an option');
+  await activate('Back to desk');
+  await activate('Compute delay');
+  await activate('Apply');
+  await heading('Review your choice');
+  assert.equal(await page.locator('#task').textContent(),'Find the slow request stage');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [choices,next] of [
+    [['Queue delay','Backlog grows','Retention grows'],'Next test'],
+    [['Compute delay','Capacity matched','Retention stable'],'Next test'],
+    [['Stages tied','Spare capacity','Retention falls'],'Replay tests']
+  ]){
+    for(const choice of choices){
+      await activate(choice);
+      await activate('Apply');
+    }
+    await heading('Diagnosis complete');
     await activate(next);
   }
 }
