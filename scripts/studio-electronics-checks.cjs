@@ -47,6 +47,7 @@ module.exports = [
   ['C04-044','Amplifier Slew Desk','amplifier-slew-desk',verifyAmplifierSlew,'Electronics & Circuits'],
   ['C04-045','Amplifier Offset Desk','amplifier-offset-desk',verifyAmplifierOffset,'Electronics & Circuits'],
   ['C04-046','Differential Amplifier Desk','differential-amplifier-desk',verifyDifferentialAmplifier,'Electronics & Circuits'],
+  ['C04-047','Common-Mode Rejection Desk','common-mode-rejection-desk',verifyCommonModeRejection,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -961,6 +962,24 @@ async function verifyDifferentialAmplifier(page,activate,heading) {
     await activate('Measure output');
     await heading('Output matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Difference · '+difference+' mV. Output · '+output+' mV.');
+    await activate(next);
+  }
+}
+
+async function verifyCommonModeRejection(page,activate,heading) {
+  await activate('Check leakage');
+  await heading('Choose an error');
+  await activate('Back to desk');
+  await activate('0 mV');
+  await activate('Check leakage');
+  await heading('Check the rejection ratio');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [common,ratio,error,next] of [[400,100,4,'Next test'],[-800,200,-4,'Next test'],[1500,1000,1.5,'Replay tests']]){
+    await activate(error+' mV');
+    await activate('Check leakage');
+    await heading('Leakage matched');
+    assert.equal(await page.locator('#result-detail').textContent(),common+' mV ÷ '+ratio+' = '+error+' mV.');
     await activate(next);
   }
 }

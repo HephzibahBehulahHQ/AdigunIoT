@@ -552,3 +552,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-044 | Amplifier Slew Desk | Predict the transient output of an amplifier with a limited rate of change. |
 | C04-045 | Amplifier Offset Desk | Calculate how a small input offset changes the amplified output. |
 | C04-046 | Differential Amplifier Desk | Amplify the difference between two inputs and see how a shared signal cancels. |
+| C04-047 | Common-Mode Rejection Desk | Calculate the input-equivalent signal that leaks through a finite rejection ratio. |
