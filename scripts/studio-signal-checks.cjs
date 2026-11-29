@@ -55,6 +55,7 @@ module.exports = [
  ['C02-053','Airtime Window Scheduler','airtime-window-scheduler',verifyAirtimeWindow,'Signals & Wireless'],
  ['C02-054','Channel Bonding Desk','channel-bonding-desk',verifyBonding,'Signals & Wireless'],
  ['C02-055','Radio Airtime Split','radio-airtime-split',verifyAirtimeSplit,'Signals & Wireless'],
+ ['C02-056','Guard Band Planner','guard-band-planner',verifyGuardBand,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -981,6 +982,22 @@ async function verifyAirtimeSplit(page,activate,heading) {
     await activate('Check split');
     await heading('Both radios served');
     assert.equal(await page.locator('#result-detail').textContent(),'Delivered ticks: A 2/2 · B 2/2.');
+    await activate(next);
+  }
+}
+
+async function verifyGuardBand(page,activate,heading) {
+  await activate('Center 8 MHz');
+  await activate('Check spacing');
+  await heading('Adjust the center frequency');
+  assert.equal(await page.locator('#result-detail').textContent(),'Left gap -1 MHz. Right gap 13 MHz.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [center,left,right,next] of [[14,5,7,'Next test'],[8,4,7,'Next test'],[19,5,5,'Replay tests']]) {
+    await activate('Center '+center+' MHz');
+    await activate('Check spacing');
+    await heading('Guard bands clear');
+    assert.equal(await page.locator('#result-detail').textContent(),'Left gap '+left+' MHz. Right gap '+right+' MHz.');
     await activate(next);
   }
 }
