@@ -28,6 +28,7 @@ module.exports = [
  ['C02-026','Gain and Clipping Desk','gain-and-clipping-desk',verifyGain,'Signals & Wireless'],
  ['C02-027','Quantization Staircase','quantization-staircase',verifyQuantization,'Signals & Wireless'],
  ['C02-028','Detection Threshold Bench','detection-threshold-bench',verifyDetection,'Signals & Wireless'],
+ ['C02-029','Repeatability Meter','repeatability-meter',verifyRepeatability,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -504,6 +505,22 @@ async function verifyDetection(page,activate,heading) {
     await activate('Check detection');
     await heading('Detection matched');
     assert.equal(await page.locator('#result-detail').textContent(),'False alarms: 0. Missed signals: 0.');
+    await activate(next);
+  }
+}
+
+async function verifyRepeatability(page,activate,heading) {
+  await activate('B · 11 / 11 / 11');
+  await heading('Compare the meter readings');
+  assert.equal(await page.locator('#result-detail').textContent(),'B has mean 11 and spread 0.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [meter,reading,mean,spread,next] of [
+    ['A','9 / 10 / 11',10,2,'Next test'],['B','19 / 20 / 21',20,2,'Next test'],['C','30 / 30 / 30',30,0,'Replay tests'],
+  ]) {
+    await activate(meter+' · '+reading);
+    await heading('Repeatability matched');
+    assert.equal(await page.locator('#result-detail').textContent(),meter+' has mean '+mean+' and spread '+spread+'.');
     await activate(next);
   }
 }
