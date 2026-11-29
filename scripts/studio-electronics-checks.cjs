@@ -34,6 +34,7 @@ module.exports = [
   ['C04-031','Transistor Switch Desk','transistor-switch-desk',verifyTransistorSwitch,'Electronics & Circuits'],
   ['C04-032','Transistor Region Desk','transistor-region-desk',verifyTransistorRegion,'Electronics & Circuits'],
   ['C04-033','MOSFET Gate Desk','mosfet-gate-desk',verifyMosfetGate,'Electronics & Circuits'],
+  ['C04-034','MOSFET Loss Desk','mosfet-loss-desk',verifyMosfetLoss,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -682,6 +683,26 @@ async function verifyMosfetGate(page,activate,heading) {
     await activate('Check drive');
     await heading('Drive state matched');
     assert.equal(await page.locator('#result-detail').textContent(),'VGS · '+drive+' V. '+state+'.');
+    await activate(next);
+  }
+}
+
+async function verifyMosfetLoss(page,activate,heading) {
+  await activate('Measure loss');
+  await heading('Choose an on-resistance');
+  await activate('Back to desk');
+  for(const [value,result] of [[50,'Loss too high'],[10,'Higher resistance fits']]){
+    await activate(value+' mΩ');
+    await activate('Measure loss');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [value,loss,next] of [[25,100,'Next test'],[10,90,'Next test'],[15,240,'Replay tests']]){
+    await activate(value+' mΩ');
+    await activate('Measure loss');
+    await heading('Loss within budget');
+    assert.equal(await page.locator('#result-detail').textContent(),'Conduction loss · '+loss+' mW. Largest fit · '+value+' mΩ.');
     await activate(next);
   }
 }

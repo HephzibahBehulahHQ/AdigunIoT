@@ -539,3 +539,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-031 | Transistor Switch Desk | Choose a base resistor that meets the base current range of a simulated NPN switch. |
 | C04-032 | Transistor Region Desk | Identify cutoff, active operation, and saturation from base drive and load limit. |
 | C04-033 | MOSFET Gate Desk | Use gate-to-source voltage to distinguish cutoff, weak drive, and adequate load drive. |
+| C04-034 | MOSFET Loss Desk | Choose the largest on-resistance that fits a conduction loss budget. |
