@@ -29,6 +29,7 @@ module.exports = [
   ['C03-027','Free Space Bitmap','free-space-bitmap',verifyFreeSpaceBitmap,'Computers & Operating Systems'],
   ['C03-028','Disk Seek Scheduler','disk-seek-scheduler',verifyDiskSeek,'Computers & Operating Systems'],
   ['C03-029','Snapshot Block Desk','snapshot-block-desk',verifySnapshotBlocks,'Computers & Operating Systems'],
+  ['C03-030','Filesystem Recovery Lab','filesystem-recovery-lab',verifyFilesystemRecovery,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -643,6 +644,26 @@ async function verifySnapshotBlocks(page,activate,heading) {
     await activate('Check snapshot');
     await heading('Snapshot preserved');
     assert.equal(await page.locator('#result-detail').textContent(),copied.length+' new blocks · '+(3+copied.length)+' physical blocks total.');
+    await activate(next);
+  }
+}
+
+
+async function verifyFilesystemRecovery(page,activate,heading) {
+  await activate('Block C');
+  await activate('Check recovery');
+  await heading('Check the recovered block map');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [blocks,detail,next] of [
+    ['BD','File uses A, C · Reclaim B, D.','Next test'],
+    ['A','File uses B, D · Reclaim A.','Next test'],
+    ['AB','File uses C, D · Reclaim A, B.','Replay tests'],
+  ]){
+    for(const block of blocks) await activate('Block '+block);
+    await activate('Check recovery');
+    await heading('Filesystem reconciled');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
 }
