@@ -329,3 +329,4 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | C02-066 | Access Point Capacity Desk | Estimate usable throughput from the link rate and free airtime. |
 | C02-067 | Connection Stage Inspector | Identify the earliest failed stage from a simulated connection log. |
 | C02-068 | Handoff Preparation Desk | Choose a scan or fresh cached neighbor before the connection window closes. |
+| C02-069 | Roaming Packet Buffer | Reserve just enough queue capacity to hold arrivals during a handoff. |

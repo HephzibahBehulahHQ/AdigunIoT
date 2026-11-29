@@ -68,6 +68,7 @@ module.exports = [
  ['C02-066','Access Point Capacity Desk','access-point-capacity-desk',verifyAccessCapacity,'Signals & Wireless'],
  ['C02-067','Connection Stage Inspector','connection-stage-inspector',verifyConnectionStage,'Signals & Wireless'],
  ['C02-068','Handoff Preparation Desk','handoff-preparation-desk',verifyHandoffPreparation,'Signals & Wireless'],
+ ['C02-069','Roaming Packet Buffer','roaming-packet-buffer',verifyRoamingBuffer,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1198,6 +1199,25 @@ async function verifyHandoffPreparation(page,activate,heading) {
     await activate(label+' · '+cost+' ticks');
     await heading('Handoff prepared');
     assert.equal(await page.locator('#result-detail').textContent(),'Preparation takes '+cost+' ticks.');
+    await activate(next);
+  }
+}
+
+async function verifyRoamingBuffer(page,activate,heading) {
+  await activate('6 packet slots');
+  await heading('Check the buffer capacity');
+  assert.equal(await page.locator('#result-detail').textContent(),'4 packets arrive. 0 dropped. Smallest fitting buffer: 4.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [capacity,next] of [[4,'Next test'],[6,'Next test'],[8,'Replay tests']]) {
+    if(capacity===8){
+      await activate('6 packet slots');
+      await heading('Check the buffer capacity');
+      assert.equal(await page.locator('#result-detail').textContent(),'8 packets arrive. 2 dropped. Smallest fitting buffer: 8.');
+      await activate('Back to desk');
+    }
+    await activate(capacity+' packet slots');
+    await heading('Buffer sized');
     await activate(next);
   }
 }
