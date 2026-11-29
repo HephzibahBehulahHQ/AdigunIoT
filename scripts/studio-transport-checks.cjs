@@ -9,6 +9,8 @@ module.exports = [
  ['C01-046','Congestion Pacing Track','congestion-pacing-track',verifyPacing],
  ['C01-047','Connection Greeting','connection-greeting',verifyGreeting],
  ['C01-048','Half-Close Relay','half-close-relay',verifyHalfClose],
+ ['C01-049','Snapshot Expiry Shelf','snapshot-expiry-shelf',verifySnapshots],
+ ['C01-050','Independent Stream Mixer','independent-stream-mixer',verifyMixer],
 ];
 
 async function verifySequence(page,activate,heading) {
@@ -174,4 +176,47 @@ async function verifyHalfClose(page,activate,heading) {
   assert.equal(await page.locator('#progress').textContent(),'↔️ 4/4');
   await activate('Replay connection');
   await heading('Send the request');
+}
+async function verifySnapshots(page,activate,heading) {
+  for (const [choice,title] of [
+    [/^North,/,'Snapshot expired'],[/^South,/,'Snapshot incomplete'],[/^West,/,'Newer snapshot available'],
+  ]) {
+    await activate(choice);
+    await activate('Display');
+    await heading(title);
+    await activate('Back to delivery');
+  }
+  await activate('Reset delivery');
+  for (const [choice,detail,next] of [
+    [/^East,/,'East · captured 7 · valid at 10.','Next set'],
+    [/^South,/,'South · captured 17 · valid at 19.','Next set'],
+    [/^South,/,'South · captured 23 · valid at 24.','Replay sets'],
+  ]) {
+    await activate(choice);
+    await activate('Display');
+    await heading('Position displayed');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyMixer(page,activate,heading) {
+  await activate('Finish');
+  await heading('More chunks are ready');
+  await activate('Back to delivery');
+  await activate('Audio 2');
+  await heading('Chunk stays buffered');
+  await activate('Back to delivery');
+  await activate('Reset delivery');
+  for (const [chunks,buffered,next] of [
+    [['Captions 1','Captions 2'],2,'Next set'],
+    [['Audio 1','Audio 2','Captions 1'],1,'Next set'],
+    [['Captions 1','Audio 1','Captions 2'],1,'Replay sets'],
+  ]) {
+    for (const chunk of chunks) await activate(chunk);
+    await activate('Finish');
+    await heading('Streams delivered');
+    assert.equal(await page.locator('#result-detail').textContent(),chunks.length+' delivered. '+buffered+' buffered behind a gap.');
+    await activate(next);
+  }
 }

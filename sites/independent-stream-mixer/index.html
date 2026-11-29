@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Independent Stream Mixer · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#17212b; --light:#375a70; --panel:#273950f5; --accent:#baeaff; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 7px; font-size:clamp(15px,4vw,22px); }
+.board p { margin:0 0 9px; color:var(--accent); }
+.cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.cards button { width:100%; min-height:44px; height:auto; padding:3px; font-size:clamp(12px,3.4vw,16px); }
+.cards small { display:block; font:11px ui-monospace,monospace; }
+.actions button:first-child,dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Independent Stream Mixer">
+ <section class="playfield" aria-label="Simulated delivery board">
+  <div class="board"><h1 id="task"></h1><p id="state" aria-live="polite"></p><div class="cards"></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress"></p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="finish">Finish</button><button id="reset" aria-label="Reset delivery">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title"><h2 id="help-title">Independent Stream Mixer</h2>
+  <p>Deliver chunks in order within each stream. Each starts at chunk 1. When a stream is missing its next chunk, deliver ready chunks from the other stream.</p><p>Finish checks that every available in-order chunk was delivered and the gapped chunks stayed buffered.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title"><h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C01-050">Return to Internet &amp; Protocols</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to delivery</button></form><button id="next">Next set</button></div>
+ </dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const cards=document.querySelector('.cards');
+const result=$('result');
+let index=0;
+function show(title,detail,success){
+ $('result-title').textContent=title;
+ $('result-detail').textContent=detail;
+ $('next').hidden=!success;
+ $('next').textContent=index===rounds.length-1?'Replay sets':'Next set';
+ result.showModal();
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',reset);
+$('next').addEventListener('click',()=>{
+ index=(index+1)%rounds.length;
+ reset();
+ result.close();
+ cards.firstElementChild.focus();
+});
+const rounds=[
+ [['Audio',2],['Captions',1],['Captions',2],['Audio',3]],
+ [['Audio',2],['Captions',3],['Audio',1],['Captions',1]],
+ [['Audio',1],['Audio',3],['Captions',2],['Captions',1]],
+];
+let cursors;
+let delivered;
+const current=()=>rounds[index];
+function render(){
+ $('task').textContent='Deliver ready chunks';
+ $('state').textContent='Next · Audio '+cursors.Audio+' · Captions '+cursors.Captions;
+ $('progress').textContent='🎚️ '+(index+1)+'/'+rounds.length;
+ for(const [position,button] of [...cards.children].entries()){
+  button.disabled=delivered.has(position);
+ }
+}
+function reset(){
+ cursors={Audio:1,Captions:1};
+ delivered=new Set();
+ cards.replaceChildren(...current().map(([stream,chunk],position)=>{
+  const button=document.createElement('button');
+  button.textContent=stream+' '+chunk;
+  button.addEventListener('click',()=>{
+   if(chunk!==cursors[stream]){
+    show('Chunk stays buffered',stream+' still needs chunk '+cursors[stream]+'.',false);
+    return;
+   }
+   delivered.add(position);
+   cursors[stream]++;
+   render();
+  });
+  return button;
+ }));
+ render();
+}
+$('finish').addEventListener('click',()=>{
+ const waiting=current().filter((_,position)=>!delivered.has(position));
+ const ready=waiting.some(([stream,chunk])=>chunk===cursors[stream]);
+ if(ready) return show('More chunks are ready','Check each stream’s next chunk.',false);
+ show('Streams delivered',delivered.size+' delivered. '+waiting.length+' buffered behind a gap.',true);
+});
+reset();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>
