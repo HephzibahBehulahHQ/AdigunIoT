@@ -8,6 +8,7 @@ module.exports = [
   ['C04-005','Resistor Power Desk','resistor-power-desk',verifyResistorPower,'Electronics & Circuits'],
   ['C04-006','Current Junction Desk','current-junction-desk',verifyCurrentJunction,'Electronics & Circuits'],
   ['C04-007','Voltage Loop Desk','voltage-loop-desk',verifyVoltageLoop,'Electronics & Circuits'],
+  ['C04-008','Divider Load Desk','divider-load-desk',verifyDividerLoad,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -143,6 +144,24 @@ async function verifyVoltageLoop(page,activate,heading) {
     await activate('Check loop');
     await heading('Loop balanced');
     assert.equal(await page.locator('#result-detail').textContent(),'Missing change · '+change+'.');
+    await activate(next);
+  }
+}
+
+async function verifyDividerLoad(page,activate,heading) {
+  await activate('Measure output');
+  await heading('Choose a voltage');
+  await activate('Back to desk');
+  await activate('6 V');
+  await activate('Measure output');
+  await heading('Check the loaded divider');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [output,resistance,next] of [[4,500,'Next test'],[5,1000,'Next test'],[2.25,333.33,'Replay tests']]){
+    await activate(output+' V');
+    await activate('Measure output');
+    await heading('Output measured');
+    assert.equal(await page.locator('#result-detail').textContent(),'Loaded output · '+output+' V. Lower leg · '+resistance+' Ω.');
     await activate(next);
   }
 }

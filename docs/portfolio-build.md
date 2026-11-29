@@ -513,3 +513,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-005 | Resistor Power Desk | Calculate resistor dissipation and select the smallest matching power rating. |
 | C04-006 | Current Junction Desk | Balance incoming and outgoing branch currents at a junction. |
 | C04-007 | Voltage Loop Desk | Balance signed voltage rises and drops around a closed loop. |
+| C04-008 | Divider Load Desk | Predict how a parallel load changes a voltage divider’s output. |
