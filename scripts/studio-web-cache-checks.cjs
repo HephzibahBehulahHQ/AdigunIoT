@@ -7,6 +7,8 @@ module.exports = [
  ['C01-054','Cache Directive Workshop','cache-directive-workshop',verifyDirective],
  ['C01-055','Shared Cache Border','shared-cache-border',verifySharedBorder],
  ['C01-056','Byte Range Splicer','byte-range-splicer',verifyByteRanges],
+ ['C01-057','Retry-After Switchboard','retry-after-switchboard',verifyRetryAfter],
+ ['C01-058','Cache Eviction Shelf','cache-eviction-shelf',verifyEviction],
 ];
 
 async function verifyFreshness(page,activate,heading) {
@@ -104,6 +106,43 @@ async function verifyByteRanges(page,activate,heading) {
     await activate('Check');
     await heading('Excerpt assembled');
     assert.equal(await page.locator('#result-detail').textContent(),size+' bytes assembled in order.');
+    await activate(next);
+  }
+}
+async function verifyRetryAfter(page,activate,heading) {
+  await activate('Retry at 11');
+  await heading('Retry too early');
+  await activate('Back to cache');
+  await activate('Retry at 15');
+  await heading('An earlier retry fits');
+  await activate('Back to cache');
+  await activate('Reset activity');
+  for (const [tick,next] of [[14,'Next response'],[30,'Next response'],[40,'Replay responses']]) {
+    await activate('Retry at '+tick);
+    await heading('Retry scheduled');
+    assert.equal(await page.locator('#result-detail').textContent(),'The earliest retry is tick '+tick+'.');
+    await activate(next);
+  }
+}
+
+async function verifyEviction(page,activate,heading) {
+  await activate('Install');
+  await heading('Shelf is full');
+  await activate('Back to cache');
+  await activate(/^Map ·/);
+  await activate('Install');
+  await heading('More hits are possible');
+  await activate('Back to cache');
+  await activate('Reset activity');
+  for (const [items,hits,next] of [
+    [[/^Badge ·/,/^List ·/],6,'Next response'],
+    [[/^Guide ·/],6,'Next response'],
+    [[/^Notes ·/,/^Photo ·/],7,'Replay responses'],
+  ]) {
+    for (const item of items) await activate(item);
+    await activate('Install');
+    await heading('Shelf optimized');
+    assert.equal(await page.locator('#result-detail').textContent(),'Retained '+hits+' expected hits. Maximum '+hits+'.');
     await activate(next);
   }
 }

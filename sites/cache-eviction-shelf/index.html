@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cache Eviction Shelf · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#15222b; --light:#37556c; --panel:#24394bf5; --accent:#b7e9ff; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 7px; font-size:clamp(15px,4vw,22px); }
+.board p { margin:0 0 10px; color:var(--accent); }
+.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.choices button { width:100%; height:48px; padding:2px; font-size:clamp(12px,3.5vw,16px); }
+dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Cache Eviction Shelf">
+ <section class="playfield" aria-label="Simulated cache decision">
+  <div class="board"><h1 id="task"></h1><p id="state" aria-live="polite"></p><div class="choices"></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress"></p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="check" style="width:auto;padding:0 8px">Install</button><button id="reset" aria-label="Reset activity">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title"><h2 id="help-title">Cache Eviction Shelf</h2><p>Select items to evict, then install the incoming response. Keep the shelf within capacity and retain as many expected future hits as possible. The new response contributes the same number of hits in every plan.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title"><h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C01-058">Return to Internet &amp; Protocols</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to cache</button></form><button id="next">Next response</button></div>
+ </dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const choices=document.querySelector('.choices');
+const result=$('result');
+let index=0;
+function show(title,detail,success){
+ $('result-title').textContent=title;
+ $('result-detail').textContent=detail;
+ $('next').hidden=!success;
+ $('next').textContent=index===rounds.length-1?'Replay responses':'Next response';
+ result.showModal();
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',()=>{index=0;clearShelf();render();});
+$('next').addEventListener('click',()=>{
+ index=(index+1)%rounds.length; clearShelf();
+ render();
+ result.close();
+ choices.firstElementChild.focus();
+});
+const rounds=[
+ [8,3,[['Map',4,6],['Badge',2,1],['List',2,3]]],
+ [9,4,[['Guide',4,4],['Icon',2,3],['Poster',3,3]]],
+ [10,5,[['Chart',5,7],['Notes',3,4],['Photo',2,1]]],
+];
+let evicted;
+const sum=(items,field)=>items.reduce((total,item)=>total+item[field],0);
+function bestHits(capacity,incoming,items){
+ let best=0;
+ for(let mask=0;mask<2**items.length;mask++){
+  const kept=items.filter((_,i)=>mask&(1<<i));
+  if(sum(kept,1)+incoming<=capacity) best=Math.max(best,sum(kept,2));
+ }
+ return best;
+}
+function render(){
+ const [capacity,incoming,items]=rounds[index];
+ const kept=items.filter((_,i)=>!evicted.has(i));
+ $('task').textContent='Install '+incoming+' blocks · shelf '+capacity;
+ $('state').textContent='Keeping '+sum(kept,1)+' blocks · '+sum(kept,2)+' expected hits';
+ $('progress').textContent='📚 '+(index+1)+'/'+rounds.length;
+ choices.replaceChildren(...items.map(([name,size,hits],i)=>{
+  const button=document.createElement('button');
+  button.textContent=name+' · '+size+' blocks · '+hits+' hits';
+  button.setAttribute('aria-pressed',String(evicted.has(i)));
+  button.addEventListener('click',()=>{
+   if(evicted.has(i)) evicted.delete(i);
+   else evicted.add(i);
+   render();
+   choices.children[i].focus();
+  });
+  return button;
+ }));
+}
+function clearShelf(){evicted=new Set();}
+$('check').addEventListener('click',()=>{
+ const [capacity,incoming,items]=rounds[index];
+ const kept=items.filter((_,i)=>!evicted.has(i));
+ const fits=sum(kept,1)+incoming<=capacity;
+ const hits=sum(kept,2);
+ const best=bestHits(capacity,incoming,items);
+ const success=fits&&hits===best;
+ show(success?'Shelf optimized':fits?'More hits are possible':'Shelf is full',
+  fits?'Retained '+hits+' expected hits. Maximum '+best+'.':'Free more blocks before installing the response.',success);
+});
+clearShelf();
+render();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>
