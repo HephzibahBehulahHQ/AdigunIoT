@@ -621,3 +621,13 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C05-008 | Sensor Linearity Desk | Locate the largest absolute deviation from a specified linear calibration. |
 | C05-009 | Sensor Response Time Desk | Find the first sampled crossing of a 90% step-response threshold. |
 | C05-010 | Sensor Selection Lab | Choose a sensor that meets input resolution and response time requirements. |
+| C05-011 | RTD Resistance Desk | Convert resistance to temperature using a linear RTD calibration. |
+| C05-012 | RTD Lead Compensation Desk | Correct a two-wire RTD measurement for resistance in both leads. |
+| C05-013 | NTC Calibration Desk | Convert a thermistor resistance to temperature using a nonlinear calibration table. |
+| C05-014 | NTC Interpolation Desk | Estimate temperature between neighboring thermistor calibration points. |
+| C05-015 | Thermistor Self-Heating Desk | Estimate measurement-induced temperature rise from power and dissipation factor. |
+| C05-016 | Thermocouple Reference Desk | Recover the sensing junction temperature from signed voltage and reference temperature. |
+| C05-017 | Analog Temperature Offset Desk | Recover temperature from a voltage with a fixed offset at zero. |
+| C05-018 | Signed Temperature Register Desk | Decode a two’s-complement temperature byte and apply its scale. |
+| C05-019 | Temperature Current Loop Desk | Scale a 4–20 mA transmitter reading to its configured temperature range. |
+| C05-020 | Sensor Excitation Design Lab | Choose a current that meets sensor voltage and self-heating limits. |

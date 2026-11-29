@@ -9,6 +9,16 @@ module.exports = [
   ['C05-008','Sensor Linearity Desk','sensor-linearity-desk',verifySensorLinearity,'Sensors & Measurement'],
   ['C05-009','Sensor Response Time Desk','sensor-response-time-desk',verifySensorResponseTime,'Sensors & Measurement'],
   ['C05-010','Sensor Selection Lab','sensor-selection-lab',verifySensorSelection,'Sensors & Measurement'],
+  ['C05-011','RTD Resistance Desk','rtd-resistance-desk',verifyRtdResistance,'Sensors & Measurement'],
+  ['C05-012','RTD Lead Compensation Desk','rtd-lead-compensation-desk',verifyRtdLeadCompensation,'Sensors & Measurement'],
+  ['C05-013','NTC Calibration Desk','ntc-calibration-desk',verifyNtcCalibration,'Sensors & Measurement'],
+  ['C05-014','NTC Interpolation Desk','ntc-interpolation-desk',verifyNtcInterpolation,'Sensors & Measurement'],
+  ['C05-015','Thermistor Self-Heating Desk','thermistor-self-heating-desk',verifyThermistorSelfHeating,'Sensors & Measurement'],
+  ['C05-016','Thermocouple Reference Desk','thermocouple-reference-desk',verifyThermocoupleReference,'Sensors & Measurement'],
+  ['C05-017','Analog Temperature Offset Desk','analog-temperature-offset-desk',verifyAnalogTemperatureOffset,'Sensors & Measurement'],
+  ['C05-018','Signed Temperature Register Desk','signed-temperature-register-desk',verifySignedTemperature,'Sensors & Measurement'],
+  ['C05-019','Temperature Current Loop Desk','temperature-current-loop-desk',verifyTemperatureCurrentLoop,'Sensors & Measurement'],
+  ['C05-020','Sensor Excitation Design Lab','sensor-excitation-design-lab',verifySensorExcitation,'Sensors & Measurement'],
 ];
 
 async function verifySensitivity(page,activate,heading) {
@@ -153,6 +163,188 @@ async function verifySensorSelection(page,activate,heading) {
     await activate('Test sensor');
     await heading('Design passed');
     assert.equal(await page.locator('#result-detail').textContent(),'Resolution · '+resolution+' °C. T90 · '+time+' ms.');
+    await activate(next);
+  }
+}
+
+async function verifyRtdResistance(page,activate,heading) {
+  await activate('Check temperature');
+  await heading('Choose a temperature');
+  await activate('Back to desk');
+  await activate('8 °C');
+  await activate('Check temperature');
+  await heading('Check the resistance change');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [change,temperature,next] of [[8,20,'Next test'],[-4,-10,'Next test'],[20,50,'Replay tests']]){
+    await activate(temperature+' °C');
+    await activate('Check temperature');
+    await heading('Temperature matched');
+    assert.equal(await page.locator('#result-detail').textContent(),change+' Ω ÷ 0.4 Ω/°C = '+temperature+' °C.');
+    await activate(next);
+  }
+}
+
+async function verifyRtdLeadCompensation(page,activate,heading) {
+  await activate('Check compensation');
+  await heading('Choose a temperature');
+  await activate('Back to desk');
+  await activate('25 °C');
+  await activate('Check compensation');
+  await heading('Check both leads');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [element,temperature,next] of [[108,20,'Next test'],[100,0,'Next test'],[96,-10,'Replay tests']]){
+    await activate(temperature+' °C');
+    await activate('Check compensation');
+    await heading('Temperature matched');
+    assert.equal(await page.locator('#result-detail').textContent(),element+' Ω element · '+temperature+' °C.');
+    await activate(next);
+  }
+}
+
+async function verifyNtcCalibration(page,activate,heading) {
+  await activate('Check temperature');
+  await heading('Choose a temperature');
+  await activate('Back to desk');
+  await activate('20 °C');
+  await activate('Check temperature');
+  await heading('Check the calibration row');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [resistance,temperature,next] of [[10,25,'Next test'],[8,30,'Next test'],[12.5,20,'Replay tests']]){
+    await activate(temperature+' °C');
+    await activate('Check temperature');
+    await heading('Temperature matched');
+    assert.equal(await page.locator('#result-detail').textContent(),resistance+' kΩ corresponds to '+temperature+' °C.');
+    await activate(next);
+  }
+}
+
+async function verifyNtcInterpolation(page,activate,heading) {
+  await activate('Check temperature');
+  await heading('Choose a temperature');
+  await activate('Back to desk');
+  await activate('21.25 °C');
+  await activate('Check temperature');
+  await heading('Check the interval fraction');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [percent,temperature,next] of [[50,22.5,'Next test'],[25,26.25,'Next test'],[50,32.5,'Replay tests']]){
+    await activate(temperature+' °C');
+    await activate('Check temperature');
+    await heading('Temperature matched');
+    assert.equal(await page.locator('#result-detail').textContent(),percent+'% of the interval · '+temperature+' °C.');
+    await activate(next);
+  }
+}
+
+async function verifyThermistorSelfHeating(page,activate,heading) {
+  await activate('Check heating');
+  await heading('Choose a temperature rise');
+  await activate('Back to desk');
+  await activate('2 °C');
+  await activate('Check heating');
+  await heading('Check power and dissipation');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [power,rise,next] of [[2,1,'Next test'],[8,4,'Next test'],[8,2,'Replay tests']]){
+    await activate(rise+' °C');
+    await activate('Check heating');
+    await heading('Rise matched');
+    assert.equal(await page.locator('#result-detail').textContent(),power+' mW · '+rise+' °C above ambient.');
+    await activate(next);
+  }
+}
+
+async function verifyThermocoupleReference(page,activate,heading) {
+  await activate('Check temperature');
+  await heading('Choose a temperature');
+  await activate('Back to desk');
+  await activate('20 °C');
+  await activate('Check temperature');
+  await heading('Include the reference junction');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [reference,difference,temperature,next] of [[25,20,45,'Next test'],[30,-10,20,'Next test'],[18,0,18,'Replay tests']]){
+    await activate(temperature+' °C');
+    await activate('Check temperature');
+    await heading('Temperature matched');
+    assert.equal(await page.locator('#result-detail').textContent(),reference+' °C reference + ('+difference+' °C difference) = '+temperature+' °C.');
+    await activate(next);
+  }
+}
+
+async function verifyAnalogTemperatureOffset(page,activate,heading) {
+  await activate('Check temperature');
+  await heading('Choose a temperature');
+  await activate('Back to desk');
+  await activate('75 °C');
+  await activate('Check temperature');
+  await heading('Remove the offset first');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [difference,temperature,next] of [[250,25,'Next test'],[-80,-8,'Next test'],[0,0,'Replay tests']]){
+    await activate(temperature+' °C');
+    await activate('Check temperature');
+    await heading('Temperature matched');
+    assert.equal(await page.locator('#result-detail').textContent(),difference+' mV after offset · '+temperature+' °C.');
+    await activate(next);
+  }
+}
+
+async function verifySignedTemperature(page,activate,heading) {
+  await activate('Decode register');
+  await heading('Choose a temperature');
+  await activate('Back to desk');
+  await activate('45 °C');
+  await activate('Decode register');
+  await heading('Check the sign bit');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [count,temperature,next] of [[45,22.5,'Next test'],[-15,-7.5,'Next test'],[-128,-64,'Replay tests']]){
+    await activate(temperature+' °C');
+    await activate('Decode register');
+    await heading('Temperature matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Signed count '+count+' · '+temperature+' °C.');
+    await activate(next);
+  }
+}
+
+async function verifyTemperatureCurrentLoop(page,activate,heading) {
+  await activate('Check loop');
+  await heading('Choose a temperature');
+  await activate('Back to desk');
+  await activate('0 °C');
+  await activate('Check loop');
+  await heading('Use the 4 mA baseline');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [percent,temperature,next] of [[0,-20,'Next test'],[50,20,'Next test'],[87.5,70,'Replay tests']]){
+    await activate(temperature+' °C');
+    await activate('Check loop');
+    await heading('Temperature matched');
+    assert.equal(await page.locator('#result-detail').textContent(),percent+'% of span · '+temperature+' °C.');
+    await activate(next);
+  }
+}
+
+async function verifySensorExcitation(page,activate,heading) {
+  await activate('Test current');
+  await heading('Choose an excitation current');
+  await activate('Back to desk');
+  for(const current of [0.5,2]){
+    await activate(current+' mA');
+    await activate('Test current');
+    await heading('Design missed a limit');
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [current,voltage,rise,next] of [[1,2,0.5,'Next test'],[0.5,0.5,0.125,'Next test'],[0.25,1,0.125,'Replay tests']]){
+    await activate(current+' mA');
+    await activate('Test current');
+    await heading('Design passed');
+    assert.equal(await page.locator('#result-detail').textContent(),'Signal · '+voltage+' V. Rise · '+rise+' °C.');
     await activate(next);
   }
 }
