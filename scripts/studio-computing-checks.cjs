@@ -95,6 +95,7 @@ module.exports = [
   ['C03-093','Recovery Objective Desk','recovery-objective-desk',verifyRecoveryObjectives,'Computers & Operating Systems'],
   ['C03-094','Safe Retry Desk','safe-retry-desk',verifySafeRetry,'Computers & Operating Systems'],
   ['C03-095','Backup Chain Desk','backup-chain-desk',verifyBackupChain,'Computers & Operating Systems'],
+  ['C03-096','Write Quorum Desk','write-quorum-desk',verifyWriteQuorum,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -2150,6 +2151,28 @@ async function verifyBackupChain(page,activate,heading) {
     }
     await heading('Restore chain complete');
     assert.equal(await page.locator('#state').textContent(),'Restored · '+target);
+    await activate(next);
+  }
+}
+
+async function verifyWriteQuorum(page,activate,heading) {
+  await activate('Hold write');
+  await activate('Check write');
+  await heading('Quorum available');
+  await activate('Back to desk');
+  await activate('C · Offline');
+  await activate('Check write');
+  await heading('Offline replica selected');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [choices,result,next] of [
+    [['A · Reachable','B · Reachable'],'Write quorum formed','Next test'],
+    [['A · Reachable','C · Reachable','E · Reachable'],'Write quorum formed','Next test'],
+    [['Hold write'],'Write held','Replay tests']
+  ]){
+    for(const choice of choices) await activate(choice);
+    await activate('Check write');
+    await heading(result);
     await activate(next);
   }
 }
