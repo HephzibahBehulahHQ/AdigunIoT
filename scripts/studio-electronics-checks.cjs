@@ -6,6 +6,7 @@ module.exports = [
   ['C04-003','Parallel Resistor Desk','parallel-resistor-desk',verifyParallelResistor,'Electronics & Circuits'],
   ['C04-004','Voltage Divider Desk','voltage-divider-desk',verifyVoltageDivider,'Electronics & Circuits'],
   ['C04-005','Resistor Power Desk','resistor-power-desk',verifyResistorPower,'Electronics & Circuits'],
+  ['C04-006','Current Junction Desk','current-junction-desk',verifyCurrentJunction,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -105,6 +106,24 @@ async function verifyResistorPower(page,activate,heading) {
     await activate('Check rating');
     await heading('Rating matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Dissipation · '+power+' W. Smallest matching rating · '+rating+' W.');
+    await activate(next);
+  }
+}
+
+async function verifyCurrentJunction(page,activate,heading) {
+  await activate('Check junction');
+  await heading('Choose a branch current');
+  await activate('Back to desk');
+  await activate('5 mA in');
+  await activate('Check junction');
+  await heading('Current does not balance');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [current,next] of [['5 mA out','Next test'],['6 mA in','Next test'],['0 mA','Replay tests']]){
+    await activate(current);
+    await activate('Check junction');
+    await heading('Junction balanced');
+    assert.equal(await page.locator('#result-detail').textContent(),'The missing branch carries '+current+'.');
     await activate(next);
   }
 }
