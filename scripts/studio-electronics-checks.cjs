@@ -33,6 +33,7 @@ module.exports = [
   ['C04-030','Diode Circuit Lab','diode-circuit-lab',verifyDiodeCircuit,'Electronics & Circuits'],
   ['C04-031','Transistor Switch Desk','transistor-switch-desk',verifyTransistorSwitch,'Electronics & Circuits'],
   ['C04-032','Transistor Region Desk','transistor-region-desk',verifyTransistorRegion,'Electronics & Circuits'],
+  ['C04-033','MOSFET Gate Desk','mosfet-gate-desk',verifyMosfetGate,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -662,6 +663,25 @@ async function verifyTransistorRegion(page,activate,heading) {
     await activate('Check region');
     await heading('Region matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Collector current · '+current+' mA. '+region+'.');
+    await activate(next);
+  }
+}
+
+async function verifyMosfetGate(page,activate,heading) {
+  await activate('Check drive');
+  await heading('Choose a drive state');
+  await activate('Back to desk');
+  await activate('Weak drive');
+  await activate('Check drive');
+  await heading('Check gate-to-source voltage');
+  await activate('Back to desk');
+  for(const [state,drive,next] of [
+    ['Off',1,'Next test'],['Weak drive',3,'Next test'],['Ready',4,'Next test'],['Weak drive',2,'Replay tests']
+  ]){
+    await activate(state);
+    await activate('Check drive');
+    await heading('Drive state matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'VGS · '+drive+' V. '+state+'.');
     await activate(next);
   }
 }
