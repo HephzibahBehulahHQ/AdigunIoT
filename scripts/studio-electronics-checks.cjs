@@ -83,6 +83,7 @@ module.exports = [
   ['C04-080','Hold Capacitor Design Lab','hold-capacitor-design-lab',verifyHoldCapacitorDesign,'Electronics & Circuits'],
   ['C04-081','SAR Conversion Desk','sar-conversion-desk',verifySarConversion,'Electronics & Circuits'],
   ['C04-082','Flash ADC Desk','flash-adc-desk',verifyFlashAdc,'Electronics & Circuits'],
+  ['C04-083','R–2R Ladder DAC Desk','r-2r-ladder-dac-desk',verifyLadderDac,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1661,6 +1662,24 @@ async function verifyFlashAdc(page,activate,heading) {
     await activate('Check code');
     await heading('Code matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Comparators · '+levels+'. Code · '+code+'.');
+    await activate(next);
+  }
+}
+
+async function verifyLadderDac(page,activate,heading) {
+  await activate('Measure voltage');
+  await heading('Choose a voltage');
+  await activate('Back to desk');
+  await activate('4 V');
+  await activate('Measure voltage');
+  await heading('Check the bit weights');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [output,detail,next] of [[5,'4 + 0 + 1 = 5 V.','Next test'],[1.5,'0 + 1 + 0.5 = 1.5 V.','Next test'],[7,'4 + 2 + 1 = 7 V.','Replay tests']]){
+    await activate(output+' V');
+    await activate('Measure voltage');
+    await heading('Voltage matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
 }
