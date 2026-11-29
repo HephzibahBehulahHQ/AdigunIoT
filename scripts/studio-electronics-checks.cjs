@@ -85,6 +85,7 @@ module.exports = [
   ['C04-082','Flash ADC Desk','flash-adc-desk',verifyFlashAdc,'Electronics & Circuits'],
   ['C04-083','R–2R Ladder DAC Desk','r-2r-ladder-dac-desk',verifyLadderDac,'Electronics & Circuits'],
   ['C04-084','ADC Code Step Desk','adc-code-step-desk',verifyAdcCodeStep,'Electronics & Circuits'],
+  ['C04-085','ADC Calibration Desk','adc-calibration-desk',verifyAdcCalibration,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1699,6 +1700,24 @@ async function verifyAdcCodeStep(page,activate,heading) {
     await activate('Measure code step');
     await heading('Code width matched');
     assert.equal(await page.locator('#result-detail').textContent(),bins+' bins · '+width+' mV per bin.');
+    await activate(next);
+  }
+}
+
+async function verifyAdcCalibration(page,activate,heading) {
+  await activate('Check correction');
+  await heading('Choose a corrected voltage');
+  await activate('Back to desk');
+  await activate('1100 mV');
+  await activate('Check correction');
+  await heading('Check the correction order');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [voltage,next] of [[1000,'Next test'],[1000,'Next test'],[500,'Replay tests']]){
+    await activate(voltage+' mV');
+    await activate('Check correction');
+    await heading('Correction matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Corrected input · '+voltage+' mV.');
     await activate(next);
   }
 }
