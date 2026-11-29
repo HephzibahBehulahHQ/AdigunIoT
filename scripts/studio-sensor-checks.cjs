@@ -14,6 +14,7 @@ module.exports = [
   ['C05-013','NTC Calibration Desk','ntc-calibration-desk',verifyNtcCalibration,'Sensors & Measurement'],
   ['C05-014','NTC Interpolation Desk','ntc-interpolation-desk',verifyNtcInterpolation,'Sensors & Measurement'],
   ['C05-015','Thermistor Self-Heating Desk','thermistor-self-heating-desk',verifyThermistorSelfHeating,'Sensors & Measurement'],
+  ['C05-016','Thermocouple Reference Desk','thermocouple-reference-desk',verifyThermocoupleReference,'Sensors & Measurement'],
 ];
 
 async function verifySensitivity(page,activate,heading) {
@@ -248,6 +249,24 @@ async function verifyThermistorSelfHeating(page,activate,heading) {
     await activate('Check heating');
     await heading('Rise matched');
     assert.equal(await page.locator('#result-detail').textContent(),power+' mW · '+rise+' °C above ambient.');
+    await activate(next);
+  }
+}
+
+async function verifyThermocoupleReference(page,activate,heading) {
+  await activate('Check temperature');
+  await heading('Choose a temperature');
+  await activate('Back to desk');
+  await activate('20 °C');
+  await activate('Check temperature');
+  await heading('Include the reference junction');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [reference,difference,temperature,next] of [[25,20,45,'Next test'],[30,-10,20,'Next test'],[18,0,18,'Replay tests']]){
+    await activate(temperature+' °C');
+    await activate('Check temperature');
+    await heading('Temperature matched');
+    assert.equal(await page.locator('#result-detail').textContent(),reference+' °C reference + ('+difference+' °C difference) = '+temperature+' °C.');
     await activate(next);
   }
 }

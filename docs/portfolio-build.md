@@ -626,3 +626,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C05-013 | NTC Calibration Desk | Convert a thermistor resistance to temperature using a nonlinear calibration table. |
 | C05-014 | NTC Interpolation Desk | Estimate temperature between neighboring thermistor calibration points. |
 | C05-015 | Thermistor Self-Heating Desk | Estimate measurement-induced temperature rise from power and dissipation factor. |
+| C05-016 | Thermocouple Reference Desk | Recover the sensing junction temperature from signed voltage and reference temperature. |
