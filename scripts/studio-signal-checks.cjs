@@ -18,6 +18,8 @@ module.exports = [
  ['C02-016','Cycle Rate Divider','cycle-rate-divider',verifyDivider,'Signals & Wireless'],
  ['C02-017','Pulse Width Bench','pulse-width-bench',verifyPulseWidth,'Signals & Wireless'],
  ['C02-018','Sampling Rate Scope','sampling-rate-scope',verifySampling,'Signals & Wireless'],
+ ['C02-019','Rising Edge Timeline','rising-edge-timeline',verifyEdges,'Signals & Wireless'],
+ ['C02-020','Clock Window Lab','clock-window-lab',verifyClockWindow,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -329,6 +331,37 @@ async function verifySampling(page,activate,heading) {
     await activate('Check sampling');
     await heading('Sampling rate matched');
     assert.equal(await page.locator('#result-detail').textContent(),'The lowest available rate above '+boundary+' samples/s is '+rate+' samples/s.');
+    await activate(next);
+  }
+}
+
+async function verifyEdges(page,activate,heading) {
+  await activate('T3 · High');
+  await activate('Check edges');
+  await heading('Check the transitions');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [ticks,next] of [[[2,5],'Next test'],[[2],'Next test'],[[1,3,5],'Replay tests']]) {
+    for (const tick of ticks) await activate('T'+tick+' · High');
+    await activate('Check edges');
+    await heading('Edges matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Rising ticks: '+ticks.join(', ')+'.');
+    await activate(next);
+  }
+}
+
+async function verifyClockWindow(page,activate,heading) {
+  await activate('Read at tick 2');
+  await activate('Check window');
+  await heading('Adjust the read tick');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [tick,next] of [[3,'Next test'],[4,'Next test'],[2,'Replay tests']]) {
+    await activate('Read at tick '+tick);
+    await activate('Check window');
+    await heading('Read window matched');
+    const range='T'+(tick-1)+'–T'+(tick+1);
+    assert.equal(await page.locator('#result-detail').textContent(),'Possible read range '+range+'. Stable range '+range+'.');
     await activate(next);
   }
 }
