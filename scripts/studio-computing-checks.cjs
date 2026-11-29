@@ -79,6 +79,7 @@ module.exports = [
   ['C03-077','Shell Quoting Desk','shell-quoting-desk',verifyShellQuoting,'Computers & Operating Systems'],
   ['C03-078','Command Lookup Desk','command-lookup-desk',verifyCommandLookup,'Computers & Operating Systems'],
   ['C03-079','Background Wait Desk','background-wait-desk',verifyBackgroundWait,'Computers & Operating Systems'],
+  ['C03-080','Shell Workflow Lab','shell-workflow-lab',verifyShellWorkflow,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1772,6 +1773,30 @@ async function verifyBackgroundWait(page,activate,heading) {
     await activate('Check trace');
     await heading('Wait traced');
     assert.equal(await page.locator('#result-detail').textContent(),'wait returns at T'+time+' with status '+status+'.');
+    await activate(next);
+  }
+}
+
+async function verifyShellWorkflow(page,activate,heading) {
+  await activate('Apply');
+  await heading('Choose an option');
+  await activate('Back to desk');
+  await activate('uniq | wc -l');
+  await activate('Apply');
+  await heading('Review your choice');
+  assert.equal(await page.locator('#task').textContent(),'Sort and deduplicate');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [choices,next] of [
+    [['sort | uniq','Redirect stdout','&&'],'Next test'],
+    [['uniq | wc -l','Redirect stderr','||'],'Next test'],
+    [['sort | uniq | wc -l','Redirect both',';'],'Replay tests']
+  ]){
+    for(const choice of choices){
+      await activate(choice);
+      await activate('Apply');
+    }
+    await heading('Workflow complete');
     await activate(next);
   }
 }
