@@ -74,6 +74,7 @@ module.exports = [
  ['C02-072','Pairing Decision Bench','pairing-decision-bench',verifyPairingDecision,'Signals & Wireless'],
  ['C02-073','Bluetooth Transfer Mode Desk','bluetooth-transfer-mode-desk',verifyBluetoothMode,'Signals & Wireless'],
  ['C02-074','Bluetooth Payload Budget','bluetooth-payload-budget',verifyBluetoothPayload,'Signals & Wireless'],
+ ['C02-075','Connection Interval Planner','connection-interval-planner',verifyConnectionInterval,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1306,6 +1307,20 @@ async function verifyBluetoothPayload(page,activate,heading) {
     await activate(messages+' messages');
     await heading('Payload plan matched');
     assert.equal(await page.locator('#result-detail').textContent(),payload+' payload bytes per message. Minimum messages: '+messages+'.');
+    await activate(next);
+  }
+}
+
+async function verifyConnectionInterval(page,activate,heading) {
+  await activate('80 ms interval');
+  await heading('Compare wait and event rate');
+  assert.equal(await page.locator('#result-detail').textContent(),'This interval exceeds the wait limit.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [interval,next] of [[20,'Next test'],[40,'Next test'],[80,'Replay tests']]) {
+    await activate(interval+' ms interval');
+    await heading('Interval matched');
+    assert.equal(await page.locator('#result-detail').textContent(),1000/interval+' events/s at this interval.');
     await activate(next);
   }
 }
