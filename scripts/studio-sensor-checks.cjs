@@ -12,6 +12,7 @@ module.exports = [
   ['C05-011','RTD Resistance Desk','rtd-resistance-desk',verifyRtdResistance,'Sensors & Measurement'],
   ['C05-012','RTD Lead Compensation Desk','rtd-lead-compensation-desk',verifyRtdLeadCompensation,'Sensors & Measurement'],
   ['C05-013','NTC Calibration Desk','ntc-calibration-desk',verifyNtcCalibration,'Sensors & Measurement'],
+  ['C05-014','NTC Interpolation Desk','ntc-interpolation-desk',verifyNtcInterpolation,'Sensors & Measurement'],
 ];
 
 async function verifySensitivity(page,activate,heading) {
@@ -210,6 +211,24 @@ async function verifyNtcCalibration(page,activate,heading) {
     await activate('Check temperature');
     await heading('Temperature matched');
     assert.equal(await page.locator('#result-detail').textContent(),resistance+' kΩ corresponds to '+temperature+' °C.');
+    await activate(next);
+  }
+}
+
+async function verifyNtcInterpolation(page,activate,heading) {
+  await activate('Check temperature');
+  await heading('Choose a temperature');
+  await activate('Back to desk');
+  await activate('21.25 °C');
+  await activate('Check temperature');
+  await heading('Check the interval fraction');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [percent,temperature,next] of [[50,22.5,'Next test'],[25,26.25,'Next test'],[50,32.5,'Replay tests']]){
+    await activate(temperature+' °C');
+    await activate('Check temperature');
+    await heading('Temperature matched');
+    assert.equal(await page.locator('#result-detail').textContent(),percent+'% of the interval · '+temperature+' °C.');
     await activate(next);
   }
 }

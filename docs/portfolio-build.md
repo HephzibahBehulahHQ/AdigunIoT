@@ -624,3 +624,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C05-011 | RTD Resistance Desk | Convert resistance to temperature using a linear RTD calibration. |
 | C05-012 | RTD Lead Compensation Desk | Correct a two-wire RTD measurement for resistance in both leads. |
 | C05-013 | NTC Calibration Desk | Convert a thermistor resistance to temperature using a nonlinear calibration table. |
+| C05-014 | NTC Interpolation Desk | Estimate temperature between neighboring thermistor calibration points. |
