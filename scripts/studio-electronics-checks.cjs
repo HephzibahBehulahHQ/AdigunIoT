@@ -51,6 +51,16 @@ module.exports = [
   ['C04-048','Amplifier Bandwidth Desk','amplifier-bandwidth-desk',verifyAmplifierBandwidth,'Electronics & Circuits'],
   ['C04-049','Summing Amplifier Desk','summing-amplifier-desk',verifySummingAmplifier,'Electronics & Circuits'],
   ['C04-050','Amplifier Design Lab','amplifier-design-lab',verifyAmplifierDesign,'Electronics & Circuits'],
+  ['C04-051','Active Low-Pass Desk','active-low-pass-desk',verifyActiveLowPass,'Electronics & Circuits'],
+  ['C04-052','Active High-Pass Desk','active-high-pass-desk',verifyActiveHighPass,'Electronics & Circuits'],
+  ['C04-053','Band-Pass Filter Desk','band-pass-filter-desk',verifyBandPass,'Electronics & Circuits'],
+  ['C04-054','Notch Selectivity Lab','notch-selectivity-lab',verifyNotchSelectivity,'Electronics & Circuits'],
+  ['C04-055','All-Pass Phase Desk','all-pass-phase-desk',verifyAllPassPhase,'Electronics & Circuits'],
+  ['C04-056','Filter Roll-Off Desk','filter-roll-off-desk',verifyFilterRollOff,'Electronics & Circuits'],
+  ['C04-057','Filter Group Delay Desk','filter-group-delay-desk',verifyFilterGroupDelay,'Electronics & Circuits'],
+  ['C04-058','Filter Rise Time Desk','filter-rise-time-desk',verifyFilterRiseTime,'Electronics & Circuits'],
+  ['C04-059','Filter Settling Time Desk','filter-settling-time-desk',verifyFilterSettlingTime,'Electronics & Circuits'],
+  ['C04-060','Filter Design Lab','filter-design-lab',verifyFilterDesign,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1039,6 +1049,190 @@ async function verifyAmplifierDesign(page,activate,heading) {
     await activate('Test gain');
     await heading('Design passed');
     assert.equal(await page.locator('#result-detail').textContent(),'Peak demand · '+output+' V. Bandwidth · '+bandwidth+' kHz.');
+    await activate(next);
+  }
+}
+
+async function verifyActiveLowPass(page,activate,heading) {
+  await activate('Measure amplitude');
+  await heading('Choose an amplitude');
+  await activate('Back to desk');
+  await activate('71%');
+  await activate('Measure amplitude');
+  await heading('Check the filter response');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [ratio,percent,next] of [[0,100,'Next test'],[1,71,'Next test'],[2,45,'Replay tests']]){
+    await activate(percent+'%');
+    await activate('Measure amplitude');
+    await heading('Amplitude matched');
+    assert.equal(await page.locator('#result-detail').textContent(),ratio+'× cutoff · '+percent+'% of input amplitude.');
+    await activate(next);
+  }
+}
+
+async function verifyActiveHighPass(page,activate,heading) {
+  await activate('Measure amplitude');
+  await heading('Choose an amplitude');
+  await activate('Back to desk');
+  await activate('100%');
+  await activate('Measure amplitude');
+  await heading('Check the filter response');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [ratio,percent,next] of [[0,0,'Next test'],[1,71,'Next test'],[2,89,'Replay tests']]){
+    await activate(percent+'%');
+    await activate('Measure amplitude');
+    await heading('Amplitude matched');
+    assert.equal(await page.locator('#result-detail').textContent(),ratio+'× cutoff · '+percent+'% of input amplitude.');
+    await activate(next);
+  }
+}
+
+async function verifyBandPass(page,activate,heading) {
+  await activate('Measure amplitude');
+  await heading('Choose an amplitude');
+  await activate('Back to desk');
+  await activate('100%');
+  await activate('Measure amplitude');
+  await heading('Check both stages');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [stages,percent,next] of [['0% × 100%',0,'Next test'],['89% × 89%',80,'Next test'],['97% × 71%',69,'Replay tests']]){
+    await activate(percent+'%');
+    await activate('Measure amplitude');
+    await heading('Amplitude matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Stage amplitudes ≈ '+stages+'. Combined · '+percent+'%.');
+    await activate(next);
+  }
+}
+
+async function verifyNotchSelectivity(page,activate,heading) {
+  await activate('Test Q');
+  await heading('Choose a quality factor');
+  await activate('Back to desk');
+  for(const [quality,result] of [[0.5,'Signal too weak'],[2,'Try a lower Q']]){
+    await activate('Q '+quality);
+    await activate('Test Q');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [quality,amplitude,minimum,next] of [[1,'83.2',80,'Next test'],[2,'94.9',90,'Next test'],[4,'95.8',95,'Replay tests']]){
+    await activate('Q '+quality);
+    await activate('Test Q');
+    await heading('Design passed');
+    assert.equal(await page.locator('#result-detail').textContent(),'Signal amplitude · '+amplitude+'%. Minimum · '+minimum+'%.');
+    await activate(next);
+  }
+}
+
+async function verifyAllPassPhase(page,activate,heading) {
+  await activate('Measure phase');
+  await heading('Choose a phase shift');
+  await activate('Back to desk');
+  await activate('-45°');
+  await activate('Measure phase');
+  await heading('Check the phase lag');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [degrees,next] of [[0,'Next test'],[-90,'Next test'],[-127,'Replay tests']]){
+    await activate(degrees+'°');
+    await activate('Measure phase');
+    await heading('Phase matched');
+    assert.equal(await page.locator('#result-detail').textContent(),degrees+'° phase shift · 100% amplitude.');
+    await activate(next);
+  }
+}
+
+async function verifyFilterRollOff(page,activate,heading) {
+  await activate('Check order');
+  await heading('Choose a filter order');
+  await activate('Back to desk');
+  await activate('Order 2');
+  await activate('Check order');
+  await heading('Check the roll-off');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [order,slope,next] of [[1,20,'Next test'],[2,40,'Next test'],[3,60,'Replay tests']]){
+    await activate('Order '+order);
+    await activate('Check order');
+    await heading('Order matched');
+    assert.equal(await page.locator('#result-detail').textContent(),slope+' dB/decade · Order '+order+'.');
+    await activate(next);
+  }
+}
+
+async function verifyFilterGroupDelay(page,activate,heading) {
+  await activate('Measure delay');
+  await heading('Choose a delay');
+  await activate('Back to desk');
+  await activate('50 µs');
+  await activate('Measure delay');
+  await heading('Check the phase slope');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [drop,interval,delay,next] of [[36,1000,100,'Next test'],[36,2000,50,'Next test'],[18,250,200,'Replay tests']]){
+    await activate(delay+' µs');
+    await activate('Measure delay');
+    await heading('Delay matched');
+    assert.equal(await page.locator('#result-detail').textContent(),drop+'° across '+interval+' Hz · '+delay+' µs.');
+    await activate(next);
+  }
+}
+
+async function verifyFilterRiseTime(page,activate,heading) {
+  await activate('Measure rise');
+  await heading('Choose a rise time');
+  await activate('Back to desk');
+  await activate('159 µs');
+  await activate('Measure rise');
+  await heading('Check the rise time');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [bandwidth,rise,next] of [[1,350,'Next test'],[5,70,'Next test'],[10,35,'Replay tests']]){
+    await activate(rise+' µs');
+    await activate('Measure rise');
+    await heading('Rise time matched');
+    assert.equal(await page.locator('#result-detail').textContent(),bandwidth+' kHz bandwidth · '+rise+' µs rise time.');
+    await activate(next);
+  }
+}
+
+async function verifyFilterSettlingTime(page,activate,heading) {
+  await activate('Measure settling');
+  await heading('Choose a settling time');
+  await activate('Back to desk');
+  await activate('230 µs');
+  await activate('Measure settling');
+  await heading('Check the error band');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [tolerance,settling,next] of [[5,300,'Next test'],[1,461,'Next test'],[2,196,'Replay tests']]){
+    await activate(settling+' µs');
+    await activate('Measure settling');
+    await heading('Settling time matched');
+    assert.equal(await page.locator('#result-detail').textContent(),tolerance+'% error band · '+settling+' µs settling time.');
+    await activate(next);
+  }
+}
+
+async function verifyFilterDesign(page,activate,heading) {
+  await activate('Test cutoff');
+  await heading('Choose a cutoff');
+  await activate('Back to desk');
+  for(const cutoff of [100,400]){
+    await activate(cutoff+' Hz');
+    await activate('Test cutoff');
+    await heading('Design missed a limit');
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [cutoff,wanted,noise,next] of [[200,'89.4','19.6','Next test'],[600,'83.2','24.3','Next test'],[800,'70.7','19.6','Replay tests']]){
+    await activate(cutoff+' Hz');
+    await activate('Test cutoff');
+    await heading('Design passed');
+    assert.equal(await page.locator('#result-detail').textContent(),'Wanted · '+wanted+'%. Noise · '+noise+'%.');
     await activate(next);
   }
 }

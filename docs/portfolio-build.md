@@ -556,3 +556,13 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-048 | Amplifier Bandwidth Desk | Estimate small-signal bandwidth as the amplifier gain changes. |
 | C04-049 | Summing Amplifier Desk | Mix two independently weighted input signals in an inverting amplifier. |
 | C04-050 | Amplifier Design Lab | Choose a gain that meets signal swing and bandwidth requirements together. |
+| C04-051 | Active Low-Pass Desk | Predict how much amplitude passes at three frequencies relative to cutoff. |
+| C04-052 | Active High-Pass Desk | Measure how a high-pass filter blocks constant input and passes higher frequencies. |
+| C04-053 | Band-Pass Filter Desk | Combine buffered high-pass and low-pass stages to predict their amplitude response. |
+| C04-054 | Notch Selectivity Lab | Choose the lowest quality factor that preserves a neighboring signal while rejecting the notch center. |
+| C04-055 | All-Pass Phase Desk | Measure phase lag while the signal keeps its amplitude. |
+| C04-056 | Filter Roll-Off Desk | Infer low-pass filter order from stopband measurements one decade apart. |
+| C04-057 | Filter Group Delay Desk | Estimate group delay from the change in phase across a frequency interval. |
+| C04-058 | Filter Rise Time Desk | Predict the 10% to 90% step rise time from single-pole bandwidth. |
+| C04-059 | Filter Settling Time Desk | Predict when a single-pole response settles within a specified error band. |
+| C04-060 | Filter Design Lab | Select a cutoff that preserves a desired tone and suppresses an unwanted tone. |
