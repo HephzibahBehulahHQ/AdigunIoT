@@ -462,3 +462,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-059 | Condition Wait Desk | Recheck a shared queue after each condition-variable wake-up. |
 | C03-060 | Synchronization Pipeline Lab | Choose synchronization primitives for each stage of three worker pipelines. |
 | C03-061 | File Permission Desk | Grant only the read, write, or execute rights a role needs. |
+| C03-062 | Storage Quota Desk | Evaluate simulated writes against a user quota and shared disk capacity. |

@@ -61,6 +61,7 @@ module.exports = [
   ['C03-059','Condition Wait Desk','condition-wait-desk',verifyConditionWait,'Computers & Operating Systems'],
   ['C03-060','Synchronization Pipeline Lab','synchronization-pipeline-lab',verifySyncPipeline,'Computers & Operating Systems'],
   ['C03-061','File Permission Desk','file-permission-desk',verifyFilePermission,'Computers & Operating Systems'],
+  ['C03-062','Storage Quota Desk','storage-quota-desk',verifyStorageQuota,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1358,6 +1359,29 @@ async function verifyFilePermission(page,activate,heading) {
     await activate('Apply permissions');
     await heading('Permissions applied');
     assert.equal(await page.locator('#result-detail').textContent(),'Granted '+granted+'.');
+    await activate(next);
+  }
+}
+
+async function verifyStorageQuota(page,activate,heading) {
+  await activate('Check write');
+  await heading('Choose a decision');
+  await activate('Back to desk');
+  await activate('Quota only');
+  await activate('Check write');
+  await heading('Check both limits');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [decision,summary,next] of [
+    ['Allow','Write fits.','Next test'],
+    ['Quota only','The quota blocks the write.','Next test'],
+    ['Disk only','Disk capacity blocks the write.','Next test'],
+    ['Both limits','Both limits block the write.','Replay tests']
+  ]){
+    await activate(decision);
+    await activate('Check write');
+    await heading('Write decision confirmed');
+    assert.ok((await page.locator('#result-detail').textContent()).startsWith(summary));
     await activate(next);
   }
 }
