@@ -26,6 +26,7 @@ module.exports = [
  ['C02-024','Passband Tuner','passband-tuner',verifyPassband,'Signals & Wireless'],
  ['C02-025','Notch Filter Desk','notch-filter-desk',verifyNotch,'Signals & Wireless'],
  ['C02-026','Gain and Clipping Desk','gain-and-clipping-desk',verifyGain,'Signals & Wireless'],
+ ['C02-027','Quantization Staircase','quantization-staircase',verifyQuantization,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -469,6 +470,19 @@ async function verifyGain(page,activate,heading) {
     await activate('Check gain');
     await heading('Gain matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Amplified peak '+peak+'. Limit '+limit+'.');
+    await activate(next);
+  }
+}
+
+async function verifyQuantization(page,activate,heading) {
+  await activate('Level 6');
+  await heading('Compare the levels');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [level,error,next] of [[8,1,'Next test'],[12,1,'Next test'],[18,2,'Replay tests']]) {
+    await activate('Level '+level);
+    await heading('Sample quantized');
+    assert.equal(await page.locator('#result-detail').textContent(),'Nearest level: '+level+'. Error: '+error+'.');
     await activate(next);
   }
 }
