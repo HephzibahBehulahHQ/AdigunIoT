@@ -566,3 +566,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-058 | Filter Rise Time Desk | Predict the 10% to 90% step rise time from single-pole bandwidth. |
 | C04-059 | Filter Settling Time Desk | Predict when a single-pole response settles within a specified error band. |
 | C04-060 | Filter Design Lab | Select a cutoff that preserves a desired tone and suppresses an unwanted tone. |
+| C04-061 | Regulator Dropout Desk | Predict the output of a linear regulator as its supply headroom changes. |

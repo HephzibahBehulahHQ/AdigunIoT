@@ -61,6 +61,7 @@ module.exports = [
   ['C04-058','Filter Rise Time Desk','filter-rise-time-desk',verifyFilterRiseTime,'Electronics & Circuits'],
   ['C04-059','Filter Settling Time Desk','filter-settling-time-desk',verifyFilterSettlingTime,'Electronics & Circuits'],
   ['C04-060','Filter Design Lab','filter-design-lab',verifyFilterDesign,'Electronics & Circuits'],
+  ['C04-061','Regulator Dropout Desk','regulator-dropout-desk',verifyRegulatorDropout,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1233,6 +1234,24 @@ async function verifyFilterDesign(page,activate,heading) {
     await activate('Test cutoff');
     await heading('Design passed');
     assert.equal(await page.locator('#result-detail').textContent(),'Wanted · '+wanted+'%. Noise · '+noise+'%.');
+    await activate(next);
+  }
+}
+
+async function verifyRegulatorDropout(page,activate,heading) {
+  await activate('Measure output');
+  await heading('Choose an output');
+  await activate('Back to desk');
+  await activate('5.5 V');
+  await activate('Measure output');
+  await heading('Check the headroom');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [output,mode,next] of [[5,'Regulating','Next test'],[4.7,'Dropout','Next test'],[3.3,'Regulating','Replay tests']]){
+    await activate(output+' V');
+    await activate('Measure output');
+    await heading('Output matched');
+    assert.equal(await page.locator('#result-detail').textContent(),mode+' · '+output+' V output.');
     await activate(next);
   }
 }
