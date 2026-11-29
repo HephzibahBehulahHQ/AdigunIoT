@@ -576,3 +576,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-068 | Converter Efficiency Desk | Compare measured input and output power to find efficiency and loss. |
 | C04-069 | Peak Current Limit Desk | Find the maximum steady load for a given peak limit and inductor ripple. |
 | C04-070 | Buck Power Design Lab | Select an output stage that meets peak current and voltage ripple limits together. |
+| C04-071 | Comparator Threshold Desk | Convert a sequence of voltage samples into a logic trace using a fixed reference. |

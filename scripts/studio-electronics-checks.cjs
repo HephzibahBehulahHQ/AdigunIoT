@@ -71,6 +71,7 @@ module.exports = [
   ['C04-068','Converter Efficiency Desk','converter-efficiency-desk',verifyConverterEfficiency,'Electronics & Circuits'],
   ['C04-069','Peak Current Limit Desk','peak-current-limit-desk',verifyPeakCurrentLimit,'Electronics & Circuits'],
   ['C04-070','Buck Power Design Lab','buck-power-design-lab',verifyBuckPowerDesign,'Electronics & Circuits'],
+  ['C04-071','Comparator Threshold Desk','comparator-threshold-desk',verifyComparatorThreshold,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1430,6 +1431,24 @@ async function verifyBuckPowerDesign(page,activate,heading) {
     await activate('Test stage');
     await heading('Design passed');
     assert.equal(await page.locator('#result-detail').textContent(),'Peak · '+peak+' mA. Ripple · '+ripple+' mV.');
+    await activate(next);
+  }
+}
+
+async function verifyComparatorThreshold(page,activate,heading) {
+  await activate('Check trace');
+  await heading('Choose a logic trace');
+  await activate('Back to desk');
+  await activate('101');
+  await activate('Check trace');
+  await heading('Check the reference');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [bits,next] of [['010','Next test'],['110','Next test'],['011','Replay tests']]){
+    await activate(bits);
+    await activate('Check trace');
+    await heading('Trace matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Output trace · '+bits+'.');
     await activate(next);
   }
 }
