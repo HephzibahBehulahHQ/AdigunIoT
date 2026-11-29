@@ -67,6 +67,7 @@ module.exports = [
  ['C02-065','Neighbor Scan Planner','neighbor-scan-planner',verifyNeighborScan,'Signals & Wireless'],
  ['C02-066','Access Point Capacity Desk','access-point-capacity-desk',verifyAccessCapacity,'Signals & Wireless'],
  ['C02-067','Connection Stage Inspector','connection-stage-inspector',verifyConnectionStage,'Signals & Wireless'],
+ ['C02-068','Handoff Preparation Desk','handoff-preparation-desk',verifyHandoffPreparation,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1181,6 +1182,22 @@ async function verifyConnectionStage(page,activate,heading) {
     await activate(stage);
     await heading('Stage identified');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyHandoffPreparation(page,activate,heading) {
+  await activate('Cached neighbor · 2 ticks');
+  await heading('Check scan time and freshness');
+  assert.equal(await page.locator('#result-detail').textContent(),'The cached entry is stale.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [label,cost,next] of [
+    ['Neighbor scan',4,'Next test'],['Neighbor scan',4,'Next test'],['Cached neighbor',2,'Replay tests'],
+  ]) {
+    await activate(label+' · '+cost+' ticks');
+    await heading('Handoff prepared');
+    assert.equal(await page.locator('#result-detail').textContent(),'Preparation takes '+cost+' ticks.');
     await activate(next);
   }
 }
