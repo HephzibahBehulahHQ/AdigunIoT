@@ -25,6 +25,7 @@ module.exports = [
   ['C05-024','Strain Gauge Factor Desk','strain-gauge-factor-desk',verifyStrainGaugeFactor,'Sensors & Measurement'],
   ['C05-025','Quarter-Bridge Strain Desk','quarter-bridge-strain-desk',verifyQuarterBridgeStrain,'Sensors & Measurement'],
   ['C05-026','Half-Bridge Strain Desk','half-bridge-strain-desk',verifyHalfBridgeStrain,'Sensors & Measurement'],
+  ['C05-027','Bridge Common-Mode Desk','bridge-common-mode-desk',verifyBridgeCommonMode,'Sensors & Measurement'],
 ];
 
 async function verifySensitivity(page,activate,heading) {
@@ -465,6 +466,24 @@ async function verifyHalfBridgeStrain(page,activate,heading) {
     await activate('Check bridge');
     await heading('Output matched');
     assert.equal(await page.locator('#result-detail').textContent(),difference+' µε difference · '+voltage+' mV output.');
+    await activate(next);
+  }
+}
+
+async function verifyBridgeCommonMode(page,activate,heading) {
+  await activate('Check input range');
+  await heading('Choose a range verdict');
+  await activate('Back to desk');
+  await activate('Out of range');
+  await activate('Check input range');
+  await heading('Check the input average');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [verdict,common,differential,next] of [['In range',2500,12,'Next test'],['Out of range',3400,6,'Next test'],['In range',1000,-20,'Replay tests']]){
+    await activate(verdict);
+    await activate('Check input range');
+    await heading('Range matched');
+    assert.equal(await page.locator('#result-detail').textContent(),common+' mV common mode · '+differential+' mV differential.');
     await activate(next);
   }
 }
