@@ -94,6 +94,7 @@ module.exports = [
   ['C04-091','Divider Fault Desk','divider-fault-desk',verifyDividerFault,'Electronics & Circuits'],
   ['C04-092','LED Fault Desk','led-fault-desk',verifyLedFault,'Electronics & Circuits'],
   ['C04-093','MOSFET Switch Fault Desk','mosfet-switch-fault-desk',verifyMosfetSwitchFault,'Electronics & Circuits'],
+  ['C04-094','Capacitor Fault Desk','capacitor-fault-desk',verifyCapacitorFault,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1873,6 +1874,24 @@ async function verifyMosfetSwitchFault(page,activate,heading) {
     await activate('Check diagnosis');
     await heading('Diagnosis matched');
     assert.equal(await page.locator('#result-detail').textContent(),diagnosis+' · Drain '+low+' V → '+high+' V.');
+    await activate(next);
+  }
+}
+
+async function verifyCapacitorFault(page,activate,heading) {
+  await activate('Check diagnosis');
+  await heading('Choose a diagnosis');
+  await activate('Back to desk');
+  await activate('Capacitor healthy');
+  await activate('Check diagnosis');
+  await heading('Check the charging response');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [diagnosis,early,late,next] of [['Capacitor open',5,5,'Next test'],['Capacitor shorted',0,0,'Next test'],['Capacitor healthy',1,4.8,'Replay tests']]){
+    await activate(diagnosis);
+    await activate('Check diagnosis');
+    await heading('Diagnosis matched');
+    assert.equal(await page.locator('#result-detail').textContent(),diagnosis+' · Node '+early+' V → '+late+' V.');
     await activate(next);
   }
 }

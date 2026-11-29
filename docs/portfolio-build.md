@@ -599,3 +599,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-091 | Divider Fault Desk | Diagnose an open resistor from a divider midpoint measurement. |
 | C04-092 | LED Fault Desk | Distinguish open, shorted, and healthy LEDs from voltage and current measurements. |
 | C04-093 | MOSFET Switch Fault Desk | Diagnose a low-side switch from drain measurements at both gate states. |
+| C04-094 | Capacitor Fault Desk | Diagnose an open or shorted capacitor from early and late step-response samples. |
