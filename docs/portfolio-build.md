@@ -580,3 +580,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-072 | Schmitt Trigger Desk | Trace the retained logic output between two switching thresholds. |
 | C04-073 | Window Comparator Desk | Classify sampled voltages against both bounds of a reference window. |
 | C04-074 | Switch Debounce Desk | Trace how a consecutive-sample filter rejects contact bounce. |
+| C04-075 | Retriggerable Pulse Desk | Predict when a fixed-width pulse ends after repeated triggers. |

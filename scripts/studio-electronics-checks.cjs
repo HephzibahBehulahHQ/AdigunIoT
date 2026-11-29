@@ -75,6 +75,7 @@ module.exports = [
   ['C04-072','Schmitt Trigger Desk','schmitt-trigger-desk',verifySchmittTrigger,'Electronics & Circuits'],
   ['C04-073','Window Comparator Desk','window-comparator-desk',verifyWindowComparator,'Electronics & Circuits'],
   ['C04-074','Switch Debounce Desk','switch-debounce-desk',verifySwitchDebounce,'Electronics & Circuits'],
+  ['C04-075','Retriggerable Pulse Desk','retriggerable-pulse-desk',verifyRetriggerablePulse,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1506,6 +1507,24 @@ async function verifySwitchDebounce(page,activate,heading) {
     await activate('Check trace');
     await heading('Trace matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Output trace · '+bits+'.');
+    await activate(next);
+  }
+}
+
+async function verifyRetriggerablePulse(page,activate,heading) {
+  await activate('Check pulse');
+  await heading('Choose an end time');
+  await activate('Back to desk');
+  await activate('5 ms');
+  await activate('Check pulse');
+  await heading('Check the last trigger');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [end,next] of [[8,'Next test'],[13,'Next test'],[10,'Replay tests']]){
+    await activate(end+' ms');
+    await activate('Check pulse');
+    await heading('End time matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Final pulse ends at '+end+' ms.');
     await activate(next);
   }
 }
