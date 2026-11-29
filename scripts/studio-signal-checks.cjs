@@ -65,6 +65,7 @@ module.exports = [
  ['C02-063','Roaming Margin Desk','roaming-margin-desk',verifyRoamingMargin,'Signals & Wireless'],
  ['C02-064','Roaming Stability Track','roaming-stability-track',verifyRoamingStability,'Signals & Wireless'],
  ['C02-065','Neighbor Scan Planner','neighbor-scan-planner',verifyNeighborScan,'Signals & Wireless'],
+ ['C02-066','Access Point Capacity Desk','access-point-capacity-desk',verifyAccessCapacity,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1146,6 +1147,22 @@ async function verifyNeighborScan(page,activate,heading) {
     await activate('Check scan');
     await heading('Scan plan matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Scan uses '+time+'/'+time+' ticks. Missing: none.');
+    await activate(next);
+  }
+}
+
+async function verifyAccessCapacity(page,activate,heading) {
+  await activate('A · 120 Mb/s · 10%');
+  await heading('Compare the available capacity');
+  assert.equal(await page.locator('#result-detail').textContent(),'A offers an estimated 12 Mb/s.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [name,rate,free,capacity,next] of [
+    ['B',80,60,48,'Next test'],['A',90,50,45,'Next test'],['A',70,60,42,'Replay tests'],
+  ]) {
+    await activate(name+' · '+rate+' Mb/s · '+free+'%');
+    await heading('Capacity matched');
+    assert.equal(await page.locator('#result-detail').textContent(),name+' offers an estimated '+capacity+' Mb/s.');
     await activate(next);
   }
 }
