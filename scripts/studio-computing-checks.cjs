@@ -47,6 +47,7 @@ module.exports = [
   ['C03-045','Input Buffer Desk','input-buffer-desk',verifyInputBuffer,'Computers & Operating Systems'],
   ['C03-046','Output Batch Desk','output-batch-desk',verifyOutputBatch,'Computers & Operating Systems'],
   ['C03-047','Device Register Desk','device-register-desk',verifyDeviceRegister,'Computers & Operating Systems'],
+  ['C03-048','Interrupt Latency Trace','interrupt-latency-trace',verifyInterruptLatency,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1044,6 +1045,28 @@ async function verifyDeviceRegister(page,activate,heading) {
     await activate('Access register');
     await heading('Device access complete');
     assert.equal(await page.locator('#result-detail').textContent(),result);
+    await activate(next);
+  }
+}
+
+async function verifyInterruptLatency(page,activate,heading) {
+  await activate('Measure');
+  await heading('Choose two markers');
+  await activate('Back to desk');
+  await activate('2 μs · IRQ raised');
+  await activate('9 μs · Handler returns');
+  await activate('Measure');
+  await heading('Check the event markers');
+  await activate('Back to desk');
+  await activate('9 μs · Handler returns');
+  assert.equal(await page.locator('#state').textContent(),'1 / 2 events selected');
+  await activate('Reset activity');
+  for(const [raised,started,delay,next] of [[2,7,5,'Next test'],[6,8,2,'Next test'],[12,12,0,'Replay tests']]){
+    await activate(started+' μs · Handler starts');
+    await activate(raised+' μs · IRQ raised');
+    await activate('Measure');
+    await heading('Latency measured');
+    assert.equal(await page.locator('#result-detail').textContent(),'Interrupt latency · '+delay+' μs.');
     await activate(next);
   }
 }

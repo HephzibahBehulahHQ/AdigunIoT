@@ -448,3 +448,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-045 | Input Buffer Desk | Trace the contents of a bounded input buffer through reads and overflow. |
 | C03-046 | Output Batch Desk | Flush queued output in batches before the deadline while paying a setup cost per flush. |
 | C03-047 | Device Register Desk | Match device reads and writes to memory-mapped register addresses. |
+| C03-048 | Interrupt Latency Trace | Mark the request and handler start to measure interrupt latency. |
