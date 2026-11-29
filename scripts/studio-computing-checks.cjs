@@ -42,6 +42,7 @@ module.exports = [
   ['C03-040','Boot Recovery Lab','boot-recovery-lab',verifyBootRecovery,'Computers & Operating Systems'],
   ['C03-041','Input Polling Desk','input-polling-desk',verifyInputPolling,'Computers & Operating Systems'],
   ['C03-042','Interrupt Queue Desk','interrupt-queue-desk',verifyInterruptQueue,'Computers & Operating Systems'],
+  ['C03-043','Interrupt Mask Desk','interrupt-mask-desk',verifyInterruptMask,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -927,5 +928,25 @@ async function verifyInterruptQueue(page,activate,heading) {
     }
     await heading('Queue drained');
     await activate(index===rounds.length-1?'Replay tests':'Next test');
+  }
+}
+
+async function verifyInterruptMask(page,activate,heading) {
+  await activate('Apply mask');
+  await heading('Adjust the mask');
+  assert.equal(await page.locator('#result-detail').textContent(),'Unmask Keyboard. Mask Network.');
+  await activate('Back to desk');
+  await activate('Timer');
+  await activate('Reset activity');
+  assert.equal(await page.getByRole('button',{name:'Timer',exact:true}).getAttribute('aria-pressed'),'true');
+  for(const [toggles,next] of [
+    [['Keyboard','Network'],'Next test'],
+    [['Network','Keyboard'],'Next test'],
+    [['Timer','Storage'],'Replay tests']
+  ]){
+    for(const line of toggles) await activate(line);
+    await activate('Apply mask');
+    await heading('Mask applied');
+    await activate(next);
   }
 }

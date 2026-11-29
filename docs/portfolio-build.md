@@ -443,3 +443,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-040 | Boot Recovery Lab | Diagnose a boot failure, choose a recovery profile, and schedule the retry. |
 | C03-041 | Input Polling Desk | Find the first scheduled processor poll that can read a buffered input. |
 | C03-042 | Interrupt Queue Desk | Drain pending hardware interrupts by priority and break ties by arrival time. |
+| C03-043 | Interrupt Mask Desk | Mask and unmask interrupt lines to admit only the required pending requests. |
