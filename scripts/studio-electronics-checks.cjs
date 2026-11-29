@@ -96,6 +96,7 @@ module.exports = [
   ['C04-093','MOSFET Switch Fault Desk','mosfet-switch-fault-desk',verifyMosfetSwitchFault,'Electronics & Circuits'],
   ['C04-094','Capacitor Fault Desk','capacitor-fault-desk',verifyCapacitorFault,'Electronics & Circuits'],
   ['C04-095','Relay Coil Fault Desk','relay-coil-fault-desk',verifyRelayCoilFault,'Electronics & Circuits'],
+  ['C04-096','Supply Sag Desk','supply-sag-desk',verifySupplySag,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1911,6 +1912,24 @@ async function verifyRelayCoilFault(page,activate,heading) {
     await activate('Check diagnosis');
     await heading('Diagnosis matched');
     assert.equal(await page.locator('#result-detail').textContent(),diagnosis+' · '+detail);
+    await activate(next);
+  }
+}
+
+async function verifySupplySag(page,activate,heading) {
+  await activate('Check diagnosis');
+  await heading('Choose a diagnosis');
+  await activate('Back to desk');
+  await activate('Excess resistance');
+  await activate('Check diagnosis');
+  await heading('Check the unloaded voltage and sag');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [diagnosis,resistance,next] of [['Healthy supply',0.5,'Next test'],['Excess resistance',1,'Next test'],['Low set point',0.5,'Replay tests']]){
+    await activate(diagnosis);
+    await activate('Check diagnosis');
+    await heading('Diagnosis matched');
+    assert.equal(await page.locator('#result-detail').textContent(),diagnosis+' · '+resistance+' Ω effective source resistance.');
     await activate(next);
   }
 }
