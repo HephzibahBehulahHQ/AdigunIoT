@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thread Join Desk · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#14281e; --light:#356b4c; --panel:#244433f5; --accent:#b9ffd1; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 7px; font-size:clamp(15px,4vw,22px); }
+.board p { margin:0 0 10px; color:var(--accent); }
+.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.choices button { width:100%; min-height:34px; height:auto; padding:3px; overflow-wrap:anywhere; font-size:clamp(12px,3.5vw,16px); }
+dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+.choices button[aria-pressed=true] { border-color:var(--accent); background:#2c5840; }
+.choices button:disabled { opacity:.5; }
+#publish { width:auto; padding:0 8px; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Thread Join Desk">
+ <section class="playfield" aria-label="Thread join simulation">
+  <div class="board"><h1 id="task"></h1><p id="state" aria-live="polite"></p><div class="choices"></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress"></p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="publish">Publish</button><button id="reset" aria-label="Reset activity">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title"><h2 id="help-title">Thread Join Desk</h2><p>The coordinator needs the results of the named workers. Select Join to collect a result. If that worker is still running, the coordinator blocks until it finishes. Workers run independently and can finish while the coordinator waits.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title"><h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C03-057">Return to Computers &amp; Operating Systems</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to desk</button></form><button id="retry">Retry round</button><button id="next">Next test</button></div>
+ </dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const choices=document.querySelector('.choices');
+const result=$('result');
+let index=0;
+function show(title,detail,success){
+ $('result-title').textContent=title;
+ $('result-detail').textContent=detail;
+ $('next').hidden=!success;
+ $('retry').hidden=success;
+ $('next').textContent=index===rounds.length-1?'Replay tests':'Next test';
+ result.showModal();
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',()=>{index=0;restart();});
+$('next').addEventListener('click',()=>{
+ index=(index+1)%rounds.length;
+ restart();
+ result.close();
+ choices.firstElementChild.focus();
+});
+
+
+
+
+$('retry').addEventListener('click',()=>{
+ restart();
+ result.close();
+ choices.firstElementChild.focus();
+});
+
+
+const rounds=[
+ {work:[1,1,1],required:[0,1]},
+ {work:[2,1,1],required:[0,2]},
+ {work:[1,2,2],required:[0,1,2]}
+];
+const workers=['A','B','C'];
+let work;
+let joined;
+let waiting;
+let published;
+function restart(){
+ work=[...rounds[index].work];
+ joined=new Set();
+ waiting=null;
+ published=false;
+ $('task').textContent='Report · '+rounds[index].required.map(position=>workers[position]).join(' + ');
+ $('progress').textContent='🧵 '+(index+1)+'/'+rounds.length;
+ choices.replaceChildren(...workers.flatMap((name,position)=>{
+  const advance=document.createElement('button');
+  advance.onclick=()=>{
+   work[position]-=1;
+   if(work[position]===0&&waiting===position) collect(position);
+   render();
+   if(advance.disabled) choices.querySelector('button:not(:disabled)')?.focus();
+  };
+  const join=document.createElement('button');
+  join.textContent='Join '+name;
+  join.onclick=()=>{
+   if(work[position]===0) collect(position);
+   else waiting=position;
+   render();
+   choices.querySelector('button:not(:disabled)')?.focus();
+  };
+  return [advance,join];
+ }));
+ render();
+}
+function collect(position){
+ joined.add(position);
+ waiting=null;
+}
+function render(){
+ const names=workers.filter((_,position)=>joined.has(position));
+ $('state').textContent=waiting===null?'Joined · '+(names.join(', ')||'—'):'Coordinator waits for '+workers[waiting];
+ workers.forEach((name,position)=>{
+  const advance=choices.children[position*2];
+  const join=choices.children[position*2+1];
+  advance.textContent=name+' · '+(work[position]?work[position]+' left':'Done');
+  advance.disabled=published||work[position]===0;
+  join.disabled=published||waiting!==null||joined.has(position);
+ });
+ $('publish').disabled=published||waiting!==null;
+}
+$('publish').addEventListener('click',()=>{
+ const {required}=rounds[index];
+ const missing=required.filter(position=>!joined.has(position));
+ if(missing.length){
+  show('Results missing','Join '+missing.map(position=>workers[position]).join(' and ')+' before publishing.',false);
+  return;
+ }
+ published=true;
+ render();
+ show('Report published','Collected '+required.map(position=>workers[position]).join(', ')+'.',true);
+});
+restart();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>

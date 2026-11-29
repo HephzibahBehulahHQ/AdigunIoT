@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Interrupt Latency Trace · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#14281e; --light:#356b4c; --panel:#244433f5; --accent:#b9ffd1; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 7px; font-size:clamp(15px,4vw,22px); }
+.board p { margin:0 0 10px; color:var(--accent); }
+.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.choices button { width:100%; min-height:34px; height:auto; padding:3px; overflow-wrap:anywhere; font-size:clamp(12px,3.5vw,16px); }
+dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+.choices button[aria-pressed=true] { border-color:var(--accent); background:#2c5840; }
+#check { padding:0 8px; width:auto; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Interrupt Latency Trace">
+ <section class="playfield" aria-label="Interrupt latency simulation">
+  <div class="board"><h1 id="task"></h1><p id="state" aria-live="polite"></p><div class="choices"></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress"></p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="check">Measure</button><button id="reset" aria-label="Reset activity">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title"><h2 id="help-title">Interrupt Latency Trace</h2><p>Select the interrupt request and the start of its handler. Latency is the time from the request to the first instruction of the handler. Handler completion measures a different interval.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title"><h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C03-048">Return to Computers &amp; Operating Systems</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to desk</button></form><button id="next">Next test</button></div>
+ </dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const choices=document.querySelector('.choices');
+const result=$('result');
+let index=0;
+function show(title,detail,success){
+ $('result-title').textContent=title;
+ $('result-detail').textContent=detail;
+ $('next').hidden=!success;
+ $('next').textContent=index===rounds.length-1?'Replay tests':'Next test';
+ result.showModal();
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',()=>{index=0;restart();});
+$('next').addEventListener('click',()=>{
+ index=(index+1)%rounds.length;
+ restart();
+ result.close();
+ choices.firstElementChild.focus();
+});
+
+
+
+
+
+const rounds=[
+ [[2,'IRQ raised','request'],[4,'CPU unmasked'],[7,'Handler starts','start'],[9,'Handler returns']],
+ [[5,'Device ready'],[6,'IRQ raised','request'],[8,'Handler starts','start'],[13,'Handler returns']],
+ [[12,'IRQ raised','request'],[12,'Handler starts','start'],[14,'Device acknowledged'],[15,'Handler returns']]
+];
+let markers=[];
+function restart(){
+ markers=[];
+ $('task').textContent='Mark the interrupt latency';
+ $('state').textContent='0 / 2 events selected';
+ $('progress').textContent='⌨️ '+(index+1)+'/'+rounds.length;
+ choices.replaceChildren(...rounds[index].map(([time,event],position)=>{
+  const button=document.createElement('button');
+  button.textContent=time+' μs · '+event;
+  button.setAttribute('aria-pressed','false');
+  button.onclick=()=>{
+   if(markers.includes(position)) markers=markers.filter(marker=>marker!==position);
+   else if(markers.length<2) markers.push(position);
+   for(const [slot,choice] of Array.from(choices.children).entries()){
+    choice.setAttribute('aria-pressed',String(markers.includes(slot)));
+   }
+   $('state').textContent=markers.length+' / 2 events selected';
+  };
+  return button;
+ }));
+}
+$('check').addEventListener('click',()=>{
+ if(markers.length<2){
+  show('Choose two markers','Select the request and handler start events.',false);
+  return;
+ }
+ const events=rounds[index];
+ const request=events.findIndex(([, ,kind])=>kind==='request');
+ const start=events.findIndex(([, ,kind])=>kind==='start');
+ const success=markers.includes(request)&&markers.includes(start);
+ const delay=events[start][0]-events[request][0];
+ show(success?'Latency measured':'Check the event markers',
+  success?'Interrupt latency · '+delay+' μs.':'Use IRQ raised and Handler starts as the endpoints.',success);
+});
+restart();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>

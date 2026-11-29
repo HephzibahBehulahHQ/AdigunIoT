@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Barrier Sync Desk · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#14281e; --light:#356b4c; --panel:#244433f5; --accent:#b9ffd1; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 7px; font-size:clamp(15px,4vw,22px); }
+.board p { margin:0 0 10px; color:var(--accent); }
+.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.choices button { width:100%; min-height:34px; height:auto; padding:3px; overflow-wrap:anywhere; font-size:clamp(12px,3.5vw,16px); }
+dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+.choices button[aria-pressed=true] { border-color:var(--accent); background:#2c5840; }
+.choices button:disabled { opacity:.5; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Barrier Sync Desk">
+ <section class="playfield" aria-label="Thread barrier simulation">
+  <div class="board"><h1 id="task"></h1><p id="state" aria-live="polite"></p><div class="choices"></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress"></p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="reset" aria-label="Reset activity">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title"><h2 id="help-title">Barrier Sync Desk</h2><p>Advance each worker to the barrier. A worker that arrives first waits until all three arrive. Then the barrier releases everyone and the next phase starts. For each phase, make the marked worker arrive last.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title"><h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C03-056">Return to Computers &amp; Operating Systems</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to desk</button></form><button id="retry">Retry round</button><button id="next">Next test</button></div>
+ </dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const choices=document.querySelector('.choices');
+const result=$('result');
+let index=0;
+function show(title,detail,success){
+ $('result-title').textContent=title;
+ $('result-detail').textContent=detail;
+ $('next').hidden=!success;
+ $('retry').hidden=success;
+ $('next').textContent=index===rounds.length-1?'Replay tests':'Next test';
+ result.showModal();
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',()=>{index=0;restart();});
+$('next').addEventListener('click',()=>{
+ index=(index+1)%rounds.length;
+ restart();
+ result.close();
+ choices.firstElementChild.focus();
+});
+
+
+
+
+$('retry').addEventListener('click',()=>{
+ restart();
+ result.close();
+ choices.firstElementChild.focus();
+});
+
+
+const rounds=[
+ [{work:[1,2,1],last:1}],
+ [{work:[2,1,1],last:0},{work:[1,1,2],last:2}],
+ [{work:[2,2,1],last:2},{work:[1,2,2],last:1}]
+];
+const workers=['A','B','C'];
+let phase;
+let remaining;
+function restart(){
+ phase=0;
+ choices.replaceChildren(...workers.map((_,position)=>{
+  const button=document.createElement('button');
+  button.onclick=()=>step(position);
+  return button;
+ }));
+ loadPhase();
+}
+function loadPhase(){
+ remaining=[...rounds[index][phase].work];
+ render();
+}
+function render(){
+ const {last}=rounds[index][phase];
+ $('task').textContent='Phase '+(phase+1)+' · '+workers[last]+' arrives last';
+ $('state').textContent='Barrier · '+remaining.filter(work=>work===0).length+'/3 arrived';
+ $('progress').textContent='🧵 '+(index+1)+'/'+rounds.length;
+ remaining.forEach((work,position)=>{
+  const button=choices.children[position];
+  button.textContent=workers[position]+' · '+(work?work+' left':'Waiting');
+  button.disabled=work===0;
+ });
+}
+function step(position){
+ remaining[position]-=1;
+ render();
+ if(remaining[position]>0) return;
+ const {last}=rounds[index][phase];
+ if(position===last&&remaining.some(Boolean)){
+  for(const button of choices.children) button.disabled=true;
+  show('Worker arrived early',workers[last]+' needed to arrive after the other workers.',false);
+  return;
+ }
+ if(remaining.every(work=>work===0)){
+  if(phase+1===rounds[index].length){
+   show('Barrier cleared','All workers reached every barrier in the requested order.',true);
+   return;
+  }
+  phase+=1;
+  loadPhase();
+ }
+ choices.querySelector('button:not(:disabled)').focus();
+}
+restart();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>

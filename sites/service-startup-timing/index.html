@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Service Startup Timing · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#14281e; --light:#356b4c; --panel:#244433f5; --accent:#b9ffd1; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 7px; font-size:clamp(15px,4vw,22px); }
+.board p { margin:0 0 10px; color:var(--accent); }
+.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.choices button { width:100%; min-height:34px; height:auto; padding:3px; overflow-wrap:anywhere; font-size:clamp(12px,3.5vw,16px); }
+dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+.choices button[aria-pressed=true] { border-color:var(--accent); background:#2c5840; }
+#check { padding:0 8px; width:auto; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Service Startup Timing">
+ <section class="playfield" aria-label="Service startup timing simulation">
+  <div class="board"><h1 id="task"></h1><p id="state" aria-live="polite"></p><div class="choices"></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress"></p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="check">Check timing</button><button id="reset" aria-label="Reset activity">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title"><h2 id="help-title">Service Startup Timing</h2><p>Dependencies start in parallel. The service can begin only once every dependency is ready. Add its startup duration to the time of the last dependency to find when the service becomes ready.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title"><h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C03-034">Return to Computers &amp; Operating Systems</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to desk</button></form><button id="next">Next test</button></div>
+ </dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const choices=document.querySelector('.choices');
+const result=$('result');
+let index=0;
+function show(title,detail,success){
+ $('result-title').textContent=title;
+ $('result-detail').textContent=detail;
+ $('next').hidden=!success;
+ $('next').textContent=index===rounds.length-1?'Replay tests':'Next test';
+ result.showModal();
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',()=>{index=0;restart();});
+$('next').addEventListener('click',()=>{
+ index=(index+1)%rounds.length;
+ restart();
+ result.close();
+ choices.firstElementChild.focus();
+});
+const rounds=[
+ {service:'Dashboard',dependencies:[['Database',5],['Network',2]],duration:3,answers:[5,7,8,10]},
+ {service:'Backup',dependencies:[['Disk',3],['Network',6]],duration:2,answers:[5,6,8,11]},
+ {service:'Login',dependencies:[['Accounts',4],['Disk',4]],duration:1,answers:[1,4,5,9]}
+];
+let selected=null;
+function restart(){
+ selected=null;
+ render();
+}
+function render(){
+ const round=rounds[index];
+ $('task').textContent=round.service+' · '+round.duration+'t startup';
+ $('state').textContent=round.dependencies.map(([service,time])=>service+' ready T'+time).join(' · ');
+ $('progress').textContent='🖥️ '+(index+1)+'/'+rounds.length;
+ choices.replaceChildren(...round.answers.map(time=>{
+  const button=document.createElement('button');
+  button.textContent='Ready at T'+time;
+  button.setAttribute('aria-pressed','false');
+  button.onclick=()=>{
+   selected=time;
+   for(const choice of choices.children) choice.setAttribute('aria-pressed',String(choice===button));
+  };
+  return button;
+ }));
+}
+$('check').addEventListener('click',()=>{
+ if(selected===null){
+  show('Choose a finish time','Select when the service becomes ready.',false);
+  return;
+ }
+ const {dependencies,duration}=rounds[index];
+ const start=Math.max(...dependencies.map(([,time])=>time));
+ const finish=start+duration;
+ const success=selected===finish;
+ show(success?'Startup time matched':'Check the last dependency',
+  'Start T'+start+' · Finish T'+finish+'.',success);
+});
+restart();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>

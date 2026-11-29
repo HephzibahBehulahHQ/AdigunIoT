@@ -401,3 +401,83 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-008 | Priority Aging Desk | Apply waiting-time boosts and choose the next process to dispatch. |
 | C03-009 | Time Slice Tuner | Select a time slice that satisfies response and context-switch limits. |
 | C03-010 | Scheduling Policy Lab | Compare dispatch policies against response-time and completion goals. |
+
+
+| Position | Concept | Visitor action and result |
+| --- | --- | --- |
+| C03-011 | Virtual Address Split | Split a byte address into its virtual page number and page offset. |
+| C03-012 | Page Table Lookup | Resolve a virtual page to its frame or identify a nonresident page. |
+| C03-013 | Physical Address Builder | Combine a mapped physical frame with the original byte offset. |
+| C03-014 | Translation Cache Desk | Resolve TLB hits, page-table lookups, and faults across an evolving cache. |
+| C03-015 | Least Recently Used Desk | Choose the resident page whose most recent access was earliest. |
+| C03-016 | Clock Replacement Desk | Advance a clock hand, clear reference bits, and replace the first unreferenced page. |
+| C03-017 | Contiguous Allocation Desk | Find a contiguous free span or rule out an allocation in fragmented memory. |
+| C03-018 | Page Write-Back Desk | Trace writes and storage syncs to decide whether eviction requires write-back. |
+| C03-019 | Working Set Desk | Mark distinct pages referenced inside a recent access window. |
+| C03-020 | Page Fault Budget Lab | Run access traces under least-recently-used replacement and find the smallest allocation within a fault budget. |
+
+| Position | Concept | Visitor action and result |
+| --- | --- | --- |
+| C03-021 | File Block Map | Resolve a file byte position through its logical-to-disk block map. |
+| C03-022 | File Allocation Chain | Follow next-block pointers to read a file stored across scattered disk blocks. |
+| C03-023 | Directory Lookup Desk | Follow an absolute path to identify the correct file and inode. |
+| C03-024 | Hard Link Lifetime Desk | Predict when an unlink frees data given the remaining names and open handles. |
+| C03-025 | Symbolic Link Resolver | Resolve absolute and relative symbolic-link targets in a simulated filesystem. |
+| C03-026 | Journal Replay Desk | Select durable transactions that still need replay after a simulated crash. |
+| C03-027 | Free Space Bitmap | Reserve scattered free disk blocks and inspect the updated bitmap. |
+| C03-028 | Disk Seek Scheduler | Serve the nearest pending disk request and track total head movement. |
+| C03-029 | Snapshot Block Desk | Identify the first writes that allocate private blocks while a snapshot retains the original data. |
+| C03-030 | Filesystem Recovery Lab | Replay the committed file map and reclaim allocations it no longer references. |
+
+| Position | Concept | Visitor action and result |
+| --- | --- | --- |
+| C03-031 | Boot Sequence Desk | Advance firmware, kernel, and userspace stages in the correct order. |
+| C03-032 | Service Dependency Desk | Start a set of services while respecting their dependency graph. |
+| C03-033 | Service Restart Desk | Apply a restart-on-failure policy and respect its retry limit. |
+| C03-034 | Service Startup Timing | Find the finish time of a service with parallel dependencies. |
+| C03-035 | Service Watchdog Desk | Compare heartbeat age with the watchdog timeout to decide whether to restart a service. |
+| C03-036 | Service Shutdown Desk | Stop running services before stopping the dependencies they still need. |
+| C03-037 | Boot Log Triage | Isolate the first failure in a boot trace with warnings and skipped steps. |
+| C03-038 | Boot Target Desk | Choose the smallest boot target supplying the services required by a mission. |
+| C03-039 | Restart Backoff Desk | Schedule the earliest retry after consecutive failures using a capped exponential delay. |
+| C03-040 | Boot Recovery Lab | Diagnose a boot failure, choose a recovery profile, and schedule the retry. |
+| C03-041 | Input Polling Desk | Find the first scheduled processor poll that can read a buffered input. |
+| C03-042 | Interrupt Queue Desk | Drain pending hardware interrupts by priority and break ties by arrival time. |
+| C03-043 | Interrupt Mask Desk | Mask and unmask interrupt lines to admit only the required pending requests. |
+| C03-044 | DMA Transfer Desk | Configure a source, destination, and byte count for a direct memory access transfer. |
+| C03-045 | Input Buffer Desk | Trace the contents of a bounded input buffer through reads and overflow. |
+| C03-046 | Output Batch Desk | Flush queued output in batches before the deadline while paying a setup cost per flush. |
+| C03-047 | Device Register Desk | Match device reads and writes to memory-mapped register addresses. |
+| C03-048 | Interrupt Latency Trace | Mark the request and handler start to measure interrupt latency. |
+| C03-049 | Interrupt Coalescing Desk | Batch arrivals into fewer interrupts without exceeding the latency limit. |
+| C03-050 | Device I/O Lab | Configure DMA, admit its completion interrupt, and route the sample to the requested output. |
+| C03-051 | Thread Interleaving Desk | Schedule individual reads and writes to preserve increments or reproduce a lost update. |
+| C03-052 | Mutex Lock Desk | Schedule two threads through a mutex and observe blocking and lock handoff. |
+| C03-053 | Semaphore Permit Desk | Schedule three workers against a permit limit and observe FIFO handoff. |
+| C03-054 | Deadlock Order Desk | Choose a common lock order to prevent two threads from waiting on each other. |
+| C03-055 | Producer Consumer Desk | Schedule a producer and consumer through a bounded FIFO queue. |
+| C03-056 | Barrier Sync Desk | Coordinate three workers through reusable barriers across multiple phases. |
+| C03-057 | Thread Join Desk | Collect required worker results and observe a coordinator block on an unfinished thread. |
+| C03-058 | Reader Writer Desk | Schedule shared reads and exclusive writes through a reader-writer lock. |
+| C03-059 | Condition Wait Desk | Recheck a shared queue after each condition-variable wake-up. |
+| C03-060 | Synchronization Pipeline Lab | Choose synchronization primitives for each stage of three worker pipelines. |
+| C03-061 | File Permission Desk | Grant only the read, write, or execute rights a role needs. |
+| C03-062 | Storage Quota Desk | Evaluate simulated writes against a user quota and shared disk capacity. |
+| C03-063 | Owner Group Desk | Resolve file access using the owner, group, or other permission row. |
+| C03-064 | Memory Budget Desk | Set per-workload limits that cover peak demand and fit a shared host budget. |
+| C03-065 | Read-Only Mount Desk | Evaluate file operations against mount and file permissions. |
+| C03-066 | CPU Quota Desk | Predict the CPU time each isolated group can use within its own quota. |
+| C03-067 | Process Limit Desk | Fill the available process slots of an isolated group without exceeding its limit. |
+| C03-068 | Mount Namespace Desk | Resolve identical paths against isolated workspace mount tables. |
+| C03-069 | File Descriptor Desk | Free the minimum number of spare handles required to open a job’s files. |
+| C03-070 | Workspace Policy Lab | Review workspace operations against file rights, mount policy, quotas, and descriptor limits. |
+| C03-071 | Shell Pipeline Desk | Chain simulated shell commands to match a target output. |
+| C03-072 | Stream Redirection Desk | Route normal output and errors to their requested destinations. |
+| C03-073 | Exit Status Desk | Use conditional shell operators to run or skip a command based on exit status. |
+| C03-074 | Shell Job Control Desk | Suspend and resume simulated jobs using foreground and background controls. |
+| C03-075 | Environment Export Desk | Export exactly the variables the simulated child process needs. |
+| C03-076 | Filename Glob Desk | Match filenames with shell wildcard patterns. |
+| C03-077 | Shell Quoting Desk | Compare arguments passed by unquoted, double-quoted, and single-quoted variable references. |
+| C03-078 | Command Lookup Desk | Resolve simulated commands using PATH order and executable permissions. |
+| C03-079 | Background Wait Desk | Predict when a shell wait returns and which exit status it reports. |
+| C03-080 | Shell Workflow Lab | Assemble workflows with pipelines, stream redirection, and conditional execution. |
