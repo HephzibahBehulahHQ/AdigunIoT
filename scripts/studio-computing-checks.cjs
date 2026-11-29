@@ -65,6 +65,7 @@ module.exports = [
   ['C03-063','Owner Group Desk','owner-group-desk',verifyOwnerGroup,'Computers & Operating Systems'],
   ['C03-064','Memory Budget Desk','memory-budget-desk',verifyMemoryBudget,'Computers & Operating Systems'],
   ['C03-065','Read-Only Mount Desk','read-only-mount-desk',verifyReadOnlyMount,'Computers & Operating Systems'],
+  ['C03-066','CPU Quota Desk','cpu-quota-desk',verifyCpuQuota,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1455,6 +1456,26 @@ async function verifyReadOnlyMount(page,activate,heading) {
     await activate('Check operation');
     await heading('Policy decision confirmed');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyCpuQuota(page,activate,heading) {
+  await activate('Check period');
+  await heading('Check each quota');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [a,b,remaining,next] of [
+    [4,2,'A 2 / B 0','Next test'],
+    [2,4,'A 0 / B 2','Next test'],
+    [2,4,'A 2 / B 0','Replay tests']
+  ]){
+    for(const [name,used] of [['A',a],['B',b]]){
+      for(let time=0;time<used;time+=2) await activate(name+' · '+time+' ms');
+    }
+    await activate('Check period');
+    await heading('Period traced');
+    assert.equal(await page.locator('#result-detail').textContent(),'CPU used · A '+a+' / B '+b+' ms. Remaining · '+remaining+' ms.');
     await activate(next);
   }
 }

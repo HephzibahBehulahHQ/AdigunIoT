@@ -466,3 +466,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-063 | Owner Group Desk | Resolve file access using the owner, group, or other permission row. |
 | C03-064 | Memory Budget Desk | Set per-workload limits that cover peak demand and fit a shared host budget. |
 | C03-065 | Read-Only Mount Desk | Evaluate file operations against mount and file permissions. |
+| C03-066 | CPU Quota Desk | Predict the CPU time each isolated group can use within its own quota. |
