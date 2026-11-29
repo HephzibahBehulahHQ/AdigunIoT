@@ -485,3 +485,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-082 | Throughput Window Desk | Compare jobs per second across unequal windows and identify ties. |
 | C03-083 | Tail Latency Desk | Calculate nearest-rank p95 from grouped request durations. |
 | C03-084 | Cache Hit Rate Desk | Compare cache hit rates against performance targets. |
+| C03-085 | Profiler Sample Desk | Attribute sampled call stacks to self and inclusive CPU counts. |

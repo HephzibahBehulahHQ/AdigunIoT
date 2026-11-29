@@ -84,6 +84,7 @@ module.exports = [
   ['C03-082','Throughput Window Desk','throughput-window-desk',verifyThroughputWindow,'Computers & Operating Systems'],
   ['C03-083','Tail Latency Desk','tail-latency-desk',verifyTailLatency,'Computers & Operating Systems'],
   ['C03-084','Cache Hit Rate Desk','cache-hit-rate-desk',verifyCacheHitRate,'Computers & Operating Systems'],
+  ['C03-085','Profiler Sample Desk','profiler-sample-desk',verifyProfilerSample,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1889,6 +1890,27 @@ async function verifyCacheHitRate(page,activate,heading) {
     await activate('Check threshold');
     await heading('Hit rate confirmed');
     assert.equal(await page.locator('#result-detail').textContent(),detail+' '+verdict+'.');
+    await activate(next);
+  }
+}
+
+async function verifyProfilerSample(page,activate,heading) {
+  await activate('Check profile');
+  await heading('Choose a function');
+  await activate('Back to desk');
+  await activate('Main');
+  await activate('Check profile');
+  await heading('Check sample attribution');
+  await activate('Back to desk');
+  for(const [name,detail,next] of [
+    ['Parse','Parse has 5 self samples.','Next test'],
+    ['Main','Main has 9 inclusive samples.','Next test'],
+    ['Encode','Encode has 4 self samples.','Replay tests']
+  ]){
+    await activate(name);
+    await activate('Check profile');
+    await heading('Profile confirmed');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
 }
