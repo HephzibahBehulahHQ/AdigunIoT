@@ -80,6 +80,7 @@ module.exports = [
  ['C02-078','Bluetooth Indication Pacer','bluetooth-indication-pacer',verifyIndicationPacer,'Signals & Wireless'],
  ['C02-079','Bluetooth Event Batcher','bluetooth-event-batcher',verifyBluetoothBatch,'Signals & Wireless'],
  ['C02-080','Bluetooth Transfer Lab','bluetooth-transfer-lab',verifyBluetoothTransferLab,'Signals & Wireless'],
+ ['C02-081','Telemetry Duty Cycle Desk','telemetry-duty-cycle-desk',verifyTelemetryDutyCycle,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1409,6 +1410,24 @@ async function verifyBluetoothTransferLab(page,activate,heading) {
     await activate('Check transfer');
     await heading('Transfer plan matched');
     assert.equal(await page.locator('#result-detail').textContent(),mode+' selected. Capacity '+capacity+' bytes. Required plan: '+mode+', '+messages+'.');
+    await activate(next);
+  }
+}
+
+async function verifyTelemetryDutyCycle(page,activate,heading) {
+  await activate('2 active / 2 ticks');
+  await heading('Compare energy and reports');
+  assert.equal(await page.locator('#result-detail').textContent(),'6 reports use 12 active ticks.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [action,detail,next] of [
+    ['2 active / 3 ticks','4 reports use 8 active ticks.','Next test'],
+    ['1 active / 4 ticks','4 reports use 4 active ticks.','Next test'],
+    ['1 active / 4 ticks','6 reports use 6 active ticks.','Replay tests'],
+  ]) {
+    await activate(action);
+    await heading('Reporting schedule matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
 }
