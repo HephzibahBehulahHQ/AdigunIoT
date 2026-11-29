@@ -42,6 +42,7 @@ module.exports = [
  ['C02-040','Adaptive Modulation Lab','adaptive-modulation-lab',verifyAdaptiveModulation,'Signals & Wireless'],
  ['C02-041','Antenna Heading Desk','antenna-heading-desk',verifyAntennaHeading,'Signals & Wireless'],
  ['C02-042','Polarization Match','polarization-match',verifyPolarization,'Signals & Wireless'],
+ ['C02-043','Beamwidth Selector','beamwidth-selector',verifyBeamwidth,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -774,6 +775,22 @@ async function verifyPolarization(page,activate,heading) {
     assert.equal(await page.locator('#state').textContent(),'100% coupled power');
     await activate('Check polarization');
     await heading('Polarization matched');
+    await activate(next);
+  }
+}
+
+async function verifyBeamwidth(page,activate,heading) {
+  await activate('90° beam');
+  await activate('Check beam');
+  await heading('Adjust the beamwidth');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [width,next] of [[30,'Next test'],[60,'Next test'],[90,'Replay tests']]) {
+    await activate(width+'° beam');
+    assert.match(await page.locator('#state').textContent(),/Covered 2\/2$/);
+    await activate('Check beam');
+    await heading('Beamwidth matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Narrowest available beam covering both receivers: '+width+'°.');
     await activate(next);
   }
 }

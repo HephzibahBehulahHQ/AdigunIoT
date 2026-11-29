@@ -297,3 +297,4 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | --- | --- | --- |
 | C02-041 | Antenna Heading Desk | Point a directional antenna at a receiver and observe modeled alignment loss. |
 | C02-042 | Polarization Match | Rotate the receiving antenna to maximize coupled power. |
+| C02-043 | Beamwidth Selector | Pick the narrowest directional beam that covers two receivers. |
