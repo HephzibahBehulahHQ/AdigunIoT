@@ -292,3 +292,16 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | C02-038 | Parity Repair Bench | Locate and repair one flipped bit using three overlapping parity checks. |
 | C02-039 | Symbol Clock Recovery | Select a common sampling offset to recover a known frame. |
 | C02-040 | Adaptive Modulation Lab | Match a link mode to simultaneous capacity and signal quality requirements. |
+
+| Position | Concept | Visitor action and result |
+| --- | --- | --- |
+| C02-041 | Antenna Heading Desk | Point a directional antenna at a receiver and observe modeled alignment loss. |
+| C02-042 | Polarization Match | Rotate the receiving antenna to maximize coupled power. |
+| C02-043 | Beamwidth Selector | Pick the narrowest directional beam that covers two receivers. |
+| C02-044 | Antenna Null Finder | Rotate a receive pattern to keep a beacon at full gain while rejecting a noise source. |
+| C02-045 | Sector Coverage Planner | Aim a fixed beam to cover both receivers, including bearings that straddle north. |
+| C02-046 | Feedline Loss Planner | Select a cable that minimizes total attenuation within the budget. |
+| C02-047 | Roof Clearance Planner | Choose the minimum mast height that clears a midpoint obstacle. |
+| C02-048 | Antenna Diversity Desk | Select the strongest receive branch at each measurement tick. |
+| C02-049 | Downtilt Footprint Desk | Adjust the downtilt until the beam center lands in the target patch. |
+| C02-050 | Antenna Coverage Lab | Configure heading and beamwidth for two receivers and a quiet zone. |
