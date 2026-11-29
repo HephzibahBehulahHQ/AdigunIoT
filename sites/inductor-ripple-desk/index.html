@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inductor Ripple Desk · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#182d34; --light:#437685; --panel:#2b4f5af5; --accent:#c5f4ff; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 7px; font-size:clamp(15px,4vw,22px); }
+.board p { margin:0 0 10px; color:var(--accent); }
+.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.choices button { width:100%; min-height:34px; height:auto; padding:3px; overflow-wrap:anywhere; font-size:clamp(12px,3.5vw,16px); }
+dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+.choices button[aria-pressed=true] { border-color:var(--accent); background:#3b6270; }
+#check { padding:0 8px; width:auto; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Inductor Ripple Desk">
+ <section class="playfield" aria-label="Buck inductor current ripple simulation">
+  <div class="board"><h1 id="task"></h1><p id="state" aria-live="polite"></p><div class="choices"></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress"></p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="check">Measure ripple</button><button id="reset" aria-label="Reset activity">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title"><h2 id="help-title">Inductor Ripple Desk</h2><p>During the switch on-time, the buck inductor sees a positive voltage. Multiply that voltage by the on-time and divide by inductance to find the rise in current. In steady-state continuous conduction, this rise equals the peak-to-peak ripple. Using microseconds and microhenries gives amperes.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title"><h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C04-066">Return to Electronics &amp; Circuits</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to desk</button></form><button id="next">Next test</button></div>
+ </dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const choices=document.querySelector('.choices');
+const result=$('result');
+let index=0;
+function show(title,detail,success){
+ $('result-title').textContent=title;
+ $('result-detail').textContent=detail;
+ $('next').hidden=!success;
+ $('next').textContent=index===traces.length-1?'Replay tests':'Next test';
+ result.showModal();
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',()=>{index=0;restart();});
+$('next').addEventListener('click',()=>{
+ index=(index+1)%traces.length;
+ restart();
+ result.close();
+ choices.firstElementChild.focus();
+});
+
+const traces=[
+ {voltage:6,time:2,inductance:40,options:[150,300,600]},
+ {voltage:6,time:4,inductance:40,options:[150,300,600]},
+ {voltage:6,time:4,inductance:80,options:[150,300,600]}
+];
+let selected;
+function restart(){
+ selected=null;
+ const {voltage,time,inductance,options}=traces[index];
+ $('task').textContent=voltage+' V across coil · '+time+' µs on';
+ $('state').textContent='Inductance '+inductance+' µH';
+ $('progress').textContent='⚡ '+(index+1)+'/'+traces.length;
+ choices.replaceChildren(...options.map(current=>{
+  const button=document.createElement('button');
+  button.textContent=current+' mA';
+  button.setAttribute('aria-pressed','false');
+  button.onclick=()=>{
+   selected=current;
+   for(const choice of choices.children) choice.setAttribute('aria-pressed',String(choice===button));
+  };
+  return button;
+ }));
+}
+$('check').addEventListener('click',()=>{
+ if(selected===null){
+  show('Choose a ripple current','Select the peak-to-peak current ripple.',false);
+  return;
+ }
+ const {voltage,time,inductance}=traces[index];
+ const ripple=1000*voltage*time/inductance;
+ const success=selected===ripple;
+ show(success?'Ripple matched':'Check the current rise',ripple+' mA peak-to-peak.',success);
+});
+restart();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>

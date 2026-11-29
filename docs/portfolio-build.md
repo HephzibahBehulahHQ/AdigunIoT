@@ -571,3 +571,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-063 | Buck Converter Desk | Choose the switch duty cycle that produces a target voltage in an ideal buck converter. |
 | C04-064 | Boost Converter Desk | Choose an on-time fraction that raises the input to a specified voltage. |
 | C04-065 | Inverting Buck-Boost Desk | Match negative output targets below, at, and above the input magnitude. |
+| C04-066 | Inductor Ripple Desk | Compare buck inductor ripple as switch on-time and inductance change. |

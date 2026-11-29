@@ -66,6 +66,7 @@ module.exports = [
   ['C04-063','Buck Converter Desk','buck-converter-desk',verifyBuckConverter,'Electronics & Circuits'],
   ['C04-064','Boost Converter Desk','boost-converter-desk',verifyBoostConverter,'Electronics & Circuits'],
   ['C04-065','Inverting Buck-Boost Desk','inverting-buck-boost-desk',verifyInvertingBuckBoost,'Electronics & Circuits'],
+  ['C04-066','Inductor Ripple Desk','inductor-ripple-desk',verifyInductorRipple,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1331,6 +1332,24 @@ async function verifyInvertingBuckBoost(page,activate,heading) {
     await activate('Test duty cycle');
     await heading('Target matched');
     assert.equal(await page.locator('#result-detail').textContent(),duty+'% on-time · '+output+' V output.');
+    await activate(next);
+  }
+}
+
+async function verifyInductorRipple(page,activate,heading) {
+  await activate('Measure ripple');
+  await heading('Choose a ripple current');
+  await activate('Back to desk');
+  await activate('150 mA');
+  await activate('Measure ripple');
+  await heading('Check the current rise');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [ripple,next] of [[300,'Next test'],[600,'Next test'],[300,'Replay tests']]){
+    await activate(ripple+' mA');
+    await activate('Measure ripple');
+    await heading('Ripple matched');
+    assert.equal(await page.locator('#result-detail').textContent(),ripple+' mA peak-to-peak.');
     await activate(next);
   }
 }
