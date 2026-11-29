@@ -9,6 +9,8 @@ module.exports = [
  ['C01-066','Identity Role Sorter','identity-role-sorter',verifyIdentityRoles],
  ['C01-067','Signed Parcel Check','signed-parcel-check',verifyParcel],
  ['C01-068','Renewal Window Planner','renewal-window-planner',verifyRenewal],
+ ['C01-069','Certificate Scope Gallery','certificate-scope-gallery',verifyScope],
+ ['C01-070','Secure Session Receipt','secure-session-receipt',verifySessionReceipt],
 ];
 
 async function verifyCertificateName(page,activate,heading) {
@@ -150,6 +152,42 @@ async function verifyRenewal(page,activate,heading) {
     await activate('Start '+start);
     await heading('Renewal scheduled');
     assert.equal(await page.locator('#result-detail').textContent(),'Renewal runs from '+start+' to '+end+'.');
+    await activate(next);
+  }
+}
+async function verifyScope(page,activate,heading) {
+  await activate('lab.example');
+  await activate('Test');
+  await heading('Check the coverage');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [hosts,next] of [
+    [['map.example','sensor.lab.example'],'Next response'],
+    [['notes.example','mail.example'],'Next response'],
+    [['gallery.example','art.gallery.example'],'Replay responses'],
+  ]) {
+    for (const host of hosts) await activate(host);
+    await activate('Test');
+    await heading('Coverage matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Covered: '+hosts.join(', ')+'.');
+    await activate(next);
+  }
+}
+
+async function verifySessionReceipt(page,activate,heading) {
+  await activate('Untrusted chain');
+  await heading('Read the receipt again');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [choice,detail,next] of [
+    ['Accept identity','All three checks support the displayed identity.','Next response'],
+    ['Name mismatch','Name mismatch blocks acceptance.','Next response'],
+    ['Certificate expired','Certificate expired blocks acceptance.','Next response'],
+    ['Untrusted chain','Untrusted chain blocks acceptance.','Replay responses'],
+  ]) {
+    await activate(choice);
+    await heading('Receipt verified');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
 }
