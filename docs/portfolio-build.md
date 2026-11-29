@@ -586,3 +586,13 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-078 | Sample-and-Hold Desk | Trace the stored voltage as a control signal alternates between sample and hold. |
 | C04-079 | Sample Hold Droop Desk | Calculate voltage loss during a hold from leakage current, duration, and capacitance. |
 | C04-080 | Hold Capacitor Design Lab | Choose a capacitor that meets acquisition time and hold droop limits. |
+| C04-081 | SAR Conversion Desk | Trace the bit trials of a three-bit successive approximation ADC. |
+| C04-082 | Flash ADC Desk | Encode the parallel results of three comparators into a two-bit code. |
+| C04-083 | R–2R Ladder DAC Desk | Add binary-weighted contributions to find the voltage produced by a three-bit ladder. |
+| C04-084 | ADC Code Step Desk | Calculate the voltage width of an ideal ADC code bin from input span and bit depth. |
+| C04-085 | ADC Calibration Desk | Correct a digitized voltage reading for signed offset and gain error. |
+| C04-086 | ADC Missing Code Desk | Diagnose a missing ADC code from adjacent transition voltages. |
+| C04-087 | ADC Reference Drift Desk | Recover an input voltage using the measured rather than nominal reference. |
+| C04-088 | DAC Monotonicity Desk | Find downward voltage steps in a DAC measured at increasing codes. |
+| C04-089 | DAC Settling Trace Desk | Find when measured DAC error enters and stays within tolerance after a code change. |
+| C04-090 | ADC Selection Lab | Choose an ADC that meets voltage resolution and sampling requirements together. |

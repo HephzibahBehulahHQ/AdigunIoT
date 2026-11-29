@@ -81,6 +81,16 @@ module.exports = [
   ['C04-078','Sample-and-Hold Desk','sample-hold-timing-desk',verifySampleHoldTiming,'Electronics & Circuits'],
   ['C04-079','Sample Hold Droop Desk','sample-hold-droop-desk',verifySampleHoldDroop,'Electronics & Circuits'],
   ['C04-080','Hold Capacitor Design Lab','hold-capacitor-design-lab',verifyHoldCapacitorDesign,'Electronics & Circuits'],
+  ['C04-081','SAR Conversion Desk','sar-conversion-desk',verifySarConversion,'Electronics & Circuits'],
+  ['C04-082','Flash ADC Desk','flash-adc-desk',verifyFlashAdc,'Electronics & Circuits'],
+  ['C04-083','R–2R Ladder DAC Desk','r-2r-ladder-dac-desk',verifyLadderDac,'Electronics & Circuits'],
+  ['C04-084','ADC Code Step Desk','adc-code-step-desk',verifyAdcCodeStep,'Electronics & Circuits'],
+  ['C04-085','ADC Calibration Desk','adc-calibration-desk',verifyAdcCalibration,'Electronics & Circuits'],
+  ['C04-086','ADC Missing Code Desk','adc-missing-code-desk',verifyAdcMissingCode,'Electronics & Circuits'],
+  ['C04-087','ADC Reference Drift Desk','adc-reference-drift-desk',verifyAdcReferenceDrift,'Electronics & Circuits'],
+  ['C04-088','DAC Monotonicity Desk','dac-monotonicity-desk',verifyDacMonotonicity,'Electronics & Circuits'],
+  ['C04-089','DAC Settling Trace Desk','dac-settling-trace-desk',verifyDacSettlingTrace,'Electronics & Circuits'],
+  ['C04-090','ADC Selection Lab','adc-selection-lab',verifyAdcSelection,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1623,6 +1633,189 @@ async function verifyHoldCapacitorDesign(page,activate,heading) {
     await activate('Test capacitor');
     await heading('Design passed');
     assert.equal(await page.locator('#result-detail').textContent(),'Acquisition · '+time+' ms. Droop · '+droop+' mV.');
+    await activate(next);
+  }
+}
+
+async function verifySarConversion(page,activate,heading) {
+  await activate('Check code');
+  await heading('Choose a code');
+  await activate('Back to desk');
+  await activate('110');
+  await activate('Check code');
+  await heading('Check the trial bits');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [code,trials,next] of [['101','100 → 110 → 101','Next test'],['011','100 → 010 → 011','Next test'],['111','100 → 110 → 111','Replay tests']]){
+    await activate(code);
+    await activate('Check code');
+    await heading('Code matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Trials · '+trials+'. Final code · '+code+'.');
+    await activate(next);
+  }
+}
+
+async function verifyFlashAdc(page,activate,heading) {
+  await activate('Check code');
+  await heading('Choose a code');
+  await activate('Back to desk');
+  await activate('01');
+  await activate('Check code');
+  await heading('Check the thresholds');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [code,levels,next] of [['00','000','Next test'],['10','110','Next test'],['11','111','Replay tests']]){
+    await activate(code);
+    await activate('Check code');
+    await heading('Code matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Comparators · '+levels+'. Code · '+code+'.');
+    await activate(next);
+  }
+}
+
+async function verifyLadderDac(page,activate,heading) {
+  await activate('Measure voltage');
+  await heading('Choose a voltage');
+  await activate('Back to desk');
+  await activate('4 V');
+  await activate('Measure voltage');
+  await heading('Check the bit weights');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [output,detail,next] of [[5,'4 + 0 + 1 = 5 V.','Next test'],[1.5,'0 + 1 + 0.5 = 1.5 V.','Next test'],[7,'4 + 2 + 1 = 7 V.','Replay tests']]){
+    await activate(output+' V');
+    await activate('Measure voltage');
+    await heading('Voltage matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyAdcCodeStep(page,activate,heading) {
+  await activate('Measure code step');
+  await heading('Choose a code width');
+  await activate('Back to desk');
+  await activate('5 mV');
+  await activate('Measure code step');
+  await heading('Check the bin count');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [width,bins,next] of [[10,256,'Next test'],[2.5,1024,'Next test'],[1,4096,'Replay tests']]){
+    await activate(width+' mV');
+    await activate('Measure code step');
+    await heading('Code width matched');
+    assert.equal(await page.locator('#result-detail').textContent(),bins+' bins · '+width+' mV per bin.');
+    await activate(next);
+  }
+}
+
+async function verifyAdcCalibration(page,activate,heading) {
+  await activate('Check correction');
+  await heading('Choose a corrected voltage');
+  await activate('Back to desk');
+  await activate('1100 mV');
+  await activate('Check correction');
+  await heading('Check the correction order');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [voltage,next] of [[1000,'Next test'],[1000,'Next test'],[500,'Replay tests']]){
+    await activate(voltage+' mV');
+    await activate('Check correction');
+    await heading('Correction matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Corrected input · '+voltage+' mV.');
+    await activate(next);
+  }
+}
+
+async function verifyAdcMissingCode(page,activate,heading) {
+  await activate('Check bin');
+  await heading('Choose a missing code');
+  await activate('Back to desk');
+  await activate('Code 2');
+  await activate('Check bin');
+  await heading('This code has a bin');
+  assert.equal(await page.locator('#result-detail').textContent(),'Code 2 · 20 mV wide · DNL 1 LSB.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [code,next] of [[1,'Next test'],[0,'Next test'],[2,'Replay tests']]){
+    await activate('Code '+code);
+    await activate('Check bin');
+    await heading('Missing code found');
+    assert.equal(await page.locator('#result-detail').textContent(),'Code '+code+' · 0 mV wide · DNL -1 LSB.');
+    await activate(next);
+  }
+}
+
+async function verifyAdcReferenceDrift(page,activate,heading) {
+  await activate('Check voltage');
+  await heading('Choose an input voltage');
+  await activate('Back to desk');
+  await activate('2500 mV');
+  await activate('Check voltage');
+  await heading('Check the measured reference');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [input,estimate,next] of [[2400,2500,'Next test'],[1300,1250,'Next test'],[3000,3072,'Replay tests']]){
+    await activate(input+' mV');
+    await activate('Check voltage');
+    await heading('Voltage matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Measured ref · '+input+' mV. Nominal ref · '+estimate+' mV.');
+    await activate(next);
+  }
+}
+
+async function verifyDacMonotonicity(page,activate,heading) {
+  await activate('Check steps');
+  await heading('Choose a step');
+  await activate('Back to desk');
+  await activate('No drop');
+  await activate('Check steps');
+  await heading('Check adjacent readings');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [option,detail,next] of [['Code 3','Code 3 drops 2 mV.','Next test'],['No drop','No downward step.','Next test'],['Code 2','Code 2 drops 4 mV.','Replay tests']]){
+    await activate(option);
+    await activate('Check steps');
+    await heading('Trace matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyDacSettlingTrace(page,activate,heading) {
+  await activate('Check settling');
+  await heading('Choose a settling time');
+  await activate('Back to desk');
+  await activate('1 µs');
+  await activate('Check settling');
+  await heading('Check the full trace');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [settling,next] of [[3,'Next test'],[2,'Next test'],[4,'Replay tests']]){
+    await activate(settling+' µs');
+    await activate('Check settling');
+    await heading('Settling time matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Last outside at '+(settling-1)+' µs. Settled at '+settling+' µs.');
+    await activate(next);
+  }
+}
+
+async function verifyAdcSelection(page,activate,heading) {
+  await activate('Test ADC');
+  await heading('Choose an ADC');
+  await activate('Back to desk');
+  for(const option of ['8 bit / 40 kS/s','12 bit / 20 kS/s']){
+    await activate(option);
+    await activate('Test ADC');
+    await heading('Design missed a limit');
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [option,width,rate,next] of [['10 bit / 25 kS/s',4,25,'Next test'],['12 bit / 8 kS/s',0.5,8,'Next test'],['8 bit / 60 kS/s',4,60,'Replay tests']]){
+    await activate(option);
+    await activate('Test ADC');
+    await heading('Design passed');
+    assert.equal(await page.locator('#result-detail').textContent(),'Step · '+width+' mV. Sample rate · '+rate+' kS/s.');
     await activate(next);
   }
 }
