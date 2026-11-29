@@ -3,6 +3,8 @@ const assert = require('node:assert/strict');
 module.exports = [
  ['C02-002','Signal Strength Bench','signal-strength-bench',verifyStrength,'Signals & Wireless'],
  ['C02-003','Distance Loss Track','distance-loss-track',verifyDistance,'Signals & Wireless'],
+ ['C02-004','Wall Loss Mapper','wall-loss-mapper',verifyWalls,'Signals & Wireless'],
+ ['C02-005','Link Margin Meter','link-margin-meter',verifyMargin,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -40,5 +42,41 @@ async function verifyDistance(page,activate,heading) {
     assert.equal(await page.locator('#result-detail').textContent(),'Farthest usable point: '+metres+' m.');
     await activate(next);
     assert.match(await page.locator('#state').textContent(),/^2 m/);
+  }
+}
+
+async function verifyWalls(page,activate,heading) {
+  await activate('North path');
+  await heading('Compare the wall losses');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [route,loss,next] of [
+    ['East',8,'Next test'],
+    ['South',7,'Next test'],
+    ['North',6,'Replay tests'],
+  ]) {
+    await activate(route+' path');
+    await heading('Path mapped');
+    assert.equal(await page.locator('#result-detail').textContent(),route+' loses '+loss+' dB. Lowest path loss: '+loss+' dB.');
+    await activate(next);
+  }
+}
+
+async function verifyMargin(page,activate,heading) {
+  await activate('C · -72 / -76');
+  await activate('Check links');
+  await heading('Check the link margins');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [choices,detail,next] of [
+    [['A · -64 / -71','B · -69 / -75'],'Usable links: A, B.','Next test'],
+    [['C · -63 / -75'],'Usable links: C.','Next test'],
+    [[], 'No link meets its limit.','Replay tests'],
+  ]) {
+    for (const choice of choices) await activate(choice);
+    await activate('Check links');
+    await heading('Margin set matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
   }
 }

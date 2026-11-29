@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wall Loss Mapper · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#10232d; --light:#245267; --panel:#143747f5; --accent:#a5efff; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 7px; font-size:clamp(15px,4vw,22px); }
+.board p { margin:0 0 10px; color:var(--accent); }
+.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.choices button { width:100%; min-height:48px; height:auto; padding:3px; overflow-wrap:anywhere; font-size:clamp(12px,3.5vw,16px); }
+dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+.choices { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.choices { grid-template-columns:1fr; }
+.choices button { display:grid; grid-template-columns:72px 1fr; align-items:center; min-height:34px; }
+.route { display:flex; align-items:center; justify-content:space-around; gap:4px; }
+.wall { padding:3px; border-inline:2px solid var(--accent); background:#a5efff17; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Wall Loss Mapper">
+ <section class="playfield" aria-label="Simulated signal measurement">
+  <div class="board"><h1 id="task"></h1><div class="choices"></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress"></p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="reset" aria-label="Reset activity">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title"><h2 id="help-title">Wall Loss Mapper</h2><p>Each row traces a path from the same transmitter to the same receiver. Add the losses shown on the walls each path crosses and choose the path with the smallest total.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title"><h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C02-004">Return to Signals &amp; Wireless</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to desk</button></form><button id="next">Next test</button></div>
+ </dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const choices=document.querySelector('.choices');
+const result=$('result');
+let index=0;
+function show(title,detail,success){
+ $('result-title').textContent=title;
+ $('result-detail').textContent=detail;
+ $('next').hidden=!success;
+ $('next').textContent=index===rounds.length-1?'Replay tests':'Next test';
+ result.showModal();
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',()=>{index=0;render();});
+$('next').addEventListener('click',()=>{
+ index=(index+1)%rounds.length;
+ render();
+ result.close();
+ choices.firstElementChild.focus();
+});
+const rounds=[
+ [['North',[['Glass',3],['Brick',9]]],['East',[['Drywall',4],['Drywall',4]]],['South',[['Concrete',15]]]],
+ [['North',[['Brick',10]]],['East',[['Concrete',14]]],['South',[['Glass',3],['Drywall',4]]]],
+ [['North',[['Drywall',4],['Glass',2]]],['East',[['Brick',11]]],['South',[['Drywall',4],['Brick',11]]]],
+];
+function totalLoss(walls){
+ return walls.reduce((loss,[,decibels])=>loss+decibels,0);
+}
+function routeButton(name,walls,best){
+ const button=document.createElement('button');
+ button.setAttribute('aria-label',name+' path');
+ const label=document.createElement('span');
+ label.textContent=name;
+ const route=document.createElement('span');
+ route.className='route';
+ for (const [material,loss] of walls){
+  const wall=document.createElement('span');
+  wall.className='wall';
+  wall.textContent=material+' '+loss+' dB';
+  route.append(wall);
+ }
+ button.setAttribute('aria-description',walls.map(([material,loss])=>material+' '+loss+' dB loss').join(', '));
+ button.append(label,route);
+ button.addEventListener('click',()=>{
+  const loss=totalLoss(walls);
+  const success=loss===best;
+  show(success?'Path mapped':'Compare the wall losses',name+' loses '+loss+' dB. Lowest path loss: '+best+' dB.',success);
+ });
+ return button;
+}
+function render(){
+ const routes=rounds[index];
+ const best=Math.min(...routes.map(([,walls])=>totalLoss(walls)));
+ $('task').textContent='Lowest wall loss';
+ $('progress').textContent='🧱 '+(index+1)+'/'+rounds.length;
+ choices.replaceChildren(...routes.map(([name,walls])=>routeButton(name,walls,best)));
+}
+render();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>
