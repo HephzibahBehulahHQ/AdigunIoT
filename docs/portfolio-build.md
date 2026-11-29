@@ -340,3 +340,4 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | C02-074 | Bluetooth Payload Budget | Account for message overhead when sizing a simulated transfer. |
 | C02-075 | Connection Interval Planner | Reduce connection events while respecting a packet wait limit. |
 | C02-076 | Bluetooth Scan Window | Select the shortest listening window that catches every candidate arrival. |
+| C02-077 | Bluetooth Fragment Recovery | Resume a simulated transfer by selecting only missing fragments. |

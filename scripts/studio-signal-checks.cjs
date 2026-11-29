@@ -76,6 +76,7 @@ module.exports = [
  ['C02-074','Bluetooth Payload Budget','bluetooth-payload-budget',verifyBluetoothPayload,'Signals & Wireless'],
  ['C02-075','Connection Interval Planner','connection-interval-planner',verifyConnectionInterval,'Signals & Wireless'],
  ['C02-076','Bluetooth Scan Window','bluetooth-scan-window',verifyBluetoothScanWindow,'Signals & Wireless'],
+ ['C02-077','Bluetooth Fragment Recovery','bluetooth-fragment-recovery',verifyBluetoothFragments,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1341,6 +1342,25 @@ async function verifyBluetoothScanWindow(page,activate,heading) {
     await activate(width+' ticks listening');
     await heading('Scan window matched');
     assert.equal(await page.locator('#result-detail').textContent(),'This window hears 3/3 possible arrivals. Shortest complete window: '+width+' ticks.');
+    await activate(next);
+  }
+}
+
+async function verifyBluetoothFragments(page,activate,heading) {
+  await activate('Fragment 3');
+  await activate('Check fragments');
+  await heading('Check the received fragments');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [parts,detail,next] of [
+    [[2,4],'Resend fragments 2, 4.','Next test'],
+    [[1],'Resend fragments 1.','Next test'],
+    [[],'All fragments received.','Replay tests'],
+  ]) {
+    for(const part of parts) await activate('Fragment '+part);
+    await activate('Check fragments');
+    await heading('Transfer recovery matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
 }
