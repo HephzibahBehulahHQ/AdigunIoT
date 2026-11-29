@@ -15,13 +15,13 @@ async function verifyNavigationStudios(page, frame, name, checkStrictHUD, studio
  const heading = name => page.getByRole('heading', exact(name)).waitFor();
 
 
- for (const [slot,title,slug,verify] of studios) {
+ for (const [slot,title,slug,verify,category='Internet & Protocols'] of studios) {
   await page.goto(origin + '/#slot/' + slot);
   await heading(title);
   await page.getByRole('link',{name:'↗ Open site',exact:true}).click();
   await page.waitForURL('**/sites/' + slug + '/');
   await activate('Menu');
-  await page.getByRole('link',{name:'Return to Internet & Protocols'}).click();
+  await page.getByRole('link',{name:'Return to '+category,exact:true}).click();
   await page.waitForURL(url=>url.hash==='#slot/' + slot);
   await heading(title);
 
