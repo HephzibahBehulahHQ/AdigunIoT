@@ -81,6 +81,7 @@ module.exports = [
   ['C03-079','Background Wait Desk','background-wait-desk',verifyBackgroundWait,'Computers & Operating Systems'],
   ['C03-080','Shell Workflow Lab','shell-workflow-lab',verifyShellWorkflow,'Computers & Operating Systems'],
   ['C03-081','Bottleneck Trace Desk','bottleneck-trace-desk',verifyBottleneckTrace,'Computers & Operating Systems'],
+  ['C03-082','Throughput Window Desk','throughput-window-desk',verifyThroughputWindow,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1819,6 +1820,28 @@ async function verifyBottleneckTrace(page,activate,heading) {
     await activate(choice);
     await activate('Check stage');
     await heading('Bottleneck found');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyThroughputWindow(page,activate,heading) {
+  await activate('Check rate');
+  await heading('Choose a window');
+  await activate('Back to desk');
+  await activate('A · 12 jobs / 4 s');
+  await activate('Check rate');
+  await heading('Compare all rates');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [choices,detail,next] of [
+    [['A · 12 jobs / 4 s','B · 15 jobs / 5 s'],'A and B reached 3 jobs/s.','Next test'],
+    [['B · 10 jobs / 2 s'],'B reached 5 jobs/s.','Next test'],
+    [['C · 10 jobs / 2 s'],'C reached 5 jobs/s.','Replay tests']
+  ]){
+    for(const choice of choices) await activate(choice);
+    await activate('Check rate');
+    await heading('Throughput confirmed');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
