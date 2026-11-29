@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Address Encoding Desk · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#182219; --light:#344c35; --panel:#203425f5; --accent:#b8eea3; }
+.stage h1 { font-size:clamp(16px,4vw,22px); margin:0 0 8px; }
+.choices { display:grid; gap:5px; }
+.choices button { width:100%; font:600 13px ui-monospace,monospace; }
+.address { display:block; color:var(--accent); margin-top:8px; font:13px/1.25 ui-monospace,monospace; overflow-wrap:anywhere; }
+.actions button:first-child,dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Address Encoding Desk">
+ <section class="playfield" aria-label="Encoding choices">
+  <div class="stage">
+   <h1 id="task"></h1>
+   <div class="choices"></div>
+   <output class="address" id="address" aria-live="polite"></output>
+  </div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress">🔠 1/3</p>
+  <div class="toolbar">
+   <button id="help" aria-label="Help">?</button>
+   <button id="menu" aria-label="Menu">☰</button>
+  </div>
+  <div class="actions">
+   <button id="send">Send</button>
+   <button id="reset" aria-label="Reset choice">↺</button>
+  </div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title">
+  <h2 id="help-title">Address Encoding Desk</h2>
+  <p>Select the address text that sends the requested value. Send shows what this fictional app receives after decoding.</p>
+  <p>Percent escapes stand for bytes. With this app’s query parser, a plus sign represents a space. In the path, it stays a plus sign.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title">
+  <h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C01-009">Return to Internet &amp; Protocols</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2>
+  <p id="result-detail"></p>
+  <div class="dialog-actions">
+   <form method="dialog"><button>Back to choices</button></form>
+   <button id="next">Next value</button>
+  </div>
+ </dialog>
+</main>
+<script>
+const rounds = [
+ { task:'Send a query for “rock & roll”', prefix:'/search?q=', query:true, target:'rock & roll', options:['rock & roll','rock+%26+roll','rock+%2526+roll'] },
+ { task:'Open the file “field notes”', prefix:'/files/', target:'field notes', options:['field+notes','field%2520notes','field%20notes'] },
+ { task:'Send the tag “C++”', prefix:'/search?q=', query:true, target:'C++', options:['C++','C%2B%2B','C%252B%252B'] },
+];
+const $ = id => document.getElementById(id);
+const choices = document.querySelector('.choices');
+const result = $('result');
+let index = 0;
+let selected;
+const current = () => rounds[index];
+
+function render() {
+ $('address').textContent = current().prefix + (selected ?? '');
+ for (const button of choices.children) button.setAttribute('aria-pressed',String(button.textContent === selected));
+}
+
+function reset() {
+ selected = null;
+ $('task').textContent = current().task;
+ $('progress').textContent = '🔠 ' + (index+1) + '/' + rounds.length;
+ choices.replaceChildren();
+ for (const value of current().options) {
+  const button = document.createElement('button');
+  button.textContent = value;
+  button.addEventListener('click', () => { selected = value; render(); });
+  choices.append(button);
+ }
+ render();
+}
+
+$('help').addEventListener('click', () => $('instructions').showModal());
+$('menu').addEventListener('click', () => $('options').showModal());
+$('reset').addEventListener('click', reset);
+$('send').addEventListener('click', () => {
+ const round = current();
+ const address = new URL(round.prefix + (selected ?? ''),'https://workshop.example');
+ const received = round.query ? address.searchParams.get('q') : decodeURIComponent(address.pathname.slice(round.prefix.length));
+ const correct = selected !== null && received === round.target;
+ $('result-title').textContent = correct ? 'Value delivered' : selected === null ? 'Choose an encoding' : 'Value changed';
+ $('result-detail').textContent = selected === null ? 'Pick one address representation before sending.' : 'The app received “' + received + '”.';
+ $('next').hidden = !correct;
+ $('next').textContent = index === rounds.length-1 ? 'Replay values' : 'Next value';
+ result.showModal();
+});
+$('next').addEventListener('click', () => {
+ index = (index+1) % rounds.length;
+ reset();
+ result.close();
+ choices.firstElementChild.focus();
+});
+reset();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>

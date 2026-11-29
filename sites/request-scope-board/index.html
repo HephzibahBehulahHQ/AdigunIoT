@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Request Scope Board · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#161e2b; --light:#2e405d; --panel:#232f47f5; --accent:#ffc59f; }
+.board { width:min(580px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 6px; font:600 clamp(14px,4vw,19px) ui-monospace,monospace; overflow-wrap:anywhere; }
+.board h2 { margin:0 0 12px; font:400 clamp(12px,3.6vw,16px) ui-monospace,monospace; overflow-wrap:anywhere; color:var(--accent); }
+.bins { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.bins button { min-width:0; width:100%; height:58px; font-size:clamp(13px,3.4vw,16px); }
+.bins span { display:block; }
+dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Request Scope Board">
+ <section class="playfield" aria-label="Origin sorting">
+  <div class="board">
+   <h1 id="page-address"></h1>
+   <h2 id="resource-address"></h2>
+   <div class="bins">
+    <button id="same"><span aria-hidden="true">🏠</span>Same origin</button>
+    <button id="cross"><span aria-hidden="true">🌐</span>Cross-origin</button>
+   </div>
+  </div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress">🎯 0/5</p>
+  <div class="toolbar">
+   <button id="help" aria-label="Help">?</button>
+   <button id="menu" aria-label="Menu">☰</button>
+  </div>
+  <div class="actions"><button id="reset" aria-label="Reset sort">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title">
+  <h2 id="help-title">Request Scope Board</h2>
+  <p>The top address is the page. Sort each resource by whether it shares the page’s scheme, host, and port.</p>
+  <p>Paths and queries can differ within an origin. HTTPS uses port 443 when the address omits a port.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title">
+  <h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C01-010">Return to Internet &amp; Protocols</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2>
+  <p id="result-detail"></p>
+  <div class="dialog-actions">
+   <form method="dialog"><button>Back to board</button></form>
+   <button id="next">Next resource</button>
+  </div>
+ </dialog>
+</main>
+<script>
+const pageAddress = new URL('https://desk.example/guide');
+const resources = [
+ 'https://desk.example/img/tile.png',
+ 'https://desk.example:8443/data',
+ 'http://desk.example/feed',
+ 'https://assets.desk.example/style.css',
+ 'https://desk.example:443/list?q=books',
+];
+const $ = id => document.getElementById(id);
+const result = $('result');
+let index = 0;
+
+function render() {
+ $('page-address').textContent = pageAddress.href;
+ $('resource-address').textContent = resources[index];
+ $('progress').textContent = '🎯 ' + index + '/' + resources.length;
+}
+
+function sort(same) {
+ const resource = new URL(resources[index]);
+ const matches = resource.origin === pageAddress.origin;
+ const correct = same === matches;
+ $('result-title').textContent = correct ? 'Resource sorted' : 'Check the origin';
+ $('result-detail').textContent = 'Page origin ' + pageAddress.origin + '. Resource origin ' + resource.origin + '.';
+ $('next').hidden = !correct;
+ $('next').textContent = index === resources.length-1 ? 'Replay sorting' : 'Next resource';
+ result.showModal();
+}
+
+$('help').addEventListener('click', () => $('instructions').showModal());
+$('menu').addEventListener('click', () => $('options').showModal());
+$('reset').addEventListener('click', () => { index = 0; render(); });
+$('same').addEventListener('click', () => sort(true));
+$('cross').addEventListener('click', () => sort(false));
+$('next').addEventListener('click', () => {
+ index = (index+1) % resources.length;
+ render();
+ result.close();
+ $('same').focus();
+});
+render();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>

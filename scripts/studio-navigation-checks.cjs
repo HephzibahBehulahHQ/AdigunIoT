@@ -1,17 +1,19 @@
 const assert = require('node:assert/strict');
 
-async function verifyNavigationStudios(page, frame, name, checkStrictHUD) {
+const navigationStudios = [
+ ['C01-004','URL Assembly Desk','url-assembly-desk',verifyAddress],
+ ['C01-005','Relative Link Compass','relative-link-compass',verifyRelative],
+ ['C01-006','Back and Forward Tracks','back-and-forward-tracks',verifyHistory],
+];
+
+async function verifyNavigationStudios(page, frame, name, checkStrictHUD, studios = navigationStudios) {
  const originalSize = page.viewportSize();
  const origin = new URL(page.url()).origin;
  const exact = name => ({ name, exact: typeof name === 'string' });
  const button = name => page.getByRole('button', exact(name));
  const activate = label => name === 'phone' ? button(label).tap() : button(label).press('Enter');
  const heading = name => page.getByRole('heading', exact(name)).waitFor();
- const studios = [
-  ['C01-004','URL Assembly Desk','url-assembly-desk',verifyAddress],
-  ['C01-005','Relative Link Compass','relative-link-compass',verifyRelative],
-  ['C01-006','Back and Forward Tracks','back-and-forward-tracks',verifyHistory],
- ];
+
 
  for (const [slot,title,slug,verify] of studios) {
   await page.goto(origin + '/#slot/' + slot);
