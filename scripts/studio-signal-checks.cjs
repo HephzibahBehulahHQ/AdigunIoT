@@ -63,6 +63,7 @@ module.exports = [
  ['C02-061','Wi-Fi Beacon Match','wifi-beacon-match',verifyWifiBeacon,'Signals & Wireless'],
  ['C02-062','Wi-Fi Association Track','wifi-association-track',verifyWifiAssociation,'Signals & Wireless'],
  ['C02-063','Roaming Margin Desk','roaming-margin-desk',verifyRoamingMargin,'Signals & Wireless'],
+ ['C02-064','Roaming Stability Track','roaming-stability-track',verifyRoamingStability,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1111,6 +1112,23 @@ async function verifyRoamingMargin(page,activate,heading) {
     await activate(action);
     await heading('Roaming decision matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Best improvement '+gain+' dB. Required margin 6 dB.');
+    await activate(next);
+  }
+}
+
+async function verifyRoamingStability(page,activate,heading) {
+  await activate('T0 · +8 dB');
+  await heading('Check consecutive readings');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [choice,detail,next] of [
+    ['T3 · +9 dB','The margin first holds for two readings at T3.','Next test'],
+    ['Stay','No two consecutive readings meet the margin.','Next test'],
+    ['T1 · +6 dB','The margin first holds for two readings at T1.','Replay tests'],
+  ]) {
+    await activate(choice);
+    await heading('Roaming window matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
 }
