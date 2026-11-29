@@ -10,6 +10,8 @@ module.exports = [
  ['C02-008','Relay Placement Board','relay-placement-board',verifyRelay,'Signals & Wireless'],
  ['C02-009','Fade Recovery Track','fade-recovery-track',verifyFade,'Signals & Wireless'],
  ['C02-010','Coverage Handoff Lab','coverage-handoff-lab',verifyHandoff,'Signals & Wireless'],
+ ['C02-011','Wave Period Scope','wave-period-scope',verifyPeriod,'Signals & Wireless'],
+ ['C02-012','Phase Alignment Desk','phase-alignment-desk',verifyPhase,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -190,5 +192,39 @@ async function verifyHandoff(page,activate,heading) {
     assert.equal(await page.locator('#result-detail').textContent(),'The receiver reached '+destination+' on access point B.');
     await activate(next);
     assert.equal(await page.locator('#state').textContent(),'Connected to A');
+  }
+}
+
+async function verifyPeriod(page,activate,heading) {
+  await activate('4 ticks');
+  await heading('Check the peak spacing');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [period,peaks,next] of [
+    [3,'2, 5, 8, 11','Next test'],[4,'1, 5, 9','Next test'],[5,'0, 5, 10','Replay tests'],
+  ]) {
+    assert.ok(await page.getByRole('img',{name:'Wave peaks at ticks '+peaks}).isVisible());
+    await activate(period+' ticks');
+    await heading('Period measured');
+    assert.equal(await page.locator('#result-detail').textContent(),'Matching peaks are '+period+' ticks apart.');
+    await activate(next);
+  }
+}
+
+async function verifyPhase(page,activate,heading) {
+  await activate('Check phase');
+  await heading('Adjust the phase');
+  await activate('Back to desk');
+  await activate('Advance blue wave');
+  await activate('Reset activity');
+  assert.ok(await page.getByRole('img',{name:'Blue wave peak at tick 3'}).isVisible());
+  for (const [steps,peak,next] of [
+    [2,1,'Next test'],[3,3,'Next test'],[1,2,'Replay tests'],
+  ]) {
+    for (let step=0;step<steps;step++) await activate('Advance blue wave');
+    assert.ok(await page.getByRole('img',{name:'Blue wave peak at tick '+peak}).isVisible());
+    await activate('Check phase');
+    await heading('Peaks aligned');
+    await activate(next);
   }
 }

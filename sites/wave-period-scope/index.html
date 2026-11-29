@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wave Period Scope · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#10232d; --light:#245267; --panel:#143747f5; --accent:#a5efff; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 7px; font-size:clamp(15px,4vw,22px); }
+.board p { margin:0 0 10px; color:var(--accent); }
+.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.choices button { width:100%; min-height:48px; height:auto; padding:3px; overflow-wrap:anywhere; font-size:clamp(12px,3.5vw,16px); }
+dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+.choices { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.trace { display:flex; justify-content:space-around; height:62px; border-bottom:1px solid var(--accent); }
+.trace span { position:relative; width:100%; display:grid; align-items:end; font-size:11px; }
+.trace span::before { content:''; position:absolute; top:var(--height); left:50%; width:6px; height:6px; border-radius:50%; background:var(--accent); }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Wave Period Scope">
+ <section class="playfield" aria-label="Simulated signal measurement">
+  <div class="board"><h1 id="task"></h1><div id="state" aria-live="polite"></div><div class="choices"></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress"></p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="reset" aria-label="Reset activity">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title"><h2 id="help-title">Wave Period Scope</h2><p>Count the ticks between matching peaks on the scope. Choose the period in ticks. The scope shows the same wave sampled at regular intervals.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title"><h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C02-011">Return to Signals &amp; Wireless</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to desk</button></form><button id="next">Next test</button></div>
+ </dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const choices=document.querySelector('.choices');
+const result=$('result');
+let index=0;
+function show(title,detail,success){
+ $('result-title').textContent=title;
+ $('result-detail').textContent=detail;
+ $('next').hidden=!success;
+ $('next').textContent=index===rounds.length-1?'Replay tests':'Next test';
+ result.showModal();
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',()=>{index=0;render();});
+$('next').addEventListener('click',()=>{
+ index=(index+1)%rounds.length;
+ render();
+ result.close();
+ choices.firstElementChild.focus();
+});
+const rounds=[[3,2],[4,1],[5,0]];
+function render(){
+ const [period,offset]=rounds[index];
+ const trace=document.createElement('div');
+ trace.className='trace';
+ trace.setAttribute('role','img');
+ const peaks=[];
+ for (let tick=0;tick<12;tick++){
+  const distance=(tick-offset+period)%period;
+  const amplitude=Math.cos(2*Math.PI*distance/period);
+  if(distance===0) peaks.push(tick);
+  const point=document.createElement('span');
+  point.style.setProperty('--height',(50-40*amplitude)+'%');
+  point.textContent=String(tick);
+  trace.append(point);
+ }
+ trace.setAttribute('aria-label','Wave peaks at ticks '+peaks.join(', '));
+ $('task').textContent='Measure the wave period';
+ $('state').replaceChildren(trace);
+ $('progress').textContent='〰️ '+(index+1)+'/'+rounds.length;
+ choices.replaceChildren(...[3,4,5].map(value=>{
+  const button=document.createElement('button');
+  button.textContent=value+' ticks';
+  button.addEventListener('click',()=>{
+   const success=value===period;
+   show(success?'Period measured':'Check the peak spacing','Matching peaks are '+period+' ticks apart.',success);
+  });
+  return button;
+ }));
+}
+render();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>

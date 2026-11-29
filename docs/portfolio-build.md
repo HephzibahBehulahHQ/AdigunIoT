@@ -253,3 +253,8 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | C02-008 | Relay Placement Board | Position a relay so both legs of a link clear their receive thresholds. |
 | C02-009 | Fade Recovery Track | Pick a link that remains usable through a series of short fades. |
 | C02-010 | Coverage Handoff Lab | Choose a continuous walking route across two coverage areas and verify each handoff. |
+
+| Position | Concept | Visitor action and result |
+| --- | --- | --- |
+| C02-011 | Wave Period Scope | Count ticks between matching peaks to measure an unknown period. |
+| C02-012 | Phase Alignment Desk | Shift a repeating cycle and align its peaks with a reference. |
