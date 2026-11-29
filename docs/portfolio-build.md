@@ -441,3 +441,13 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-038 | Boot Target Desk | Choose the smallest boot target supplying the services required by a mission. |
 | C03-039 | Restart Backoff Desk | Schedule the earliest retry after consecutive failures using a capped exponential delay. |
 | C03-040 | Boot Recovery Lab | Diagnose a boot failure, choose a recovery profile, and schedule the retry. |
+| C03-041 | Input Polling Desk | Find the first scheduled processor poll that can read a buffered input. |
+| C03-042 | Interrupt Queue Desk | Drain pending hardware interrupts by priority and break ties by arrival time. |
+| C03-043 | Interrupt Mask Desk | Mask and unmask interrupt lines to admit only the required pending requests. |
+| C03-044 | DMA Transfer Desk | Configure a source, destination, and byte count for a direct memory access transfer. |
+| C03-045 | Input Buffer Desk | Trace the contents of a bounded input buffer through reads and overflow. |
+| C03-046 | Output Batch Desk | Flush queued output in batches before the deadline while paying a setup cost per flush. |
+| C03-047 | Device Register Desk | Match device reads and writes to memory-mapped register addresses. |
+| C03-048 | Interrupt Latency Trace | Mark the request and handler start to measure interrupt latency. |
+| C03-049 | Interrupt Coalescing Desk | Batch arrivals into fewer interrupts without exceeding the latency limit. |
+| C03-050 | Device I/O Lab | Configure DMA, admit its completion interrupt, and route the sample to the requested output. |

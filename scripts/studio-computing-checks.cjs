@@ -40,6 +40,16 @@ module.exports = [
   ['C03-038','Boot Target Desk','boot-target-desk',verifyBootTarget,'Computers & Operating Systems'],
   ['C03-039','Restart Backoff Desk','restart-backoff-desk',verifyBackoff,'Computers & Operating Systems'],
   ['C03-040','Boot Recovery Lab','boot-recovery-lab',verifyBootRecovery,'Computers & Operating Systems'],
+  ['C03-041','Input Polling Desk','input-polling-desk',verifyInputPolling,'Computers & Operating Systems'],
+  ['C03-042','Interrupt Queue Desk','interrupt-queue-desk',verifyInterruptQueue,'Computers & Operating Systems'],
+  ['C03-043','Interrupt Mask Desk','interrupt-mask-desk',verifyInterruptMask,'Computers & Operating Systems'],
+  ['C03-044','DMA Transfer Desk','dma-transfer-desk',verifyDmaTransfer,'Computers & Operating Systems'],
+  ['C03-045','Input Buffer Desk','input-buffer-desk',verifyInputBuffer,'Computers & Operating Systems'],
+  ['C03-046','Output Batch Desk','output-batch-desk',verifyOutputBatch,'Computers & Operating Systems'],
+  ['C03-047','Device Register Desk','device-register-desk',verifyDeviceRegister,'Computers & Operating Systems'],
+  ['C03-048','Interrupt Latency Trace','interrupt-latency-trace',verifyInterruptLatency,'Computers & Operating Systems'],
+  ['C03-049','Interrupt Coalescing Desk','interrupt-coalescing-desk',verifyInterruptCoalescing,'Computers & Operating Systems'],
+  ['C03-050','Device I/O Lab','device-io-lab',verifyDeviceIo,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -879,6 +889,238 @@ async function verifyBootRecovery(page,activate,heading) {
     }
     await heading('Service recovered');
     assert.match(await page.locator('#result-detail').textContent(),new RegExp('at '+time));
+    await activate(next);
+  }
+}
+
+async function verifyInputPolling(page,activate,heading) {
+  await activate('Check poll');
+  await heading('Choose a poll');
+  await activate('Back to desk');
+  for(const [choice,title] of [['4 ms','Input has not arrived'],['12 ms','An earlier poll can read it']]){
+    await activate(choice);
+    await activate('Check poll');
+    await heading(title);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [time,wait,next] of [['8 ms',1,'Next test'],['10 ms',0,'Next test'],['15 ms',2,'Replay tests']]){
+    await activate(time);
+    await activate('Check poll');
+    await heading('Input read');
+    assert.equal(await page.locator('#result-detail').textContent(),'First read at '+time+' · Input waited '+wait+' ms.');
+    await activate(next);
+  }
+}
+
+async function verifyInterruptQueue(page,activate,heading) {
+  await activate('Dispatch');
+  await heading('Choose an interrupt');
+  await activate('Back to desk');
+  await activate('Storage · P2 · T1');
+  await activate('Dispatch');
+  await heading('Another interrupt goes first');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  const rounds=[
+    ['Timer · P3 · T4','Storage · P2 · T1','Keyboard · P1 · T2'],
+    ['Network · P2 · T2','Display · P2 · T4','Audio · P1 · T1'],
+    ['Storage · P3 · T2','Timer · P3 · T5','Network · P2 · T1','Keyboard · P1 · T3']
+  ];
+  for(const [index,round] of rounds.entries()){
+    for(const [position,choice] of round.entries()){
+      await activate(choice);
+      await activate('Dispatch');
+      assert.equal(await page.locator('#state').textContent(),(round.length-position-1)+' of '+round.length+' pending');
+    }
+    await heading('Queue drained');
+    await activate(index===rounds.length-1?'Replay tests':'Next test');
+  }
+}
+
+async function verifyInterruptMask(page,activate,heading) {
+  await activate('Apply mask');
+  await heading('Adjust the mask');
+  assert.equal(await page.locator('#result-detail').textContent(),'Unmask Keyboard. Mask Network.');
+  await activate('Back to desk');
+  await activate('Timer');
+  await activate('Reset activity');
+  assert.equal(await page.getByRole('button',{name:'Timer',exact:true}).getAttribute('aria-pressed'),'true');
+  for(const [toggles,next] of [
+    [['Keyboard','Network'],'Next test'],
+    [['Network','Keyboard'],'Next test'],
+    [['Timer','Storage'],'Replay tests']
+  ]){
+    for(const line of toggles) await activate(line);
+    await activate('Apply mask');
+    await heading('Mask applied');
+    await activate(next);
+  }
+}
+
+async function verifyDmaTransfer(page,activate,heading) {
+  await activate('Start DMA');
+  await heading('Descriptor incomplete');
+  await activate('Back to desk');
+  for(const choice of ['Source · —','Destination · —','Destination · Buffer','Length · —']) await activate(choice);
+  await activate('Start DMA');
+  await heading('Descriptor mismatch');
+  assert.equal(await page.locator('#result-detail').textContent(),'Check the destination against the requested transfer.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  const cases=[
+    [['Source · —','Destination · —','Length · —'],'16 bytes copied from Input to Buffer.','Next test'],
+    [['Source · —','Source · Input','Destination · —','Destination · Buffer','Length · —','Length · 16'],'32 bytes copied from Buffer to Display.','Next test'],
+    [['Source · —','Source · Input','Source · Buffer','Destination · —','Length · —','Length · 16','Length · 32'],'64 bytes copied from Audio to Buffer.','Replay tests']
+  ];
+  for(const [choices,message,next] of cases){
+    for(const choice of choices) await activate(choice);
+    await activate('Start DMA');
+    await heading('Transfer complete');
+    assert.equal(await page.locator('#result-detail').textContent(),message+' Completion interrupt raised.');
+    await activate(next);
+  }
+}
+
+async function verifyInputBuffer(page,activate,heading) {
+  await activate('Check buffer');
+  await heading('Choose the buffer contents');
+  await activate('Back to desk');
+  await activate('D B');
+  await activate('Check buffer');
+  await heading('Check the buffer order');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [remaining,dropped,next] of [['B D','C','Next test'],['Empty','B','Next test'],['B C D','E','Replay tests']]){
+    await activate(remaining);
+    await activate('Check buffer');
+    await heading('Buffer traced');
+    assert.equal(await page.locator('#result-detail').textContent(),'Remaining · '+remaining+'. Dropped · '+dropped+'.');
+    await activate(next);
+  }
+}
+
+async function verifyOutputBatch(page,activate,heading) {
+  await activate('Flush');
+  await heading('Choose a batch');
+  await activate('Back to desk');
+  for(const size of [1,1,3]){
+    await activate('Send '+size);
+    await activate('Flush');
+  }
+  await heading('Deadline missed');
+  await activate('Back to desk');
+  assert.equal(await page.locator('#task').textContent(),'4 records queued');
+  await activate('Reset activity');
+  for(const [batches,elapsed,next] of [
+    [[4,2],10,'Next test'],
+    [[3,3,1],10,'Next test'],
+    [[4,1],11,'Replay tests']
+  ]){
+    for(const size of batches){
+      await activate('Send '+size);
+      await activate('Flush');
+    }
+    await heading('Output delivered');
+    assert.equal(await page.locator('#result-detail').textContent(),'All records sent in '+elapsed+' ms.');
+    await activate(next);
+  }
+}
+
+async function verifyDeviceRegister(page,activate,heading) {
+  await activate('Access register');
+  await heading('Choose a register');
+  await activate('Back to desk');
+  await activate('0x28 · Output · Write');
+  await activate('Access register');
+  await heading('Check the register map');
+  assert.equal(await page.locator('#result-detail').textContent(),'Use read access at 0x20 for Status.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [choice,result,next] of [
+    ['0x20 · Status · Read','Status returned Ready.','Next test'],
+    ['0x24 · Input · Read','Input returned sample 42.','Next test'],
+    ['0x28 · Output · Write','Output accepted value 7.','Next test'],
+    ['0x2C · Control · Write','Control enabled the device.','Replay tests']
+  ]){
+    await activate(choice);
+    await activate('Access register');
+    await heading('Device access complete');
+    assert.equal(await page.locator('#result-detail').textContent(),result);
+    await activate(next);
+  }
+}
+
+async function verifyInterruptLatency(page,activate,heading) {
+  await activate('Measure');
+  await heading('Choose two markers');
+  await activate('Back to desk');
+  await activate('2 μs · IRQ raised');
+  await activate('9 μs · Handler returns');
+  await activate('Measure');
+  await heading('Check the event markers');
+  await activate('Back to desk');
+  await activate('9 μs · Handler returns');
+  assert.equal(await page.locator('#state').textContent(),'1 / 2 events selected');
+  await activate('Reset activity');
+  for(const [raised,started,delay,next] of [[2,7,5,'Next test'],[6,8,2,'Next test'],[12,12,0,'Replay tests']]){
+    await activate(started+' μs · Handler starts');
+    await activate(raised+' μs · IRQ raised');
+    await activate('Measure');
+    await heading('Latency measured');
+    assert.equal(await page.locator('#result-detail').textContent(),'Interrupt latency · '+delay+' μs.');
+    await activate(next);
+  }
+}
+
+async function verifyInterruptCoalescing(page,activate,heading) {
+  await activate('Run trace');
+  await heading('Choose a window');
+  await activate('Back to desk');
+  for(const [window,result] of [[6,'Latency limit exceeded'],[0,'Fewer interrupts possible']]){
+    await activate(window+' ms window');
+    await activate('Run trace');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [window,count,times,next] of [
+    [4,2,'4, 12','Next test'],[2,2,'3, 7','Next test'],[6,1,'6','Replay tests']
+  ]){
+    await activate(window+' ms window');
+    await activate('Run trace');
+    await heading('Coalescing tuned');
+    assert.equal(await page.locator('#result-detail').textContent(),count+' interrupts at '+times+' ms. Longest wait '+window+' ms.');
+    await activate(next);
+  }
+}
+
+async function verifyDeviceIo(page,activate,heading) {
+  await activate('Apply');
+  await heading('Choose an option');
+  await activate('Back to desk');
+  for(const [wrong,right] of [['16 bytes','64 bytes'],['IRQ 4','IRQ 2'],['Storage','Display']]){
+    await activate(wrong);
+    await activate('Apply');
+    await heading('Review your choice');
+    await activate('Back to desk');
+    await activate(right);
+    await activate('Apply');
+  }
+  await heading('Sample delivered');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [length,line,output,next] of [
+    ['64 bytes','IRQ 2','Display','Next test'],
+    ['32 bytes','IRQ 4','Speaker','Next test'],
+    ['16 bytes','IRQ 6','Storage','Replay tests']
+  ]){
+    for(const choice of [length,line,output]){
+      await activate(choice);
+      await activate('Apply');
+    }
+    await heading('Sample delivered');
+    assert.equal(await page.locator('#result-detail').textContent(),length+' delivered to '+output+' after '+line+' signaled completion.');
     await activate(next);
   }
 }
