@@ -77,6 +77,7 @@ module.exports = [
   ['C03-075','Environment Export Desk','environment-export-desk',verifyEnvironmentExport,'Computers & Operating Systems'],
   ['C03-076','Filename Glob Desk','filename-glob-desk',verifyFilenameGlob,'Computers & Operating Systems'],
   ['C03-077','Shell Quoting Desk','shell-quoting-desk',verifyShellQuoting,'Computers & Operating Systems'],
+  ['C03-078','Command Lookup Desk','command-lookup-desk',verifyCommandLookup,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1730,6 +1731,28 @@ async function verifyShellQuoting(page,activate,heading) {
     await activate('Trace arguments');
     await heading('Arguments matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Arguments · '+args+'.');
+    await activate(next);
+  }
+}
+
+async function verifyCommandLookup(page,activate,heading) {
+  await activate('Resolve command');
+  await heading('Choose a lookup result');
+  await activate('Back to desk');
+  await activate('System · Executable');
+  await activate('Resolve command');
+  await heading('Check PATH order');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [choice,detail,next] of [
+    ['Tools · Executable','Tools supplies the first executable named render.','Next test'],
+    ['System · Executable','System supplies the first executable named convert.','Next test'],
+    ['Missing','No executable named archive was found.','Replay tests']
+  ]){
+    await activate(choice);
+    await activate('Resolve command');
+    await heading('Lookup resolved');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
 }
