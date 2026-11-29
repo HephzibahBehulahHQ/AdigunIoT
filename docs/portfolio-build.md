@@ -576,3 +576,13 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-068 | Converter Efficiency Desk | Compare measured input and output power to find efficiency and loss. |
 | C04-069 | Peak Current Limit Desk | Find the maximum steady load for a given peak limit and inductor ripple. |
 | C04-070 | Buck Power Design Lab | Select an output stage that meets peak current and voltage ripple limits together. |
+| C04-071 | Comparator Threshold Desk | Convert a sequence of voltage samples into a logic trace using a fixed reference. |
+| C04-072 | Schmitt Trigger Desk | Trace the retained logic output between two switching thresholds. |
+| C04-073 | Window Comparator Desk | Classify sampled voltages against both bounds of a reference window. |
+| C04-074 | Switch Debounce Desk | Trace how a consecutive-sample filter rejects contact bounce. |
+| C04-075 | Retriggerable Pulse Desk | Predict when a fixed-width pulse ends after repeated triggers. |
+| C04-076 | Non-Retriggerable Pulse Desk | Identify which triggers a fixed-width one-shot accepts and when its final pulse ends. |
+| C04-077 | PWM Heating Desk | Predict average resistive heating from pulse voltage and duty cycle. |
+| C04-078 | Sample-and-Hold Desk | Trace the stored voltage as a control signal alternates between sample and hold. |
+| C04-079 | Sample Hold Droop Desk | Calculate voltage loss during a hold from leakage current, duration, and capacitance. |
+| C04-080 | Hold Capacitor Design Lab | Choose a capacitor that meets acquisition time and hold droop limits. |

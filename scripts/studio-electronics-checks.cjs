@@ -71,6 +71,16 @@ module.exports = [
   ['C04-068','Converter Efficiency Desk','converter-efficiency-desk',verifyConverterEfficiency,'Electronics & Circuits'],
   ['C04-069','Peak Current Limit Desk','peak-current-limit-desk',verifyPeakCurrentLimit,'Electronics & Circuits'],
   ['C04-070','Buck Power Design Lab','buck-power-design-lab',verifyBuckPowerDesign,'Electronics & Circuits'],
+  ['C04-071','Comparator Threshold Desk','comparator-threshold-desk',verifyComparatorThreshold,'Electronics & Circuits'],
+  ['C04-072','Schmitt Trigger Desk','schmitt-trigger-desk',verifySchmittTrigger,'Electronics & Circuits'],
+  ['C04-073','Window Comparator Desk','window-comparator-desk',verifyWindowComparator,'Electronics & Circuits'],
+  ['C04-074','Switch Debounce Desk','switch-debounce-desk',verifySwitchDebounce,'Electronics & Circuits'],
+  ['C04-075','Retriggerable Pulse Desk','retriggerable-pulse-desk',verifyRetriggerablePulse,'Electronics & Circuits'],
+  ['C04-076','Non-Retriggerable Pulse Desk','non-retriggerable-pulse-desk',verifyNonRetriggerablePulse,'Electronics & Circuits'],
+  ['C04-077','PWM Heating Desk','pwm-heating-desk',verifyPwmHeating,'Electronics & Circuits'],
+  ['C04-078','Sample-and-Hold Desk','sample-hold-timing-desk',verifySampleHoldTiming,'Electronics & Circuits'],
+  ['C04-079','Sample Hold Droop Desk','sample-hold-droop-desk',verifySampleHoldDroop,'Electronics & Circuits'],
+  ['C04-080','Hold Capacitor Design Lab','hold-capacitor-design-lab',verifyHoldCapacitorDesign,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1430,6 +1440,189 @@ async function verifyBuckPowerDesign(page,activate,heading) {
     await activate('Test stage');
     await heading('Design passed');
     assert.equal(await page.locator('#result-detail').textContent(),'Peak · '+peak+' mA. Ripple · '+ripple+' mV.');
+    await activate(next);
+  }
+}
+
+async function verifyComparatorThreshold(page,activate,heading) {
+  await activate('Check trace');
+  await heading('Choose a logic trace');
+  await activate('Back to desk');
+  await activate('101');
+  await activate('Check trace');
+  await heading('Check the reference');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [bits,next] of [['010','Next test'],['110','Next test'],['011','Replay tests']]){
+    await activate(bits);
+    await activate('Check trace');
+    await heading('Trace matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Output trace · '+bits+'.');
+    await activate(next);
+  }
+}
+
+async function verifySchmittTrigger(page,activate,heading) {
+  await activate('Check trace');
+  await heading('Choose a logic trace');
+  await activate('Back to desk');
+  await activate('0100');
+  await activate('Check trace');
+  await heading('Check the retained state');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [bits,next] of [['0110','Next test'],['1101','Next test'],['0011','Replay tests']]){
+    await activate(bits);
+    await activate('Check trace');
+    await heading('Trace matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Output trace · '+bits+'.');
+    await activate(next);
+  }
+}
+
+async function verifyWindowComparator(page,activate,heading) {
+  await activate('Check trace');
+  await heading('Choose a logic trace');
+  await activate('Back to desk');
+  await activate('101');
+  await activate('Check trace');
+  await heading('Check both limits');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [bits,next] of [['010','Next test'],['110','Next test'],['011','Replay tests']]){
+    await activate(bits);
+    await activate('Check trace');
+    await heading('Trace matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Output trace · '+bits+'.');
+    await activate(next);
+  }
+}
+
+async function verifySwitchDebounce(page,activate,heading) {
+  await activate('Check trace');
+  await heading('Choose a logic trace');
+  await activate('Back to desk');
+  await activate('10111');
+  await activate('Check trace');
+  await heading('Check consecutive samples');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [bits,next] of [['00011','Next test'],['11100','Next test'],['00000','Replay tests']]){
+    await activate(bits);
+    await activate('Check trace');
+    await heading('Trace matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Output trace · '+bits+'.');
+    await activate(next);
+  }
+}
+
+async function verifyRetriggerablePulse(page,activate,heading) {
+  await activate('Check pulse');
+  await heading('Choose an end time');
+  await activate('Back to desk');
+  await activate('5 ms');
+  await activate('Check pulse');
+  await heading('Check the last trigger');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [end,next] of [[8,'Next test'],[13,'Next test'],[10,'Replay tests']]){
+    await activate(end+' ms');
+    await activate('Check pulse');
+    await heading('End time matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Final pulse ends at '+end+' ms.');
+    await activate(next);
+  }
+}
+
+async function verifyNonRetriggerablePulse(page,activate,heading) {
+  await activate('Check pulse');
+  await heading('Choose an end time');
+  await activate('Back to desk');
+  await activate('8 ms');
+  await activate('Check pulse');
+  await heading('Check which triggers count');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [end,next] of [[5,'Next test'],[10,'Next test'],[12,'Replay tests']]){
+    await activate(end+' ms');
+    await activate('Check pulse');
+    await heading('End time matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Final pulse ends at '+end+' ms.');
+    await activate(next);
+  }
+}
+
+async function verifyPwmHeating(page,activate,heading) {
+  await activate('Measure heating');
+  await heading('Choose a power');
+  await activate('Back to desk');
+  await activate('1.5 W');
+  await activate('Measure heating');
+  await heading('Check the on-time power');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [average,onPower,next] of [[6,24,'Next test'],[10,20,'Next test'],[12,16,'Replay tests']]){
+    await activate(average+' W');
+    await activate('Measure heating');
+    await heading('Heating matched');
+    assert.equal(await page.locator('#result-detail').textContent(),onPower+' W while on · '+average+' W average.');
+    await activate(next);
+  }
+}
+
+async function verifySampleHoldTiming(page,activate,heading) {
+  await activate('Check trace');
+  await heading('Choose an output trace');
+  await activate('Back to desk');
+  await activate('1 · 4 · 2 · 3');
+  await activate('Check trace');
+  await heading('Check the hold steps');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [voltages,next] of [['1 · 1 · 2 · 2','Next test'],['0 · 2 · 2 · 1','Next test'],['3 · 1 · 1 · 1','Replay tests']]){
+    await activate(voltages);
+    await activate('Check trace');
+    await heading('Trace matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Output trace · '+voltages+' V.');
+    await activate(next);
+  }
+}
+
+async function verifySampleHoldDroop(page,activate,heading) {
+  await activate('Measure droop');
+  await heading('Choose a voltage drop');
+  await activate('Back to desk');
+  await activate('40 mV');
+  await activate('Measure droop');
+  await heading('Check the lost charge');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [droop,next] of [[20,'Next test'],[10,'Next test'],[30,'Replay tests']]){
+    await activate(droop+' mV');
+    await activate('Measure droop');
+    await heading('Droop matched');
+    assert.equal(await page.locator('#result-detail').textContent(),droop+' mV lost during the hold.');
+    await activate(next);
+  }
+}
+
+async function verifyHoldCapacitorDesign(page,activate,heading) {
+  await activate('Test capacitor');
+  await heading('Choose a capacitor');
+  await activate('Back to desk');
+  for(const [value,time,droop] of [[2,20,20],[8,80,5]]){
+    await activate(value+' µF');
+    await activate('Test capacitor');
+    await heading('Design missed a limit');
+    assert.equal(await page.locator('#result-detail').textContent(),'Acquisition · '+time+' ms. Droop · '+droop+' mV.');
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [value,time,droop,next] of [[4,40,10,'Next test'],[3,15,10,'Next test'],[2,40,12,'Replay tests']]){
+    await activate(value+' µF');
+    await activate('Test capacitor');
+    await heading('Design passed');
+    assert.equal(await page.locator('#result-detail').textContent(),'Acquisition · '+time+' ms. Droop · '+droop+' mV.');
     await activate(next);
   }
 }
