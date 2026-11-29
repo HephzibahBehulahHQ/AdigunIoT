@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Duplicate Receipt Desk · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#261c25; --light:#573c53; --panel:#3a2a40f5; --accent:#fac2e3; }
+.board { width:min(550px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 5px; font-size:clamp(15px,4vw,22px); }
+.board p { margin:0 0 10px; color:var(--accent); }
+.choices { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.choices button { width:100%; }
+.receipts { display:block; min-height:24px; margin-top:6px; font:13px ui-monospace,monospace; }
+dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Duplicate Receipt Desk">
+ <section class="playfield" aria-label="Application message queue">
+  <div class="board">
+   <h1 id="message"></h1><p id="delivery-id"></p>
+   <div class="choices"><button id="accept">Deliver</button><button id="skip">Skip duplicate</button></div>
+   <output class="receipts" id="receipts" aria-live="polite"></output>
+  </div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress">🧾 0/7</p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="reset" aria-label="Reset receipts">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title">
+  <h2 id="help-title">Duplicate Receipt Desk</h2>
+  <p>Deliver the first arrival for each ID. Skip later arrivals with that same ID. Two messages with the same text can have different IDs.</p>
+  <p>The ledger shows the IDs already delivered to the application. Use it to check each new receipt.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title">
+  <h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C01-044">Return to Internet &amp; Protocols</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to ledger</button></form><button id="replay">Replay receipts</button></div>
+ </dialog>
+</main>
+<script>
+const arrivals = [[31,'Open'],[42,'Mark'],[31,'Open'],[43,'Mark'],[42,'Mark'],[51,'Close'],[43,'Mark']];
+const $=id=>document.getElementById(id);
+const result=$('result');
+let delivered;
+let index;
+function render() {
+ const receipt=arrivals[index];
+ $('message').textContent=receipt?receipt[1]:'Queue empty';
+ $('delivery-id').textContent=receipt?'Delivery ID '+receipt[0]:'';
+ $('receipts').textContent=delivered.size?'Delivered · '+[...delivered].join(' · '):'';
+ $('progress').textContent='🧾 '+index+'/'+arrivals.length;
+ $('accept').disabled=!receipt;
+ $('skip').disabled=!receipt;
+}
+function reset() { delivered=new Set(); index=0; render(); }
+function show(title,detail,complete) {
+ $('result-title').textContent=title;
+ $('result-detail').textContent=detail;
+ $('replay').hidden=!complete;
+ result.showModal();
+}
+function handle(accept) {
+ const [id]=arrivals[index];
+ const seen=delivered.has(id);
+ if (accept===seen) {
+  show(seen?'Already delivered':'New delivery ID',seen?'Skip the repeated receipt.':'This ID is absent from the ledger. Deliver it.',false);
+  return;
+ }
+ if (accept) delivered.add(id);
+ index++;
+ render();
+ if (index===arrivals.length) show('Queue processed',delivered.size+' unique messages delivered.',true);
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',reset);
+$('accept').addEventListener('click',()=>handle(true));
+$('skip').addEventListener('click',()=>handle(false));
+$('replay').addEventListener('click',()=>{
+ reset();
+ result.close();
+ $('accept').focus();
+});
+reset();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>

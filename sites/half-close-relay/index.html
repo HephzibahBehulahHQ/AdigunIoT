@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Half-Close Relay · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#16212a; --light:#35516a; --panel:#24394cf5; --accent:#b9e7ff; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 7px; font-size:clamp(15px,4vw,22px); }
+.board p { margin:0 0 10px; color:var(--accent); }
+.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.choices button { width:100%; min-height:45px; height:auto; padding:3px; font-size:clamp(12px,3.4vw,16px); }
+.actions button:first-child,dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Half-Close Relay">
+ <section class="playfield" aria-label="Simulated connection">
+  <div class="board"><h1 id="task"></h1><p id="state" aria-live="polite"></p><div class="choices"><button id="request">Client sends request</button><button id="client-fin">Client sends FIN</button><button id="reply">Server sends reply</button><button id="server-fin">Server sends FIN</button></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress">↔️ 0/3</p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="reset" aria-label="Reset connection">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title">
+  <h2 id="help-title">Half-Close Relay</h2>
+  <p>Send the request, then close the client’s send direction with FIN. Deliver the server’s reply over the open direction and close it when done.</p><p>This simulation automatically acknowledges each FIN. A closed send direction can still receive data until the peer closes its side.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title">
+  <h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C01-048">Return to Internet &amp; Protocols</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to connection</button></form><button id="next">Replay connection</button></div>
+ </dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const result=$('result');
+function show(title,detail,success) {
+ $('result-title').textContent=title;
+ $('result-detail').textContent=detail;
+ $('next').hidden=!success;
+ result.showModal();
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',reset);
+$('next').addEventListener('click',()=>{
+ reset();
+ result.close();
+ document.querySelector('.choices button').focus();
+});
+const order=['request','client-fin','reply','server-fin'];
+const states=['Both send directions open','Request delivered','Client send direction closed','Reply delivered to client','Both send directions closed'];
+const actions=order.map($);
+let step;
+function render(){
+ $('task').textContent=['Send the request','Finish the client’s send','Deliver the reply','Finish the server’s send','Exchange complete'][step];
+ $('state').textContent=states[step];
+ $('progress').textContent='↔️ '+step+'/4';
+ for(const action of actions) action.disabled=step===4;
+}
+function reset(){step=0;render();}
+for(const action of actions) action.addEventListener('click',()=>{
+ if(action.id!==order[step]){
+  const closed=step>=2 && action.id==='request';
+  show(closed?'Client send direction closed':'Check event order',
+   closed?'The client can receive the reply. Its send direction has already closed.':'The next action is '+actions[step].textContent+'.',false);
+  return;
+ }
+ step++;
+ render();
+ if(step===4) show('Relay complete','The server replied after the client closed its send direction.',true);
+});
+reset();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Snapshot Expiry Shelf · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#17212b; --light:#375a70; --panel:#273950f5; --accent:#baeaff; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 7px; font-size:clamp(15px,4vw,22px); }
+.board p { margin:0 0 9px; color:var(--accent); }
+.cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.cards button { width:100%; min-height:44px; height:auto; padding:3px; font-size:clamp(12px,3.4vw,16px); }
+.cards small { display:block; font:11px ui-monospace,monospace; }
+.actions button:first-child,dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Snapshot Expiry Shelf">
+ <section class="playfield" aria-label="Simulated delivery board">
+  <div class="board"><h1 id="task"></h1><p id="state" aria-live="polite"></p><div class="cards"></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress"></p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="display">Display</button><button id="reset" aria-label="Reset delivery">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title"><h2 id="help-title">Snapshot Expiry Shelf</h2>
+  <p>Each update contains a position, capture tick, and expiry tick. Pick the newest complete update that is still valid at the current tick. An update expires at the tick printed on its card.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title"><h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C01-049">Return to Internet &amp; Protocols</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to delivery</button></form><button id="next">Next set</button></div>
+ </dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const cards=document.querySelector('.cards');
+const result=$('result');
+let index=0;
+function show(title,detail,success){
+ $('result-title').textContent=title;
+ $('result-detail').textContent=detail;
+ $('next').hidden=!success;
+ $('next').textContent=index===rounds.length-1?'Replay sets':'Next set';
+ result.showModal();
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',reset);
+$('next').addEventListener('click',()=>{
+ index=(index+1)%rounds.length;
+ reset();
+ result.close();
+ cards.firstElementChild.focus();
+});
+const rounds=[
+ { now:10, items:[['North',5,10,true],['East',7,12,true],['South',9,13,false],['West',6,12,true]] },
+ { now:19, items:[['North',16,21,true],['East',18,19,true],['South',17,20,true],['West',18,22,false]] },
+ { now:24, items:[['North',20,26,true],['East',21,27,true],['South',23,27,true],['West',22,24,true]] },
+];
+let selected;
+const current=()=>rounds[index];
+function reset(){
+ selected=null;
+ const {now,items}=current();
+ $('task').textContent='Display at tick '+now;
+ $('state').textContent='Newest complete position';
+ $('progress').textContent='📡 '+(index+1)+'/'+rounds.length;
+ cards.replaceChildren(...items.map(([place,captured,expires,complete],i)=>{
+  const button=document.createElement('button');
+  const detail=document.createElement('small');
+  detail.textContent=captured+' → '+expires+' · '+(complete?'Complete':'Partial');
+  button.append(place,detail);
+  button.setAttribute('aria-label',place+', '+detail.textContent);
+  button.setAttribute('aria-pressed','false');
+  button.addEventListener('click',()=>{
+   selected=i;
+   for(const option of cards.children) option.setAttribute('aria-pressed',String(option===button));
+  });
+  return button;
+ }));
+}
+$('display').addEventListener('click',()=>{
+ const {now,items}=current();
+ const picked=items[selected];
+ if(!picked) return show('Choose a snapshot','Select a position update.',false);
+ const [place,captured,expires,complete]=picked;
+ if(expires<=now) return show('Snapshot expired',place+' expired at tick '+expires+'.',false);
+ if(!complete) return show('Snapshot incomplete','The update does not contain a complete position.',false);
+ const newest=Math.max(...items.filter(item=>item[2]>now&&item[3]).map(item=>item[1]));
+ if(captured!==newest) return show('Newer snapshot available','Look for a later complete capture that is still valid.',false);
+ show('Position displayed',place+' · captured '+captured+' · valid at '+now+'.',true);
+});
+reset();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>

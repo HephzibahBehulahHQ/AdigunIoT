@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Receive Credit Dock · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#172427; --light:#3a584f; --panel:#283c39f5; --accent:#aee6c3; }
+.board { width:min(555px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 8px; font-size:clamp(15px,4vw,22px); }
+.buffer { display:flex; justify-content:center; gap:5px; margin:0 0 9px; padding:0; list-style:none; }
+.buffer li { width:36px; height:27px; border:1px solid #9bb5ac; border-radius:5px; }
+.buffer li[data-held] { background:#7eaa98; border-color:#b5d8c6; }
+.bursts { display:flex; justify-content:center; flex-wrap:wrap; gap:4px; }
+.bursts button { min-width:44px; width:auto; padding:0 6px; }
+.actions button:first-child,dialog button { min-width:44px; width:auto; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Receive Credit Dock">
+ <section class="playfield" aria-label="Receiver buffer">
+  <div class="board"><h1 id="credit"></h1><ol class="buffer" aria-label="Buffer slots"></ol><div class="bursts"></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress">📥 1/3</p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="send">Send</button><button id="reset" aria-label="Reset burst">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title">
+  <h2 id="help-title">Receive Credit Dock</h2>
+  <p>Choose the largest burst that fits the receiver’s advertised credit. Each block fills one slot in this simulation.</p>
+  <p>When the credit drops to zero, choose a burst of zero and wait for the application to free space.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title">
+  <h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C01-045">Return to Internet &amp; Protocols</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to buffer</button></form><button id="next">Next credit</button></div>
+ </dialog>
+</main>
+<script>
+const capacity=5;
+const held=[2,5,1];
+const $=id=>document.getElementById(id);
+const result=$('result');
+const buffer=document.querySelector('.buffer');
+let index=0;
+let selected;
+let accepted;
+const credit=()=>capacity-held[index];
+const buttons=Array.from({length:capacity+1},(_,count)=>{
+ const button=document.createElement('button');
+ button.textContent=count;
+ button.setAttribute('aria-label','Burst '+count);
+ button.addEventListener('click',()=>{ selected=count; render(); });
+ document.querySelector('.bursts').append(button);
+ return button;
+});
+function render() {
+ $('credit').textContent='Advertised credit '+(credit()-accepted);
+ $('progress').textContent='📥 '+(index+1)+'/'+held.length;
+ buffer.replaceChildren(...Array.from({length:capacity},(_,position)=>{
+  const slot=document.createElement('li');
+  const used=position<held[index]+accepted;
+  slot.toggleAttribute('data-held',used);
+  slot.setAttribute('aria-label',used?'Occupied':'Free');
+  return slot;
+ }));
+ for (const [i,button] of buttons.entries()) {
+  button.setAttribute('aria-pressed',String(i===selected));
+  button.disabled=accepted>0;
+ }
+ $('send').disabled=accepted>0;
+}
+function reset() { selected=null; accepted=0; render(); }
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',reset);
+$('send').addEventListener('click',()=>{
+ const room=credit();
+ const success=selected===room;
+ const title=selected===null?'Choose a burst':selected>room?'Burst exceeds credit':selected<room?'Credit remains':room?'Burst accepted':'Sender waits';
+ $('result-title').textContent=title;
+ $('result-detail').textContent=selected===null?'Select a block count.':success&&room===0?'A zero window pauses new data until credit returns.':'The receiver can accept '+room+' '+(room===1?'block.':'blocks.');
+ $('next').hidden=!success;
+ $('next').textContent=index===held.length-1?'Replay credits':'Next credit';
+ result.showModal();
+ if (success) { accepted=room; render(); }
+});
+$('next').addEventListener('click',()=>{
+ index=(index+1)%held.length;
+ reset();
+ result.close();
+ buttons[0].focus();
+});
+reset();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>

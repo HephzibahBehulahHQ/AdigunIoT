@@ -97,6 +97,22 @@ The remaining browser-request positions use these proposed actions for editorial
 | C01-040 | Source Route Policy Desk | Match packets against fictional source rules before choosing a destination route in the selected table. |
 
 
+### Transport and reliability
+
+| Position | Concept | Visitor action and result |
+| --- | --- | --- |
+| C01-041 | Sequence Post Office | Reconstruct a byte stream from reordered segments while skipping duplicate copies. |
+| C01-042 | Acknowledgment Window | Choose the first missing byte from a set of received ranges and verify the cumulative acknowledgment. |
+| C01-043 | Retry Timer Bench | Schedule a simulated resend after a timeout and compare delivery with and without an early acknowledgment. |
+| C01-044 | Duplicate Receipt Desk | Filter repeat delivery IDs before handing unique messages to a fictional application. |
+| C01-045 | Receive Credit Dock | Size a simulated send burst to the buffer credit advertised by the receiver. |
+| C01-046 | Congestion Pacing Track | Space sends across ticks to keep a simulated bottleneck queue within capacity. |
+| C01-047 | Connection Greeting | Sequence open and acknowledgment events between fictional endpoints. |
+| C01-048 | Half-Close Relay | Close one send direction and finish the reply over the other direction. |
+| C01-049 | Snapshot Expiry Shelf | Drop stale position updates and display the latest complete datagram before its deadline. |
+| C01-050 | Independent Stream Mixer | Deliver available data from one stream while another simulated stream still has a gap. |
+
+
 ## Verified releases
 
 - C01-002 Redirect Route Planner passed every map, Help focus return, reset, replay, and both exit routes on the live release `387cb51`. Checks covered laptop, phone, and 320 × 360. [PR #186](https://github.com/HephzibahBehulahHQ/AdigunIoT/pull/186)

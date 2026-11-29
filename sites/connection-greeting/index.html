@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Connection Greeting · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#16212a; --light:#35516a; --panel:#24394cf5; --accent:#b9e7ff; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 7px; font-size:clamp(15px,4vw,22px); }
+.board p { margin:0 0 10px; color:var(--accent); }
+.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.choices button { width:100%; min-height:45px; height:auto; padding:3px; font-size:clamp(12px,3.4vw,16px); }
+.actions button:first-child,dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Connection Greeting">
+ <section class="playfield" aria-label="Simulated connection">
+  <div class="board"><h1 id="task"></h1><p id="state" aria-live="polite"></p><div class="choices"></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress">🤝 0/3</p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="send">Send</button><button id="reset" aria-label="Reset connection">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title">
+  <h2 id="help-title">Connection Greeting</h2>
+  <p>Select the next message in this simulated TCP opening. The client starts with SYN. The server acknowledges it with SYN-ACK, and the client acknowledges the server’s SYN.</p><p>A SYN consumes one sequence number. The acknowledgment field shows the next sequence number expected.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title">
+  <h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C01-047">Return to Internet &amp; Protocols</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to connection</button></form><button id="next">Replay connection</button></div>
+ </dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const result=$('result');
+function show(title,detail,success) {
+ $('result-title').textContent=title;
+ $('result-detail').textContent=detail;
+ $('next').hidden=!success;
+ result.showModal();
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',reset);
+$('next').addEventListener('click',()=>{
+ reset();
+ result.close();
+ document.querySelector('.choices button').focus();
+});
+const messages=[
+ { label:'Client SYN 100', detail:'Server receives the first SYN.' },
+ { label:'Server SYN-ACK 500 / 101', detail:'Client receives SYN and acknowledgment 101.' },
+ { label:'Client ACK 501', detail:'Both endpoints are established.' },
+ { label:'Server ACK 100', detail:'' },
+];
+let step;
+let choice;
+const buttons=messages.map((message,index)=>{
+ const button=document.createElement('button');
+ button.textContent=message.label;
+ button.addEventListener('click',()=>{choice=index;render();});
+ document.querySelector('.choices').append(button);
+ return button;
+});
+function render() {
+ $('task').textContent=['Open a connection','Answer the client','Acknowledge the server','Connection established'][step];
+ $('state').textContent=step?messages[step-1].detail:'Client 100 · Server 500';
+ $('progress').textContent='🤝 '+step+'/3';
+ $('send').disabled=step===3;
+ for(const [index,button] of buttons.entries()) {
+  button.setAttribute('aria-pressed',String(index===choice));
+  button.disabled=step===3;
+ }
+}
+function reset(){step=0;choice=null;render();}
+$('send').addEventListener('click',()=>{
+ if(choice!==step){
+  show('Check the greeting','The next message is '+messages[step].label+'.',false);
+  return;
+ }
+ step++;
+ choice=null;
+ render();
+ if(step===3) show('Connection ready','SYN → SYN-ACK → ACK. Both endpoints can now send data.',true);
+});
+reset();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>
