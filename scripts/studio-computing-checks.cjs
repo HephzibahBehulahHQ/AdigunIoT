@@ -4,6 +4,7 @@ module.exports = [
   ['C03-002','Short Job Scheduler','short-job-scheduler',verifyShortJob,'Computers & Operating Systems'],
   ['C03-003','Round Robin Queue','round-robin-queue',verifyRoundRobin,'Computers & Operating Systems'],
   ['C03-004','Priority Dispatch Desk','priority-dispatch-desk',verifyPriorityDispatch,'Computers & Operating Systems'],
+  ['C03-005','Preemption Timeline','preemption-timeline',verifyPreemption,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -101,6 +102,30 @@ async function verifyPriorityDispatch(page,activate,heading) {
       await activate('Dispatch');
     }
     await heading('Dispatch complete');
+    assert.equal(await page.locator('#result-detail').textContent(),timeline);
+    await activate(next);
+  }
+}
+
+async function verifyPreemption(page,activate,heading) {
+  await activate(/^A ·/);
+  await activate('Run segment');
+  assert.equal(await page.locator('#task').textContent(),'CPU · T2');
+  await activate('A · T0 / 2t · P1');
+  await activate('Run segment');
+  await heading('Recheck priority');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [order,timeline,next] of [
+    ['ABA','A T0–2 → B T2–3 → A T3–5','Next test'],
+    ['CCD','C T0–1 → C T1–3 → D T3–5','Next test'],
+    ['EFGFE','E T0–1 → F T1–2 → G T2–3 → F T3–4 → E T4–7','Replay tests'],
+  ]) {
+    for (const id of order) {
+      await activate(new RegExp('^'+id+' ·'));
+      await activate('Run segment');
+    }
+    await heading('Timeline complete');
     assert.equal(await page.locator('#result-detail').textContent(),timeline);
     await activate(next);
   }
