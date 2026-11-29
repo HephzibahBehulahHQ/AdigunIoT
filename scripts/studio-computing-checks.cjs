@@ -74,6 +74,7 @@ module.exports = [
   ['C03-072','Stream Redirection Desk','stream-redirection-desk',verifyStreamRedirection,'Computers & Operating Systems'],
   ['C03-073','Exit Status Desk','exit-status-desk',verifyExitStatus,'Computers & Operating Systems'],
   ['C03-074','Shell Job Control Desk','shell-job-control-desk',verifyShellJobControl,'Computers & Operating Systems'],
+  ['C03-075','Environment Export Desk','environment-export-desk',verifyEnvironmentExport,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1664,6 +1665,25 @@ async function verifyShellJobControl(page,activate,heading) {
     for(const move of moves) await activate(move);
     await heading('Job state matched');
     assert.equal(await page.locator('#result-detail').textContent(),trace+'.');
+    await activate(next);
+  }
+}
+
+async function verifyEnvironmentExport(page,activate,heading) {
+  await activate('Launch child');
+  await heading('Check exported variables');
+  assert.equal(await page.locator('#result-detail').textContent(),'Inherited · FORMAT=Text.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [variables,detail,next] of [
+    [['THEME=Slate','SCALE=2','FORMAT=Text'],'THEME=Slate, SCALE=2','Next test'],
+    [['LOCALE=EN'],'FORMAT=CSV','Next test'],
+    [['MODE=Demo','SCALE=3'],'None','Replay tests']
+  ]){
+    for(const variable of variables) await activate(variable);
+    await activate('Launch child');
+    await heading('Child environment matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Inherited · '+detail+'.');
     await activate(next);
   }
 }
