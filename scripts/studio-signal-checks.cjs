@@ -89,6 +89,7 @@ module.exports = [
  ['C02-087','Telemetry Duplicate Filter','telemetry-duplicate-filter',verifyTelemetryDuplicates,'Signals & Wireless'],
  ['C02-088','Telemetry Report Interval','telemetry-report-interval',verifyTelemetryInterval,'Signals & Wireless'],
  ['C02-089','Telemetry Outage Recovery','telemetry-outage-recovery',verifyTelemetryOutage,'Signals & Wireless'],
+ ['C02-090','Telemetry Planning Lab','telemetry-planning-lab',verifyTelemetryPlan,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1592,6 +1593,40 @@ async function verifyTelemetryOutage(page,activate,heading) {
     for (const reading of readings) await activate(new RegExp('^Reading '+reading+' ·'));
     await activate('Check dispatch');
     await heading('Dispatch matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyTelemetryPlan(page,activate,heading) {
+  await activate('Check plan');
+  await heading('Choose both settings');
+  await activate('Back to desk');
+  await activate('Sample every 2');
+  await activate('Batch 1');
+  await activate('Check plan');
+  await heading('Check sampling and packet gap');
+  await activate('Back to desk');
+  await activate('Sample every 1');
+  await activate('Check plan');
+  await heading('Battery budget exceeded');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [spacing,batch,detail,next] of [
+    [1,3,'12 samples · Gap 3 · Energy 20/20.','Next test'],
+    [2,3,'6 samples · Gap 6 · Energy 10/12.','Next test'],
+    [2,2,'6 samples · Gap 4 · Energy 12/18.','Replay tests'],
+  ]) {
+    await activate('Sample every '+spacing);
+    if (spacing===2) {
+      await activate('Batch '+(batch-1));
+      await activate('Check plan');
+      await heading('A lower-energy plan works');
+      await activate('Back to desk');
+    }
+    await activate('Batch '+batch);
+    await activate('Check plan');
+    await heading('Telemetry plan matched');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
