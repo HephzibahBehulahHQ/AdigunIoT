@@ -17,6 +17,7 @@ module.exports = [
   ['C05-016','Thermocouple Reference Desk','thermocouple-reference-desk',verifyThermocoupleReference,'Sensors & Measurement'],
   ['C05-017','Analog Temperature Offset Desk','analog-temperature-offset-desk',verifyAnalogTemperatureOffset,'Sensors & Measurement'],
   ['C05-018','Signed Temperature Register Desk','signed-temperature-register-desk',verifySignedTemperature,'Sensors & Measurement'],
+  ['C05-019','Temperature Current Loop Desk','temperature-current-loop-desk',verifyTemperatureCurrentLoop,'Sensors & Measurement'],
 ];
 
 async function verifySensitivity(page,activate,heading) {
@@ -305,6 +306,24 @@ async function verifySignedTemperature(page,activate,heading) {
     await activate('Decode register');
     await heading('Temperature matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Signed count '+count+' · '+temperature+' °C.');
+    await activate(next);
+  }
+}
+
+async function verifyTemperatureCurrentLoop(page,activate,heading) {
+  await activate('Check loop');
+  await heading('Choose a temperature');
+  await activate('Back to desk');
+  await activate('0 °C');
+  await activate('Check loop');
+  await heading('Use the 4 mA baseline');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [percent,temperature,next] of [[0,-20,'Next test'],[50,20,'Next test'],[87.5,70,'Replay tests']]){
+    await activate(temperature+' °C');
+    await activate('Check loop');
+    await heading('Temperature matched');
+    assert.equal(await page.locator('#result-detail').textContent(),percent+'% of span · '+temperature+' °C.');
     await activate(next);
   }
 }
