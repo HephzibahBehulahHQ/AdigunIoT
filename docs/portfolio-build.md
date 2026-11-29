@@ -492,3 +492,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-089 | Queue Capacity Desk | Find the lowest service capacity that clears a bursty queue by the final tick. |
 | C03-090 | Performance Diagnosis Lab | Diagnose request delay, queue growth, and memory retention from measured traces. |
 | C03-091 | Restore Point Desk | Select the newest verified snapshot captured before an incident. |
+| C03-092 | Replica Failover Desk | Promote the freshest eligible replica or hold failover. |

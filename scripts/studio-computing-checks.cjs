@@ -91,6 +91,7 @@ module.exports = [
   ['C03-089','Queue Capacity Desk','queue-capacity-desk',verifyQueueCapacity,'Computers & Operating Systems'],
   ['C03-090','Performance Diagnosis Lab','performance-diagnosis-lab',verifyPerformanceDiagnosis,'Computers & Operating Systems'],
   ['C03-091','Restore Point Desk','restore-point-desk',verifyRestorePoint,'Computers & Operating Systems'],
+  ['C03-092','Replica Failover Desk','replica-failover-desk',verifyReplicaFailover,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -2051,6 +2052,30 @@ async function verifyRestorePoint(page,activate,heading) {
     await activate('Restore');
     await heading('Restore point confirmed');
     assert.equal(await page.locator('#result-detail').textContent(),'T'+tick+' is the newest verified point before the incident. '+distance+' ticks separate it from the incident.');
+    await activate(next);
+  }
+}
+
+async function verifyReplicaFailover(page,activate,heading) {
+  await activate('Promote');
+  await heading('Choose a failover action');
+  await activate('Back to desk');
+  for(const choice of ['A · 1 s · Offline','C · 4 s · Healthy']){
+    await activate(choice);
+    await activate('Promote');
+    await heading('Review replica eligibility');
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [choice,result,detail,next] of [
+    ['B · 3 s · Healthy','Replica promoted','B is healthy and 3 s behind the primary.','Next test'],
+    ['C · 2 s · Healthy','Replica promoted','C is healthy and 2 s behind the primary.','Next test'],
+    ['Hold failover','Failover held','No healthy replica meets the 1 s lag limit.','Replay tests']
+  ]){
+    await activate(choice);
+    await activate('Promote');
+    await heading(result);
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
 }
