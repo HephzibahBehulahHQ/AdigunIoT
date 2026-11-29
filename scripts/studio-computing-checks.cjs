@@ -20,6 +20,16 @@ module.exports = [
   ['C03-018','Page Write-Back Desk','page-write-back-desk',verifyWriteBack,'Computers & Operating Systems'],
   ['C03-019','Working Set Desk','working-set-desk',verifyWorkingSet,'Computers & Operating Systems'],
   ['C03-020','Page Fault Budget Lab','page-fault-budget-lab',verifyPageFaultBudget,'Computers & Operating Systems'],
+  ['C03-021','File Block Map','file-block-map',verifyFileBlockMap,'Computers & Operating Systems'],
+  ['C03-022','File Allocation Chain','file-allocation-chain',verifyAllocationChain,'Computers & Operating Systems'],
+  ['C03-023','Directory Lookup Desk','directory-lookup-desk',verifyDirectoryLookup,'Computers & Operating Systems'],
+  ['C03-024','Hard Link Lifetime Desk','hard-link-lifetime-desk',verifyHardLinkLifetime,'Computers & Operating Systems'],
+  ['C03-025','Symbolic Link Resolver','symbolic-link-resolver',verifySymbolicLink,'Computers & Operating Systems'],
+  ['C03-026','Journal Replay Desk','journal-replay-desk',verifyJournalReplay,'Computers & Operating Systems'],
+  ['C03-027','Free Space Bitmap','free-space-bitmap',verifyFreeSpaceBitmap,'Computers & Operating Systems'],
+  ['C03-028','Disk Seek Scheduler','disk-seek-scheduler',verifyDiskSeek,'Computers & Operating Systems'],
+  ['C03-029','Snapshot Block Desk','snapshot-block-desk',verifySnapshotBlocks,'Computers & Operating Systems'],
+  ['C03-030','Filesystem Recovery Lab','filesystem-recovery-lab',verifyFilesystemRecovery,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -462,6 +472,198 @@ async function verifyPageFaultBudget(page,activate,heading) {
     await activate('Run trace');
     await heading('Frame budget matched');
     assert.equal(await page.locator('#result-detail').textContent(),count+' faults with '+frames+' frames · Limit '+limit+'.');
+    await activate(next);
+  }
+}
+
+
+async function verifyFileBlockMap(page,activate,heading) {
+  await activate('Check block');
+  await heading('Choose a block');
+  await activate('Back to desk');
+  await activate('Disk block 7');
+  await activate('Check block');
+  await heading('Check the file block map');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [disk,logical,offset,next] of [[2,1,6,'Next test'],[0,2,0,'Next test'],[5,1,15,'Replay tests']]) {
+    await activate('Disk block '+disk);
+    await activate('Check block');
+    await heading('Block found');
+    assert.equal(await page.locator('#result-detail').textContent(),'Logical block '+logical+' maps to disk block '+disk+' at byte '+offset+'.');
+    await activate(next);
+  }
+}
+
+
+async function verifyAllocationChain(page,activate,heading) {
+  await activate('2 → 9');
+  await activate('Read block');
+  await heading('Follow the block chain');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [blocks,next] of [[[7,2,9],'Next test'],[[6,0,4],'Next test'],[[8,2,5,10],'Replay tests']]) {
+    for (const block of blocks) {
+      await activate(new RegExp('^'+block+' →'));
+      await activate('Read block');
+    }
+    await heading('File chain complete');
+    assert.equal(await page.locator('#result-detail').textContent(),blocks.join(' → ')+' · End of file.');
+    await activate(next);
+  }
+}
+
+
+async function verifyDirectoryLookup(page,activate,heading) {
+  await activate('shared/');
+  await heading('Check the next path component');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [folders,file,inode,next] of [
+    [['home','art'],'draft.txt',21,'Next test'],
+    [['shared','logs'],'day.txt',51,'Next test'],
+    [['shared','art'],'draft.txt',42,'Replay tests'],
+  ]) {
+    for (const folder of folders) await activate(folder+'/');
+    await activate(file);
+    await heading('File located');
+    assert.equal(await page.locator('#result-detail').textContent(),'/'+folders.join('/')+'/'+file+' → inode '+inode+'.');
+    await activate(next);
+  }
+}
+
+
+async function verifyHardLinkLifetime(page,activate,heading) {
+  await activate('Check unlink');
+  await heading('Choose an outcome');
+  await activate('Back to desk');
+  await activate('Free storage');
+  await activate('Check unlink');
+  await heading('Check links and handles');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [choice,detail,next] of [
+    ['Keep storage','Links 1 · Open handles 0 · Storage retained.','Next test'],
+    ['Keep storage','Links 0 · Open handles 1 · Storage retained.','Next test'],
+    ['Free storage','Links 0 · Open handles 0 · Storage freed.','Replay tests'],
+  ]) {
+    await activate(choice);
+    await activate('Check unlink');
+    await heading('Lifetime matched');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+
+async function verifySymbolicLink(page,activate,heading) {
+  await activate('Resolve link');
+  await heading('Choose a target');
+  await activate('Back to desk');
+  await activate('/home/art/draft.txt');
+  await activate('Resolve link');
+  await heading('Check the starting directory');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [path,next] of [['/home/draft.txt','Next test'],['/shared/report','Next test'],['/data/logs/today','Replay tests']]) {
+    await activate(path);
+    await activate('Resolve link');
+    await heading('Target resolved');
+    assert.equal(await page.locator('#result-detail').textContent(),'Resolved path '+path+'.');
+    await activate(next);
+  }
+}
+
+
+async function verifyJournalReplay(page,activate,heading) {
+  await activate('Tx 2 · Prepare');
+  await activate('Replay journal');
+  await heading('Check transaction states');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [transactions,detail,next] of [
+    [[1],'Replay Tx 1.','Next test'],
+    [[2,3],'Replay Tx 2, Tx 3.','Next test'],
+    [[],'No transactions need replay.','Replay tests'],
+  ]) {
+    for (const tx of transactions) await activate('Tx '+tx+' · Commit');
+    await activate('Replay journal');
+    await heading('Journal recovered');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+
+async function verifyFreeSpaceBitmap(page,activate,heading) {
+  for (const block of [0,1,2]) await activate('Block '+block);
+  await activate('Reserve blocks');
+  await heading('Check the free bits');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [blocks,bitmap,next] of [
+    [[0,2,7],'11111001','Next test'],
+    [[3,7],'11111011','Next test'],
+    [[1,4],'11111111','Replay tests'],
+  ]) {
+    for(const block of blocks) await activate('Block '+block);
+    await activate('Reserve blocks');
+    await heading('Blocks reserved');
+    assert.equal(await page.locator('#result-detail').textContent(),'Updated bitmap '+bitmap+'.');
+    await activate(next);
+  }
+}
+
+
+async function verifyDiskSeek(page,activate,heading) {
+  await activate('Track 13');
+  await activate('Serve track');
+  await heading('Check seek distance');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [tracks,distance,next] of [[[7,2,13],19,'Next test'],[[29,27,20,36],26,'Next test'],[[14,19,5,0],26,'Replay tests']]) {
+    for(const track of tracks) {
+      await activate('Track '+track);
+      await activate('Serve track');
+    }
+    await heading('Queue served');
+    assert.equal(await page.locator('#result-detail').textContent(),'Head moved '+distance+' tracks.');
+    await activate(next);
+  }
+}
+
+
+async function verifySnapshotBlocks(page,activate,heading) {
+  await activate('Block C');
+  await activate('Check snapshot');
+  await heading('Check the first writes');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [copied,next] of [['AB','Next test'],['C','Next test'],['ABC','Replay tests']]){
+    for(const block of copied) await activate('Block '+block);
+    await activate('Check snapshot');
+    await heading('Snapshot preserved');
+    assert.equal(await page.locator('#result-detail').textContent(),copied.length+' new blocks · '+(3+copied.length)+' physical blocks total.');
+    await activate(next);
+  }
+}
+
+
+async function verifyFilesystemRecovery(page,activate,heading) {
+  await activate('Block C');
+  await activate('Check recovery');
+  await heading('Check the recovered block map');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [blocks,detail,next] of [
+    ['BD','File uses A, C · Reclaim B, D.','Next test'],
+    ['A','File uses B, D · Reclaim A.','Next test'],
+    ['AB','File uses C, D · Reclaim A, B.','Replay tests'],
+  ]){
+    for(const block of blocks) await activate('Block '+block);
+    await activate('Check recovery');
+    await heading('Filesystem reconciled');
+    assert.equal(await page.locator('#result-detail').textContent(),detail);
     await activate(next);
   }
 }
