@@ -565,3 +565,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-057 | Filter Group Delay Desk | Estimate group delay from the change in phase across a frequency interval. |
 | C04-058 | Filter Rise Time Desk | Predict the 10% to 90% step rise time from single-pole bandwidth. |
 | C04-059 | Filter Settling Time Desk | Predict when a single-pole response settles within a specified error band. |
+| C04-060 | Filter Design Lab | Select a cutoff that preserves a desired tone and suppresses an unwanted tone. |

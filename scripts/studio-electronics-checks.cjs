@@ -60,6 +60,7 @@ module.exports = [
   ['C04-057','Filter Group Delay Desk','filter-group-delay-desk',verifyFilterGroupDelay,'Electronics & Circuits'],
   ['C04-058','Filter Rise Time Desk','filter-rise-time-desk',verifyFilterRiseTime,'Electronics & Circuits'],
   ['C04-059','Filter Settling Time Desk','filter-settling-time-desk',verifyFilterSettlingTime,'Electronics & Circuits'],
+  ['C04-060','Filter Design Lab','filter-design-lab',verifyFilterDesign,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1212,6 +1213,26 @@ async function verifyFilterSettlingTime(page,activate,heading) {
     await activate('Measure settling');
     await heading('Settling time matched');
     assert.equal(await page.locator('#result-detail').textContent(),tolerance+'% error band · '+settling+' µs settling time.');
+    await activate(next);
+  }
+}
+
+async function verifyFilterDesign(page,activate,heading) {
+  await activate('Test cutoff');
+  await heading('Choose a cutoff');
+  await activate('Back to desk');
+  for(const cutoff of [100,400]){
+    await activate(cutoff+' Hz');
+    await activate('Test cutoff');
+    await heading('Design missed a limit');
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [cutoff,wanted,noise,next] of [[200,'89.4','19.6','Next test'],[600,'83.2','24.3','Next test'],[800,'70.7','19.6','Replay tests']]){
+    await activate(cutoff+' Hz');
+    await activate('Test cutoff');
+    await heading('Design passed');
+    assert.equal(await page.locator('#result-detail').textContent(),'Wanted · '+wanted+'%. Noise · '+noise+'%.');
     await activate(next);
   }
 }
