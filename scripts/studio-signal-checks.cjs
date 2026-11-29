@@ -32,6 +32,7 @@ module.exports = [
  ['C02-030','Noise Recovery Lab','noise-recovery-lab',verifyNoiseRecovery,'Signals & Wireless'],
  ['C02-031','Amplitude Keying Bench','amplitude-keying-bench',verifyAmplitudeKeying,'Signals & Wireless'],
  ['C02-032','Frequency Keying Receiver','frequency-keying-receiver',verifyFrequencyKeying,'Signals & Wireless'],
+ ['C02-033','Differential Phase Encoder','differential-phase-encoder',verifyDifferentialPhase,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -578,6 +579,26 @@ async function verifyFrequencyKeying(page,activate,heading) {
     await activate('Decode frame');
     await heading('Frame received');
     assert.equal(await page.locator('#result-detail').textContent(),'Decoded '+frame+'. Expected '+frame+'.');
+    await activate(next);
+  }
+}
+
+async function verifyDifferentialPhase(page,activate,heading) {
+  await activate('S2 · 0°');
+  await activate('Decode frame');
+  await heading('Check the phase changes');
+  assert.equal(await page.locator('#result-detail').textContent(),'Receiver decoded 0110. Target 1011.');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [frame,initial,changes,next] of [
+    ['1011',0,[1,2,4],'Next test'],
+    ['0101',180,[2,3],'Next test'],
+    ['1100',0,[1],'Replay tests'],
+  ]) {
+    for (const slot of changes) await activate('S'+slot+' · '+initial+'°');
+    await activate('Decode frame');
+    await heading('Phase frame decoded');
+    assert.equal(await page.locator('#result-detail').textContent(),'Receiver decoded '+frame+'. Target '+frame+'.');
     await activate(next);
   }
 }
