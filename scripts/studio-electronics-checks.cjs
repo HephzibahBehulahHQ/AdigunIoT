@@ -37,6 +37,7 @@ module.exports = [
   ['C04-034','MOSFET Loss Desk','mosfet-loss-desk',verifyMosfetLoss,'Electronics & Circuits'],
   ['C04-035','Push-Pull Switch Desk','push-pull-switch-desk',verifyPushPullSwitch,'Electronics & Circuits'],
   ['C04-036','PWM Duty Desk','pwm-duty-desk',verifyPwmDuty,'Electronics & Circuits'],
+  ['C04-037','Dead-Time Switch Desk','dead-time-switch-desk',verifyDeadTimeSwitch,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -748,6 +749,26 @@ async function verifyPwmDuty(page,activate,heading) {
     await activate('Measure average');
     await heading('Average matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Average · '+voltage+' V at '+duty+'% duty.');
+    await activate(next);
+  }
+}
+
+async function verifyDeadTimeSwitch(page,activate,heading) {
+  await activate('Test transition');
+  await heading('Choose a delay');
+  await activate('Back to desk');
+  for(const [delay,result] of [[0,'Switches overlap'],[90,'Shorter delay fits']]){
+    await activate(delay+' ns');
+    await activate('Test transition');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [delay,starts,stops,next] of [[60,80,80,'Next test'],[30,55,50,'Next test'],[90,100,90,'Replay tests']]){
+    await activate(delay+' ns');
+    await activate('Test transition');
+    await heading('Transition matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Incoming starts at '+starts+' ns. Outgoing stops at '+stops+' ns.');
     await activate(next);
   }
 }
