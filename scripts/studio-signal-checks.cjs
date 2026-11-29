@@ -23,6 +23,7 @@ module.exports = [
  ['C02-021','Signal-to-Noise Match','signal-to-noise-match',verifySignalToNoise,'Signals & Wireless'],
  ['C02-022','Impulse Noise Filter','impulse-noise-filter',verifyImpulseFilter,'Signals & Wireless'],
  ['C02-023','Moving Average Window','moving-average-window',verifyMovingAverage,'Signals & Wireless'],
+ ['C02-024','Passband Tuner','passband-tuner',verifyPassband,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -413,6 +414,24 @@ async function verifyMovingAverage(page,activate,heading) {
     await activate('Check window');
     await heading('Smoothed value matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Last '+size+' samples average '+target.toFixed(1)+'.');
+    await activate(next);
+  }
+}
+
+async function verifyPassband(page,activate,heading) {
+  await activate('Low · 0–3');
+  await activate('Check passband');
+  await heading('Adjust the passband');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  assert.equal(await page.getByRole('button',{name:'Wide · 0–12'}).getAttribute('aria-pressed'),'true');
+  for (const [band,tone,next] of [
+    ['Mid · 3–7',4,'Next test'],['High · 7–12',9,'Next test'],['Low · 0–3',2,'Replay tests'],
+  ]) {
+    await activate(band);
+    await activate('Check passband');
+    await heading('Tone isolated');
+    assert.equal(await page.locator('#result-detail').textContent(),'Passed: '+tone+' kHz.');
     await activate(next);
   }
 }
