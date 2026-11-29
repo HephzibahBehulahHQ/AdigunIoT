@@ -11,6 +11,7 @@ module.exports = [
   ['C04-008','Divider Load Desk','divider-load-desk',verifyDividerLoad,'Electronics & Circuits'],
   ['C04-009','LED Current Desk','led-current-desk',verifyLedCurrent,'Electronics & Circuits'],
   ['C04-010','Mixed Resistor Lab','mixed-resistor-lab',verifyMixedResistor,'Electronics & Circuits'],
+  ['C04-011','RC Time Constant Desk','rc-time-constant-desk',verifyRcTimeConstant,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -202,6 +203,26 @@ async function verifyMixedResistor(page,activate,heading) {
     await activate('Check network');
     await heading('Network reduced');
     assert.equal(await page.locator('#result-detail').textContent(),'Parallel pair · '+parallel+' Ω. Total · '+total+' Ω.');
+    await activate(next);
+  }
+}
+
+async function verifyRcTimeConstant(page,activate,heading) {
+  await activate('Check timing');
+  await heading('Choose a capacitor');
+  await activate('Back to desk');
+  for(const [capacitance,result] of [[5,'Time constant too short'],[20,'Time constant too long']]){
+    await activate(capacitance+' µF');
+    await activate('Check timing');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [resistance,capacitance,next] of [[2,10,'Next test'],[5,5,'Next test'],[10,20,'Replay tests']]){
+    await activate(capacitance+' µF');
+    await activate('Check timing');
+    await heading('Timing matched');
+    assert.equal(await page.locator('#result-detail').textContent(),resistance+' kΩ × '+capacitance+' µF = '+(resistance*capacitance)+' ms.');
     await activate(next);
   }
 }
