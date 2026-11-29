@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DAC Settling Trace Desk · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#233139; --light:#517182; --panel:#38545ef5; --accent:#c7f2ff; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 7px; font-size:clamp(15px,4vw,22px); }
+.board p { margin:0 0 10px; color:var(--accent); }
+.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.choices button { width:100%; min-height:34px; height:auto; padding:3px; overflow-wrap:anywhere; font-size:clamp(12px,3.5vw,16px); }
+dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+.choices button[aria-pressed=true] { border-color:var(--accent); background:#476a79; }
+#check { padding:0 8px; width:auto; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="DAC Settling Trace Desk">
+ <section class="playfield" aria-label="Sampled DAC settling diagnostic">
+  <div class="board"><h1 id="task"></h1><p id="state" aria-live="polite"></p><div class="choices"></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress"></p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="check">Check settling</button><button id="reset" aria-label="Reset activity">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title"><h2 id="help-title">DAC Settling Trace Desk</h2><p>These samples show signed error from the final voltage at 1 µs intervals, starting at 0 µs. Find the first sample after the last error outside the tolerance. Earlier samples inside the band do not count if the output later rings outside it. This estimate uses the recorded samples only.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title"><h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C04-089">Return to Electronics &amp; Circuits</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to desk</button></form><button id="next">Next test</button></div>
+ </dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const choices=document.querySelector('.choices');
+const result=$('result');
+let index=0;
+function show(title,detail,success){
+ $('result-title').textContent=title;
+ $('result-detail').textContent=detail;
+ $('next').hidden=!success;
+ $('next').textContent=index===traces.length-1?'Replay tests':'Next test';
+ result.showModal();
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',()=>{index=0;restart();});
+$('next').addEventListener('click',()=>{
+ index=(index+1)%traces.length;
+ restart();
+ result.close();
+ choices.firstElementChild.focus();
+});
+
+const traces=[
+ {errors:[-8,1,4,1,0],tolerance:2,options:[1,2,3]},
+ {errors:[-6,-3,-2,1,0],tolerance:2,options:[1,2,3]},
+ {errors:[-9,5,-4,-3,1],tolerance:1,options:[2,3,4]}
+];
+let selected;
+function restart(){
+ selected=null;
+ const {errors,tolerance,options}=traces[index];
+ $('task').textContent=errors.join(' · ')+' mV error';
+ $('state').textContent='Tolerance ±'+tolerance+' mV · 1 µs/sample';
+ $('progress').textContent='⚡ '+(index+1)+'/'+traces.length;
+ choices.replaceChildren(...options.map(time=>{
+  const button=document.createElement('button');
+  button.textContent=time+' µs';
+  button.setAttribute('aria-pressed','false');
+  button.onclick=()=>{
+   selected=time;
+   for(const choice of choices.children) choice.setAttribute('aria-pressed',String(choice===button));
+  };
+  return button;
+ }));
+}
+$('check').addEventListener('click',()=>{
+ if(selected===null){
+  show('Choose a settling time','Select the first sample that stays within tolerance for the rest of the trace.',false);
+  return;
+ }
+ const {errors,tolerance}=traces[index];
+ const lastOutside=errors.findLastIndex(error=>Math.abs(error)>tolerance);
+ const settling=lastOutside+1;
+ const success=selected===settling;
+ show(success?'Settling time matched':'Check the full trace','Last outside at '+lastOutside+' µs. Settled at '+settling+' µs.',success);
+});
+restart();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>

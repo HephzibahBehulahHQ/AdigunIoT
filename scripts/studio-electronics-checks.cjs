@@ -89,6 +89,7 @@ module.exports = [
   ['C04-086','ADC Missing Code Desk','adc-missing-code-desk',verifyAdcMissingCode,'Electronics & Circuits'],
   ['C04-087','ADC Reference Drift Desk','adc-reference-drift-desk',verifyAdcReferenceDrift,'Electronics & Circuits'],
   ['C04-088','DAC Monotonicity Desk','dac-monotonicity-desk',verifyDacMonotonicity,'Electronics & Circuits'],
+  ['C04-089','DAC Settling Trace Desk','dac-settling-trace-desk',verifyDacSettlingTrace,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1776,6 +1777,24 @@ async function verifyDacMonotonicity(page,activate,heading) {
     await activate('Check steps');
     await heading('Trace matched');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyDacSettlingTrace(page,activate,heading) {
+  await activate('Check settling');
+  await heading('Choose a settling time');
+  await activate('Back to desk');
+  await activate('1 µs');
+  await activate('Check settling');
+  await heading('Check the full trace');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [settling,next] of [[3,'Next test'],[2,'Next test'],[4,'Replay tests']]){
+    await activate(settling+' µs');
+    await activate('Check settling');
+    await heading('Settling time matched');
+    assert.equal(await page.locator('#result-detail').textContent(),'Last outside at '+(settling-1)+' µs. Settled at '+settling+' µs.');
     await activate(next);
   }
 }
