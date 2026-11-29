@@ -56,6 +56,7 @@ module.exports = [
   ['C03-054','Deadlock Order Desk','deadlock-order-desk',verifyDeadlockOrder,'Computers & Operating Systems'],
   ['C03-055','Producer Consumer Desk','producer-consumer-desk',verifyProducerConsumer,'Computers & Operating Systems'],
   ['C03-056','Barrier Sync Desk','barrier-sync-desk',verifyBarrier,'Computers & Operating Systems'],
+  ['C03-057','Thread Join Desk','thread-join-desk',verifyThreadJoin,'Computers & Operating Systems'],
 ];
 
 async function verifyProcessDispatch(page,activate,heading) {
@@ -1245,6 +1246,32 @@ async function verifyBarrier(page,activate,heading) {
       }
     }
     await heading('Barrier cleared');
+    await activate(next);
+  }
+}
+
+async function verifyThreadJoin(page,activate,heading) {
+  await activate('Publish');
+  await heading('Results missing');
+  await activate('Back to desk');
+  await activate('Join A');
+  assert.equal(await page.locator('#state').textContent(),'Coordinator waits for A');
+  assert.equal(await page.getByRole('button',{name:'Publish',exact:true}).isDisabled(),true);
+  await activate('B · 1 left');
+  assert.equal(await page.locator('#state').textContent(),'Coordinator waits for A');
+  await activate('A · 1 left');
+  await activate('Join B');
+  await activate('Publish');
+  await heading('Report published');
+  await activate('Next test');
+  for(const [steps,result,next] of [
+    [['Join C','C · 1 left','A · 2 left','A · 1 left','Join A'],'A, C','Next test'],
+    [['Join A','A · 1 left','Join B','B · 2 left','B · 1 left','Join C','C · 2 left','C · 1 left'],'A, B, C','Replay tests']
+  ]){
+    for(const step of steps) await activate(step);
+    await activate('Publish');
+    await heading('Report published');
+    assert.equal(await page.locator('#result-detail').textContent(),'Collected '+result+'.');
     await activate(next);
   }
 }

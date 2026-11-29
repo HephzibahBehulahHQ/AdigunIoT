@@ -457,3 +457,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C03-054 | Deadlock Order Desk | Choose a common lock order to prevent two threads from waiting on each other. |
 | C03-055 | Producer Consumer Desk | Schedule a producer and consumer through a bounded FIFO queue. |
 | C03-056 | Barrier Sync Desk | Coordinate three workers through reusable barriers across multiple phases. |
+| C03-057 | Thread Join Desk | Collect required worker results and observe a coordinator block on an unfinished thread. |
