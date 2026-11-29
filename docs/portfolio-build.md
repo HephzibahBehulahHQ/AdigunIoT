@@ -559,3 +559,4 @@ All 100 Signals & Wireless positions are published. The live catalog, shared ass
 | C04-051 | Active Low-Pass Desk | Predict how much amplitude passes at three frequencies relative to cutoff. |
 | C04-052 | Active High-Pass Desk | Measure how a high-pass filter blocks constant input and passes higher frequencies. |
 | C04-053 | Band-Pass Filter Desk | Combine buffered high-pass and low-pass stages to predict their amplitude response. |
+| C04-054 | Notch Selectivity Lab | Choose the lowest quality factor that preserves a neighboring signal while rejecting the notch center. |

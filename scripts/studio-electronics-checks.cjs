@@ -54,6 +54,7 @@ module.exports = [
   ['C04-051','Active Low-Pass Desk','active-low-pass-desk',verifyActiveLowPass,'Electronics & Circuits'],
   ['C04-052','Active High-Pass Desk','active-high-pass-desk',verifyActiveHighPass,'Electronics & Circuits'],
   ['C04-053','Band-Pass Filter Desk','band-pass-filter-desk',verifyBandPass,'Electronics & Circuits'],
+  ['C04-054','Notch Selectivity Lab','notch-selectivity-lab',verifyNotchSelectivity,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -1096,6 +1097,26 @@ async function verifyBandPass(page,activate,heading) {
     await activate('Measure amplitude');
     await heading('Amplitude matched');
     assert.equal(await page.locator('#result-detail').textContent(),'Stage amplitudes ≈ '+stages+'. Combined · '+percent+'%.');
+    await activate(next);
+  }
+}
+
+async function verifyNotchSelectivity(page,activate,heading) {
+  await activate('Test Q');
+  await heading('Choose a quality factor');
+  await activate('Back to desk');
+  for(const [quality,result] of [[0.5,'Signal too weak'],[2,'Try a lower Q']]){
+    await activate('Q '+quality);
+    await activate('Test Q');
+    await heading(result);
+    await activate('Back to desk');
+  }
+  await activate('Reset activity');
+  for(const [quality,amplitude,minimum,next] of [[1,'83.2',80,'Next test'],[2,'94.9',90,'Next test'],[4,'95.8',95,'Replay tests']]){
+    await activate('Q '+quality);
+    await activate('Test Q');
+    await heading('Design passed');
+    assert.equal(await page.locator('#result-detail').textContent(),'Signal amplitude · '+amplitude+'%. Minimum · '+minimum+'%.');
     await activate(next);
   }
 }
