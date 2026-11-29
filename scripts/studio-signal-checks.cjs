@@ -40,6 +40,7 @@ module.exports = [
  ['C02-038','Parity Repair Bench','parity-repair-bench',verifyParityRepair,'Signals & Wireless'],
  ['C02-039','Symbol Clock Recovery','symbol-clock-recovery',verifySymbolClock,'Signals & Wireless'],
  ['C02-040','Adaptive Modulation Lab','adaptive-modulation-lab',verifyAdaptiveModulation,'Signals & Wireless'],
+ ['C02-041','Antenna Heading Desk','antenna-heading-desk',verifyAntennaHeading,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -736,6 +737,23 @@ async function verifyAdaptiveModulation(page,activate,heading) {
     await activate('Test link');
     await heading('Link configured');
     assert.equal(await page.locator('#result-detail').textContent(),mode+' carries '+bits*500+' bits/s and needs '+snr+' dB.');
+    await activate(next);
+  }
+}
+
+async function verifyAntennaHeading(page,activate,heading) {
+  await activate('West');
+  assert.match(await page.locator('#state').textContent(),/16 dB alignment loss$/);
+  await activate('Check heading');
+  await heading('Adjust the heading');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  assert.match(await page.locator('#state').textContent(),/^North/);
+  for (const [direction,next] of [['East','Next test'],['South','Next test'],['West','Replay tests']]) {
+    await activate(direction);
+    assert.match(await page.locator('#state').textContent(),/· 0 dB alignment loss$/);
+    await activate('Check heading');
+    await heading('Antenna aligned');
     await activate(next);
   }
 }
