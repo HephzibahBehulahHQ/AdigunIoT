@@ -337,3 +337,4 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | C02-071 | Bluetooth Discovery Desk | Find a connectable device that advertises the requested service. |
 | C02-072 | Pairing Decision Bench | Confirm, reject, or restart a simulated Bluetooth numeric comparison. |
 | C02-073 | Bluetooth Transfer Mode Desk | Match a read, notification, or indication to a delivery requirement. |
+| C02-074 | Bluetooth Payload Budget | Account for message overhead when sizing a simulated transfer. |

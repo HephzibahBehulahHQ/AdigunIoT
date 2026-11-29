@@ -73,6 +73,7 @@ module.exports = [
  ['C02-071','Bluetooth Discovery Desk','bluetooth-discovery-desk',verifyBluetoothDiscovery,'Signals & Wireless'],
  ['C02-072','Pairing Decision Bench','pairing-decision-bench',verifyPairingDecision,'Signals & Wireless'],
  ['C02-073','Bluetooth Transfer Mode Desk','bluetooth-transfer-mode-desk',verifyBluetoothMode,'Signals & Wireless'],
+ ['C02-074','Bluetooth Payload Budget','bluetooth-payload-budget',verifyBluetoothPayload,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -1292,6 +1293,19 @@ async function verifyBluetoothMode(page,activate,heading) {
     await activate(action);
     await heading('Transfer method matched');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+
+async function verifyBluetoothPayload(page,activate,heading) {
+  await activate('2 messages');
+  await heading('Check the payload budget');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for (const [messages,payload,next] of [[3,20,'Next test'],[3,30,'Next test'],[2,40,'Replay tests']]) {
+    await activate(messages+' messages');
+    await heading('Payload plan matched');
+    assert.equal(await page.locator('#result-detail').textContent(),payload+' payload bytes per message. Minimum messages: '+messages+'.');
     await activate(next);
   }
 }
