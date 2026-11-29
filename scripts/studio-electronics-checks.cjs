@@ -30,6 +30,7 @@ module.exports = [
   ['C04-027','Diode Steering Desk','diode-steering-desk',verifyDiodeSteering,'Electronics & Circuits'],
   ['C04-028','Diode Clamper Desk','diode-clamper-desk',verifyDiodeClamper,'Electronics & Circuits'],
   ['C04-029','Flyback Diode Desk','flyback-diode-desk',verifyFlybackDiode,'Electronics & Circuits'],
+  ['C04-030','Diode Circuit Lab','diode-circuit-lab',verifyDiodeCircuit,'Electronics & Circuits'],
 ];
 
 async function verifyOhmsLaw(page,activate,heading) {
@@ -596,6 +597,30 @@ async function verifyFlybackDiode(page,activate,heading) {
     await activate('Switch off');
     await heading('Switch protected');
     assert.equal(await page.locator('#result-detail').textContent(),'The coil current recirculates through the diode after switch-off.');
+    await activate(next);
+  }
+}
+
+async function verifyDiodeCircuit(page,activate,heading) {
+  await activate('Apply');
+  await heading('Choose an option');
+  await activate('Back to desk');
+  await activate('Clipper');
+  await activate('Apply');
+  await heading('Review your choice');
+  assert.equal(await page.locator('#task').textContent(),'Convert AC to one polarity');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  for(const [choices,next] of [
+    [['Bridge rectifier','Smoothing capacitor','Zener regulator'],'Next test'],
+    [['Clipper','Clamper','Steering diodes'],'Next test'],
+    [['Flyback diode','Half-wave rectifier','Series resistor'],'Replay tests']
+  ]){
+    for(const choice of choices){
+      await activate(choice);
+      await activate('Apply');
+    }
+    await heading('Circuit selection complete');
     await activate(next);
   }
 }

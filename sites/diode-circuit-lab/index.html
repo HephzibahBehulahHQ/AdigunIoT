@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Diode Circuit Lab · AdigunIoT</title>
+<link rel="stylesheet" href="../studio-layout.css">
+<style>
+:root { --back:#14281e; --light:#356b4c; --panel:#244433f5; --accent:#b9ffd1; }
+.board { width:min(560px,100% - 32px); text-align:center; }
+.board h1 { margin:0 0 7px; font-size:clamp(15px,4vw,22px); }
+.board p { margin:0 0 10px; color:var(--accent); }
+.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.choices button { width:100%; min-height:34px; height:auto; padding:3px; overflow-wrap:anywhere; font-size:clamp(12px,3.5vw,16px); }
+dialog button { width:auto; min-width:44px; padding:0 8px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#exit { color:var(--accent); margin-left:0; }
+.choices button[aria-pressed=true] { border-color:var(--accent); background:#2c5840; }
+#check { padding:0 8px; width:auto; }
+</style>
+</head>
+<body>
+<main id="studio" aria-label="Diode Circuit Lab">
+ <section class="playfield" aria-label="Diode circuit selection simulation">
+  <div class="board"><h1 id="task"></h1><p id="state" aria-live="polite"></p><div class="choices"></div></div>
+ </section>
+ <div class="hud">
+  <p class="pill" id="progress"></p>
+  <div class="toolbar"><button id="help" aria-label="Help">?</button><button id="menu" aria-label="Menu">☰</button></div>
+  <div class="actions"><button id="check">Apply</button><button id="reset" aria-label="Reset activity">↺</button></div>
+ </div>
+ <dialog id="instructions" aria-labelledby="help-title"><h2 id="help-title">Diode Circuit Lab</h2><p>Choose a circuit for each job. A bridge rectifies both halves of an AC waveform. A clipper limits peaks, while a clamper shifts the waveform. A flyback diode gives coil current a path at switch-off. A steering diode selects a source and a Zener can regulate voltage within its current range.</p>
+  <form method="dialog"><button>Close</button></form>
+ </dialog>
+ <dialog id="options" aria-labelledby="menu-title"><h2 id="menu-title">Menu</h2>
+  <header><a id="exit" href="../../docs/preview/AdigunIoT-portfolio-preview.html#slot/C04-030">Return to Electronics &amp; Circuits</a></header>
+  <form method="dialog"><button>Resume</button></form>
+ </dialog>
+ <dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title"></h2><p id="result-detail"></p>
+  <div class="dialog-actions"><form method="dialog"><button>Back to desk</button></form><button id="next">Next test</button></div>
+ </dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const choices=document.querySelector('.choices');
+const result=$('result');
+let index=0;
+function show(title,detail,success){
+ $('result-title').textContent=title;
+ $('result-detail').textContent=detail;
+ $('next').hidden=!success;
+ $('next').textContent=index===cases.length-1?'Replay tests':'Next test';
+ result.showModal();
+}
+$('help').addEventListener('click',()=> $('instructions').showModal());
+$('menu').addEventListener('click',()=> $('options').showModal());
+$('reset').addEventListener('click',()=>{index=0;stage=0;restart();});
+$('next').addEventListener('click',()=>{
+ stage=0;
+ index=(index+1)%cases.length;
+ restart();
+ result.close();
+ choices.firstElementChild.focus();
+});
+
+
+
+
+
+
+const cases=[
+ [
+  {task:'Convert AC to one polarity',context:'Use both half-cycles',answer:'Bridge rectifier',hint:'A bridge routes both half-cycles through the load with the same polarity.',options:['Bridge rectifier','Clipper','Clamper']},
+  {task:'Reduce rectifier ripple',context:'Store charge between peaks',answer:'Smoothing capacitor',hint:'A capacitor can supply the load between charging peaks.',options:['Steering diode','Smoothing capacitor','Flyback diode']},
+  {task:'Hold the DC output near 5 V',context:'Series resistor · Current in range',answer:'Zener regulator',hint:'A reverse-biased Zener can hold the output near its rated voltage.',options:['Clipper','Clamper','Zener regulator']}
+ ],
+ [
+  {task:'Limit waveform peaks',context:'Keep samples inside the limits unchanged',answer:'Clipper',hint:'A clipper limits only the samples outside the bounds.',options:['Clamper','Clipper','Bridge rectifier']},
+  {task:'Move the waveform minimum to zero',context:'Keep the peak-to-peak swing',answer:'Clamper',hint:'A clamper shifts the entire waveform by the same amount.',options:['Bridge rectifier','Clipper','Clamper']},
+  {task:'Feed one load from two sources',context:'Use the higher voltage after diode drops',answer:'Steering diodes',hint:'The steering diodes let the higher effective source supply the load.',options:['Steering diodes','Smoothing capacitor','Zener regulator']}
+ ],
+ [
+  {task:'Protect a relay switch',context:'Provide a path for current after switch-off',answer:'Flyback diode',hint:'The flyback diode lets coil current recirculate after the switch opens.',options:['Steering diodes','Flyback diode','Clipper']},
+  {task:'Pass positive half-cycles only',context:'Block negative input samples',answer:'Half-wave rectifier',hint:'An ideal diode can pass the positive half-cycle while blocking the negative one.',options:['Bridge rectifier','Clamper','Half-wave rectifier']},
+  {task:'Light an LED at a set current',context:'Account for its forward voltage',answer:'Series resistor',hint:'Use the supply voltage minus the LED drop to size the series resistor.',options:['Series resistor','Smoothing capacitor','Clamper']}
+ ]
+];
+let stage=0;
+let selected=null;
+function restart(){
+ selected=null;
+ render();
+}
+function render(){
+ const incident=cases[index][stage];
+ $('task').textContent=incident.task;
+ $('state').textContent=incident.context;
+ $('progress').textContent='🖥️ '+(index+1)+'/'+cases.length+' · '+(stage+1)+'/3';
+ const labels=incident.options;
+ choices.replaceChildren(...labels.map((label,position)=>{
+  const button=document.createElement('button');
+  button.textContent=label;
+  button.setAttribute('aria-pressed','false');
+  button.onclick=()=>{
+   selected=position;
+   for(const choice of choices.children) choice.setAttribute('aria-pressed',String(choice===button));
+  };
+  return button;
+ }));
+}
+$('check').addEventListener('click',()=>{
+ if(selected===null){
+  show('Choose an option','Select one item on the desk.',false);
+  return;
+ }
+ const incident=cases[index][stage];
+ if(incident.options[selected]!==incident.answer){
+  show('Review your choice',incident.hint,false);
+  return;
+ }
+ if(stage+1<cases[index].length){
+  stage+=1;
+  restart();
+  choices.firstElementChild.focus();
+  return;
+ }
+ show('Circuit selection complete','All three circuit choices match the requirements.',true);
+});
+restart();
+</script>
+<script src="../play-return.js"></script>
+</body>
+</html>
