@@ -7,6 +7,7 @@ module.exports = [
  ['C01-034','Detour Control Room','detour-control-room',verifyDetour],
  ['C01-035','Loop Stop Board','loop-stop-board',verifyLoopStop],
  ['C01-036','Return Path Sketch','return-path-sketch',verifyReturnPath],
+ ['C01-037','Packet Size Gauge','packet-size-gauge',verifyPacketSize],
 ];
 
 async function verifyPrefixRoute(page,activate,heading) {
@@ -154,6 +155,28 @@ async function verifyReturnPath(page,activate,heading) {
     await activate('Run');
     await heading('Round trip complete');
     assert.equal(await page.locator('#result-detail').textContent(),detail);
+    await activate(next);
+  }
+}
+async function verifyPacketSize(page,activate,heading) {
+  const slider = page.getByRole('slider',{name:'Payload bytes'});
+  await activate('Send');
+  await heading('Packet did not fit');
+  await activate('Back to gauge');
+  await slider.press('Home');
+  await activate('Send');
+  await heading('Room for more payload');
+  await activate('Back to gauge');
+  await activate('Reset payload');
+  assert.equal(await slider.inputValue(),'1512');
+  for (const [payload,total,next] of [
+    [1232,1280,'Next route'],[1352,1400,'Next route'],[1452,1500,'Replay routes'],
+  ]) {
+    await slider.fill(String(payload));
+    assert.equal(await page.locator('#packet').textContent(),payload+' B + 48 B = '+total+' B');
+    await activate('Send');
+    await heading('Largest payload delivered');
+    assert.match(await page.locator('#result-detail').textContent(),new RegExp('maximum payload is '+payload));
     await activate(next);
   }
 }
