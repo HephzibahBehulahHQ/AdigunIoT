@@ -261,3 +261,4 @@ C02-001 is Signal Path Finder. Preserve its existing route and verify its gamepl
 | C02-013 | Wave Interference Mixer | Adjust a second wave to reach a target combined amplitude. |
 | C02-014 | Pulse Timing Gate | Open the receive gate at the pulse arrival tick. |
 | C02-015 | Echo Distance Scope | Convert a simulated pulse round trip to reflector distance. |
+| C02-016 | Cycle Rate Divider | Select a divider to convert an input cycle rate to the required output. |

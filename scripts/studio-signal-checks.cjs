@@ -15,6 +15,7 @@ module.exports = [
  ['C02-013','Wave Interference Mixer','wave-interference-mixer',verifyInterference,'Signals & Wireless'],
  ['C02-014','Pulse Timing Gate','pulse-timing-gate',verifyTiming,'Signals & Wireless'],
  ['C02-015','Echo Distance Scope','echo-distance-scope',verifyEcho,'Signals & Wireless'],
+ ['C02-016','Cycle Rate Divider','cycle-rate-divider',verifyDivider,'Signals & Wireless'],
 ];
 
 async function verifyStrength(page,activate,heading) {
@@ -274,6 +275,22 @@ async function verifyEcho(page,activate,heading) {
     await activate(metres+' m');
     await heading('Reflector located');
     assert.equal(await page.locator('#result-detail').textContent(),'One-way time: '+(elapsed/2)+' ms. Reflector: '+metres+' m.');
+    await activate(next);
+  }
+}
+
+async function verifyDivider(page,activate,heading) {
+  await activate('Divide by 5');
+  await activate('Check rate');
+  await heading('Adjust the divider');
+  await activate('Back to desk');
+  await activate('Reset activity');
+  assert.equal(await page.getByRole('button',{name:'Divide by 2',exact:true}).getAttribute('aria-pressed'),'true');
+  for (const [input,divisor,output,next] of [[12,4,3,'Next test'],[18,3,6,'Next test'],[20,2,10,'Replay tests']]) {
+    await activate('Divide by '+divisor);
+    await activate('Check rate');
+    await heading('Rate matched');
+    assert.equal(await page.locator('#result-detail').textContent(),input+' Hz ÷ '+divisor+' = '+output.toFixed(1)+' Hz.');
     await activate(next);
   }
 }
