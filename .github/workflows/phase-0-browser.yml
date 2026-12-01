@@ -3102,12 +3102,7 @@ jobs:
             }
           })().catch(error => { console.error(error); process.exitCode = 1; });
           JS
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: phase-0-browser-screens
-          path: '*-*.png'
-          if-no-files-found: ignore
+
       - name: Stage verified site files
         id: stage
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
