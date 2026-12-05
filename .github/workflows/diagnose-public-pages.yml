@@ -1,0 +1,26 @@
+name: Diagnose public Pages delivery
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Inspect Pages configuration and public delivery
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const {owner, repo} = context.repo;
+            const {data: site} = await github.rest.repos.getPages({owner, repo});
+            core.info(JSON.stringify({status:site.status,cname:site.cname,url:site.html_url,public:site.public,buildType:site.build_type,httpsEnforced:site.https_enforced,certificate:site.https_certificate?.state}));
+            const target = 'https://adiguniot.hephzibahbehulah.com/';
+            for (const path of ['', '.well-known/hb-product.json']) {
+              const response = await fetch(target + path, {redirect:'manual', headers:{'Cache-Control':'no-cache'},signal:AbortSignal.timeout(20000)});
+              core.info(JSON.stringify({path:'/'+path,status:response.status,location:response.headers.get('location'),server:response.headers.get('server')}));
+            }
+            const health = await github.request('GET /repos/{owner}/{repo}/pages/health', {owner,repo}).catch(error=>({data:{status:error.status,message:'Pages DNS health is unavailable'}}));
+            core.info(JSON.stringify({dnsHealth:health.data}));
+            await core.summary.addHeading('Read-only public delivery diagnosis').addRaw('The workflow reads Pages settings and public HTTP responses. It changes no domain, visibility, secrets or site files.').write();
