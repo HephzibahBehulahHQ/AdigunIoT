@@ -25,6 +25,8 @@ on:
       - 'scripts/studio-computing-checks.cjs'
       - 'scripts/studio-electronics-checks.cjs'
       - 'scripts/studio-sensor-checks.cjs'
+      - 'scripts/package-pages.mjs'
+      - 'scripts/package-pages.test.mjs'
   pull_request:
     paths:
       - 'docs/preview/AdigunIoT-portfolio-preview.html'
@@ -47,20 +49,33 @@ on:
       - 'scripts/studio-computing-checks.cjs'
       - 'scripts/studio-electronics-checks.cjs'
       - 'scripts/studio-sensor-checks.cjs'
+      - 'scripts/package-pages.mjs'
+      - 'scripts/package-pages.test.mjs'
 permissions:
   contents: read
+  pages: read
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   preview:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     outputs:
       pages_artifact_name: ${{ steps.stage.outputs.name }}
-      pages_artifact_id: ${{ steps.package.outputs.artifact_id }}
+      pages_artifact_id: ${{ steps.package.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - name: Test real public Pages archive
+        run: node --test scripts/package-pages.test.mjs
+      - name: Verify the original Pages domain before release checks
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .cname)" = "$(tr -d '\r\n' < CNAME)"
       - name: Install browser test tools in runner temp
         run: |
           npm install --prefix "$RUNNER_TEMP/adigun-qa" --no-package-lock playwright@1.55.0
@@ -3110,6 +3125,7 @@ jobs:
         with:
           name: phase-0-browser-screens
           path: '*-*.png'
+          retention-days: 1
           if-no-files-found: ignore
       - name: Stage verified site files
         id: stage
@@ -3122,12 +3138,17 @@ jobs:
           cp -r sites _site/
           cp docs/preview/AdigunIoT-portfolio-preview.html _site/docs/preview/
           echo "name=github-pages-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-pages-artifact@v4
+      - name: Archive the verified site with exact public metadata
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        run: node scripts/package-pages.mjs _site "$RUNNER_TEMP/artifact.tar"
+      - uses: actions/upload-artifact@v4
         id: package
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         with:
-          path: _site
+          path: ${{ runner.temp }}/artifact.tar
           name: ${{ steps.stage.outputs.name }}
+          retention-days: 1
+          if-no-files-found: error
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: preview
@@ -3144,7 +3165,14 @@ jobs:
       name: github-pages
       url: ${{ steps.publish.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Verify the current source and unchanged product domain
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .cname)" = "$(tr -d '\r\n' < CNAME)"
       - name: Verify the uploaded Pages artifact
         env:
           GH_TOKEN: ${{ github.token }}
@@ -3168,3 +3196,18 @@ jobs:
         id: publish
         with:
           artifact_name: ${{ needs.preview.outputs.pages_artifact_name }}
+      - name: Verify the original public entry and metadata
+        run: |
+          set -euo pipefail
+          origin="https://$(tr -d '\r\n' < CNAME)"
+          for attempt in {1..12}; do
+            if curl -fsS --max-time 15 "$origin/" -o "$RUNNER_TEMP/live-index.html" &&
+               cmp -s index.html "$RUNNER_TEMP/live-index.html" &&
+               curl -fsS --max-time 15 "$origin/.well-known/hb-product.json" -o "$RUNNER_TEMP/live-metadata.json" &&
+               cmp -s .well-known/hb-product.json "$RUNNER_TEMP/live-metadata.json"; then
+              echo 'Verified the original public entry and metadata.'
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
