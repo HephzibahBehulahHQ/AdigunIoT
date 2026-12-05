@@ -6,6 +6,7 @@ on:
       - 'index.html'
       - 'sites/**'
       - 'CNAME'
+      - '.well-known/**'
       - 'docs/preview/AdigunIoT-portfolio-preview.html'
       - '.github/workflows/phase-0-browser.yml'
       - 'scripts/studio-navigation-checks.cjs'
@@ -3114,6 +3115,8 @@ jobs:
         run: |
           mkdir -p _site/docs/preview
           cp index.html CNAME _site/
+          cp -r .well-known _site/
+          touch _site/.nojekyll
           cp -r sites _site/
           cp docs/preview/AdigunIoT-portfolio-preview.html _site/docs/preview/
           echo "name=github-pages-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
