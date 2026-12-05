@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "productId": "adiguniot",
+  "displayName": "AdigunIoT",
+  "division": "Elektroniker",
+  "runtimeScope": "this-product-only",
+  "taskLanguage": "en",
+  "contextProviders": [
+    "actual portfolio categories and playable site registry"
+  ],
+  "supportedContentTypes": [
+    "text/plain"
+  ],
+  "cloudGeneration": false,
+  "tools": [
+    {
+      "id": "find-published-site",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "string",
+            "maxLength": 5000
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "string"
+      },
+      "requiresConfirmation": false
+    },
+    {
+      "id": "open-existing-site",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "string",
+            "maxLength": 5000
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "string"
+      },
+      "requiresConfirmation": false
+    },
+    {
+      "id": "open-category",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "string",
+            "maxLength": 5000
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "string"
+      },
+      "requiresConfirmation": false
+    },
+    {
+      "id": "list-playable-sites",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "string",
+            "maxLength": 5000
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "string"
+      },
+      "requiresConfirmation": false
+    }
+  ],
+  "safetyRules": [
+    "No arbitrary executable model output.",
+    "No privileged account actions or cross-product state access.",
+    "No success receipt without an implemented native action or observed state."
+  ],
+  "persistence": "Use the host application’s existing native persistence and history only."
+}

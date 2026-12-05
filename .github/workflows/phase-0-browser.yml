@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'portfolio-copilot.js'
       - 'sites/**'
       - 'CNAME'
       - '.well-known/**'
@@ -28,6 +29,7 @@ on:
     paths:
       - 'docs/preview/AdigunIoT-portfolio-preview.html'
       - 'index.html'
+      - 'portfolio-copilot.js'
       - 'sites/**'
       - '.github/workflows/phase-0-browser.yml'
       - 'scripts/studio-navigation-checks.cjs'
@@ -3114,7 +3116,7 @@ jobs:
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         run: |
           mkdir -p _site/docs/preview
-          cp index.html CNAME _site/
+          cp index.html CNAME portfolio-copilot.js _site/
           cp -r .well-known _site/
           touch _site/.nojekyll
           cp -r sites _site/
