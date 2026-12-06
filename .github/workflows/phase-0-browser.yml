@@ -9,6 +9,7 @@ on:
       - 'assets/**'
       - 'scripts/build-studio-catalog.mjs'
       - 'scripts/studio-shell-checks.cjs'
+      - 'scripts/shell-assets.test.mjs'
       - 'portfolio-copilot.js'
       - 'sites/**'
       - 'CNAME'
@@ -41,6 +42,7 @@ on:
       - 'assets/**'
       - 'scripts/build-studio-catalog.mjs'
       - 'scripts/studio-shell-checks.cjs'
+      - 'scripts/shell-assets.test.mjs'
       - 'portfolio-copilot.js'
       - 'sites/**'
       - '.github/workflows/phase-0-browser.yml'
@@ -82,7 +84,7 @@ jobs:
         with:
           node-version: '24'
       - name: Test real public Pages archive
-        run: node --test scripts/package-pages.test.mjs
+        run: node --test scripts/package-pages.test.mjs scripts/shell-assets.test.mjs
       - name: Verify the original Pages domain before release checks
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
