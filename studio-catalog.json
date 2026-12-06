@@ -1,0 +1,4115 @@
+[
+  {
+    "key": "protocol",
+    "title": "Adigun Protocol Explorer",
+    "icon": "🌐",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-001",
+    "url": "./docs/preview/AdigunIoT-portfolio-preview.html#demo/protocol"
+  },
+  {
+    "key": "redirect-route-planner",
+    "title": "Redirect Route Planner",
+    "icon": "↪️",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-002",
+    "url": "./sites/redirect-route-planner/"
+  },
+  {
+    "key": "request-envelope-bench",
+    "title": "Request Envelope Bench",
+    "icon": "✉️",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-003",
+    "url": "./sites/request-envelope-bench/"
+  },
+  {
+    "key": "url-assembly-desk",
+    "title": "URL Assembly Desk",
+    "icon": "🧩",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-004",
+    "url": "./sites/url-assembly-desk/"
+  },
+  {
+    "key": "relative-link-compass",
+    "title": "Relative Link Compass",
+    "icon": "🧭",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-005",
+    "url": "./sites/relative-link-compass/"
+  },
+  {
+    "key": "back-and-forward-tracks",
+    "title": "Back and Forward Tracks",
+    "icon": "🚋",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-006",
+    "url": "./sites/back-and-forward-tracks/"
+  },
+  {
+    "key": "resource-waterfall",
+    "title": "Resource Waterfall",
+    "icon": "⏱️",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-007",
+    "url": "./sites/resource-waterfall/"
+  },
+  {
+    "key": "bookmark-trail",
+    "title": "Bookmark Trail",
+    "icon": "🔖",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-008",
+    "url": "./sites/bookmark-trail/"
+  },
+  {
+    "key": "address-encoding-desk",
+    "title": "Address Encoding Desk",
+    "icon": "🔠",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-009",
+    "url": "./sites/address-encoding-desk/"
+  },
+  {
+    "key": "request-scope-board",
+    "title": "Request Scope Board",
+    "icon": "🎯",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-010",
+    "url": "./sites/request-scope-board/"
+  },
+  {
+    "key": "dns-record-sorter",
+    "title": "DNS Record Sorter",
+    "icon": "🗂️",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-011",
+    "url": "./sites/dns-record-sorter/"
+  },
+  {
+    "key": "negative-cache-clock",
+    "title": "Negative Cache Clock",
+    "icon": "⌛",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-012",
+    "url": "./sites/negative-cache-clock/"
+  },
+  {
+    "key": "mail-preference-queue",
+    "title": "Mail Preference Queue",
+    "icon": "✉️",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-013",
+    "url": "./sites/mail-preference-queue/"
+  },
+  {
+    "key": "delegation-boundary-map",
+    "title": "Delegation Boundary Map",
+    "icon": "🗺️",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-014",
+    "url": "./sites/delegation-boundary-map/"
+  },
+  {
+    "key": "zone-revision-ledger",
+    "title": "Zone Revision Ledger",
+    "icon": "📚",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-015",
+    "url": "./sites/zone-revision-ledger/"
+  },
+  {
+    "key": "txt-joinery",
+    "title": "TXT Joinery",
+    "icon": "🧵",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-016",
+    "url": "./sites/txt-joinery/"
+  },
+  {
+    "key": "wildcard-orchard",
+    "title": "Wildcard Orchard",
+    "icon": "🌳",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-017",
+    "url": "./sites/wildcard-orchard/"
+  },
+  {
+    "key": "resolver-refresh-budget",
+    "title": "Resolver Refresh Budget",
+    "icon": "♻️",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-018",
+    "url": "./sites/resolver-refresh-budget/"
+  },
+  {
+    "key": "two-resolver-timelines",
+    "title": "Two Resolver Timelines",
+    "icon": "🕰️",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-019",
+    "url": "./sites/two-resolver-timelines/"
+  },
+  {
+    "key": "dns-views-desk",
+    "title": "DNS Views Desk",
+    "icon": "🔭",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-020",
+    "url": "./sites/dns-views-desk/"
+  },
+  {
+    "key": "subnet-picnic",
+    "title": "Subnet Picnic",
+    "icon": "🧺",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-021",
+    "url": "./sites/subnet-picnic/"
+  },
+  {
+    "key": "address-block-fit",
+    "title": "Address Block Fit",
+    "icon": "🧱",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-022",
+    "url": "./sites/address-block-fit/"
+  },
+  {
+    "key": "neighbor-table-trace",
+    "title": "Neighbor Table Trace",
+    "icon": "🔗",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-023",
+    "url": "./sites/neighbor-table-trace/"
+  },
+  {
+    "key": "ipv6-shorthand-press",
+    "title": "IPv6 Shorthand Press",
+    "icon": "🔤",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-024",
+    "url": "./sites/ipv6-shorthand-press/"
+  },
+  {
+    "key": "neighbor-discovery-beacon",
+    "title": "Neighbor Discovery Beacon",
+    "icon": "📡",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-025",
+    "url": "./sites/neighbor-discovery-beacon/"
+  },
+  {
+    "key": "lease-pool-planner",
+    "title": "Lease Pool Planner",
+    "icon": "🗓️",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-026",
+    "url": "./sites/lease-pool-planner/"
+  },
+  {
+    "key": "address-collision-clinic",
+    "title": "Address Collision Clinic",
+    "icon": "🔧",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-027",
+    "url": "./sites/address-collision-clinic/"
+  },
+  {
+    "key": "switch-segment-studio",
+    "title": "Switch Segment Studio",
+    "icon": "🔌",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-028",
+    "url": "./sites/switch-segment-studio/"
+  },
+  {
+    "key": "loopback-workshop",
+    "title": "Loopback Workshop",
+    "icon": "↩️",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-029",
+    "url": "./sites/loopback-workshop/"
+  },
+  {
+    "key": "link-local-interface-map",
+    "title": "Link-Local Interface Map",
+    "icon": "🧭",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-030",
+    "url": "./sites/link-local-interface-map/"
+  },
+  {
+    "key": "prefix-route-bench",
+    "title": "Prefix Route Bench",
+    "icon": "🚦",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-031",
+    "url": "./sites/prefix-route-bench/"
+  },
+  {
+    "key": "hop-limit-trail",
+    "title": "Hop Limit Trail",
+    "icon": "🚶",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-032",
+    "url": "./sites/hop-limit-trail/"
+  },
+  {
+    "key": "weighted-path-workshop",
+    "title": "Weighted Path Workshop",
+    "icon": "⚖️",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-033",
+    "url": "./sites/weighted-path-workshop/"
+  },
+  {
+    "key": "detour-control-room",
+    "title": "Detour Control Room",
+    "icon": "🔀",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-034",
+    "url": "./sites/detour-control-room/"
+  },
+  {
+    "key": "loop-stop-board",
+    "title": "Loop Stop Board",
+    "icon": "🔁",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-035",
+    "url": "./sites/loop-stop-board/"
+  },
+  {
+    "key": "return-path-sketch",
+    "title": "Return Path Sketch",
+    "icon": "↔️",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-036",
+    "url": "./sites/return-path-sketch/"
+  },
+  {
+    "key": "packet-size-gauge",
+    "title": "Packet Size Gauge",
+    "icon": "📦",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-037",
+    "url": "./sites/packet-size-gauge/"
+  },
+  {
+    "key": "route-summary-press",
+    "title": "Route Summary Press",
+    "icon": "🗜️",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-038",
+    "url": "./sites/route-summary-press/"
+  },
+  {
+    "key": "flow-lane-balancer",
+    "title": "Flow Lane Balancer",
+    "icon": "🛣️",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-039",
+    "url": "./sites/flow-lane-balancer/"
+  },
+  {
+    "key": "source-route-policy-desk",
+    "title": "Source Route Policy Desk",
+    "icon": "🗂️",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-040",
+    "url": "./sites/source-route-policy-desk/"
+  },
+  {
+    "key": "sequence-post-office",
+    "title": "Sequence Post Office",
+    "icon": "📬",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-041",
+    "url": "./sites/sequence-post-office/"
+  },
+  {
+    "key": "acknowledgment-window",
+    "title": "Acknowledgment Window",
+    "icon": "✓",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-042",
+    "url": "./sites/acknowledgment-window/"
+  },
+  {
+    "key": "retry-timer-bench",
+    "title": "Retry Timer Bench",
+    "icon": "⏱️",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-043",
+    "url": "./sites/retry-timer-bench/"
+  },
+  {
+    "key": "duplicate-receipt-desk",
+    "title": "Duplicate Receipt Desk",
+    "icon": "🧾",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-044",
+    "url": "./sites/duplicate-receipt-desk/"
+  },
+  {
+    "key": "receive-credit-dock",
+    "title": "Receive Credit Dock",
+    "icon": "📥",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-045",
+    "url": "./sites/receive-credit-dock/"
+  },
+  {
+    "key": "congestion-pacing-track",
+    "title": "Congestion Pacing Track",
+    "icon": "🚥",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-046",
+    "url": "./sites/congestion-pacing-track/"
+  },
+  {
+    "key": "connection-greeting",
+    "title": "Connection Greeting",
+    "icon": "🤝",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-047",
+    "url": "./sites/connection-greeting/"
+  },
+  {
+    "key": "half-close-relay",
+    "title": "Half-Close Relay",
+    "icon": "↔️",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-048",
+    "url": "./sites/half-close-relay/"
+  },
+  {
+    "key": "snapshot-expiry-shelf",
+    "title": "Snapshot Expiry Shelf",
+    "icon": "📡",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-049",
+    "url": "./sites/snapshot-expiry-shelf/"
+  },
+  {
+    "key": "independent-stream-mixer",
+    "title": "Independent Stream Mixer",
+    "icon": "🎚️",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-050",
+    "url": "./sites/independent-stream-mixer/"
+  },
+  {
+    "key": "freshness-clock",
+    "title": "Freshness Clock",
+    "icon": "⌛",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-051",
+    "url": "./sites/freshness-clock/"
+  },
+  {
+    "key": "etag-revalidation-desk",
+    "title": "ETag Revalidation Desk",
+    "icon": "🏷️",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-052",
+    "url": "./sites/etag-revalidation-desk/"
+  },
+  {
+    "key": "variant-match-rack",
+    "title": "Variant Match Rack",
+    "icon": "🗃️",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-053",
+    "url": "./sites/variant-match-rack/"
+  },
+  {
+    "key": "cache-directive-workshop",
+    "title": "Cache Directive Workshop",
+    "icon": "🎛️",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-054",
+    "url": "./sites/cache-directive-workshop/"
+  },
+  {
+    "key": "shared-cache-border",
+    "title": "Shared Cache Border",
+    "icon": "🛂",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-055",
+    "url": "./sites/shared-cache-border/"
+  },
+  {
+    "key": "byte-range-splicer",
+    "title": "Byte Range Splicer",
+    "icon": "✂️",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-056",
+    "url": "./sites/byte-range-splicer/"
+  },
+  {
+    "key": "retry-after-switchboard",
+    "title": "Retry-After Switchboard",
+    "icon": "⏳",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-057",
+    "url": "./sites/retry-after-switchboard/"
+  },
+  {
+    "key": "cache-eviction-shelf",
+    "title": "Cache Eviction Shelf",
+    "icon": "📚",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-058",
+    "url": "./sites/cache-eviction-shelf/"
+  },
+  {
+    "key": "stale-response-relay",
+    "title": "Stale Response Relay",
+    "icon": "♻️",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-059",
+    "url": "./sites/stale-response-relay/"
+  },
+  {
+    "key": "asset-version-trail",
+    "title": "Asset Version Trail",
+    "icon": "📌",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-060",
+    "url": "./sites/asset-version-trail/"
+  },
+  {
+    "key": "certificate-name-desk",
+    "title": "Certificate Name Desk",
+    "icon": "🔖",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-061",
+    "url": "./sites/certificate-name-desk/"
+  },
+  {
+    "key": "trust-chain-assembly",
+    "title": "Trust Chain Assembly",
+    "icon": "🔗",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-062",
+    "url": "./sites/trust-chain-assembly/"
+  },
+  {
+    "key": "certificate-calendar",
+    "title": "Certificate Calendar",
+    "icon": "📅",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-063",
+    "url": "./sites/certificate-calendar/"
+  },
+  {
+    "key": "trust-store-switchboard",
+    "title": "Trust Store Switchboard",
+    "icon": "🧰",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-064",
+    "url": "./sites/trust-store-switchboard/"
+  },
+  {
+    "key": "protocol-offer-rack",
+    "title": "Protocol Offer Rack",
+    "icon": "📶",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-065",
+    "url": "./sites/protocol-offer-rack/"
+  },
+  {
+    "key": "identity-role-sorter",
+    "title": "Identity Role Sorter",
+    "icon": "🪪",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-066",
+    "url": "./sites/identity-role-sorter/"
+  },
+  {
+    "key": "signed-parcel-check",
+    "title": "Signed Parcel Check",
+    "icon": "📨",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-067",
+    "url": "./sites/signed-parcel-check/"
+  },
+  {
+    "key": "renewal-window-planner",
+    "title": "Renewal Window Planner",
+    "icon": "🗓️",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-068",
+    "url": "./sites/renewal-window-planner/"
+  },
+  {
+    "key": "certificate-scope-gallery",
+    "title": "Certificate Scope Gallery",
+    "icon": "🏷️",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-069",
+    "url": "./sites/certificate-scope-gallery/"
+  },
+  {
+    "key": "secure-session-receipt",
+    "title": "Secure Session Receipt",
+    "icon": "🧾",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-070",
+    "url": "./sites/secure-session-receipt/"
+  },
+  {
+    "key": "mail-envelope-table",
+    "title": "Mail Envelope Table",
+    "icon": "✉️",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-071",
+    "url": "./sites/mail-envelope-table/"
+  },
+  {
+    "key": "delivery-status-desk",
+    "title": "Delivery Status Desk",
+    "icon": "📮",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-072",
+    "url": "./sites/delivery-status-desk/"
+  },
+  {
+    "key": "mail-queue-clock",
+    "title": "Mail Queue Clock",
+    "icon": "🕒",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-073",
+    "url": "./sites/mail-queue-clock/"
+  },
+  {
+    "key": "delivery-trace-board",
+    "title": "Delivery Trace Board",
+    "icon": "📍",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-074",
+    "url": "./sites/delivery-trace-board/"
+  },
+  {
+    "key": "mailbox-sync-desk",
+    "title": "Mailbox Sync Desk",
+    "icon": "🔄",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-075",
+    "url": "./sites/mailbox-sync-desk/"
+  },
+  {
+    "key": "message-parts-studio",
+    "title": "Message Parts Studio",
+    "icon": "📎",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-076",
+    "url": "./sites/message-parts-studio/"
+  },
+  {
+    "key": "conversation-thread-loom",
+    "title": "Conversation Thread Loom",
+    "icon": "🧵",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-077",
+    "url": "./sites/conversation-thread-loom/"
+  },
+  {
+    "key": "receipt-notice-rack",
+    "title": "Receipt Notice Rack",
+    "icon": "🧾",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-078",
+    "url": "./sites/receipt-notice-rack/"
+  },
+  {
+    "key": "subscription-lane-planner",
+    "title": "Subscription Lane Planner",
+    "icon": "📬",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-079",
+    "url": "./sites/subscription-lane-planner/"
+  },
+  {
+    "key": "inbox-delivery-ledger",
+    "title": "Inbox Delivery Ledger",
+    "icon": "📥",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-080",
+    "url": "./sites/inbox-delivery-ledger/"
+  },
+  {
+    "key": "playback-buffer-dock",
+    "title": "Playback Buffer Dock",
+    "icon": "▶️",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-081",
+    "url": "./sites/playback-buffer-dock/"
+  },
+  {
+    "key": "bitrate-ladder-bench",
+    "title": "Bitrate Ladder Bench",
+    "icon": "📶",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-082",
+    "url": "./sites/bitrate-ladder-bench/"
+  },
+  {
+    "key": "playlist-live-edge",
+    "title": "Playlist Live Edge",
+    "icon": "📺",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-083",
+    "url": "./sites/playlist-live-edge/"
+  },
+  {
+    "key": "event-cursor-relay",
+    "title": "Event Cursor Relay",
+    "icon": "↻",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-084",
+    "url": "./sites/event-cursor-relay/"
+  },
+  {
+    "key": "live-sequence-inspector",
+    "title": "Live Sequence Inspector",
+    "icon": "🔎",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-085",
+    "url": "./sites/live-sequence-inspector/"
+  },
+  {
+    "key": "update-coalescing-desk",
+    "title": "Update Coalescing Desk",
+    "icon": "🧩",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-086",
+    "url": "./sites/update-coalescing-desk/"
+  },
+  {
+    "key": "subscriber-pace-valve",
+    "title": "Subscriber Pace Valve",
+    "icon": "🚥",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-087",
+    "url": "./sites/subscriber-pace-valve/"
+  },
+  {
+    "key": "clock-skew-mixer",
+    "title": "Clock Skew Mixer",
+    "icon": "🕰️",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-088",
+    "url": "./sites/clock-skew-mixer/"
+  },
+  {
+    "key": "replay-window-rack",
+    "title": "Replay Window Rack",
+    "icon": "📼",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-089",
+    "url": "./sites/replay-window-rack/"
+  },
+  {
+    "key": "caption-cue-track",
+    "title": "Caption Cue Track",
+    "icon": "💬",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-090",
+    "url": "./sites/caption-cue-track/"
+  },
+  {
+    "key": "offline-route-finder",
+    "title": "Offline Route Finder",
+    "icon": "🧭",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-091",
+    "url": "./sites/offline-route-finder/"
+  },
+  {
+    "key": "offline-draft-queue",
+    "title": "Offline Draft Queue",
+    "icon": "📤",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-092",
+    "url": "./sites/offline-draft-queue/"
+  },
+  {
+    "key": "reconnect-conflict-desk",
+    "title": "Reconnect Conflict Desk",
+    "icon": "🔀",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-093",
+    "url": "./sites/reconnect-conflict-desk/"
+  },
+  {
+    "key": "download-resume-marker",
+    "title": "Download Resume Marker",
+    "icon": "📍",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-094",
+    "url": "./sites/download-resume-marker/"
+  },
+  {
+    "key": "offline-pack-selector",
+    "title": "Offline Pack Selector",
+    "icon": "📦",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-095",
+    "url": "./sites/offline-pack-selector/"
+  },
+  {
+    "key": "connection-backoff-track",
+    "title": "Connection Backoff Track",
+    "icon": "🛜",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-096",
+    "url": "./sites/connection-backoff-track/"
+  },
+  {
+    "key": "outbox-receipt-recovery",
+    "title": "Outbox Receipt Recovery",
+    "icon": "📤",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-097",
+    "url": "./sites/outbox-receipt-recovery/"
+  },
+  {
+    "key": "saved-state-checkpoint",
+    "title": "Saved State Checkpoint",
+    "icon": "💾",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-098",
+    "url": "./sites/saved-state-checkpoint/"
+  },
+  {
+    "key": "deferred-action-review",
+    "title": "Deferred Action Review",
+    "icon": "📋",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-099",
+    "url": "./sites/deferred-action-review/"
+  },
+  {
+    "key": "recovery-readiness-lab",
+    "title": "Recovery Readiness Lab",
+    "icon": "♻️",
+    "category": "Internet & Protocols",
+    "collection": "Systems & Engineering",
+    "position": "C01-100",
+    "url": "./sites/recovery-readiness-lab/"
+  },
+  {
+    "key": "signal-path-finder",
+    "title": "Signal Path Finder",
+    "icon": "📡",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-001",
+    "url": "./sites/signal-path-finder/"
+  },
+  {
+    "key": "signal-strength-bench",
+    "title": "Signal Strength Bench",
+    "icon": "📶",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-002",
+    "url": "./sites/signal-strength-bench/"
+  },
+  {
+    "key": "distance-loss-track",
+    "title": "Distance Loss Track",
+    "icon": "📡",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-003",
+    "url": "./sites/distance-loss-track/"
+  },
+  {
+    "key": "wall-loss-mapper",
+    "title": "Wall Loss Mapper",
+    "icon": "🧱",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-004",
+    "url": "./sites/wall-loss-mapper/"
+  },
+  {
+    "key": "link-margin-meter",
+    "title": "Link Margin Meter",
+    "icon": "📶",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-005",
+    "url": "./sites/link-margin-meter/"
+  },
+  {
+    "key": "receiver-threshold-desk",
+    "title": "Receiver Threshold Desk",
+    "icon": "🎚️",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-006",
+    "url": "./sites/receiver-threshold-desk/"
+  },
+  {
+    "key": "coverage-survey-grid",
+    "title": "Coverage Survey Grid",
+    "icon": "📍",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-007",
+    "url": "./sites/coverage-survey-grid/"
+  },
+  {
+    "key": "relay-placement-board",
+    "title": "Relay Placement Board",
+    "icon": "📡",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-008",
+    "url": "./sites/relay-placement-board/"
+  },
+  {
+    "key": "fade-recovery-track",
+    "title": "Fade Recovery Track",
+    "icon": "📉",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-009",
+    "url": "./sites/fade-recovery-track/"
+  },
+  {
+    "key": "coverage-handoff-lab",
+    "title": "Coverage Handoff Lab",
+    "icon": "↔️",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-010",
+    "url": "./sites/coverage-handoff-lab/"
+  },
+  {
+    "key": "wave-period-scope",
+    "title": "Wave Period Scope",
+    "icon": "〰️",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-011",
+    "url": "./sites/wave-period-scope/"
+  },
+  {
+    "key": "phase-alignment-desk",
+    "title": "Phase Alignment Desk",
+    "icon": "🌊",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-012",
+    "url": "./sites/phase-alignment-desk/"
+  },
+  {
+    "key": "wave-interference-mixer",
+    "title": "Wave Interference Mixer",
+    "icon": "🌊",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-013",
+    "url": "./sites/wave-interference-mixer/"
+  },
+  {
+    "key": "pulse-timing-gate",
+    "title": "Pulse Timing Gate",
+    "icon": "⏱️",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-014",
+    "url": "./sites/pulse-timing-gate/"
+  },
+  {
+    "key": "echo-distance-scope",
+    "title": "Echo Distance Scope",
+    "icon": "↩️",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-015",
+    "url": "./sites/echo-distance-scope/"
+  },
+  {
+    "key": "cycle-rate-divider",
+    "title": "Cycle Rate Divider",
+    "icon": "⏱️",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-016",
+    "url": "./sites/cycle-rate-divider/"
+  },
+  {
+    "key": "pulse-width-bench",
+    "title": "Pulse Width Bench",
+    "icon": "◫",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-017",
+    "url": "./sites/pulse-width-bench/"
+  },
+  {
+    "key": "sampling-rate-scope",
+    "title": "Sampling Rate Scope",
+    "icon": "📊",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-018",
+    "url": "./sites/sampling-rate-scope/"
+  },
+  {
+    "key": "rising-edge-timeline",
+    "title": "Rising Edge Timeline",
+    "icon": "↗️",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-019",
+    "url": "./sites/rising-edge-timeline/"
+  },
+  {
+    "key": "clock-window-lab",
+    "title": "Clock Window Lab",
+    "icon": "⏲️",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-020",
+    "url": "./sites/clock-window-lab/"
+  },
+  {
+    "key": "signal-to-noise-match",
+    "title": "Signal-to-Noise Match",
+    "icon": "📊",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-021",
+    "url": "./sites/signal-to-noise-match/"
+  },
+  {
+    "key": "impulse-noise-filter",
+    "title": "Impulse Noise Filter",
+    "icon": "📉",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-022",
+    "url": "./sites/impulse-noise-filter/"
+  },
+  {
+    "key": "moving-average-window",
+    "title": "Moving Average Window",
+    "icon": "📈",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-023",
+    "url": "./sites/moving-average-window/"
+  },
+  {
+    "key": "passband-tuner",
+    "title": "Passband Tuner",
+    "icon": "🎛️",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-024",
+    "url": "./sites/passband-tuner/"
+  },
+  {
+    "key": "notch-filter-desk",
+    "title": "Notch Filter Desk",
+    "icon": "🎚️",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-025",
+    "url": "./sites/notch-filter-desk/"
+  },
+  {
+    "key": "gain-and-clipping-desk",
+    "title": "Gain and Clipping Desk",
+    "icon": "🎚️",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-026",
+    "url": "./sites/gain-and-clipping-desk/"
+  },
+  {
+    "key": "quantization-staircase",
+    "title": "Quantization Staircase",
+    "icon": "▥",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-027",
+    "url": "./sites/quantization-staircase/"
+  },
+  {
+    "key": "detection-threshold-bench",
+    "title": "Detection Threshold Bench",
+    "icon": "🔎",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-028",
+    "url": "./sites/detection-threshold-bench/"
+  },
+  {
+    "key": "repeatability-meter",
+    "title": "Repeatability Meter",
+    "icon": "📏",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-029",
+    "url": "./sites/repeatability-meter/"
+  },
+  {
+    "key": "noise-recovery-lab",
+    "title": "Noise Recovery Lab",
+    "icon": "📡",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-030",
+    "url": "./sites/noise-recovery-lab/"
+  },
+  {
+    "key": "amplitude-keying-bench",
+    "title": "Amplitude Keying Bench",
+    "icon": "📶",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-031",
+    "url": "./sites/amplitude-keying-bench/"
+  },
+  {
+    "key": "frequency-keying-receiver",
+    "title": "Frequency Keying Receiver",
+    "icon": "〰️",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-032",
+    "url": "./sites/frequency-keying-receiver/"
+  },
+  {
+    "key": "differential-phase-encoder",
+    "title": "Differential Phase Encoder",
+    "icon": "◐",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-033",
+    "url": "./sites/differential-phase-encoder/"
+  },
+  {
+    "key": "constellation-decoder",
+    "title": "Constellation Decoder",
+    "icon": "✦",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-034",
+    "url": "./sites/constellation-decoder/"
+  },
+  {
+    "key": "gray-code-loop",
+    "title": "Gray Code Loop",
+    "icon": "↻",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-035",
+    "url": "./sites/gray-code-loop/"
+  },
+  {
+    "key": "symbol-rate-planner",
+    "title": "Symbol Rate Planner",
+    "icon": "📡",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-036",
+    "url": "./sites/symbol-rate-planner/"
+  },
+  {
+    "key": "manchester-transition-bench",
+    "title": "Manchester Transition Bench",
+    "icon": "↕️",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-037",
+    "url": "./sites/manchester-transition-bench/"
+  },
+  {
+    "key": "parity-repair-bench",
+    "title": "Parity Repair Bench",
+    "icon": "🔧",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-038",
+    "url": "./sites/parity-repair-bench/"
+  },
+  {
+    "key": "symbol-clock-recovery",
+    "title": "Symbol Clock Recovery",
+    "icon": "⏱️",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-039",
+    "url": "./sites/symbol-clock-recovery/"
+  },
+  {
+    "key": "adaptive-modulation-lab",
+    "title": "Adaptive Modulation Lab",
+    "icon": "📡",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-040",
+    "url": "./sites/adaptive-modulation-lab/"
+  },
+  {
+    "key": "antenna-heading-desk",
+    "title": "Antenna Heading Desk",
+    "icon": "🧭",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-041",
+    "url": "./sites/antenna-heading-desk/"
+  },
+  {
+    "key": "polarization-match",
+    "title": "Polarization Match",
+    "icon": "↻",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-042",
+    "url": "./sites/polarization-match/"
+  },
+  {
+    "key": "beamwidth-selector",
+    "title": "Beamwidth Selector",
+    "icon": "📡",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-043",
+    "url": "./sites/beamwidth-selector/"
+  },
+  {
+    "key": "antenna-null-finder",
+    "title": "Antenna Null Finder",
+    "icon": "📡",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-044",
+    "url": "./sites/antenna-null-finder/"
+  },
+  {
+    "key": "sector-coverage-planner",
+    "title": "Sector Coverage Planner",
+    "icon": "🧭",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-045",
+    "url": "./sites/sector-coverage-planner/"
+  },
+  {
+    "key": "feedline-loss-planner",
+    "title": "Feedline Loss Planner",
+    "icon": "🔌",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-046",
+    "url": "./sites/feedline-loss-planner/"
+  },
+  {
+    "key": "roof-clearance-planner",
+    "title": "Roof Clearance Planner",
+    "icon": "🏙️",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-047",
+    "url": "./sites/roof-clearance-planner/"
+  },
+  {
+    "key": "antenna-diversity-desk",
+    "title": "Antenna Diversity Desk",
+    "icon": "📶",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-048",
+    "url": "./sites/antenna-diversity-desk/"
+  },
+  {
+    "key": "downtilt-footprint-desk",
+    "title": "Downtilt Footprint Desk",
+    "icon": "📐",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-049",
+    "url": "./sites/downtilt-footprint-desk/"
+  },
+  {
+    "key": "antenna-coverage-lab",
+    "title": "Antenna Coverage Lab",
+    "icon": "📡",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-050",
+    "url": "./sites/antenna-coverage-lab/"
+  },
+  {
+    "key": "channel-airtime-survey",
+    "title": "Channel Airtime Survey",
+    "icon": "📶",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-051",
+    "url": "./sites/channel-airtime-survey/"
+  },
+  {
+    "key": "channel-overlap-desk",
+    "title": "Channel Overlap Desk",
+    "icon": "📶",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-052",
+    "url": "./sites/channel-overlap-desk/"
+  },
+  {
+    "key": "airtime-window-scheduler",
+    "title": "Airtime Window Scheduler",
+    "icon": "⏱️",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-053",
+    "url": "./sites/airtime-window-scheduler/"
+  },
+  {
+    "key": "channel-bonding-desk",
+    "title": "Channel Bonding Desk",
+    "icon": "📶",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-054",
+    "url": "./sites/channel-bonding-desk/"
+  },
+  {
+    "key": "radio-airtime-split",
+    "title": "Radio Airtime Split",
+    "icon": "↔️",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-055",
+    "url": "./sites/radio-airtime-split/"
+  },
+  {
+    "key": "guard-band-planner",
+    "title": "Guard Band Planner",
+    "icon": "↔️",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-056",
+    "url": "./sites/guard-band-planner/"
+  },
+  {
+    "key": "fair-airtime-meter",
+    "title": "Fair Airtime Meter",
+    "icon": "⚖️",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-057",
+    "url": "./sites/fair-airtime-meter/"
+  },
+  {
+    "key": "channel-switch-planner",
+    "title": "Channel Switch Planner",
+    "icon": "↪️",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-058",
+    "url": "./sites/channel-switch-planner/"
+  },
+  {
+    "key": "burst-budget-desk",
+    "title": "Burst Budget Desk",
+    "icon": "⏱️",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-059",
+    "url": "./sites/burst-budget-desk/"
+  },
+  {
+    "key": "coexistence-planning-lab",
+    "title": "Coexistence Planning Lab",
+    "icon": "📶",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-060",
+    "url": "./sites/coexistence-planning-lab/"
+  },
+  {
+    "key": "wifi-beacon-match",
+    "title": "Wi-Fi Beacon Match",
+    "icon": "📶",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-061",
+    "url": "./sites/wifi-beacon-match/"
+  },
+  {
+    "key": "wifi-association-track",
+    "title": "Wi-Fi Association Track",
+    "icon": "📶",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-062",
+    "url": "./sites/wifi-association-track/"
+  },
+  {
+    "key": "roaming-margin-desk",
+    "title": "Roaming Margin Desk",
+    "icon": "📶",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-063",
+    "url": "./sites/roaming-margin-desk/"
+  },
+  {
+    "key": "roaming-stability-track",
+    "title": "Roaming Stability Track",
+    "icon": "📶",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-064",
+    "url": "./sites/roaming-stability-track/"
+  },
+  {
+    "key": "neighbor-scan-planner",
+    "title": "Neighbor Scan Planner",
+    "icon": "🔎",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-065",
+    "url": "./sites/neighbor-scan-planner/"
+  },
+  {
+    "key": "access-point-capacity-desk",
+    "title": "Access Point Capacity Desk",
+    "icon": "📶",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-066",
+    "url": "./sites/access-point-capacity-desk/"
+  },
+  {
+    "key": "connection-stage-inspector",
+    "title": "Connection Stage Inspector",
+    "icon": "🔎",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-067",
+    "url": "./sites/connection-stage-inspector/"
+  },
+  {
+    "key": "handoff-preparation-desk",
+    "title": "Handoff Preparation Desk",
+    "icon": "↔️",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-068",
+    "url": "./sites/handoff-preparation-desk/"
+  },
+  {
+    "key": "roaming-packet-buffer",
+    "title": "Roaming Packet Buffer",
+    "icon": "📦",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-069",
+    "url": "./sites/roaming-packet-buffer/"
+  },
+  {
+    "key": "wifi-roaming-lab",
+    "title": "Wi-Fi Roaming Lab",
+    "icon": "📶",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-070",
+    "url": "./sites/wifi-roaming-lab/"
+  },
+  {
+    "key": "bluetooth-discovery-desk",
+    "title": "Bluetooth Discovery Desk",
+    "icon": "📡",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-071",
+    "url": "./sites/bluetooth-discovery-desk/"
+  },
+  {
+    "key": "pairing-decision-bench",
+    "title": "Pairing Decision Bench",
+    "icon": "🔗",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-072",
+    "url": "./sites/pairing-decision-bench/"
+  },
+  {
+    "key": "bluetooth-transfer-mode-desk",
+    "title": "Bluetooth Transfer Mode Desk",
+    "icon": "📡",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-073",
+    "url": "./sites/bluetooth-transfer-mode-desk/"
+  },
+  {
+    "key": "bluetooth-payload-budget",
+    "title": "Bluetooth Payload Budget",
+    "icon": "📦",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-074",
+    "url": "./sites/bluetooth-payload-budget/"
+  },
+  {
+    "key": "connection-interval-planner",
+    "title": "Connection Interval Planner",
+    "icon": "⏱️",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-075",
+    "url": "./sites/connection-interval-planner/"
+  },
+  {
+    "key": "bluetooth-scan-window",
+    "title": "Bluetooth Scan Window",
+    "icon": "🔎",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-076",
+    "url": "./sites/bluetooth-scan-window/"
+  },
+  {
+    "key": "bluetooth-fragment-recovery",
+    "title": "Bluetooth Fragment Recovery",
+    "icon": "📦",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-077",
+    "url": "./sites/bluetooth-fragment-recovery/"
+  },
+  {
+    "key": "bluetooth-indication-pacer",
+    "title": "Bluetooth Indication Pacer",
+    "icon": "⏱️",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-078",
+    "url": "./sites/bluetooth-indication-pacer/"
+  },
+  {
+    "key": "bluetooth-event-batcher",
+    "title": "Bluetooth Event Batcher",
+    "icon": "📦",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-079",
+    "url": "./sites/bluetooth-event-batcher/"
+  },
+  {
+    "key": "bluetooth-transfer-lab",
+    "title": "Bluetooth Transfer Lab",
+    "icon": "📦",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-080",
+    "url": "./sites/bluetooth-transfer-lab/"
+  },
+  {
+    "key": "telemetry-duty-cycle-desk",
+    "title": "Telemetry Duty Cycle Desk",
+    "icon": "🔋",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-081",
+    "url": "./sites/telemetry-duty-cycle-desk/"
+  },
+  {
+    "key": "telemetry-wake-batcher",
+    "title": "Telemetry Wake Batcher",
+    "icon": "🔋",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-082",
+    "url": "./sites/telemetry-wake-batcher/"
+  },
+  {
+    "key": "telemetry-freshness-desk",
+    "title": "Telemetry Freshness Desk",
+    "icon": "⏱️",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-083",
+    "url": "./sites/telemetry-freshness-desk/"
+  },
+  {
+    "key": "telemetry-change-reporter",
+    "title": "Telemetry Change Reporter",
+    "icon": "📡",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-084",
+    "url": "./sites/telemetry-change-reporter/"
+  },
+  {
+    "key": "telemetry-buffer-sizer",
+    "title": "Telemetry Buffer Sizer",
+    "icon": "📡",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-085",
+    "url": "./sites/telemetry-buffer-sizer/"
+  },
+  {
+    "key": "telemetry-retry-budget",
+    "title": "Telemetry Retry Budget",
+    "icon": "📡",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-086",
+    "url": "./sites/telemetry-retry-budget/"
+  },
+  {
+    "key": "telemetry-duplicate-filter",
+    "title": "Telemetry Duplicate Filter",
+    "icon": "📡",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-087",
+    "url": "./sites/telemetry-duplicate-filter/"
+  },
+  {
+    "key": "telemetry-report-interval",
+    "title": "Telemetry Report Interval",
+    "icon": "📡",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-088",
+    "url": "./sites/telemetry-report-interval/"
+  },
+  {
+    "key": "telemetry-outage-recovery",
+    "title": "Telemetry Outage Recovery",
+    "icon": "📡",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-089",
+    "url": "./sites/telemetry-outage-recovery/"
+  },
+  {
+    "key": "telemetry-planning-lab",
+    "title": "Telemetry Planning Lab",
+    "icon": "📡",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-090",
+    "url": "./sites/telemetry-planning-lab/"
+  },
+  {
+    "key": "packet-delivery-bench",
+    "title": "Packet Delivery Bench",
+    "icon": "📡",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-091",
+    "url": "./sites/packet-delivery-bench/"
+  },
+  {
+    "key": "latency-median-desk",
+    "title": "Latency Median Desk",
+    "icon": "📡",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-092",
+    "url": "./sites/latency-median-desk/"
+  },
+  {
+    "key": "delay-variation-trace",
+    "title": "Delay Variation Trace",
+    "icon": "📡",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-093",
+    "url": "./sites/delay-variation-trace/"
+  },
+  {
+    "key": "burst-loss-trace",
+    "title": "Burst Loss Trace",
+    "icon": "📡",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-094",
+    "url": "./sites/burst-loss-trace/"
+  },
+  {
+    "key": "link-retest-desk",
+    "title": "Link Retest Desk",
+    "icon": "📡",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-095",
+    "url": "./sites/link-retest-desk/"
+  },
+  {
+    "key": "goodput-load-bench",
+    "title": "Goodput Load Bench",
+    "icon": "📡",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-096",
+    "url": "./sites/goodput-load-bench/"
+  },
+  {
+    "key": "link-loss-isolation",
+    "title": "Link Loss Isolation",
+    "icon": "📡",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-097",
+    "url": "./sites/link-loss-isolation/"
+  },
+  {
+    "key": "signal-noise-diagnosis",
+    "title": "Signal & Noise Diagnosis",
+    "icon": "📡",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-098",
+    "url": "./sites/signal-noise-diagnosis/"
+  },
+  {
+    "key": "directional-link-test",
+    "title": "Directional Link Test",
+    "icon": "📡",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-099",
+    "url": "./sites/directional-link-test/"
+  },
+  {
+    "key": "wireless-acceptance-lab",
+    "title": "Wireless Acceptance Lab",
+    "icon": "📡",
+    "category": "Signals & Wireless",
+    "collection": "Systems & Engineering",
+    "position": "C02-100",
+    "url": "./sites/wireless-acceptance-lab/"
+  },
+  {
+    "key": "process-dispatch-desk",
+    "title": "Process Dispatch Desk",
+    "icon": "🖥️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-001",
+    "url": "./sites/process-dispatch-desk/"
+  },
+  {
+    "key": "short-job-scheduler",
+    "title": "Short Job Scheduler",
+    "icon": "🖥️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-002",
+    "url": "./sites/short-job-scheduler/"
+  },
+  {
+    "key": "round-robin-queue",
+    "title": "Round Robin Queue",
+    "icon": "🖥️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-003",
+    "url": "./sites/round-robin-queue/"
+  },
+  {
+    "key": "priority-dispatch-desk",
+    "title": "Priority Dispatch Desk",
+    "icon": "🖥️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-004",
+    "url": "./sites/priority-dispatch-desk/"
+  },
+  {
+    "key": "preemption-timeline",
+    "title": "Preemption Timeline",
+    "icon": "🖥️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-005",
+    "url": "./sites/preemption-timeline/"
+  },
+  {
+    "key": "waiting-time-meter",
+    "title": "Waiting Time Meter",
+    "icon": "🖥️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-006",
+    "url": "./sites/waiting-time-meter/"
+  },
+  {
+    "key": "cpu-utilization-trace",
+    "title": "CPU Utilization Trace",
+    "icon": "🖥️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-007",
+    "url": "./sites/cpu-utilization-trace/"
+  },
+  {
+    "key": "priority-aging-desk",
+    "title": "Priority Aging Desk",
+    "icon": "🖥️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-008",
+    "url": "./sites/priority-aging-desk/"
+  },
+  {
+    "key": "time-slice-tuner",
+    "title": "Time Slice Tuner",
+    "icon": "🖥️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-009",
+    "url": "./sites/time-slice-tuner/"
+  },
+  {
+    "key": "scheduling-policy-lab",
+    "title": "Scheduling Policy Lab",
+    "icon": "🖥️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-010",
+    "url": "./sites/scheduling-policy-lab/"
+  },
+  {
+    "key": "virtual-address-split",
+    "title": "Virtual Address Split",
+    "icon": "🖥️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-011",
+    "url": "./sites/virtual-address-split/"
+  },
+  {
+    "key": "page-table-lookup",
+    "title": "Page Table Lookup",
+    "icon": "🖥️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-012",
+    "url": "./sites/page-table-lookup/"
+  },
+  {
+    "key": "physical-address-builder",
+    "title": "Physical Address Builder",
+    "icon": "🖥️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-013",
+    "url": "./sites/physical-address-builder/"
+  },
+  {
+    "key": "translation-cache-desk",
+    "title": "Translation Cache Desk",
+    "icon": "🖥️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-014",
+    "url": "./sites/translation-cache-desk/"
+  },
+  {
+    "key": "least-recently-used-desk",
+    "title": "Least Recently Used Desk",
+    "icon": "🖥️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-015",
+    "url": "./sites/least-recently-used-desk/"
+  },
+  {
+    "key": "clock-replacement-desk",
+    "title": "Clock Replacement Desk",
+    "icon": "🖥️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-016",
+    "url": "./sites/clock-replacement-desk/"
+  },
+  {
+    "key": "contiguous-allocation-desk",
+    "title": "Contiguous Allocation Desk",
+    "icon": "🖥️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-017",
+    "url": "./sites/contiguous-allocation-desk/"
+  },
+  {
+    "key": "page-write-back-desk",
+    "title": "Page Write-Back Desk",
+    "icon": "🖥️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-018",
+    "url": "./sites/page-write-back-desk/"
+  },
+  {
+    "key": "working-set-desk",
+    "title": "Working Set Desk",
+    "icon": "🖥️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-019",
+    "url": "./sites/working-set-desk/"
+  },
+  {
+    "key": "page-fault-budget-lab",
+    "title": "Page Fault Budget Lab",
+    "icon": "🖥️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-020",
+    "url": "./sites/page-fault-budget-lab/"
+  },
+  {
+    "key": "file-block-map",
+    "title": "File Block Map",
+    "icon": "💾",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-021",
+    "url": "./sites/file-block-map/"
+  },
+  {
+    "key": "file-allocation-chain",
+    "title": "File Allocation Chain",
+    "icon": "💾",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-022",
+    "url": "./sites/file-allocation-chain/"
+  },
+  {
+    "key": "directory-lookup-desk",
+    "title": "Directory Lookup Desk",
+    "icon": "💾",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-023",
+    "url": "./sites/directory-lookup-desk/"
+  },
+  {
+    "key": "hard-link-lifetime-desk",
+    "title": "Hard Link Lifetime Desk",
+    "icon": "💾",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-024",
+    "url": "./sites/hard-link-lifetime-desk/"
+  },
+  {
+    "key": "symbolic-link-resolver",
+    "title": "Symbolic Link Resolver",
+    "icon": "💾",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-025",
+    "url": "./sites/symbolic-link-resolver/"
+  },
+  {
+    "key": "journal-replay-desk",
+    "title": "Journal Replay Desk",
+    "icon": "💾",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-026",
+    "url": "./sites/journal-replay-desk/"
+  },
+  {
+    "key": "free-space-bitmap",
+    "title": "Free Space Bitmap",
+    "icon": "💾",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-027",
+    "url": "./sites/free-space-bitmap/"
+  },
+  {
+    "key": "disk-seek-scheduler",
+    "title": "Disk Seek Scheduler",
+    "icon": "💾",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-028",
+    "url": "./sites/disk-seek-scheduler/"
+  },
+  {
+    "key": "snapshot-block-desk",
+    "title": "Snapshot Block Desk",
+    "icon": "💾",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-029",
+    "url": "./sites/snapshot-block-desk/"
+  },
+  {
+    "key": "filesystem-recovery-lab",
+    "title": "Filesystem Recovery Lab",
+    "icon": "💾",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-030",
+    "url": "./sites/filesystem-recovery-lab/"
+  },
+  {
+    "key": "boot-sequence-desk",
+    "title": "Boot Sequence Desk",
+    "icon": "🖥️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-031",
+    "url": "./sites/boot-sequence-desk/"
+  },
+  {
+    "key": "service-dependency-desk",
+    "title": "Service Dependency Desk",
+    "icon": "🖥️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-032",
+    "url": "./sites/service-dependency-desk/"
+  },
+  {
+    "key": "service-restart-desk",
+    "title": "Service Restart Desk",
+    "icon": "🖥️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-033",
+    "url": "./sites/service-restart-desk/"
+  },
+  {
+    "key": "service-startup-timing",
+    "title": "Service Startup Timing",
+    "icon": "🖥️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-034",
+    "url": "./sites/service-startup-timing/"
+  },
+  {
+    "key": "service-watchdog-desk",
+    "title": "Service Watchdog Desk",
+    "icon": "🖥️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-035",
+    "url": "./sites/service-watchdog-desk/"
+  },
+  {
+    "key": "service-shutdown-desk",
+    "title": "Service Shutdown Desk",
+    "icon": "🖥️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-036",
+    "url": "./sites/service-shutdown-desk/"
+  },
+  {
+    "key": "boot-log-triage",
+    "title": "Boot Log Triage",
+    "icon": "🖥️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-037",
+    "url": "./sites/boot-log-triage/"
+  },
+  {
+    "key": "boot-target-desk",
+    "title": "Boot Target Desk",
+    "icon": "🖥️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-038",
+    "url": "./sites/boot-target-desk/"
+  },
+  {
+    "key": "restart-backoff-desk",
+    "title": "Restart Backoff Desk",
+    "icon": "🖥️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-039",
+    "url": "./sites/restart-backoff-desk/"
+  },
+  {
+    "key": "boot-recovery-lab",
+    "title": "Boot Recovery Lab",
+    "icon": "🖥️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-040",
+    "url": "./sites/boot-recovery-lab/"
+  },
+  {
+    "key": "input-polling-desk",
+    "title": "Input Polling Desk",
+    "icon": "⌨️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-041",
+    "url": "./sites/input-polling-desk/"
+  },
+  {
+    "key": "interrupt-queue-desk",
+    "title": "Interrupt Queue Desk",
+    "icon": "⌨️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-042",
+    "url": "./sites/interrupt-queue-desk/"
+  },
+  {
+    "key": "interrupt-mask-desk",
+    "title": "Interrupt Mask Desk",
+    "icon": "⌨️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-043",
+    "url": "./sites/interrupt-mask-desk/"
+  },
+  {
+    "key": "dma-transfer-desk",
+    "title": "DMA Transfer Desk",
+    "icon": "⌨️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-044",
+    "url": "./sites/dma-transfer-desk/"
+  },
+  {
+    "key": "input-buffer-desk",
+    "title": "Input Buffer Desk",
+    "icon": "⌨️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-045",
+    "url": "./sites/input-buffer-desk/"
+  },
+  {
+    "key": "output-batch-desk",
+    "title": "Output Batch Desk",
+    "icon": "⌨️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-046",
+    "url": "./sites/output-batch-desk/"
+  },
+  {
+    "key": "device-register-desk",
+    "title": "Device Register Desk",
+    "icon": "⌨️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-047",
+    "url": "./sites/device-register-desk/"
+  },
+  {
+    "key": "interrupt-latency-trace",
+    "title": "Interrupt Latency Trace",
+    "icon": "⌨️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-048",
+    "url": "./sites/interrupt-latency-trace/"
+  },
+  {
+    "key": "interrupt-coalescing-desk",
+    "title": "Interrupt Coalescing Desk",
+    "icon": "⌨️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-049",
+    "url": "./sites/interrupt-coalescing-desk/"
+  },
+  {
+    "key": "device-io-lab",
+    "title": "Device I/O Lab",
+    "icon": "⌨️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-050",
+    "url": "./sites/device-io-lab/"
+  },
+  {
+    "key": "thread-interleaving-desk",
+    "title": "Thread Interleaving Desk",
+    "icon": "🧵",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-051",
+    "url": "./sites/thread-interleaving-desk/"
+  },
+  {
+    "key": "mutex-lock-desk",
+    "title": "Mutex Lock Desk",
+    "icon": "🔒",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-052",
+    "url": "./sites/mutex-lock-desk/"
+  },
+  {
+    "key": "semaphore-permit-desk",
+    "title": "Semaphore Permit Desk",
+    "icon": "🔒",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-053",
+    "url": "./sites/semaphore-permit-desk/"
+  },
+  {
+    "key": "deadlock-order-desk",
+    "title": "Deadlock Order Desk",
+    "icon": "🔒",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-054",
+    "url": "./sites/deadlock-order-desk/"
+  },
+  {
+    "key": "producer-consumer-desk",
+    "title": "Producer Consumer Desk",
+    "icon": "🧵",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-055",
+    "url": "./sites/producer-consumer-desk/"
+  },
+  {
+    "key": "barrier-sync-desk",
+    "title": "Barrier Sync Desk",
+    "icon": "🧵",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-056",
+    "url": "./sites/barrier-sync-desk/"
+  },
+  {
+    "key": "thread-join-desk",
+    "title": "Thread Join Desk",
+    "icon": "🧵",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-057",
+    "url": "./sites/thread-join-desk/"
+  },
+  {
+    "key": "reader-writer-desk",
+    "title": "Reader Writer Desk",
+    "icon": "🔒",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-058",
+    "url": "./sites/reader-writer-desk/"
+  },
+  {
+    "key": "condition-wait-desk",
+    "title": "Condition Wait Desk",
+    "icon": "🧵",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-059",
+    "url": "./sites/condition-wait-desk/"
+  },
+  {
+    "key": "synchronization-pipeline-lab",
+    "title": "Synchronization Pipeline Lab",
+    "icon": "🧵",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-060",
+    "url": "./sites/synchronization-pipeline-lab/"
+  },
+  {
+    "key": "file-permission-desk",
+    "title": "File Permission Desk",
+    "icon": "🔑",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-061",
+    "url": "./sites/file-permission-desk/"
+  },
+  {
+    "key": "storage-quota-desk",
+    "title": "Storage Quota Desk",
+    "icon": "💾",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-062",
+    "url": "./sites/storage-quota-desk/"
+  },
+  {
+    "key": "owner-group-desk",
+    "title": "Owner Group Desk",
+    "icon": "🔑",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-063",
+    "url": "./sites/owner-group-desk/"
+  },
+  {
+    "key": "memory-budget-desk",
+    "title": "Memory Budget Desk",
+    "icon": "💾",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-064",
+    "url": "./sites/memory-budget-desk/"
+  },
+  {
+    "key": "read-only-mount-desk",
+    "title": "Read-Only Mount Desk",
+    "icon": "🔑",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-065",
+    "url": "./sites/read-only-mount-desk/"
+  },
+  {
+    "key": "cpu-quota-desk",
+    "title": "CPU Quota Desk",
+    "icon": "⏱️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-066",
+    "url": "./sites/cpu-quota-desk/"
+  },
+  {
+    "key": "process-limit-desk",
+    "title": "Process Limit Desk",
+    "icon": "⚙️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-067",
+    "url": "./sites/process-limit-desk/"
+  },
+  {
+    "key": "mount-namespace-desk",
+    "title": "Mount Namespace Desk",
+    "icon": "📁",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-068",
+    "url": "./sites/mount-namespace-desk/"
+  },
+  {
+    "key": "file-descriptor-desk",
+    "title": "File Descriptor Desk",
+    "icon": "📁",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-069",
+    "url": "./sites/file-descriptor-desk/"
+  },
+  {
+    "key": "workspace-policy-lab",
+    "title": "Workspace Policy Lab",
+    "icon": "🔑",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-070",
+    "url": "./sites/workspace-policy-lab/"
+  },
+  {
+    "key": "shell-pipeline-desk",
+    "title": "Shell Pipeline Desk",
+    "icon": "⌨️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-071",
+    "url": "./sites/shell-pipeline-desk/"
+  },
+  {
+    "key": "stream-redirection-desk",
+    "title": "Stream Redirection Desk",
+    "icon": "⌨️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-072",
+    "url": "./sites/stream-redirection-desk/"
+  },
+  {
+    "key": "exit-status-desk",
+    "title": "Exit Status Desk",
+    "icon": "⌨️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-073",
+    "url": "./sites/exit-status-desk/"
+  },
+  {
+    "key": "shell-job-control-desk",
+    "title": "Shell Job Control Desk",
+    "icon": "⌨️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-074",
+    "url": "./sites/shell-job-control-desk/"
+  },
+  {
+    "key": "environment-export-desk",
+    "title": "Environment Export Desk",
+    "icon": "⌨️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-075",
+    "url": "./sites/environment-export-desk/"
+  },
+  {
+    "key": "filename-glob-desk",
+    "title": "Filename Glob Desk",
+    "icon": "⌨️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-076",
+    "url": "./sites/filename-glob-desk/"
+  },
+  {
+    "key": "shell-quoting-desk",
+    "title": "Shell Quoting Desk",
+    "icon": "⌨️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-077",
+    "url": "./sites/shell-quoting-desk/"
+  },
+  {
+    "key": "command-lookup-desk",
+    "title": "Command Lookup Desk",
+    "icon": "⌨️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-078",
+    "url": "./sites/command-lookup-desk/"
+  },
+  {
+    "key": "background-wait-desk",
+    "title": "Background Wait Desk",
+    "icon": "⌨️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-079",
+    "url": "./sites/background-wait-desk/"
+  },
+  {
+    "key": "shell-workflow-lab",
+    "title": "Shell Workflow Lab",
+    "icon": "⌨️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-080",
+    "url": "./sites/shell-workflow-lab/"
+  },
+  {
+    "key": "bottleneck-trace-desk",
+    "title": "Bottleneck Trace Desk",
+    "icon": "⏱️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-081",
+    "url": "./sites/bottleneck-trace-desk/"
+  },
+  {
+    "key": "throughput-window-desk",
+    "title": "Throughput Window Desk",
+    "icon": "⏱️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-082",
+    "url": "./sites/throughput-window-desk/"
+  },
+  {
+    "key": "tail-latency-desk",
+    "title": "Tail Latency Desk",
+    "icon": "⏱️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-083",
+    "url": "./sites/tail-latency-desk/"
+  },
+  {
+    "key": "cache-hit-rate-desk",
+    "title": "Cache Hit Rate Desk",
+    "icon": "⏱️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-084",
+    "url": "./sites/cache-hit-rate-desk/"
+  },
+  {
+    "key": "profiler-sample-desk",
+    "title": "Profiler Sample Desk",
+    "icon": "⏱️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-085",
+    "url": "./sites/profiler-sample-desk/"
+  },
+  {
+    "key": "memory-retention-desk",
+    "title": "Memory Retention Desk",
+    "icon": "💾",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-086",
+    "url": "./sites/memory-retention-desk/"
+  },
+  {
+    "key": "benchmark-speedup-desk",
+    "title": "Benchmark Speedup Desk",
+    "icon": "⏱️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-087",
+    "url": "./sites/benchmark-speedup-desk/"
+  },
+  {
+    "key": "error-budget-desk",
+    "title": "Error Budget Desk",
+    "icon": "⏱️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-088",
+    "url": "./sites/error-budget-desk/"
+  },
+  {
+    "key": "queue-capacity-desk",
+    "title": "Queue Capacity Desk",
+    "icon": "⏱️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-089",
+    "url": "./sites/queue-capacity-desk/"
+  },
+  {
+    "key": "performance-diagnosis-lab",
+    "title": "Performance Diagnosis Lab",
+    "icon": "⏱️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-090",
+    "url": "./sites/performance-diagnosis-lab/"
+  },
+  {
+    "key": "restore-point-desk",
+    "title": "Restore Point Desk",
+    "icon": "💾",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-091",
+    "url": "./sites/restore-point-desk/"
+  },
+  {
+    "key": "replica-failover-desk",
+    "title": "Replica Failover Desk",
+    "icon": "💾",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-092",
+    "url": "./sites/replica-failover-desk/"
+  },
+  {
+    "key": "recovery-objective-desk",
+    "title": "Recovery Objective Desk",
+    "icon": "💾",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-093",
+    "url": "./sites/recovery-objective-desk/"
+  },
+  {
+    "key": "safe-retry-desk",
+    "title": "Safe Retry Desk",
+    "icon": "💾",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-094",
+    "url": "./sites/safe-retry-desk/"
+  },
+  {
+    "key": "backup-chain-desk",
+    "title": "Backup Chain Desk",
+    "icon": "💾",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-095",
+    "url": "./sites/backup-chain-desk/"
+  },
+  {
+    "key": "write-quorum-desk",
+    "title": "Write Quorum Desk",
+    "icon": "💾",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-096",
+    "url": "./sites/write-quorum-desk/"
+  },
+  {
+    "key": "circuit-breaker-desk",
+    "title": "Circuit Breaker Desk",
+    "icon": "⚡",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-097",
+    "url": "./sites/circuit-breaker-desk/"
+  },
+  {
+    "key": "checkpoint-recovery-desk",
+    "title": "Checkpoint Recovery Desk",
+    "icon": "💾",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-098",
+    "url": "./sites/checkpoint-recovery-desk/"
+  },
+  {
+    "key": "canary-rollout-desk",
+    "title": "Canary Rollout Desk",
+    "icon": "⚙️",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-099",
+    "url": "./sites/canary-rollout-desk/"
+  },
+  {
+    "key": "service-recovery-lab",
+    "title": "Service Recovery Lab",
+    "icon": "💾",
+    "category": "Computers & Operating Systems",
+    "collection": "Systems & Engineering",
+    "position": "C03-100",
+    "url": "./sites/service-recovery-lab/"
+  },
+  {
+    "key": "ohms-law-desk",
+    "title": "Ohm’s Law Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-001",
+    "url": "./sites/ohms-law-desk/"
+  },
+  {
+    "key": "series-resistor-desk",
+    "title": "Series Resistor Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-002",
+    "url": "./sites/series-resistor-desk/"
+  },
+  {
+    "key": "parallel-resistor-desk",
+    "title": "Parallel Resistor Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-003",
+    "url": "./sites/parallel-resistor-desk/"
+  },
+  {
+    "key": "voltage-divider-desk",
+    "title": "Voltage Divider Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-004",
+    "url": "./sites/voltage-divider-desk/"
+  },
+  {
+    "key": "resistor-power-desk",
+    "title": "Resistor Power Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-005",
+    "url": "./sites/resistor-power-desk/"
+  },
+  {
+    "key": "current-junction-desk",
+    "title": "Current Junction Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-006",
+    "url": "./sites/current-junction-desk/"
+  },
+  {
+    "key": "voltage-loop-desk",
+    "title": "Voltage Loop Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-007",
+    "url": "./sites/voltage-loop-desk/"
+  },
+  {
+    "key": "divider-load-desk",
+    "title": "Divider Load Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-008",
+    "url": "./sites/divider-load-desk/"
+  },
+  {
+    "key": "led-current-desk",
+    "title": "LED Current Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-009",
+    "url": "./sites/led-current-desk/"
+  },
+  {
+    "key": "mixed-resistor-lab",
+    "title": "Mixed Resistor Lab",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-010",
+    "url": "./sites/mixed-resistor-lab/"
+  },
+  {
+    "key": "rc-time-constant-desk",
+    "title": "RC Time Constant Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-011",
+    "url": "./sites/rc-time-constant-desk/"
+  },
+  {
+    "key": "capacitor-discharge-desk",
+    "title": "Capacitor Discharge Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-012",
+    "url": "./sites/capacitor-discharge-desk/"
+  },
+  {
+    "key": "parallel-capacitor-desk",
+    "title": "Parallel Capacitor Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-013",
+    "url": "./sites/parallel-capacitor-desk/"
+  },
+  {
+    "key": "series-capacitor-desk",
+    "title": "Series Capacitor Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-014",
+    "url": "./sites/series-capacitor-desk/"
+  },
+  {
+    "key": "capacitor-energy-desk",
+    "title": "Capacitor Energy Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-015",
+    "url": "./sites/capacitor-energy-desk/"
+  },
+  {
+    "key": "charge-threshold-desk",
+    "title": "Charge Threshold Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-016",
+    "url": "./sites/charge-threshold-desk/"
+  },
+  {
+    "key": "low-pass-cutoff-desk",
+    "title": "Low-Pass Cutoff Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-017",
+    "url": "./sites/low-pass-cutoff-desk/"
+  },
+  {
+    "key": "high-pass-signal-desk",
+    "title": "High-Pass Signal Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-018",
+    "url": "./sites/high-pass-signal-desk/"
+  },
+  {
+    "key": "pulse-filter-desk",
+    "title": "Pulse Filter Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-019",
+    "url": "./sites/pulse-filter-desk/"
+  },
+  {
+    "key": "two-tone-filter-lab",
+    "title": "Two-Tone Filter Lab",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-020",
+    "url": "./sites/two-tone-filter-lab/"
+  },
+  {
+    "key": "diode-bias-desk",
+    "title": "Diode Bias Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-021",
+    "url": "./sites/diode-bias-desk/"
+  },
+  {
+    "key": "half-wave-rectifier-desk",
+    "title": "Half-Wave Rectifier Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-022",
+    "url": "./sites/half-wave-rectifier-desk/"
+  },
+  {
+    "key": "bridge-rectifier-desk",
+    "title": "Bridge Rectifier Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-023",
+    "url": "./sites/bridge-rectifier-desk/"
+  },
+  {
+    "key": "ripple-smoothing-desk",
+    "title": "Ripple Smoothing Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-024",
+    "url": "./sites/ripple-smoothing-desk/"
+  },
+  {
+    "key": "zener-regulation-desk",
+    "title": "Zener Regulation Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-025",
+    "url": "./sites/zener-regulation-desk/"
+  },
+  {
+    "key": "diode-clipper-desk",
+    "title": "Diode Clipper Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-026",
+    "url": "./sites/diode-clipper-desk/"
+  },
+  {
+    "key": "diode-steering-desk",
+    "title": "Diode Steering Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-027",
+    "url": "./sites/diode-steering-desk/"
+  },
+  {
+    "key": "diode-clamper-desk",
+    "title": "Diode Clamper Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-028",
+    "url": "./sites/diode-clamper-desk/"
+  },
+  {
+    "key": "flyback-diode-desk",
+    "title": "Flyback Diode Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-029",
+    "url": "./sites/flyback-diode-desk/"
+  },
+  {
+    "key": "diode-circuit-lab",
+    "title": "Diode Circuit Lab",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-030",
+    "url": "./sites/diode-circuit-lab/"
+  },
+  {
+    "key": "transistor-switch-desk",
+    "title": "Transistor Switch Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-031",
+    "url": "./sites/transistor-switch-desk/"
+  },
+  {
+    "key": "transistor-region-desk",
+    "title": "Transistor Region Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-032",
+    "url": "./sites/transistor-region-desk/"
+  },
+  {
+    "key": "mosfet-gate-desk",
+    "title": "MOSFET Gate Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-033",
+    "url": "./sites/mosfet-gate-desk/"
+  },
+  {
+    "key": "mosfet-loss-desk",
+    "title": "MOSFET Loss Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-034",
+    "url": "./sites/mosfet-loss-desk/"
+  },
+  {
+    "key": "push-pull-switch-desk",
+    "title": "Push-Pull Switch Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-035",
+    "url": "./sites/push-pull-switch-desk/"
+  },
+  {
+    "key": "pwm-duty-desk",
+    "title": "PWM Duty Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-036",
+    "url": "./sites/pwm-duty-desk/"
+  },
+  {
+    "key": "dead-time-switch-desk",
+    "title": "Dead-Time Switch Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-037",
+    "url": "./sites/dead-time-switch-desk/"
+  },
+  {
+    "key": "open-drain-bus-desk",
+    "title": "Open-Drain Bus Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-038",
+    "url": "./sites/open-drain-bus-desk/"
+  },
+  {
+    "key": "pull-up-resistor-desk",
+    "title": "Pull-Up Resistor Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-039",
+    "url": "./sites/pull-up-resistor-desk/"
+  },
+  {
+    "key": "switching-design-lab",
+    "title": "Switching Design Lab",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-040",
+    "url": "./sites/switching-design-lab/"
+  },
+  {
+    "key": "inverting-amplifier-desk",
+    "title": "Inverting Amplifier Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-041",
+    "url": "./sites/inverting-amplifier-desk/"
+  },
+  {
+    "key": "non-inverting-amplifier-desk",
+    "title": "Non-Inverting Amplifier Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-042",
+    "url": "./sites/non-inverting-amplifier-desk/"
+  },
+  {
+    "key": "amplifier-rail-desk",
+    "title": "Amplifier Rail Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-043",
+    "url": "./sites/amplifier-rail-desk/"
+  },
+  {
+    "key": "amplifier-slew-desk",
+    "title": "Amplifier Slew Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-044",
+    "url": "./sites/amplifier-slew-desk/"
+  },
+  {
+    "key": "amplifier-offset-desk",
+    "title": "Amplifier Offset Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-045",
+    "url": "./sites/amplifier-offset-desk/"
+  },
+  {
+    "key": "differential-amplifier-desk",
+    "title": "Differential Amplifier Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-046",
+    "url": "./sites/differential-amplifier-desk/"
+  },
+  {
+    "key": "common-mode-rejection-desk",
+    "title": "Common-Mode Rejection Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-047",
+    "url": "./sites/common-mode-rejection-desk/"
+  },
+  {
+    "key": "amplifier-bandwidth-desk",
+    "title": "Amplifier Bandwidth Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-048",
+    "url": "./sites/amplifier-bandwidth-desk/"
+  },
+  {
+    "key": "summing-amplifier-desk",
+    "title": "Summing Amplifier Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-049",
+    "url": "./sites/summing-amplifier-desk/"
+  },
+  {
+    "key": "amplifier-design-lab",
+    "title": "Amplifier Design Lab",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-050",
+    "url": "./sites/amplifier-design-lab/"
+  },
+  {
+    "key": "active-low-pass-desk",
+    "title": "Active Low-Pass Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-051",
+    "url": "./sites/active-low-pass-desk/"
+  },
+  {
+    "key": "active-high-pass-desk",
+    "title": "Active High-Pass Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-052",
+    "url": "./sites/active-high-pass-desk/"
+  },
+  {
+    "key": "band-pass-filter-desk",
+    "title": "Band-Pass Filter Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-053",
+    "url": "./sites/band-pass-filter-desk/"
+  },
+  {
+    "key": "notch-selectivity-lab",
+    "title": "Notch Selectivity Lab",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-054",
+    "url": "./sites/notch-selectivity-lab/"
+  },
+  {
+    "key": "all-pass-phase-desk",
+    "title": "All-Pass Phase Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-055",
+    "url": "./sites/all-pass-phase-desk/"
+  },
+  {
+    "key": "filter-roll-off-desk",
+    "title": "Filter Roll-Off Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-056",
+    "url": "./sites/filter-roll-off-desk/"
+  },
+  {
+    "key": "filter-group-delay-desk",
+    "title": "Filter Group Delay Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-057",
+    "url": "./sites/filter-group-delay-desk/"
+  },
+  {
+    "key": "filter-rise-time-desk",
+    "title": "Filter Rise Time Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-058",
+    "url": "./sites/filter-rise-time-desk/"
+  },
+  {
+    "key": "filter-settling-time-desk",
+    "title": "Filter Settling Time Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-059",
+    "url": "./sites/filter-settling-time-desk/"
+  },
+  {
+    "key": "filter-design-lab",
+    "title": "Filter Design Lab",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-060",
+    "url": "./sites/filter-design-lab/"
+  },
+  {
+    "key": "regulator-dropout-desk",
+    "title": "Regulator Dropout Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-061",
+    "url": "./sites/regulator-dropout-desk/"
+  },
+  {
+    "key": "regulator-thermal-desk",
+    "title": "Regulator Thermal Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-062",
+    "url": "./sites/regulator-thermal-desk/"
+  },
+  {
+    "key": "buck-converter-desk",
+    "title": "Buck Converter Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-063",
+    "url": "./sites/buck-converter-desk/"
+  },
+  {
+    "key": "boost-converter-desk",
+    "title": "Boost Converter Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-064",
+    "url": "./sites/boost-converter-desk/"
+  },
+  {
+    "key": "inverting-buck-boost-desk",
+    "title": "Inverting Buck-Boost Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-065",
+    "url": "./sites/inverting-buck-boost-desk/"
+  },
+  {
+    "key": "inductor-ripple-desk",
+    "title": "Inductor Ripple Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-066",
+    "url": "./sites/inductor-ripple-desk/"
+  },
+  {
+    "key": "output-ripple-desk",
+    "title": "Output Ripple Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-067",
+    "url": "./sites/output-ripple-desk/"
+  },
+  {
+    "key": "converter-efficiency-desk",
+    "title": "Converter Efficiency Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-068",
+    "url": "./sites/converter-efficiency-desk/"
+  },
+  {
+    "key": "peak-current-limit-desk",
+    "title": "Peak Current Limit Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-069",
+    "url": "./sites/peak-current-limit-desk/"
+  },
+  {
+    "key": "buck-power-design-lab",
+    "title": "Buck Power Design Lab",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-070",
+    "url": "./sites/buck-power-design-lab/"
+  },
+  {
+    "key": "comparator-threshold-desk",
+    "title": "Comparator Threshold Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-071",
+    "url": "./sites/comparator-threshold-desk/"
+  },
+  {
+    "key": "schmitt-trigger-desk",
+    "title": "Schmitt Trigger Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-072",
+    "url": "./sites/schmitt-trigger-desk/"
+  },
+  {
+    "key": "window-comparator-desk",
+    "title": "Window Comparator Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-073",
+    "url": "./sites/window-comparator-desk/"
+  },
+  {
+    "key": "switch-debounce-desk",
+    "title": "Switch Debounce Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-074",
+    "url": "./sites/switch-debounce-desk/"
+  },
+  {
+    "key": "retriggerable-pulse-desk",
+    "title": "Retriggerable Pulse Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-075",
+    "url": "./sites/retriggerable-pulse-desk/"
+  },
+  {
+    "key": "non-retriggerable-pulse-desk",
+    "title": "Non-Retriggerable Pulse Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-076",
+    "url": "./sites/non-retriggerable-pulse-desk/"
+  },
+  {
+    "key": "pwm-heating-desk",
+    "title": "PWM Heating Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-077",
+    "url": "./sites/pwm-heating-desk/"
+  },
+  {
+    "key": "sample-hold-timing-desk",
+    "title": "Sample-and-Hold Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-078",
+    "url": "./sites/sample-hold-timing-desk/"
+  },
+  {
+    "key": "sample-hold-droop-desk",
+    "title": "Sample Hold Droop Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-079",
+    "url": "./sites/sample-hold-droop-desk/"
+  },
+  {
+    "key": "hold-capacitor-design-lab",
+    "title": "Hold Capacitor Design Lab",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-080",
+    "url": "./sites/hold-capacitor-design-lab/"
+  },
+  {
+    "key": "sar-conversion-desk",
+    "title": "SAR Conversion Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-081",
+    "url": "./sites/sar-conversion-desk/"
+  },
+  {
+    "key": "flash-adc-desk",
+    "title": "Flash ADC Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-082",
+    "url": "./sites/flash-adc-desk/"
+  },
+  {
+    "key": "r-2r-ladder-dac-desk",
+    "title": "R–2R Ladder DAC Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-083",
+    "url": "./sites/r-2r-ladder-dac-desk/"
+  },
+  {
+    "key": "adc-code-step-desk",
+    "title": "ADC Code Step Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-084",
+    "url": "./sites/adc-code-step-desk/"
+  },
+  {
+    "key": "adc-calibration-desk",
+    "title": "ADC Calibration Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-085",
+    "url": "./sites/adc-calibration-desk/"
+  },
+  {
+    "key": "adc-missing-code-desk",
+    "title": "ADC Missing Code Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-086",
+    "url": "./sites/adc-missing-code-desk/"
+  },
+  {
+    "key": "adc-reference-drift-desk",
+    "title": "ADC Reference Drift Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-087",
+    "url": "./sites/adc-reference-drift-desk/"
+  },
+  {
+    "key": "dac-monotonicity-desk",
+    "title": "DAC Monotonicity Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-088",
+    "url": "./sites/dac-monotonicity-desk/"
+  },
+  {
+    "key": "dac-settling-trace-desk",
+    "title": "DAC Settling Trace Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-089",
+    "url": "./sites/dac-settling-trace-desk/"
+  },
+  {
+    "key": "adc-selection-lab",
+    "title": "ADC Selection Lab",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-090",
+    "url": "./sites/adc-selection-lab/"
+  },
+  {
+    "key": "divider-fault-desk",
+    "title": "Divider Fault Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-091",
+    "url": "./sites/divider-fault-desk/"
+  },
+  {
+    "key": "led-fault-desk",
+    "title": "LED Fault Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-092",
+    "url": "./sites/led-fault-desk/"
+  },
+  {
+    "key": "mosfet-switch-fault-desk",
+    "title": "MOSFET Switch Fault Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-093",
+    "url": "./sites/mosfet-switch-fault-desk/"
+  },
+  {
+    "key": "capacitor-fault-desk",
+    "title": "Capacitor Fault Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-094",
+    "url": "./sites/capacitor-fault-desk/"
+  },
+  {
+    "key": "relay-coil-fault-desk",
+    "title": "Relay Coil Fault Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-095",
+    "url": "./sites/relay-coil-fault-desk/"
+  },
+  {
+    "key": "supply-sag-desk",
+    "title": "Supply Sag Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-096",
+    "url": "./sites/supply-sag-desk/"
+  },
+  {
+    "key": "ground-return-fault-desk",
+    "title": "Ground Return Fault Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-097",
+    "url": "./sites/ground-return-fault-desk/"
+  },
+  {
+    "key": "amplifier-chain-fault-desk",
+    "title": "Amplifier Chain Fault Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-098",
+    "url": "./sites/amplifier-chain-fault-desk/"
+  },
+  {
+    "key": "bench-supply-limit-desk",
+    "title": "Bench Supply Limit Desk",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-099",
+    "url": "./sites/bench-supply-limit-desk/"
+  },
+  {
+    "key": "circuit-troubleshooting-lab",
+    "title": "Circuit Troubleshooting Lab",
+    "icon": "⚡",
+    "category": "Electronics & Circuits",
+    "collection": "Systems & Engineering",
+    "position": "C04-100",
+    "url": "./sites/circuit-troubleshooting-lab/"
+  },
+  {
+    "key": "calibration",
+    "title": "Sensor Calibration Bench",
+    "icon": "🌡️",
+    "category": "Sensors & Measurement",
+    "collection": "Systems & Engineering",
+    "position": "C05-001",
+    "url": "./docs/preview/AdigunIoT-portfolio-preview.html#demo/calibration"
+  },
+  {
+    "key": "offset-and-check",
+    "title": "Offset & Check",
+    "icon": "🌡️",
+    "category": "Sensors & Measurement",
+    "collection": "Systems & Engineering",
+    "position": "C05-002",
+    "url": "./sites/offset-and-check/"
+  },
+  {
+    "key": "sensor-sensitivity-desk",
+    "title": "Sensor Sensitivity Desk",
+    "icon": "🌡️",
+    "category": "Sensors & Measurement",
+    "collection": "Systems & Engineering",
+    "position": "C05-003",
+    "url": "./sites/sensor-sensitivity-desk/"
+  },
+  {
+    "key": "sensor-display-resolution-desk",
+    "title": "Sensor Display Resolution Desk",
+    "icon": "🌡️",
+    "category": "Sensors & Measurement",
+    "collection": "Systems & Engineering",
+    "position": "C05-004",
+    "url": "./sites/sensor-display-resolution-desk/"
+  },
+  {
+    "key": "sensor-repeatability-desk",
+    "title": "Sensor Repeatability Desk",
+    "icon": "🌡️",
+    "category": "Sensors & Measurement",
+    "collection": "Systems & Engineering",
+    "position": "C05-005",
+    "url": "./sites/sensor-repeatability-desk/"
+  },
+  {
+    "key": "sensor-hysteresis-desk",
+    "title": "Sensor Hysteresis Desk",
+    "icon": "🌡️",
+    "category": "Sensors & Measurement",
+    "collection": "Systems & Engineering",
+    "position": "C05-006",
+    "url": "./sites/sensor-hysteresis-desk/"
+  },
+  {
+    "key": "sensor-drift-desk",
+    "title": "Sensor Drift Desk",
+    "icon": "🌡️",
+    "category": "Sensors & Measurement",
+    "collection": "Systems & Engineering",
+    "position": "C05-007",
+    "url": "./sites/sensor-drift-desk/"
+  },
+  {
+    "key": "sensor-linearity-desk",
+    "title": "Sensor Linearity Desk",
+    "icon": "🌡️",
+    "category": "Sensors & Measurement",
+    "collection": "Systems & Engineering",
+    "position": "C05-008",
+    "url": "./sites/sensor-linearity-desk/"
+  },
+  {
+    "key": "sensor-response-time-desk",
+    "title": "Sensor Response Time Desk",
+    "icon": "🌡️",
+    "category": "Sensors & Measurement",
+    "collection": "Systems & Engineering",
+    "position": "C05-009",
+    "url": "./sites/sensor-response-time-desk/"
+  },
+  {
+    "key": "sensor-selection-lab",
+    "title": "Sensor Selection Lab",
+    "icon": "🌡️",
+    "category": "Sensors & Measurement",
+    "collection": "Systems & Engineering",
+    "position": "C05-010",
+    "url": "./sites/sensor-selection-lab/"
+  },
+  {
+    "key": "rtd-resistance-desk",
+    "title": "RTD Resistance Desk",
+    "icon": "🌡️",
+    "category": "Sensors & Measurement",
+    "collection": "Systems & Engineering",
+    "position": "C05-011",
+    "url": "./sites/rtd-resistance-desk/"
+  },
+  {
+    "key": "rtd-lead-compensation-desk",
+    "title": "RTD Lead Compensation Desk",
+    "icon": "🌡️",
+    "category": "Sensors & Measurement",
+    "collection": "Systems & Engineering",
+    "position": "C05-012",
+    "url": "./sites/rtd-lead-compensation-desk/"
+  },
+  {
+    "key": "ntc-calibration-desk",
+    "title": "NTC Calibration Desk",
+    "icon": "🌡️",
+    "category": "Sensors & Measurement",
+    "collection": "Systems & Engineering",
+    "position": "C05-013",
+    "url": "./sites/ntc-calibration-desk/"
+  },
+  {
+    "key": "ntc-interpolation-desk",
+    "title": "NTC Interpolation Desk",
+    "icon": "🌡️",
+    "category": "Sensors & Measurement",
+    "collection": "Systems & Engineering",
+    "position": "C05-014",
+    "url": "./sites/ntc-interpolation-desk/"
+  },
+  {
+    "key": "thermistor-self-heating-desk",
+    "title": "Thermistor Self-Heating Desk",
+    "icon": "🌡️",
+    "category": "Sensors & Measurement",
+    "collection": "Systems & Engineering",
+    "position": "C05-015",
+    "url": "./sites/thermistor-self-heating-desk/"
+  },
+  {
+    "key": "thermocouple-reference-desk",
+    "title": "Thermocouple Reference Desk",
+    "icon": "🌡️",
+    "category": "Sensors & Measurement",
+    "collection": "Systems & Engineering",
+    "position": "C05-016",
+    "url": "./sites/thermocouple-reference-desk/"
+  },
+  {
+    "key": "analog-temperature-offset-desk",
+    "title": "Analog Temperature Offset Desk",
+    "icon": "🌡️",
+    "category": "Sensors & Measurement",
+    "collection": "Systems & Engineering",
+    "position": "C05-017",
+    "url": "./sites/analog-temperature-offset-desk/"
+  },
+  {
+    "key": "signed-temperature-register-desk",
+    "title": "Signed Temperature Register Desk",
+    "icon": "🌡️",
+    "category": "Sensors & Measurement",
+    "collection": "Systems & Engineering",
+    "position": "C05-018",
+    "url": "./sites/signed-temperature-register-desk/"
+  },
+  {
+    "key": "temperature-current-loop-desk",
+    "title": "Temperature Current Loop Desk",
+    "icon": "🌡️",
+    "category": "Sensors & Measurement",
+    "collection": "Systems & Engineering",
+    "position": "C05-019",
+    "url": "./sites/temperature-current-loop-desk/"
+  },
+  {
+    "key": "sensor-excitation-design-lab",
+    "title": "Sensor Excitation Design Lab",
+    "icon": "🌡️",
+    "category": "Sensors & Measurement",
+    "collection": "Systems & Engineering",
+    "position": "C05-020",
+    "url": "./sites/sensor-excitation-design-lab/"
+  },
+  {
+    "key": "load-cell-force-desk",
+    "title": "Load Cell Force Desk",
+    "icon": "⚖️",
+    "category": "Sensors & Measurement",
+    "collection": "Systems & Engineering",
+    "position": "C05-021",
+    "url": "./sites/load-cell-force-desk/"
+  },
+  {
+    "key": "load-cell-tare-desk",
+    "title": "Load Cell Tare Desk",
+    "icon": "⚖️",
+    "category": "Sensors & Measurement",
+    "collection": "Systems & Engineering",
+    "position": "C05-022",
+    "url": "./sites/load-cell-tare-desk/"
+  },
+  {
+    "key": "load-cell-creep-desk",
+    "title": "Load Cell Creep Desk",
+    "icon": "⚖️",
+    "category": "Sensors & Measurement",
+    "collection": "Systems & Engineering",
+    "position": "C05-023",
+    "url": "./sites/load-cell-creep-desk/"
+  },
+  {
+    "key": "strain-gauge-factor-desk",
+    "title": "Strain Gauge Factor Desk",
+    "icon": "⚖️",
+    "category": "Sensors & Measurement",
+    "collection": "Systems & Engineering",
+    "position": "C05-024",
+    "url": "./sites/strain-gauge-factor-desk/"
+  },
+  {
+    "key": "quarter-bridge-strain-desk",
+    "title": "Quarter-Bridge Strain Desk",
+    "icon": "⚖️",
+    "category": "Sensors & Measurement",
+    "collection": "Systems & Engineering",
+    "position": "C05-025",
+    "url": "./sites/quarter-bridge-strain-desk/"
+  },
+  {
+    "key": "half-bridge-strain-desk",
+    "title": "Half-Bridge Strain Desk",
+    "icon": "⚖️",
+    "category": "Sensors & Measurement",
+    "collection": "Systems & Engineering",
+    "position": "C05-026",
+    "url": "./sites/half-bridge-strain-desk/"
+  },
+  {
+    "key": "bridge-common-mode-desk",
+    "title": "Bridge Common-Mode Desk",
+    "icon": "⚖️",
+    "category": "Sensors & Measurement",
+    "collection": "Systems & Engineering",
+    "position": "C05-027",
+    "url": "./sites/bridge-common-mode-desk/"
+  },
+  {
+    "key": "load-cell-gain-desk",
+    "title": "Load Cell Gain Desk",
+    "icon": "⚖️",
+    "category": "Sensors & Measurement",
+    "collection": "Systems & Engineering",
+    "position": "C05-028",
+    "url": "./sites/load-cell-gain-desk/"
+  },
+  {
+    "key": "load-cell-capacity-desk",
+    "title": "Load Cell Capacity Desk",
+    "icon": "⚖️",
+    "category": "Sensors & Measurement",
+    "collection": "Systems & Engineering",
+    "position": "C05-029",
+    "url": "./sites/load-cell-capacity-desk/"
+  },
+  {
+    "key": "weighing-system-design-lab",
+    "title": "Weighing System Design Lab",
+    "icon": "⚖️",
+    "category": "Sensors & Measurement",
+    "collection": "Systems & Engineering",
+    "position": "C05-030",
+    "url": "./sites/weighing-system-design-lab/"
+  },
+  {
+    "key": "gauge-pressure-desk",
+    "title": "Gauge Pressure Desk",
+    "icon": "💧",
+    "category": "Sensors & Measurement",
+    "collection": "Systems & Engineering",
+    "position": "C05-031",
+    "url": "./sites/gauge-pressure-desk/"
+  },
+  {
+    "key": "filter-pressure-drop-desk",
+    "title": "Filter Pressure Drop Desk",
+    "icon": "💧",
+    "category": "Sensors & Measurement",
+    "collection": "Systems & Engineering",
+    "position": "C05-032",
+    "url": "./sites/filter-pressure-drop-desk/"
+  },
+  {
+    "key": "hydrostatic-depth-desk",
+    "title": "Hydrostatic Depth Desk",
+    "icon": "💧",
+    "category": "Sensors & Measurement",
+    "collection": "Systems & Engineering",
+    "position": "C05-033",
+    "url": "./sites/hydrostatic-depth-desk/"
+  },
+  {
+    "key": "sealed-tank-level-desk",
+    "title": "Sealed Tank Level Desk",
+    "icon": "💧",
+    "category": "Sensors & Measurement",
+    "collection": "Systems & Engineering",
+    "position": "C05-034",
+    "url": "./sites/sealed-tank-level-desk/"
+  },
+  {
+    "key": "relay",
+    "title": "Relay Race Board",
+    "icon": "⚡",
+    "category": "Automation & PLCs",
+    "collection": "Systems & Engineering",
+    "position": "C07-001",
+    "url": "./docs/preview/AdigunIoT-portfolio-preview.html#demo/relay"
+  },
+  {
+    "key": "logic-gate-desk",
+    "title": "Logic Gate Desk",
+    "icon": "🔌",
+    "category": "Automation & PLCs",
+    "collection": "Systems & Engineering",
+    "position": "C07-002",
+    "url": "./sites/logic-gate-desk/"
+  },
+  {
+    "key": "grid-balance",
+    "title": "Grid Balance Room",
+    "icon": "🔋",
+    "category": "Energy & Power Grids",
+    "collection": "Systems & Engineering",
+    "position": "C08-001",
+    "url": "./docs/preview/AdigunIoT-portfolio-preview.html#demo/grid-balance"
+  },
+  {
+    "key": "solar-storage-lab",
+    "title": "Solar Storage Lab",
+    "icon": "☀️",
+    "category": "Energy & Power Grids",
+    "collection": "Systems & Engineering",
+    "position": "C08-002",
+    "url": "./sites/solar-storage-lab/"
+  },
+  {
+    "key": "gear-ratio",
+    "title": "Gear Ratio Bench",
+    "icon": "⚙️",
+    "category": "Machines & Mechanisms",
+    "collection": "Systems & Engineering",
+    "position": "C09-001",
+    "url": "./docs/preview/AdigunIoT-portfolio-preview.html#demo/gear-ratio"
+  },
+  {
+    "key": "pulley-lift-lab",
+    "title": "Pulley Lift Lab",
+    "icon": "🪝",
+    "category": "Machines & Mechanisms",
+    "collection": "Systems & Engineering",
+    "position": "C09-002",
+    "url": "./sites/pulley-lift-lab/"
+  },
+  {
+    "key": "signal",
+    "title": "Signal Catch",
+    "icon": "🎮",
+    "category": "Arcade",
+    "collection": "Arcade & Challenges",
+    "position": "C11-001",
+    "url": "./docs/preview/AdigunIoT-portfolio-preview.html#demo/signal"
+  },
+  {
+    "key": "lantern-grid",
+    "title": "Lantern Grid",
+    "icon": "🕯️",
+    "category": "Logic & Deduction",
+    "collection": "Arcade & Challenges",
+    "position": "C13-001",
+    "url": "./sites/lantern-grid/"
+  },
+  {
+    "key": "number-bridge",
+    "title": "Number Bridge",
+    "icon": "🌉",
+    "category": "Number Puzzles",
+    "collection": "Arcade & Challenges",
+    "position": "C16-001",
+    "url": "./sites/number-bridge/"
+  },
+  {
+    "key": "circuit",
+    "title": "Paper Circuit",
+    "icon": "💡",
+    "category": "Paper & Cardboard",
+    "collection": "DIY & Making",
+    "position": "C22-001",
+    "url": "./docs/preview/AdigunIoT-portfolio-preview.html#demo/circuit"
+  },
+  {
+    "key": "paper-mirror",
+    "title": "Paper Mirror",
+    "icon": "📄",
+    "category": "Paper & Cardboard",
+    "collection": "DIY & Making",
+    "position": "C22-002",
+    "url": "./sites/paper-mirror/"
+  },
+  {
+    "key": "pendulum-playground",
+    "title": "Pendulum Playground",
+    "icon": "🧪",
+    "category": "Physics Playgrounds",
+    "collection": "Science & Nature",
+    "position": "C32-001",
+    "url": "./sites/pendulum-playground/"
+  },
+  {
+    "key": "pixel-sprite-studio",
+    "title": "Pixel Sprite Studio",
+    "icon": "🎨",
+    "category": "Pixel Art & Sprites",
+    "collection": "Creative Studio",
+    "position": "C41-001",
+    "url": "./sites/pixel-sprite-studio/"
+  },
+  {
+    "key": "tile-pattern-workshop",
+    "title": "Tile Pattern Workshop",
+    "icon": "🧩",
+    "category": "Pixel Art & Sprites",
+    "collection": "Creative Studio",
+    "position": "C41-002",
+    "url": "./sites/tile-pattern-workshop/"
+  },
+  {
+    "key": "palette-mixer",
+    "title": "Palette Mixer",
+    "icon": "🎨",
+    "category": "Color & Design",
+    "collection": "Creative Studio",
+    "position": "C45-001",
+    "url": "./sites/palette-mixer/"
+  },
+  {
+    "key": "word-ladder-lab",
+    "title": "Word Ladder Lab",
+    "icon": "🔤",
+    "category": "Words & Language",
+    "collection": "Creative Studio",
+    "position": "C49-001",
+    "url": "./sites/word-ladder-lab/"
+  },
+  {
+    "key": "terrain-trek",
+    "title": "Terrain Trek",
+    "icon": "🗺️",
+    "category": "Maps & Geography",
+    "collection": "Web & Digital Worlds",
+    "position": "C58-001",
+    "url": "./sites/terrain-trek/"
+  },
+  {
+    "key": "home",
+    "title": "AdigunBored",
+    "icon": "✨",
+    "category": "Random Discovery",
+    "collection": "Web & Digital Worlds",
+    "position": "C59-001",
+    "url": "./docs/preview/AdigunIoT-portfolio-preview.html#demo/home"
+  },
+  {
+    "key": "shape-sorter",
+    "title": "Shape Sorter",
+    "icon": "🔷",
+    "category": "AI Foundations",
+    "collection": "AI & Digital Trust",
+    "position": "C61-001",
+    "url": "./sites/shape-sorter/"
+  },
+  {
+    "key": "risk-dice",
+    "title": "Risk Dice",
+    "icon": "🎲",
+    "category": "Risk & Uncertainty",
+    "collection": "Money & Markets",
+    "position": "C76-001",
+    "url": "./sites/risk-dice/"
+  },
+  {
+    "key": "probability-bag",
+    "title": "Probability Bag",
+    "icon": "🎒",
+    "category": "Risk & Uncertainty",
+    "collection": "Money & Markets",
+    "position": "C76-002",
+    "url": "./sites/probability-bag/"
+  },
+  {
+    "key": "budget",
+    "title": "Public Budget Table",
+    "icon": "🧮",
+    "category": "Public Budgets",
+    "collection": "Civic Life & Society",
+    "position": "C92-001",
+    "url": "./docs/preview/AdigunIoT-portfolio-preview.html#demo/budget"
+  },
+  {
+    "key": "budget-builder",
+    "title": "Budget Builder",
+    "icon": "🧮",
+    "category": "Public Budgets",
+    "collection": "Civic Life & Society",
+    "position": "C92-002",
+    "url": "./sites/budget-builder/"
+  }
+]
