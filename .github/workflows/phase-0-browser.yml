@@ -58,12 +58,14 @@ concurrency:
   group: verify-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
-  preview:
+  browser:
+    name: Browser acceptance (${{ matrix.viewport }})
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    outputs:
-      pages_artifact_name: ${{ steps.stage.outputs.name }}
-      pages_artifact_id: ${{ steps.package.outputs.artifact-id }}
+    strategy:
+      fail-fast: false
+      matrix:
+        viewport: [phone, laptop]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -81,6 +83,8 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/adigun-qa" --no-package-lock playwright@1.55.0
           "$RUNNER_TEMP/adigun-qa/node_modules/.bin/playwright" install --with-deps chromium
       - name: Exercise phone and laptop routes
+        env:
+          TEST_VIEWPORT: ${{ matrix.viewport }}
         run: |
           node <<'JS'
           const assert = require('node:assert/strict');
@@ -99,7 +103,9 @@ jobs:
           (async () => {
             const browser = await chromium.launch();
             try {
+              if (!['phone','laptop'].includes(process.env.TEST_VIEWPORT)) throw Error('A supported viewport is required');
               for (const [name, viewport] of [['phone', {width: 390, height: 844}], ['laptop', {width: 1366, height: 768}]]) {
+                if (name !== process.env.TEST_VIEWPORT) continue;
                 const context = await browser.newContext({ viewport, reducedMotion: name === 'phone' ? 'reduce' : 'no-preference', hasTouch: name === 'phone' });
                 const page = await context.newPage();
                 const checkStudioLayout=async(selector='.hud button,.pill')=>{
@@ -3123,10 +3129,33 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: phase-0-browser-screens
+          name: phase-0-browser-screens-${{ matrix.viewport }}
           path: '*-*.png'
           retention-days: 1
           if-no-files-found: ignore
+  preview:
+    if: always()
+    needs: browser
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require both phone and laptop acceptance
+        env:
+          BROWSER_RESULT: ${{ needs.browser.result }}
+        run: test "$BROWSER_RESULT" = success
+  package:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: preview
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      pages_artifact_name: ${{ steps.stage.outputs.name }}
+      pages_artifact_id: ${{ steps.package.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
       - name: Stage verified site files
         id: stage
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
@@ -3151,7 +3180,7 @@ jobs:
           if-no-files-found: error
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: preview
+    needs: package
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -3176,8 +3205,8 @@ jobs:
       - name: Verify the uploaded Pages artifact
         env:
           GH_TOKEN: ${{ github.token }}
-          PAGES_ARTIFACT_ID: ${{ needs.preview.outputs.pages_artifact_id }}
-          PAGES_ARTIFACT_NAME: ${{ needs.preview.outputs.pages_artifact_name }}
+          PAGES_ARTIFACT_ID: ${{ needs.package.outputs.pages_artifact_id }}
+          PAGES_ARTIFACT_NAME: ${{ needs.package.outputs.pages_artifact_name }}
         run: |
           if [[ ! "$PAGES_ARTIFACT_ID" =~ ^[0-9]+$ ]] || [[ -z "$PAGES_ARTIFACT_NAME" ]]; then
             echo "Verified build did not return a Pages artifact." >&2
@@ -3195,7 +3224,7 @@ jobs:
       - uses: actions/deploy-pages@v4
         id: publish
         with:
-          artifact_name: ${{ needs.preview.outputs.pages_artifact_name }}
+          artifact_name: ${{ needs.package.outputs.pages_artifact_name }}
       - name: Verify the original public entry and metadata
         run: |
           set -euo pipefail
