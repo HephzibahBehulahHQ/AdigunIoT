@@ -1,0 +1,39 @@
+const $=id=>document.getElementById(id);
+const legacy=/^#(?:demo\/|home(?:$|[/?])|collection\/|category\/|slot\/)/;
+if(legacy.test(location.hash)){const target=new URL('./docs/preview/AdigunIoT-portfolio-preview.html',location.href);target.search=location.search;target.hash=location.hash;location.replace(target.href);}
+else start();
+async function start(){
+ const entry=$('open-studio'),studio=$('studio'),landing=$('content'),frame=$('native-tool'),picker=$('tool-picker'),info=$('experience-info'),social=$('official-social-menu');
+ const wideFooter=matchMedia('(min-width:1350px)');let active=false,scroll=0,catalog=[],selected,loadedKey='',landingLimit=12,pickerLimit=50;
+ try{const theme=localStorage.getItem('hb-iot-theme');if(['dark','light'].includes(theme))document.documentElement.dataset.theme=theme;}catch{}
+ $('theme').addEventListener('click',()=>{const theme=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=theme;try{localStorage.setItem('hb-iot-theme',theme)}catch{}});
+ function height(){document.documentElement.style.setProperty('--studio-height',Math.round(visualViewport?.scale===1?visualViewport.height:innerHeight)+'px')}
+ function closePanels(){if(picker.open)picker.close();if(info.open)info.close()}
+ function sync(){
+  if(legacy.test(location.hash)){const target=new URL('./docs/preview/AdigunIoT-portfolio-preview.html',location.href);target.search=location.search;target.hash=location.hash;location.replace(target.href);return;}
+  const next=location.hash==='#studio';if(next&&!active)scroll=scrollY;const changed=active!==next;active=next;closePanels();document.documentElement.classList.toggle('studio-document',active);document.body.classList.toggle('in-studio',active);studio.hidden=!active;landing.hidden=active;entry.href=active?'#':'#studio';entry.querySelector('.studio-entry-label').textContent=active?'Landing':'Open Studio';entry.setAttribute('aria-label',active?'Return to landing page':'Open AdigunIoT Studio');social.open=!active||wideFooter.matches;height();
+  if(active){window.scrollTo(0,0);$('product-demo')?.pause();if(selected)loadTool(selected);}else if(changed)requestAnimationFrame(()=>window.scrollTo(0,scroll));
+ }
+ function element(tag,text,className){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(className)el.className=className;return el}
+ function matching(query){const q=query.trim().toLowerCase();return catalog.filter(x=>(x.title+' '+x.category+' '+x.collection+' '+x.position).toLowerCase().includes(q))}
+ function results(container,query,limit,inPicker){
+  const matches=matching(query);container.replaceChildren();for(const record of matches.slice(0,limit)){const button=element('button',undefined,'catalog-item');button.type='button';button.dataset.tool=record.key;const icon=element('span',record.icon);icon.setAttribute('aria-hidden','true');const text=element('div');text.append(element('strong',record.title),element('small',record.category));button.append(icon,text,element('b','→'));container.append(button)}
+  if(!matches.length)container.append(element('p','No registered experience matches. Try a broader topic.','truth'));
+  if(matches.length>limit){const more=element('button','Show more experiences ↓');more.type='button';more.addEventListener('click',()=>{if(inPicker){pickerLimit+=50;results(container,query,pickerLimit,true)}else{landingLimit+=24;results(container,query,landingLimit,false)}});container.append(more)}
+  if(inPicker)$('picker-count').textContent=matches.length+' matching registered experiences. Existing activities only.';
+ }
+ function loadTool(record,{restart=false}={}){
+  selected=record;$('active-tool-title').textContent=record.title;$('active-tool-category').textContent=record.category;$('active-position').textContent=record.position;frame.title=record.title+' interactive workspace';$('info-description').textContent=record.title+' · '+record.category+' · '+record.position+'. This is the existing native experience, with its own tools and controls.';$('open-native').href=record.url;
+  if(loadedKey!==record.key||restart){loadedKey=record.key;$('tool-loading').hidden=false;frame.src=record.url;}
+ }
+ function choose(key){const record=catalog.find(x=>x.key===key);if(!record)return;closePanels();loadTool(record);if(location.hash!=='#studio')location.hash='studio';else frame.focus({preventScroll:true});}
+ document.addEventListener('click',event=>{const target=event.target.closest('[data-tool]');if(target)choose(target.dataset.tool)});
+ frame.addEventListener('load',()=>{$('tool-loading').hidden=true;try{if(frame.contentWindow.location.origin===location.origin){const doc=frame.contentDocument;const current=frame.contentWindow.location.href;if(!current.includes('/sites/'+selected?.key+'/')&&!current.endsWith('#demo/'+selected?.key))$('active-tool-category').textContent='Native experience navigation';doc.documentElement.setAttribute('data-iot-embedded','true');}}catch{}});
+ $('browse-tools').addEventListener('click',()=>{if(!catalog.length)return;picker.showModal();$('studio-query').focus()});
+ $('tool-info').addEventListener('click',()=>info.showModal());$('restart-tool').addEventListener('click',()=>{if(selected)loadTool(selected,{restart:true})});
+ for(const dialog of [picker,info]){dialog.querySelector('[data-close]').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close()}})}
+ $('landing-search').addEventListener('submit',event=>{event.preventDefault();landingLimit=12;results($('landing-results'),$('landing-query').value,landingLimit,false)});$('landing-query').addEventListener('input',()=>{landingLimit=12;results($('landing-results'),$('landing-query').value,landingLimit,false)});$('studio-query').addEventListener('input',()=>{pickerLimit=50;results($('studio-results'),$('studio-query').value,pickerLimit,true)});
+ document.querySelector('.skip').addEventListener('click',event=>{if(active){event.preventDefault();frame.focus({preventScroll:true})}});
+ document.addEventListener('pointerdown',event=>{if(active&&!wideFooter.matches&&social.open&&!social.contains(event.target))social.open=false});document.addEventListener('keydown',event=>{if(event.key==='Escape'&&active){closePanels();if(!wideFooter.matches)social.open=false}});wideFooter.addEventListener('change',()=>social.open=!active||wideFooter.matches);window.addEventListener('hashchange',sync);window.addEventListener('pageshow',sync);window.addEventListener('resize',height);window.visualViewport?.addEventListener('resize',height);sync();
+ try{const response=await fetch('./studio-catalog.json?v=3246d8dbe8fc6298');if(!response.ok)throw Error('catalog');catalog=await response.json();if(!Array.isArray(catalog)||!catalog.every(x=>typeof x.key==='string'&&typeof x.title==='string'&&typeof x.url==='string'&&/^(?:\.\/sites\/[a-z0-9-]+\/|\.\/docs\/preview\/AdigunIoT-portfolio-preview\.html#demo\/[a-z0-9-]+)$/.test(x.url)))throw Error('catalog');$('catalog-count').textContent=catalog.length+' registered mini-site experiences. Choose one and use its real controls.';results($('landing-results'),'',landingLimit,false);results($('studio-results'),'',pickerLimit,true);selected=catalog.find(x=>x.key==='ohms-law-desk')||catalog[0];if(active)loadTool(selected)}catch{$('catalog-count').textContent='The experience catalogue could not load. The complete portfolio remains available below.';$('tool-loading').textContent='Catalogue unavailable. Open the complete portfolio using Experiences or the footer.';$('browse-tools').addEventListener('click',()=>location.assign('./docs/preview/AdigunIoT-portfolio-preview.html#home'))}
+}
