@@ -23,7 +23,7 @@ async function start(){
   if(inPicker)$('picker-count').textContent=matches.length+' matching registered experiences. Existing activities only.';
  }
  function loadTool(record,{restart=false}={}){
-  selected=record;$('active-tool-title').textContent=record.title;$('active-tool-category').textContent=record.category;$('active-position').textContent=record.position;frame.title=record.title+' interactive workspace';$('info-description').textContent=record.title+' · '+record.category+' · '+record.position+'. This is the existing native experience, with its own tools and controls.';$('open-native').href=record.url;
+  selected=record;$('active-tool-title').textContent='AdigunIoT · '+record.title;$('active-tool-category').textContent=record.category;$('active-position').textContent=record.position;frame.title=record.title+' interactive workspace';$('info-description').textContent=record.title+' · '+record.category+' · '+record.position+'. This is the existing native experience, with its own tools and controls.';$('open-native').href=record.url;
   if(loadedKey!==record.key||restart){loadedKey=record.key;$('tool-loading').hidden=false;frame.src=record.url;}
  }
  function choose(key){const record=catalog.find(x=>x.key===key);if(!record)return;closePanels();loadTool(record);if(location.hash!=='#studio')location.hash='studio';else frame.focus({preventScroll:true});}
