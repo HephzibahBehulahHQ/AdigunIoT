@@ -61,9 +61,66 @@ const interfaceDictionary={
  'Close experience catalogue':'Erlebniskatalog schließen','Close experience information':'Information schließen','Close account information':'Kontoinformation schließen',
  'Return to landing page':'Zur Startseite','Open AdigunIoT Studio':'AdigunIoT Studio öffnen','Switch colour theme':'Farbschema wechseln'
 };
-let interfaceLanguage='en';try{if(localStorage.getItem('hb-iot-language')==='de')interfaceLanguage='de'}catch{}
+const interfaceDictionaries={de:interfaceDictionary,
+ yo:{
+  '⚡ Experiment':'⚡ Ìdánwò','◉ Explore':'◉ Ṣàwárí','⌕ Library':'⌕ Àkójọ','▶ Film':'▶ Fídíò',
+  'Small experiments.':'Ìdánwò kékeré.','Big discoveries.':'Àwárí ńlá.',
+  'Trace a request. Power a circuit. Calibrate a sensor. Learn how a system works by changing it yourself.':'Tẹ̀lé ìbéèrè. Tan ẹ̀rọ iná. Ṣàyẹ̀wò sensọ. Yí ohun kan padà kí o lè mọ bí ẹ̀rọ ṣe ń ṣiṣẹ́.',
+  'Open the Studio →':'Ṣí Studio →','Open Studio':'Ṣí Studio','Landing':'Ojú ìbẹ̀rẹ̀',
+  'Interface language':'Èdè ìṣàkóso','Common interface controls. Experience prose and films keep their source language.':'Àwọn ìdarí tí a sábà lò. Àlàyé pàtó àti fídíò wà ní èdè ìpilẹ̀ṣẹ̀ wọn.',
+  '♙ Account availability':'♙ Ìpò àkọọ́lẹ̀','Account availability':'Ìpò àkọọ́lẹ̀',
+  'This static product has no account or sign-in service. Existing activities and saved work remain on this device. No account is created here.':'Ọjà yìí kò ní iṣẹ́ àkọọ́lẹ̀ tàbí ìwọlé. Àwọn iṣẹ́ àti ohun tí o fi pamọ́ wà lórí ẹ̀rọ yìí. A kò dá àkọọ́lẹ̀ sílẹ̀ níbí.',
+  'Account access is unavailable until an authorised product backend is provided.':'Kò sí ààyè ìwọlé sí àkọọ́lẹ̀ títí a ó fi ní iṣẹ́ ẹ̀yìn tí a fọwọ́ sí.',
+  'Contact & social ↗':'Kàn sí wa ↗','Choose an experience':'Yan ìrírí kan','Experiences':'Àwọn ìrírí',
+  'Help':'Ìrànlọ́wọ́','Menu':'Àkójọ','Close':'Pa á dé','Resume':'Tẹ̀síwájú','Reset':'Bẹ̀rẹ̀ láti ìbẹ̀rẹ̀','Reset activity':'Bẹ̀rẹ̀ iṣẹ́ láti ìbẹ̀rẹ̀',
+  'Power circuit':'Tan ẹ̀rọ iná','Next test':'Ìdánwò tó kàn','Replay tests':'Tún àwọn ìdánwò ṣe','Back to desk':'Padà sí tábìlì',
+  'Target current reached':'Ìṣàn iná dé àfojúsùn','Choose a resistor':'Yan ohun ìdènà iná','Current too high':'Ìṣàn iná pọ̀ jù','Current too low':'Ìṣàn iná kéré jù',
+  'Select a resistance for the circuit.':'Yan ìwọ̀n ìdènà fún ẹ̀rọ iná.',
+  'Search name or category':'Wá orúkọ tàbí ẹ̀ka','Search existing mini-sites':'Wá àwọn ojúlé kékeré tó wà',
+  'Try sensors, circuits, routing, art…':'Dán sensọ, ẹ̀rọ iná, ìtọ́sọ́nà, iṣẹ́ ọnà wò…','⌕ Search':'⌕ Wá',
+  'A different way to understand.':'Ọ̀nà mìíràn láti ní òye.','Find a tool. Follow your curiosity.':'Wá irinṣẹ́. Tẹ̀lé ohun tí o fẹ́ mọ̀.',
+  'One experiment, from choice to result.':'Ìdánwò kan, láti yíyan sí àbájáde.',
+  'Restart current experience':'Tún ìrírí yìí bẹ̀rẹ̀','About current experience':'Nípa ìrírí yìí','About this experience':'Nípa ìrírí yìí',
+  'Close experience catalogue':'Pa àkójọ ìrírí dé','Close experience information':'Pa àlàyé dé','Close account information':'Pa àlàyé àkọọ́lẹ̀ dé',
+  'Return to landing page':'Padà sí ojú ìbẹ̀rẹ̀','Open AdigunIoT Studio':'Ṣí AdigunIoT Studio','Switch colour theme':'Yí àwọ̀ ojú-ìwé padà'
+ },
+ pcm:{
+  '⚡ Experiment':'⚡ Try am','◉ Explore':'◉ Find out','⌕ Library':'⌕ Tool list','▶ Film':'▶ Video',
+  'Small experiments.':'Small small tests.','Big discoveries.':'Big discovery dem.',
+  'Trace a request. Power a circuit. Calibrate a sensor. Learn how a system works by changing it yourself.':'Follow request. Put power for circuit. Check sensor. Change am yourself make you sabi how e work.',
+  'Open the Studio →':'Open di Studio →','Open Studio':'Open di Studio','Landing':'Start page',
+  'Interface language':'Language for controls','Common interface controls. Experience prose and films keep their source language.':'Common controls get translation. Special explanations and videos still dey their original language.',
+  '♙ Account availability':'♙ Account status','Account availability':'Account status',
+  'This static product has no account or sign-in service. Existing activities and saved work remain on this device. No account is created here.':'This static product no get account or sign-in service. Activities and work wey you save remain for this device. We no create account here.',
+  'Account access is unavailable until an authorised product backend is provided.':'Account access no dey until authorised product backend dey available.',
+  'Contact & social ↗':'Contact us ↗','Choose an experience':'Pick one activity','Experiences':'Activities dem',
+  'Help':'Help me','Menu':'Menu','Close':'Close am','Resume':'Continue am','Reset':'Start am afresh','Reset activity':'Start di activity afresh',
+  'Power circuit':'Power di circuit','Next test':'Next test','Replay tests':'Try di tests again','Back to desk':'Go back to desk',
+  'Target current reached':'Current don reach target','Choose a resistor':'Pick one resistor','Current too high':'Current too much','Current too low':'Current too small',
+  'Select a resistance for the circuit.':'Pick resistance for di circuit.',
+  'Search name or category':'Find di name or category','Search existing mini-sites':'Find mini-sites wey dey here',
+  'Try sensors, circuits, routing, art…':'Try sensors, circuits, routing, art…','⌕ Search':'⌕ Find am',
+  'A different way to understand.':'Another way to sabi am.','Find a tool. Follow your curiosity.':'Find tool. Follow wetin you wan know.',
+  'One experiment, from choice to result.':'One test, from wetin you pick to result.',
+  'Restart current experience':'Start this activity again','About current experience':'About this activity','About this experience':'About this activity',
+  'Close experience catalogue':'Close di activity list','Close experience information':'Close activity info','Close account information':'Close account info',
+  'Return to landing page':'Go back to start page','Open AdigunIoT Studio':'Open AdigunIoT Studio','Switch colour theme':'Change di page colour'
+ }
+};
+Object.assign(interfaceDictionaries.de,{'Start':'Starten','Play':'Abspielen','Pause':'Pausieren','Stop':'Stoppen','Restart':'Neu starten','Next':'Weiter','Previous':'Zurück','Step':'Schritt'});
+Object.assign(interfaceDictionaries.yo,{'Start':'Bẹ̀rẹ̀','Play':'Bẹ̀rẹ̀','Pause':'Sinmi','Stop':'Dúró','Restart':'Tún bẹ̀rẹ̀','Next':'Tó kàn','Previous':'Ẹ̀yìn','Step':'Ìgbésẹ̀'});
+Object.assign(interfaceDictionaries.pcm,{'Start':'Start am','Play':'Play am','Pause':'Pause am','Stop':'Stop am','Restart':'Start again','Next':'Next one','Previous':'Back','Step':'One step'});
+const interfaceLanguages=['en','de','yo','pcm'];
+let interfaceLanguage='en';try{const stored=localStorage.getItem('hb-iot-language');if(interfaceLanguages.includes(stored))interfaceLanguage=stored}catch{}
 const originalText=new WeakMap(),originalAttributes=new WeakMap();
-function translated(value){if(interfaceLanguage==='en')return value;if(interfaceDictionary[value])return interfaceDictionary[value];if(/^\d+ V supply$/.test(value))return value.replace('supply','Versorgung');if(/^Target · \d+ mA$/.test(value))return value.replace('Target','Ziel');if(/^\d+ V across \d+ Ω gives [\d.]+ mA\.$/.test(value))return value.replace('across','an').replace('gives','ergibt');return value}
+function translated(value){
+ if(interfaceLanguage==='en')return value;
+ const dictionary=interfaceDictionaries[interfaceLanguage];if(dictionary[value])return dictionary[value];
+ const supply=value.match(/^(\d+) V supply$/);if(supply)return {de:supply[1]+' V Versorgung',yo:'Ìpèsè '+supply[1]+' V',pcm:'Supply na '+supply[1]+' V'}[interfaceLanguage];
+ if(/^Target · \d+ mA$/.test(value))return value.replace('Target',{de:'Ziel',yo:'Àfojúsùn',pcm:'Target na'}[interfaceLanguage]);
+ if(/^\d+ V across \d+ Ω gives [\d.]+ mA\.$/.test(value)){const words={de:['an','ergibt'],yo:['lórí','fún wa ní'],pcm:['for','give']}[interfaceLanguage];return value.replace('across',words[0]).replace('gives',words[1])}
+ return value
+}
 function translateDocument(doc){
  const walker=doc.createTreeWalker(doc.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement?.closest('script,style,select,option,.portfolio-copilot')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});let node;
  while(node=walker.nextNode()){const current=node.textContent.trim();let base=originalText.get(node);if(!base||current!==base.last){base={source:current,last:current};originalText.set(node,base)}const next=translated(base.source);if(next!==current){node.textContent=node.textContent.replace(current,next);base.last=next;node.parentElement.setAttribute('lang',interfaceLanguage)}}
@@ -72,9 +129,9 @@ function translateDocument(doc){
 const nativeInterfaceCSS=`html[data-iot-theme=light]{color-scheme:light}html[data-iot-theme=light] button,html[data-iot-theme=light] select,html[data-iot-theme=light] input,html[data-iot-theme=light] dialog,html[data-iot-theme=light] .pill{background:#f4f8fc!important;color:#122a3a!important;border-color:#7893a8!important}html[data-iot-theme=light] button[aria-pressed=true]{background:#c9e6d3!important;color:#10271b!important}html[data-iot-theme=light] dialog p,html[data-iot-theme=light] dialog h2,html[data-iot-theme=light] dialog a{color:#122a3a!important}@media(max-height:250px){html[data-iot-lesson] .board{position:absolute;top:10px;left:10px;width:calc(100% - 135px);text-align:left}html[data-iot-lesson] .board h1{font-size:14px}html[data-iot-lesson] .board p{font-size:12px;margin-bottom:4px}html[data-iot-lesson] .choices{grid-template-columns:1fr}html[data-iot-lesson] .choices button{min-height:28px;height:28px;font-size:12px}html[data-iot-lesson] .pill{top:auto;bottom:8px;left:10px;font-size:11px;padding:2px 6px}html[data-iot-lesson] .toolbar{top:8px;right:8px;gap:4px}html[data-iot-lesson] .toolbar button{height:30px;width:30px}html[data-iot-lesson] .actions{right:8px;bottom:8px;gap:4px;flex-direction:column}html[data-iot-lesson] .actions button{height:32px;min-height:32px;font-size:11px}html[data-iot-lesson] #check{max-width:108px;padding:0 6px}}
 `;
 const watchedDocuments=new WeakSet(),watchedFrames=new WeakSet();
-function nativeInterface(frame){try{const doc=frame.contentDocument;if(!doc?.body)return;doc.documentElement.dataset.iotTheme=document.documentElement.dataset.theme;if(frame.id==='lesson-tool')doc.documentElement.dataset.iotLesson='true';if(!doc.getElementById('iot-interface-theme')){const style=doc.createElement('style');style.id='iot-interface-theme';style.textContent=nativeInterfaceCSS;doc.head.append(style)}translateDocument(doc);for(const nested of doc.querySelectorAll('iframe')){if(!watchedFrames.has(nested)){watchedFrames.add(nested);nested.addEventListener('load',()=>nativeInterface(nested))}nativeInterface(nested)}if(!watchedDocuments.has(doc)){watchedDocuments.add(doc);let pending=false;new MutationObserver(()=>{if(pending)return;pending=true;queueMicrotask(()=>{pending=false;translateDocument(doc)})}).observe(doc.body,{childList:true,subtree:true,characterData:true})}}catch{}}
+function nativeInterface(frame){try{const doc=frame.contentDocument;if(!doc?.body)return;doc.documentElement.dataset.iotTheme=document.documentElement.dataset.theme;if(frame.id==='lesson-tool')doc.documentElement.dataset.iotLesson='true';if(!doc.getElementById('iot-interface-theme')){const style=doc.createElement('style');style.id='iot-interface-theme';style.textContent=nativeInterfaceCSS;doc.head.append(style)}translateDocument(doc);for(const nested of doc.querySelectorAll('iframe')){if(!watchedFrames.has(nested)){watchedFrames.add(nested);nested.addEventListener('load',()=>nativeInterface(nested))}nativeInterface(nested)}if(!watchedDocuments.has(doc)){watchedDocuments.add(doc);let pending=false;new MutationObserver(()=>{if(pending)return;pending=true;queueMicrotask(()=>{pending=false;nativeInterface(frame)})}).observe(doc.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['aria-label','title','placeholder']})}}catch{}}
 function refreshInterface(){translateDocument(document);for(const frame of document.querySelectorAll('#native-tool,#lesson-tool'))nativeInterface(frame)}
-const languageControl=document.getElementById('interface-language');languageControl.value=interfaceLanguage;languageControl.addEventListener('change',()=>{interfaceLanguage=languageControl.value;try{localStorage.setItem('hb-iot-language',interfaceLanguage)}catch{}refreshInterface()});
+const languageControl=document.getElementById('interface-language');languageControl.value=interfaceLanguage;languageControl.addEventListener('change',()=>{interfaceLanguage=interfaceLanguages.includes(languageControl.value)?languageControl.value:'en';try{localStorage.setItem('hb-iot-language',interfaceLanguage)}catch{}refreshInterface()});
 for(const frame of document.querySelectorAll('#native-tool,#lesson-tool'))frame.addEventListener('load',()=>nativeInterface(frame));
 new MutationObserver(refreshInterface).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 let rootTranslationPending=false;new MutationObserver(()=>{if(rootTranslationPending)return;rootTranslationPending=true;queueMicrotask(()=>{rootTranslationPending=false;translateDocument(document)})}).observe(document.body,{childList:true,subtree:true,characterData:true});
