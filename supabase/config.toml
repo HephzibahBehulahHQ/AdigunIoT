@@ -1,0 +1,5 @@
+project_id = "adiguniot"
+
+[functions.adiguniot-accounts]
+verify_jwt = false
+entrypoint = "./functions/adiguniot-accounts/index.ts"
