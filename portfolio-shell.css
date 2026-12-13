@@ -13,3 +13,13 @@ html,body{height:100%;height:100dvh;overflow:hidden}body{display:grid;grid-templ
 @media(max-height:500px){header,.in-studio header{display:flex;padding:3px 8px;gap:7px}.identity-mark,.in-studio .identity-mark{width:45px;height:22px}.brands,.in-studio .brands{justify-content:center;gap:10px}.brands .brand-icon{font-size:16px}.studio-entry,.in-studio .studio-entry{font-size:10px;padding:5px 7px}#theme,.in-studio #theme,.interface-menu summary{height:28px;min-height:28px;width:28px;min-width:28px}.landing-views{padding:2px}.landing-views a{font-size:10px;padding:2px 8px}.landing>.hero.current-view{padding:10px 14px;gap:14px;grid-template-columns:.9fr 1.1fr}.hero h1{font-size:clamp(22px,3.8vw,33px);margin:5px 0}.hero .lead{font-size:11px;line-height:1.4;margin:6px 0}.hero .eyebrow{font-size:8px;margin:0}.hero-actions{margin:6px 0}.hero-actions .primary{min-height:30px;padding:5px 10px;font-size:11px}.hero .truth{display:none}footer,.in-studio footer{padding:2px 8px;gap:6px}.footer-brands{gap:12px}.footer-brands a{min-height:24px}.official-social-menu summary{font-size:9px;min-height:24px}.footer-identity .identity-mark{width:44px;height:20px}.in-studio .studio-status{display:none}.interface-menu[open] .interface-panel{max-height:32vh;grid-template-columns:1fr 1fr 1fr}.interface-panel .truth{display:none}.interface-panel #account-status{grid-column:auto;font-size:11px}.demo-section video{max-height:50vh}}
 .landing{margin:0 auto;height:100%}
 @media(max-width:500px){header,.in-studio header{flex-wrap:nowrap;gap:5px;padding-inline:6px}.identity,.in-studio .identity{flex:0 0 40px}.identity-mark,.in-studio .identity-mark{width:40px;height:24px}.brands,.in-studio .brands{gap:3px;flex:1;justify-content:space-evenly}.brands a{min-width:24px}.studio-entry-label{display:none}.studio-entry,.in-studio .studio-entry{display:grid;place-items:center;min-width:30px;width:30px;padding:4px;margin:0}.interface-menu{margin:0}}
+
+#account-status{position:relative;padding-right:24px}
+.account-status-dot{position:absolute;right:9px;top:50%;width:7px;height:7px;border-radius:50%;background:#8993a2;pointer-events:none;translate:0 -50%}
+.account-status-dot.signed-in{background:#16c660}
+#studio-account-access{width:min(360px,calc(100vw - 28px));max-height:calc(100dvh - 28px);padding:20px;overflow:auto}
+#studio-account-access::backdrop{background:#07101bd9;backdrop-filter:blur(4px)}
+#studio-account-access h2{margin:0 0 12px;font-size:1.15rem}
+#studio-account-access button,#account-content button{margin:0 4px 4px 0}
+#studio-account-access label,#account-content label{display:grid;gap:4px;margin-bottom:8px}
+#studio-account-access a{display:inline-block;margin-left:8px;color:inherit}

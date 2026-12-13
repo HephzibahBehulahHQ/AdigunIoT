@@ -2,11 +2,12 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
 const root=new URL('../',import.meta.url),read=p=>readFile(new URL(p,root),'utf8');
-test('backend namespace and provider are independently IoT owned; source never activates frontend',async()=>{
+test('backend namespace and provider are independently IoT owned; only public browser files are activated',async()=>{
  const paths=['supabase/functions/adiguniot-accounts/account-core.mjs','supabase/functions/adiguniot-accounts/edge-transport.mjs','supabase/functions/adiguniot-accounts/provider-adapter.mjs','supabase/functions/adiguniot-accounts/index.ts','supabase/migrations/DRAFT_adiguniot_product_accounts.sql'];
  for(const path of paths){const s=await read(path);assert.doesNotMatch(s,/adigunoscilloscope|vnckoocsookbaqalybje|adigungamesbank|adiguniot_preview/);}
  const entry=await read(paths[3]);assert.match(entry,/ADIGUNIOT_ACCOUNT_SECRET/);assert.match(entry,/ADIGUNIOT_ACCOUNT_RPC_PROOF/);assert.match(entry,/SUPABASE_ANON_KEY/);
- for(const path of ['index.html','portfolio-shell.mjs'])assert.doesNotMatch(await read(path),/adiguniot-accounts|ticketUpdates|portfolio-account/);
+ for(const path of ['index.html','portfolio-shell.mjs']) assert.doesNotMatch(await read(path),/ADIGUNIOT_ACCOUNT_(?:SECRET|RPC_PROOF)|ticketUpdates/);
+ assert.match(await read('portfolio-account-client.mjs'),/fqcbfnktdvqojyezxeis\.supabase\.co\/functions\/v1\/adiguniot-accounts/);
  const workflow=await read('.github/workflows/phase-0-browser.yml');assert.doesNotMatch(workflow,/cp[^\n]*supabase|cp[^\n]*tests\//);
  const config=await read('supabase/config.toml');assert.deepEqual([...config.matchAll(/\[functions\.([^\]]+)\]/g)].map(x=>x[1]),['adiguniot-accounts']);assert.match(config,/verify_jwt = false/);assert.match(config,/entrypoint = \"\.\/functions\/adiguniot-accounts\/index\.ts\"/);
  const sourceCI=await read('.github/workflows/account-source.yml');assert.match(sourceCI,/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed/);assert.match(sourceCI,/deno-version: v2\.9\.9/);assert.match(sourceCI,/deno check supabase\/functions\/adiguniot-accounts\/index\.ts/);assert.doesNotMatch(sourceCI,/secrets\.|supabase deploy|db push/);
