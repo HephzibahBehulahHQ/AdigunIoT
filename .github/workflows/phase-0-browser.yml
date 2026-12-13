@@ -5,6 +5,7 @@ on:
     paths:
       - 'index.html'
       - 'portfolio-shell.*'
+      - 'portfolio-account*.mjs'
       - 'studio-catalog.json'
       - 'assets/**'
       - 'scripts/build-studio-catalog.mjs'
@@ -38,6 +39,7 @@ on:
       - 'docs/preview/AdigunIoT-portfolio-preview.html'
       - 'index.html'
       - 'portfolio-shell.*'
+      - 'portfolio-account*.mjs'
       - 'studio-catalog.json'
       - 'assets/**'
       - 'scripts/build-studio-catalog.mjs'
@@ -3179,7 +3181,7 @@ jobs:
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         run: |
           mkdir -p _site/docs/preview
-          cp index.html CNAME portfolio-copilot.js portfolio-shell.css portfolio-shell.mjs studio-catalog.json _site/
+          cp index.html CNAME portfolio-copilot.js portfolio-shell.css portfolio-shell.mjs portfolio-account*.mjs studio-catalog.json _site/
           cp -r assets _site/
           cp -r .well-known _site/
           touch _site/.nojekyll
