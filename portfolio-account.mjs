@@ -7,7 +7,6 @@ const locale = document.getElementById('interface-language');
 const client = createIoTAccount();
 const accountDialog = document.getElementById('account-availability');
 const accountContent = document.getElementById('account-content');
-const settings = profile.closest('details');
 const trialKey = 'adiguniot.trial.installation.v1';
 const dialog = document.createElement('dialog');
 dialog.id = 'studio-account-access';
@@ -129,7 +128,6 @@ showStatus();
 if (location.origin === 'https://adiguniot.hephzibahbehulah.com') {
   addEventListener('hashchange', refresh);
   profile.addEventListener('click', () => {
-    settings.open = false;
     const panel = createIoTAccountPanel({
       locale: locale.value,
       close: () => accountDialog.close(),
@@ -154,7 +152,6 @@ if (location.origin === 'https://adiguniot.hephzibahbehulah.com') {
   }).catch(() => {});
 } else {
   profile.addEventListener('click', () => {
-    settings.open = false;
     accountContent.textContent = 'Online account access is available on the live site.';
     accountDialog.showModal();
   });
