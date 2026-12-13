@@ -30,6 +30,37 @@ body.studio-frame-view{position:fixed;inset:0;width:100vw;height:100vh;height:10
 .studio-frame-view #content{display:flex;flex-direction:column;height:100%}
 .studio-frame-view .demo-frame{flex:1;height:0;border:0;border-radius:0;min-height:0}
 </style>
+<script>
+// Product-owned UI preferences; the existing opaque sandbox and native model code stay intact.
+(()=>{
+ const type='hb-iot-interface',languages=['en','de','yo','pcm'],hostOrigin=location.origin,expectedParent=parent;let latest;
+ const labels={
+  de:{Help:'Hilfe',Menu:'Menü',Close:'Schließen',Resume:'Fortsetzen',Reset:'Zurücksetzen',Start:'Starten',Play:'Abspielen',Pause:'Pausieren',Stop:'Stoppen',Restart:'Neu starten',Next:'Weiter',Previous:'Zurück',Step:'Schritt','Power circuit':'Stromkreis einschalten','Next test':'Nächster Versuch','Replay tests':'Versuche wiederholen','Back to desk':'Zurück zum Tisch','Target current reached':'Zielstrom erreicht','Choose a resistor':'Widerstand auswählen','Current too high':'Strom zu hoch','Current too low':'Strom zu niedrig'},
+  yo:{Help:'Ìrànlọ́wọ́',Menu:'Àkójọ',Close:'Pa á dé',Resume:'Tẹ̀síwájú',Reset:'Bẹ̀rẹ̀ láti ìbẹ̀rẹ̀',Start:'Bẹ̀rẹ̀',Play:'Bẹ̀rẹ̀',Pause:'Sinmi',Stop:'Dúró',Restart:'Tún bẹ̀rẹ̀',Next:'Tó kàn',Previous:'Ẹ̀yìn',Step:'Ìgbésẹ̀','Power circuit':'Tan ẹ̀rọ iná','Next test':'Ìdánwò tó kàn','Replay tests':'Tún àwọn ìdánwò ṣe','Back to desk':'Padà sí tábìlì','Target current reached':'Ìṣàn iná dé àfojúsùn','Choose a resistor':'Yan ohun ìdènà iná','Current too high':'Ìṣàn iná pọ̀ jù','Current too low':'Ìṣàn iná kéré jù'},
+  pcm:{Help:'Help me',Menu:'Menu',Close:'Close am',Resume:'Continue am',Reset:'Start am afresh',Start:'Start am',Play:'Play am',Pause:'Pause am',Stop:'Stop am',Restart:'Start again',Next:'Next one',Previous:'Back',Step:'One step','Power circuit':'Power di circuit','Next test':'Next test','Replay tests':'Try di tests again','Back to desk':'Go back to desk','Target current reached':'Current don reach target','Choose a resistor':'Pick one resistor','Current too high':'Current too much','Current too low':'Current too small'}
+ };
+ const css='html[data-iot-theme=light]{color-scheme:light}html[data-iot-theme=light] button,html[data-iot-theme=light] select,html[data-iot-theme=light] input,html[data-iot-theme=light] dialog,html[data-iot-theme=light] .pill{background:#f4f8fc!important;color:#122a3a!important;border-color:#7893a8!important}html[data-iot-theme=light] button[aria-pressed=true]{background:#c9e6d3!important;color:#10271b!important}html[data-iot-theme=light] dialog p,html[data-iot-theme=light] dialog h2,html[data-iot-theme=light] dialog a{color:#122a3a!important}';
+ function valid(p){return p&&typeof p==='object'&&!Array.isArray(p)&&Object.keys(p).length===3&&Object.keys(p).every(k=>['type','locale','theme'].includes(k))&&p.type===type&&languages.includes(p.locale)&&['dark','light'].includes(p.theme)}
+ function childBridge(labels,css,hostOrigin){
+  let prefs;const expectedParent=parent,textSources=new WeakMap(),attributeSources=new WeakMap();let pending=false;
+  function valid(p){return p&&typeof p==='object'&&!Array.isArray(p)&&Object.keys(p).length===3&&Object.keys(p).every(k=>['type','locale','theme'].includes(k))&&p.type==='hb-iot-interface'&&['en','de','yo','pcm'].includes(p.locale)&&['dark','light'].includes(p.theme)}
+  function translated(value){if(!prefs||prefs.locale==='en')return value;const direct=labels[prefs.locale]?.[value];return typeof direct==='string'?direct:value}
+  function apply(){
+   if(!prefs||!document.body)return;document.documentElement.dataset.iotTheme=prefs.theme;
+   let style=document.getElementById('iot-interface-theme');if(!style){style=document.createElement('style');style.id='iot-interface-theme';style.textContent=css;document.head.append(style)}
+   const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement?.closest('script,style,select,option,textarea,code,[contenteditable]')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});let node;
+   while(node=walker.nextNode()){const current=node.textContent.trim();let base=textSources.get(node);if(!base||current!==base.last){base={source:current,last:current};textSources.set(node,base)}const next=translated(base.source);if(next!==current){node.textContent=node.textContent.replace(current,next);base.last=next;node.parentElement.lang=prefs.locale}}
+   for(const el of document.querySelectorAll('[aria-label],[title],[placeholder]'))for(const attr of ['aria-label','title','placeholder']){if(!el.hasAttribute(attr))continue;let values=attributeSources.get(el);if(!values){values={};attributeSources.set(el,values)}const current=el.getAttribute(attr);let base=values[attr];if(!base||current!==base.last)base=values[attr]={source:current,last:current};const next=translated(base.source);if(next!==current){el.setAttribute(attr,next);base.last=next;el.lang=prefs.locale}}
+  }
+  addEventListener('message',event=>{if(event.source!==expectedParent||event.origin!==hostOrigin||!valid(event.data))return;prefs={locale:event.data.locale,theme:event.data.theme};apply()});
+  new MutationObserver(()=>{if(!prefs||pending)return;pending=true;queueMicrotask(()=>{pending=false;apply()})}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-label','title','placeholder']});
+ }
+ const injection='<script>('+childBridge.toString()+')('+JSON.stringify(labels).replaceAll('<','\\u003c')+','+JSON.stringify(css)+','+JSON.stringify(hostOrigin)+');<\/script>',watched=new WeakSet();
+ window.HBIotNativePreferences={decorate:(html,frame)=>{if(!watched.has(frame)){watched.add(frame);frame.addEventListener('load',()=>{if(frame.isConnected&&latest)frame.contentWindow?.postMessage(latest,'*')})}return html.replace(/<\/body>/i,injection+'</body>')}};
+ addEventListener('message',event=>{if(event.source!==expectedParent||event.origin!==hostOrigin||!valid(event.data))return;latest={type,locale:event.data.locale,theme:event.data.theme};for(const frame of document.querySelectorAll('iframe.demo-frame'))frame.contentWindow?.postMessage(latest,'*')});
+})();
+</script>
+
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -124,7 +155,7 @@ function openDemo(key,route=key,query='',group='',scenario='',step=0,protocolVie
  syncPlayReturn();
  const frame=view.querySelector('iframe');
  frame.title=demoTitles[key];
- frame.srcdoc=demoMarkup.replace('__ADIGUN_DEMO_START__',route)
+ frame.srcdoc=window.HBIotNativePreferences.decorate(demoMarkup.replace('__ADIGUN_DEMO_START__',route)
   .replace('__ADIGUN_STUDIO_CONCEPTS__',()=>JSON.stringify(studioConceptKeys))
   .replace('__ADIGUN_STUDIO_WORKSPACES__',()=>JSON.stringify(studioWorkspaceKeys))
   .replaceAll('__HB_APPROVED_LOGO__',approvedLogo)
@@ -133,7 +164,7 @@ function openDemo(key,route=key,query='',group='',scenario='',step=0,protocolVie
   .replace('__ADIGUN_PLAY_GROUP__',()=>JSON.stringify(group).replaceAll('<','\\u003c'))
   .replace('__ADIGUN_PROTOCOL_SCENARIO__',()=>JSON.stringify(scenario))
   .replace('__ADIGUN_PROTOCOL_STEP__',()=>String(step))
-  .replace('__ADIGUN_PROTOCOL_VIEW__',()=>JSON.stringify(protocolView));
+  .replace('__ADIGUN_PROTOCOL_VIEW__',()=>JSON.stringify(protocolView)),frame);
 }
 const labels={1:'Lead concept'};
 function row(c){return '<a class="row" href="#category/'+c.key+'"><span class="icon" aria-hidden="true">'+c.group.icon+'</span><span>'+c.title+'</span><span class="count">100 slots</span><span class="arrow" aria-hidden="true">›</span></a>';}

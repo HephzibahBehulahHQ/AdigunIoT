@@ -2,7 +2,7 @@
   "version": 1,
   "productId": "adiguniot",
   "displayName": "AdigunIoT",
-  "division": "Elektroniker",
+  "division": "Trading",
   "runtimeScope": "this-product-only",
   "taskLanguage": "en",
   "contextProviders": [
@@ -99,5 +99,5 @@
     "No privileged account actions or cross-product state access.",
     "No success receipt without an implemented native action or observed state."
   ],
-  "persistence": "Use the host application’s existing native persistence and history only."
+  "persistence": "Use the host application\u2019s existing native persistence and history only."
 }
