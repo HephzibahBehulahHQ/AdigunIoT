@@ -31,13 +31,16 @@
     "interactive-owner-review"
   ],
   "source": {
-    "digest": "b90faa9c901008448ef252f236071c7cfce8cba345b60d5095a9f8d8802dbbab",
+    "digest": "5e11617a3d56ddbcdf181e6735bfe6691d6a21e3de4e22549b0cac65891e51a2",
     "fileCount": 529
   },
   "protectedUnchangedFiles": {
+    ".well-known/hb-product.json": "b610a4c20b9c3db37512f59e287b5c214c09cbec2677aa740e784853ef1e9ca3",
+    "CNAME": "e732863b4db9d82bc00a3761c4ec52f6bce5a09ecb5c0b079fe15a17ed0f726f",
     "portfolio-account-client.mjs": "c1846650a119c7b5a14bc7d84e86fdede737ff17194d85a385275afa276886b8",
     "portfolio-account-panel.mjs": "855e659c388dd5de5fd03a8761d8ce6117f71f72fc7d4c775e3c250dd0fe5d2a",
     "portfolio-account.mjs": "2e97875efc72ac1e215e93e666cbb7e89cd78b1b7f3a6a47e5d191ea0df279e7",
+    "portfolio-copilot.js": "7c431a05bad5ee85d708d3e874491ce4e80e026837a3e31ac2d0844e5f6e6829",
     "portfolio-shell.css": "9f7cdbbbff011d9b5a05da38ff7ab38c6b989907ca65073aa377b6385f2d5096",
     "portfolio-shell.mjs": "a07b78808e95c11ffc33dc6a6db93c035db61c0025da88e240d9666930eaad87",
     "sites/access-point-capacity-desk/index.html": "1b3619b4bdffd71c6de8309f9f9184af8dbaabae80d6a209ee767664a4c3def8",
@@ -491,7 +494,15 @@
     "sites/write-quorum-desk/index.html": "7c82812be3efec4eee9dea02641fa7c5077b9b5b0683a35d4d4f030d1bc6c6ed",
     "sites/zener-regulation-desk/index.html": "f22fa1768b7718fde7f10efdd29de4e4272a76c8166b50a4705b4b9d6dc9296c",
     "sites/zone-revision-ledger/index.html": "5b167ed08274e384982b39fc679b271f46d0e6fa39f0d97be69d57f28cf68c73",
-    "studio-catalog.json": "3246d8dbe8fc6298db737e19f03e978b50b63c2f200cfd843f4e382a690f1eb4"
+    "studio-catalog.json": "3246d8dbe8fc6298db737e19f03e978b50b63c2f200cfd843f4e382a690f1eb4",
+    "supabase/config.toml": "c3e0618c5347263fc0843bc0e6edd9462da0de4e160fd0fdd788e0e1a1e4bc87",
+    "supabase/docs/adiguniot-accounts-candidate.md": "ce8d06c6ec765b82fc8c58d450f01ecb2f4c1e4b5382fcd26c9e1a26ca48d139",
+    "supabase/functions/adiguniot-accounts/account-core.mjs": "636c70518ccac9e7438d322b62eae11761f21d749c2b2fa49e5beb90bc4867ce",
+    "supabase/functions/adiguniot-accounts/edge-transport.mjs": "c1c173adbee4928908a6b4da9d06db8b5fef0f5c5e04b415e34d6288a712f781",
+    "supabase/functions/adiguniot-accounts/index.ts": "000cdf2c9fb1da1cf79b489049e48701b0e092ceabd3e5ec36d560fac32202fb",
+    "supabase/functions/adiguniot-accounts/provider-adapter.mjs": "cef19196acdb2b5875d2818db30372f27ac187826ab01b5a516e5fc593c35423",
+    "supabase/migrations/DRAFT_adiguniot_product_accounts.sql": "e0e307dd6d32efbb2823c5ba307d927e7d0c7f21b1a05a184f2176ea12951e23",
+    "supabase/tests/adiguniot_account_isolation.sql": "0515156bef91b8ac9d53b49705738c8739fe850bf64fb92a3c997eaf0b08be56"
   },
   "runtimeHashes": {
     "index.html": "bd0e1ae0826b4ec154a8ed64b756692ae533c7cd6f6fa295d44bd49b38efea18",
