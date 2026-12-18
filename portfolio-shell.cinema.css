@@ -1,0 +1,39 @@
+/* Product-owned cinematic entrance. Original Studio rules remain unchanged. */
+body.iot-cinema:not(.in-studio){display:block;background:#07121d}
+body.iot-cinema:not(.in-studio)>header,body.iot-cinema:not(.in-studio)>footer{display:none}
+#iot-cinema{position:fixed;inset:0;isolation:isolate;color:#f5fbff;font-family:system-ui,sans-serif;overflow:hidden}
+#iot-cinema>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+#iot-cinema:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#04101c66,transparent 30%,#04101c22 60%,#04101c99);pointer-events:none}
+.in-studio #iot-cinema{display:none}
+#iot-cinema .cinema-top{position:absolute;inset:16px 24px auto;display:flex;align-items:center;gap:20px}
+#iot-cinema .cinema-logo img{display:block;width:120px;height:44px;object-fit:contain}
+#iot-cinema .cinema-brands{display:flex;gap:14px;align-items:center}
+#iot-cinema .cinema-brands a{display:flex;align-items:center;gap:5px;min-height:44px;font-size:12px;text-shadow:0 1px 5px #000}
+#iot-cinema .cinema-entry-top{margin-left:auto}
+#iot-cinema .cinema-center{position:absolute;inset:25% 20px;display:flex;align-items:center;justify-content:center;gap:24px;pointer-events:none}
+#iot-cinema h1{font-size:clamp(35px,8.5vw,120px);font-weight:750;line-height:1.04;letter-spacing:-.05em;margin:0;text-shadow:0 2px 24px #00162766}
+#iot-cinema .cinema-center a{pointer-events:auto;width:72px;height:72px}
+#iot-cinema .cinema-icon{display:inline-grid;place-items:center;flex:0 0 auto;width:48px;height:48px;min-height:44px;border:1px solid #87b9d36b;border-radius:50%;background:#071d2ad9;color:#effaff;padding:10px;cursor:pointer}
+.cinema-icon svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#iot-cinema .cinema-dock{position:absolute;bottom:76px;left:50%;transform:translateX(-50%);display:flex;gap:10px;max-width:calc(100% - 16px)}
+#iot-cinema .cinema-footer{position:absolute;bottom:0;left:0;right:0;height:48px;display:flex;justify-content:center;align-items:center;gap:20px;background:#061925dd;border-top:1px solid #ffffff20}
+#iot-cinema .cinema-footer a{display:grid;place-items:center;min-width:24px;min-height:40px;font-size:12px;font-weight:600}
+#iot-cinema a:hover,#iot-cinema button:hover{color:#7eefff}
+#iot-cinema :focus-visible,#iot-cinema-panel :focus-visible,#iot-cinema-settings :focus-visible{outline:2px solid #66efff;outline-offset:3px}
+#iot-cinema-panel{width:min(1100px,calc(100vw - 24px));height:min(740px,calc(100dvh - 24px));padding:12px;overflow:hidden}
+#iot-cinema-panel .cinema-panel-head,#iot-cinema-settings .cinema-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+#iot-cinema-panel .cinema-panel-head h2,#iot-cinema-settings h2{font-size:20px;margin:0}
+#iot-cinema-panel .landing{height:calc(100% - 56px);width:100%;min-height:0;margin:0}
+#iot-cinema-panel .landing-views{flex-wrap:wrap}
+#iot-cinema-panel .hero.current-view{grid-template-columns:1fr 1.15fr}
+#iot-cinema-settings{width:min(560px,calc(100vw - 24px))}
+#iot-cinema-settings label{display:block;margin:14px 0 6px}
+#iot-cinema-settings select{width:100%;min-height:44px;background:var(--panel);color:var(--ink)}
+#iot-cinema-settings button[data-theme-proxy]{margin-top:16px;width:100%}
+#iot-cinema-settings .cinema-credits{font-size:12px;line-height:1.7}
+#iot-cinema-panel .cinema-icon,#iot-cinema-settings .cinema-icon{display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:9px;flex-shrink:0;border-radius:50%}
+#iot-cinema .cinema-brands a{min-width:44px}
+@media(max-width:750px){#iot-cinema .cinema-top{inset:10px 10px auto;gap:8px}#iot-cinema .cinema-logo img{width:64px;height:32px}#iot-cinema .cinema-brands{flex:1;justify-content:space-evenly;gap:0}#iot-cinema .brand-label{display:none}#iot-cinema .cinema-brands a{min-width:44px;justify-content:center}#iot-cinema .cinema-icon{width:44px;height:44px;padding:10px}#iot-cinema .cinema-center{gap:14px;inset:25% 10px}#iot-cinema .cinema-center a{width:52px;height:52px}#iot-cinema .cinema-dock{gap:4px;bottom:68px}#iot-cinema .cinema-footer{gap:8px}#iot-cinema-panel .hero.current-view{grid-template-columns:1fr;grid-template-rows:auto minmax(200px,1fr);overflow:auto}#iot-cinema-panel .hero h1{font-size:28px}#iot-cinema-panel .hero .lead{font-size:12px}}
+@media(max-height:450px){#iot-cinema .cinema-top{inset:8px 14px auto}#iot-cinema .cinema-logo img{width:70px;height:28px}#iot-cinema .cinema-center{inset:25% 10px 32%}#iot-cinema h1{font-size:clamp(30px,8vw,60px)}#iot-cinema .cinema-dock{bottom:42px}#iot-cinema .cinema-footer{height:34px}#iot-cinema .cinema-footer a{min-height:30px}#iot-cinema-panel .hero.current-view{grid-template-columns:1fr 1fr;grid-template-rows:auto;overflow:auto}}
+
+@media(max-width:500px) and (min-height:451px){#iot-cinema .cinema-top{flex-wrap:wrap}#iot-cinema .cinema-brands{order:3;flex:0 0 100%;justify-content:space-between}#iot-cinema .cinema-entry-top{margin-left:auto}}

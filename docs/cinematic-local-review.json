@@ -1,0 +1,57 @@
+{
+  "checkedAt": "2026-12-18T04:04:37.617404+00:00",
+  "product": "AdigunIoT",
+  "scope": "Standalone cinematic presentation with original public native lesson and preserved original Studio. Local repository QA is not hosted-Site/account/privacy certification.",
+  "commands": [
+    {
+      "command": "node --test scripts/shell-assets.test.mjs scripts/package-pages.test.mjs",
+      "passed": 6,
+      "failed": 0
+    },
+    {
+      "command": "node scripts/build-studio-catalog.mjs --check",
+      "registered": 457,
+      "standalone": 448,
+      "embedded": 9
+    },
+    {
+      "command": "node scripts/cinema-browser-checks.cjs",
+      "viewports": [
+        "1440x900",
+        "320x568",
+        "568x320"
+      ],
+      "actualMovieAndScenes": true,
+      "manualPauseReducedMotion": true,
+      "fourLanguages": true,
+      "native20mA": true,
+      "dialogFocusAndSearch": true
+    },
+    {
+      "command": "node scripts/studio-shell-checks.cjs",
+      "viewport": "1366x768",
+      "passed": true
+    },
+    {
+      "command": "TEST_VIEWPORT=phone node scripts/studio-shell-checks.cjs",
+      "viewport": "390x844",
+      "passed": true
+    }
+  ],
+  "coreBaseline": "78de1dc78c1c23c13c857688ceb9d57a77cdb935",
+  "changedOriginalCoreFiles": [],
+  "hostedPreview": {
+    "projectId": "appgprj_6b24aebf3b308191af690a4b36bf265f",
+    "status": "published-private",
+    "hostedBrowserQA": "Not performed: managed Sites cua_repl.js unavailable; existing repository acceptance tests were run independently.",
+    "url": "https://adiguniot-cinematic-review.balancedgnat256.chatgpt.site",
+    "sourceCommit": "f09ab6daca24adea76e9a3677a1bf6ba74e5d2ad",
+    "productCommit": "bba74ce2aefc3e83bd73e0c6796ba95015f78899",
+    "deploymentId": "appgdep_6b24b4baee748191998f60018e2acf48"
+  },
+  "limitations": [
+    "Canonical 13 gates remain pending.",
+    "No product account/session or model state was injected for native acceptance.",
+    "No physical equipment, all planned positions, cross-user isolation or native-speaker certification is claimed."
+  ]
+}
