@@ -42,8 +42,12 @@
   "changedOriginalCoreFiles": [],
   "hostedPreview": {
     "projectId": "appgprj_6b24aebf3b308191af690a4b36bf265f",
-    "status": "registered-private-not-yet-published",
-    "hostedBrowserQA": "Not performed: managed Sites cua_repl.js unavailable; existing repository acceptance tests were run independently."
+    "status": "published-private",
+    "hostedBrowserQA": "Not performed: managed Sites cua_repl.js unavailable; existing repository acceptance tests were run independently.",
+    "url": "https://adiguniot-cinematic-review.balancedgnat256.chatgpt.site",
+    "sourceCommit": "f09ab6daca24adea76e9a3677a1bf6ba74e5d2ad",
+    "productCommit": "bba74ce2aefc3e83bd73e0c6796ba95015f78899",
+    "deploymentId": "appgdep_6b24b4baee748191998f60018e2acf48"
   },
   "limitations": [
     "Canonical 13 gates remain pending.",
