@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {createHash} from 'node:crypto';
 const root=new URL('../',import.meta.url),html=readFileSync(new URL('index.html',root),'utf8'),hash=bytes=>createHash('sha256').update(bytes).digest('hex').slice(0,16);
 test('new landing runtime URLs identify the actual CSS, script, catalogue and brand bytes',()=>{
- const refs=[...html.matchAll(/(?:href|src)="\.\/([^"?]+\.(?:css|mjs|jpg))\?v=([a-f0-9]{16})"/g)];assert.equal(refs.length,5);for(const[,file,version]of refs)assert.equal(hash(readFileSync(new URL(file,root))),version,file);
+ const refs=[...html.matchAll(/(?:href|src)="\.\/([^"?]+\.(?:css|mjs|jpg))\?v=([a-f0-9]{16})"/g)];assert.equal(refs.length,7);for(const[,file,version]of refs)assert.equal(hash(readFileSync(new URL(file,root))),version,file);
  for(const module of ['portfolio-account.mjs','portfolio-account-panel.mjs']){
   const source=readFileSync(new URL(module,root),'utf8');
   const imports=[...source.matchAll(/'\.\/([^'?]+\.mjs)\?v=([a-f0-9]{16})'/g)];

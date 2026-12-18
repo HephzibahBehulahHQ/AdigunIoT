@@ -10,6 +10,9 @@ on:
       - 'assets/**'
       - 'scripts/build-studio-catalog.mjs'
       - 'scripts/studio-shell-checks.cjs'
+      - 'scripts/cinema-browser-checks.cjs'
+      - 'scripts/product-release-gate.mjs'
+      - 'docs/product-release-evidence.json'
       - 'scripts/shell-assets.test.mjs'
       - 'portfolio-copilot.js'
       - 'sites/**'
@@ -44,6 +47,9 @@ on:
       - 'assets/**'
       - 'scripts/build-studio-catalog.mjs'
       - 'scripts/studio-shell-checks.cjs'
+      - 'scripts/cinema-browser-checks.cjs'
+      - 'scripts/product-release-gate.mjs'
+      - 'docs/product-release-evidence.json'
       - 'scripts/shell-assets.test.mjs'
       - 'portfolio-copilot.js'
       - 'sites/**'
@@ -86,7 +92,9 @@ jobs:
         with:
           node-version: '24'
       - name: Test real public Pages archive
-        run: node --test scripts/package-pages.test.mjs scripts/shell-assets.test.mjs
+        run: |
+          node --test scripts/package-pages.test.mjs scripts/shell-assets.test.mjs
+          node scripts/product-release-gate.mjs --manifest=docs/product-release-evidence.json
       - name: Verify the original Pages domain before release checks
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
@@ -98,6 +106,10 @@ jobs:
           "$RUNNER_TEMP/adigun-qa/node_modules/.bin/playwright" install --with-deps chromium
       - name: Verify the native Studio catalogue
         run: node scripts/build-studio-catalog.mjs --check
+      - name: Verify actual cinematic controls and native public lesson
+        env:
+          TEST_VIEWPORT: ${{ matrix.viewport }}
+        run: node scripts/cinema-browser-checks.cjs
       - name: Verify the new product landing and Studio
         env:
           TEST_VIEWPORT: ${{ matrix.viewport }}
@@ -162,7 +174,7 @@ jobs:
                 await page.route('**/*', route => {
                   const url = new URL(route.request().url());
                   if (url.origin !== 'https://adigun.test') return route.abort();
-                  const shellTypes={'/portfolio-shell.mjs':'text/javascript','/portfolio-shell.css':'text/css','/studio-catalog.json':'application/json','/assets/brand/hephzibah-behulah-official.jpg':'image/jpeg'};
+                  const shellTypes={'/portfolio-shell.cinema.mjs':'text/javascript','/portfolio-shell.cinema.css':'text/css','/portfolio-shell.mjs':'text/javascript','/portfolio-shell.css':'text/css','/studio-catalog.json':'application/json','/assets/brand/hephzibah-behulah-official.jpg':'image/jpeg'};
                   if(shellTypes[url.pathname])return route.fulfill({contentType:shellTypes[url.pathname],body:fs.readFileSync('.'+url.pathname)});
                   if(url.pathname==='/sites/play-return.js')return route.fulfill({contentType:'text/javascript; charset=utf-8',body:fs.readFileSync('sites/play-return.js','utf8')});
                   if(url.pathname==='/sites/studio-layout.css')return route.fulfill({contentType:'text/css; charset=utf-8',body:fs.readFileSync('sites/studio-layout.css','utf8')});
@@ -3181,7 +3193,7 @@ jobs:
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         run: |
           mkdir -p _site/docs/preview
-          cp index.html CNAME portfolio-copilot.js portfolio-shell.css portfolio-shell.mjs portfolio-account*.mjs studio-catalog.json _site/
+          cp index.html CNAME portfolio-copilot.js portfolio-shell.css portfolio-shell.mjs portfolio-shell.cinema.css portfolio-shell.cinema.mjs portfolio-account*.mjs studio-catalog.json _site/
           cp -r assets _site/
           cp -r .well-known _site/
           touch _site/.nojekyll

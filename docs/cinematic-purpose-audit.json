@@ -1,0 +1,37 @@
+{
+  "checkedAt": "2026-12-18T03:03:18.369659+00:00",
+  "source": "78de1dc78c1c23c13c857688ceb9d57a77cdb935",
+  "product": "AdigunIoT",
+  "division": "Trading per current owner catalogue",
+  "actualPurpose": "Standalone portfolio with registered native interactive activities; root public lesson and existing gated #studio, not physical IoT hardware or claimed live network scanning.",
+  "registeredEntries": 457,
+  "existingNativeFilm": "assets/demo/iot-studio-first-circuit.mp4 and .webm preserved",
+  "constraints": [
+    "Keep all existing /sites/ and legacy portfolio/bookmark routes, exact catalogue, activities, account client/trial and copilot unchanged.",
+    "10000 planned positions are not completed games/sites; preserve statuses and accurate counts.",
+    "New standalone cinematic presentation only, on-demand original public native lesson/library/film, original #studio.",
+    "Historical hb-design-system/hb-AI-policy/hb-artificial-intelligence references currently unavailable via API; current local AGENTS and owner-approved Brand Rules apply; no runtime dependency added."
+  ],
+  "publicBaseline": [
+    {
+      "path": "index.html",
+      "matches": true,
+      "sha256": "31d84ca9956417408c1330260eac5dfaaa7146e20ab692d8cb06460bac45ed5e"
+    },
+    {
+      "path": "portfolio-shell.mjs",
+      "matches": true,
+      "sha256": "a07b78808e95c11ffc33dc6a6db93c035db61c0025da88e240d9666930eaad87"
+    },
+    {
+      "path": "portfolio-account.mjs",
+      "matches": true,
+      "sha256": "2e97875efc72ac1e215e93e666cbb7e89cd78b1b7f3a6a47e5d191ea0df279e7"
+    },
+    {
+      "path": "portfolio-account-client.mjs",
+      "matches": true,
+      "sha256": "c1846650a119c7b5a14bc7d84e86fdede737ff17194d85a385275afa276886b8"
+    }
+  ]
+}
