@@ -118,11 +118,22 @@ with sync_playwright() as pw:
    cloud_row.get_by_text('Rename',exact=True).click()
    dialog.get_by_text('Remote A revised renamed',exact=True).wait_for()
    assert dialog.get_by_label('Project name').input_value()=='Remote A revised renamed'
-   dialog.get_by_label('Display name').fill('First owner')
-   dialog.get_by_text('Save name',exact=True).click()
-   dialog.get_by_text('Profile saved.',exact=True).wait_for()
    assert dialog.evaluate('(e)=>e.scrollWidth<=e.clientWidth+1')
   close_projects()
+  def show_profile(expected):
+   page.locator('#account-status').click()
+   panel.get_by_role('button',name='Profile',exact=True).click()
+   display=panel.get_by_label('Display name')
+   assert display.input_value()==expected
+   return display
+  if cloud:
+   show_profile('').fill('First owner')
+   panel.get_by_text('Save name',exact=True).click()
+   panel.get_by_text('Profile saved.',exact=True).wait_for()
+   panel.get_by_text('Back',exact=True).click()
+   panel.get_by_text('My projects',exact=True).click()
+   dialog.wait_for(state='visible')
+   close_projects()
   for control in [page.locator('#native-tool'),native.locator('#reset'),native.locator('#check')]:
    bounds=control.bounding_box()
    assert bounds and bounds['x']>=0 and bounds['x']+bounds['width']<=width+1 and bounds['y']>=0 and bounds['y']+bounds['height']<=height+1,bounds
@@ -159,11 +170,14 @@ with sync_playwright() as pw:
   locked.locator('[autocomplete=one-time-code]').fill('123456')
   locked.locator('[autocomplete=one-time-code]').press('Enter')
   locked.wait_for(state='hidden')
+  if cloud:
+   show_profile('' if owner[0]=='2' else 'First owner').press('Escape')
+   panel.wait_for(state='hidden')
   open_projects()
   dialog.locator('h3').first.wait_for()
   if cloud:
    dialog.get_by_text('Cloud exercises for this desk').wait_for()
-   assert dialog.get_by_label('Display name').input_value()=='' and not cloud_row.count()
+   assert not cloud_row.count()
   assert selected()==0
   assert 'A private exercise' not in dialog.inner_text()
   dialog.locator('[type=file]').set_input_files({'name':'test.iot.json','mimeType':'application/json','buffer':raw})
@@ -193,11 +207,13 @@ with sync_playwright() as pw:
   locked.locator('[autocomplete=one-time-code]').fill('123456')
   locked.locator('[autocomplete=one-time-code]').press('Enter')
   locked.wait_for(state='hidden')
+  if cloud:
+   show_profile('' if owner[0]=='2' else 'First owner').press('Escape')
+   panel.wait_for(state='hidden')
   open_projects()
   dialog.get_by_text('A private exercise renamed',exact=True).wait_for()
   assert 'B desktop' not in dialog.inner_text()
   if cloud:
-   assert dialog.get_by_label('Display name').input_value()=='First owner'
    cloud_row.get_by_text('Open',exact=True).click()
    dialog.wait_for(state='hidden')
    assert native.locator('.choices button').last.get_attribute('aria-pressed')=='true'

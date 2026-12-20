@@ -1,4 +1,4 @@
-import {createIoTAccount} from './portfolio-account-client.mjs?v=1f551812b6b582f5';
+import {createIoTAccount} from './portfolio-account-client.mjs?v=5279580f3cb8bc9f';
 
 const translations = {
   en: {
@@ -51,6 +51,12 @@ const translations = {
   },
 };
 
+const profiles={
+ en:['Profile','Display name','Save name','Profile saved.','Profile editing is unavailable.','The profile changed. Go back and reopen Profile.','My projects'],
+ de:['Profil','Anzeigename','Namen speichern','Profil gespeichert.','Profilbearbeitung ist nicht verfügbar.','Das Profil wurde geändert. Gehe zurück und öffne das Profil erneut.','Meine Projekte'],
+ yo:['Àkọọ́lẹ̀ mi','Orúkọ ìfihàn','Fi orúkọ pamọ́','A fi àkọsílẹ̀ pamọ́.','A kò lè ṣàtúnṣe àkọọ́lẹ̀ báyìí.','Àkọọ́lẹ̀ ti yí padà. Padà kí o tún ṣí i.','Àwọn iṣẹ́ mi'],
+ pcm:['Profile','Display name','Save name','Profile don save.','You no fit edit profile now.','Profile don change. Go back and open am again.','My projects'],
+};
 const labels = {'sign-in': 'signIn', register: 'register', 'reset-password': 'reset'};
 const errors = {
   'invalid-email-or-password': 'credentials',
@@ -61,8 +67,9 @@ const errors = {
 };
 
 export function createIoTAccountPanel({
-  locale = 'en', account = createIoTAccount(), close, guestOptions, onSessionChange = () => {}, onLocalLogout = () => {},
+  locale = 'en', account = createIoTAccount(), close, openProjects, guestOptions, onSessionChange = () => {}, onLocalLogout = () => {},
 } = {}) {
+  const names=profiles[locale]??profiles.en;
   const words = translations[locale] ?? translations.en;
   const [show,hide]=({
     en:['Show password','Hide password'],de:['Passwort anzeigen','Passwort verbergen'],
@@ -104,7 +111,8 @@ export function createIoTAccountPanel({
       onSuccess(await action());
     } catch (error) {
       onFailure?.();
-      status.textContent = words[errors[error.message]] ?? words.unavailable;
+      status.textContent = error.message==='private-storage-unavailable'?names[4]:
+        error.message==='missing-or-changed'?names[5]:words[errors[error.message]] ?? words.unavailable;
     } finally {
       panel.removeAttribute('aria-busy');
       controls.forEach(control => { control.disabled = false; });
@@ -121,7 +129,37 @@ export function createIoTAccountPanel({
     if (focus) signIn.focus();
   }
 
-  function member() {
+  function profile(marker){
+    const call=async payload=>{
+      const result=await account.workspace(payload,marker);
+      if(!panel.isConnected||account.currentMarker()!==marker)throw Error('account-changed');
+      return result;
+    };
+    run(content,()=>call({operation:'read-profile'}),data=>{
+      if(!Object.hasOwn(data,'profile'))throw Error('invalid-response');
+      let revision=data.profile?.revision??0;
+      const form=document.createElement('form');
+      const display=field(form,names[1],{type:'text',maxLength:80,autocomplete:'nickname'});
+      display.value=data.profile?.name??'';
+      form.append(button(names[2],null,'submit'),button(words.back,()=>member()));
+      form.addEventListener('submit',event=>{
+        event.preventDefault();
+        const value=display.value.trim();
+        if(!value){display.value='';display.reportValidity();return}
+        run(form,()=>call({operation:'save-profile',name:value,revision}),saved=>{
+          if(saved.revision!==revision+1)throw Error('invalid-response');
+          revision=saved.revision;
+          display.value=value;
+          status.textContent=names[3];
+        });
+      });
+      content.replaceChildren(form);
+      status.textContent=names[0];
+      display.focus();
+    });
+  }
+
+  function member(confirmed=true) {
     status.textContent = words.signedIn;
     const signOut = button(words.signOut, () => {
       run(content, () => {
@@ -133,7 +171,13 @@ export function createIoTAccountPanel({
         onSessionChange(result);
       });
     });
-    content.replaceChildren(signOut);
+    const marker=account.currentMarker?.();
+    content.replaceChildren();
+    if(confirmed && marker){
+      content.append(button(names[0],()=>profile(marker)));
+      if(openProjects)content.append(button(names[6],openProjects));
+    }
+    content.append(signOut);
     signOut.focus();
   }
 
@@ -192,7 +236,7 @@ export function createIoTAccountPanel({
       else guest('', true);
     }, () => {
       // A transport failure cannot confirm membership. Keep the local exit reachable.
-      if(account.hasLocalSession?.())member();
+      if(account.hasLocalSession?.())member(false);
       else guest('', true);
     }),
   };

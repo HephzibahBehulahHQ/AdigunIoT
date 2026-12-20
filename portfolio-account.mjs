@@ -1,6 +1,6 @@
-import {attachProjects} from './portfolio-account-projects.mjs?v=b9882ff2a29c20d2';
-import {createIoTAccount, createLoginState, markerKey} from './portfolio-account-client.mjs?v=1f551812b6b582f5';
-import {createIoTAccountPanel} from './portfolio-account-panel.mjs?v=840664440a9492c8';
+import {attachProjects} from './portfolio-account-projects.mjs?v=5b49f84be9895999';
+import {createIoTAccount, createLoginState, markerKey} from './portfolio-account-client.mjs?v=5279580f3cb8bc9f';
+import {createIoTAccountPanel} from './portfolio-account-panel.mjs?v=c9501882d492bbd1';
 
 const studio = document.getElementById('studio');
 const profile = document.getElementById('account-status');
@@ -249,6 +249,10 @@ if (location.origin === 'https://adiguniot.hephzibahbehulah.com') {
       account: forPanel(() => panel.panel),
       onLocalLogout: localLogout,
       close: () => accountDialog.close(),
+      openProjects: inStudio()&&projects.available&&verifiedOwner ? ()=>{
+        accountDialog.close();
+        projects.open();
+      }:undefined,
       guestOptions:projects.guest,
       onSessionChange: async result => {
         afterVerification(result);

@@ -172,6 +172,7 @@ export function createIoTAccount({fetcher = fetch, storage, state = createLoginS
       if (!challenge || state.resume()!==challenge || challengeGeneration !== state.generation) throw new Error('invalid-email-code');
       return request({step: 'verify', code}, {challenge:challenge.ticket}, ['signed-in', 'registered', 'password-reset']);
     },
+    currentMarker(){ return state.current()?.id; },
     async workspace(payload, marker) {
       const session=state.current();
       if(!session || marker!==session.id)throw new Error('account-changed');

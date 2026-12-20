@@ -139,8 +139,8 @@ export function attachProjects({locale,identity,verify,workspace}){
        finally{pending=false;cloud.removeAttribute('aria-busy')}
      });
    }
-   async function cloudRows(){
-     const data=await workspace(owner,{operation:'list'});
+   async function cloudRows(data){
+     data??=await workspace(owner,{operation:'list'});
      check();
      if(!Array.isArray(data.projects))throw Error('invalid-response');
      cloudList.replaceChildren(node('h3',word(0)));
@@ -189,24 +189,10 @@ export function attachProjects({locale,identity,verify,workspace}){
      await cloudRows();
    }
    async function loadCloud(){
-     // Only authenticated servers with enabled storage can return a profile envelope.
-     const data=await workspace(owner,{operation:'read-profile'});
+     const data=await workspace(owner,{operation:'list'});
      check();
-     if(!Object.hasOwn(data,'profile'))throw Error('invalid-response');
-     const profile=node('label',word(4)),display=node('input');
-     let revision=data.profile?.revision??0;
-     display.maxLength=80;
-     display.value=data.profile?.name??'';
-     profile.append(display);
-     cloud.append(command(word(1),()=>cloudSave({operation:'create'})),cloudList,profile,command(word(5),async()=>{
-       if(!display.value.trim()){display.focus();return}
-       const saved=await workspace(owner,{operation:'save-profile',name:display.value.trim(),revision});
-       check();
-       if(saved.revision!==revision+1)throw Error('invalid-response');
-       revision=saved.revision;
-       result.textContent=word(6);
-     }));
-     await cloudRows();
+     await cloudRows(data);
+     cloud.append(command(word(1),()=>cloudSave({operation:'create'})),cloudList);
    }
    const records=()=>Object.keys(localStorage).filter(k=>k.startsWith(prefix)).sort().map(id=>{
      const raw=localStorage.getItem(id);
@@ -264,6 +250,8 @@ export function attachProjects({locale,identity,verify,workspace}){
    if(owner)authorize().then(refresh).catch(()=>{if(current())result.textContent=label(13)});
  }
  return {
+   get available(){return !trigger.hidden && Boolean(desk())},
+   open,
    reset(){active=null;modal.close();modal.replaceChildren();trigger.hidden=true},
    guest(form){
      const api=desk();
