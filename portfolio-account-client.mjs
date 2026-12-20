@@ -119,6 +119,7 @@ export function createIoTAccount({fetcher = fetch, storage, state = createLoginS
       const session = state.current()?.ticket;
       return request({step: 'guest', allowStart: true, installationId}, session ? {session} : {}, ['guest', 'signed-in']);
     },
+    hasLocalSession() { return Boolean(state.current()); },
     status() {
       const session = state.current()?.ticket;
       return session

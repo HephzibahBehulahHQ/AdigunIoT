@@ -1,4 +1,4 @@
-import {createIoTAccount} from './portfolio-account-client.mjs?v=5523874d060f66f8';
+import {createIoTAccount} from './portfolio-account-client.mjs?v=43eb4fa63ba12785';
 
 const translations = {
   en: {
@@ -175,6 +175,10 @@ export function createIoTAccountPanel({
     start: () => run(content, () => account.status(), ({step}) => {
       if (step === 'signed-in') member();
       else guest('', true);
-    }, () => guest('', true)),
+    }, () => {
+      // A transport failure cannot confirm membership. Keep the local exit reachable.
+      if(account.hasLocalSession?.())member();
+      else guest('', true);
+    }),
   };
 }

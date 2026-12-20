@@ -15,7 +15,7 @@ def handle(route):
  if req.url==auth:
   d=req.post_data_json
   step=d['step']
-  if step=='sign-out':return route.abort()
+  if step=='sign-out' or (offline and step=='guest'):return route.abort()
   if step=='workspace':
    if not cloud:return route.fulfill(status=503,json={'error':'private-storage-unavailable'},headers={'Access-Control-Allow-Origin':base})
    assert d['tickets']['session']==ticket
@@ -35,6 +35,7 @@ def handle(route):
 with sync_playwright() as pw:
  browser=pw.chromium.launch(executable_path=os.environ.get('CHROME_PATH') or shutil.which('chromium'))
  for width,height in [(1280,750),(320,568),(568,320)]:
+  offline=False
   cloud=db is not None and width==320
   ctx=browser.new_context(viewport={'width':width,'height':height},service_workers='block')
   ctx.route('**/*',handle)
@@ -114,6 +115,7 @@ with sync_playwright() as pw:
   assert peer!=page
   peer.wait_for_selector('#account-status .signed-in',state='attached',timeout=8000)
   page.bring_to_front()
+  offline=True
   page.locator('#account-status').click()
   panel.get_by_role('button',name='Sign out').click()
   page.get_by_text('Server sign-out could not be confirmed.',exact=False).wait_for()
@@ -121,6 +123,7 @@ with sync_playwright() as pw:
   peer.reload(wait_until='domcontentloaded')
   assert peer.evaluate('sessionStorage.getItem("adiguniot.account.session.v2")')==None
   assert page.locator("#studio-account-access").evaluate('(e)=>e.scrollWidth<=e.clientWidth+1')
+  offline=False
   owner='22222222-2222-4222-8222-222222222222'
   locked=page.locator('#studio-account-access')
   locked.get_by_role('button',name='Sign in',exact=True).click()
