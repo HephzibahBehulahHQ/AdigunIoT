@@ -1,4 +1,4 @@
-import {createIoTAccount} from './portfolio-account-client.mjs?v=5279580f3cb8bc9f';
+import {createIoTAccount} from './portfolio-account-client.mjs?v=cdf3cb64b8db6963';
 
 const translations = {
   en: {
@@ -57,6 +57,12 @@ const profiles={
  yo:['Àkọọ́lẹ̀ mi','Orúkọ ìfihàn','Fi orúkọ pamọ́','A fi àkọsílẹ̀ pamọ́.','A kò lè ṣàtúnṣe àkọọ́lẹ̀ báyìí.','Àkọọ́lẹ̀ ti yí padà. Padà kí o tún ṣí i.','Àwọn iṣẹ́ mi'],
  pcm:['Profile','Display name','Save name','Profile don save.','You no fit edit profile now.','Profile don change. Go back and open am again.','My projects'],
 };
+const diagnostics={
+ en:[n=>'Try again in '+n+' s.','The verification email could not be sent. Please try again.','Verification expired. Go back and request a new email code.'],
+ de:[n=>'In '+n+' s erneut versuchen.','Die Bestätigungsmail konnte nicht gesendet werden. Bitte erneut versuchen.','Bestätigung abgelaufen. Gehe zurück und fordere einen neuen Code an.'],
+ yo:[n=>'Gbìyànjú lẹ́ẹ̀kan sí i lẹ́yìn '+n+' s.','A kò lè fi ímeèlì ìmúdájú ránṣẹ́. Jọ̀wọ́ gbìyànjú lẹ́ẹ̀kan sí i.','Àkókò ìmúdájú ti parí. Padà kí o béèrè fún kóòdù tuntun.'],
+ pcm:[n=>'Try again after '+n+' s.','We no fit send di verification email. Try again.','Di verification don expire. Go back and ask for new code.'],
+};
 const labels = {'sign-in': 'signIn', register: 'register', 'reset-password': 'reset'};
 const errors = {
   'invalid-email-or-password': 'credentials',
@@ -69,6 +75,7 @@ const errors = {
 export function createIoTAccountPanel({
   locale = 'en', account = createIoTAccount(), close, openProjects, guestOptions, onSessionChange = () => {}, onLocalLogout = () => {},
 } = {}) {
+  const messages=diagnostics[locale]??diagnostics.en;
   const names=profiles[locale]??profiles.en;
   const words = translations[locale] ?? translations.en;
   const [show,hide]=({
@@ -111,7 +118,10 @@ export function createIoTAccountPanel({
       onSuccess(await action());
     } catch (error) {
       onFailure?.();
-      status.textContent = error.message==='private-storage-unavailable'?names[4]:
+      status.textContent = error.retryAfterSeconds?messages[0](error.retryAfterSeconds):
+        error.message==='email-code-unavailable'?messages[1]:
+        (error.message==='email-code-request-required'||(error.message==='invalid-email-code'&&!account.pendingMode?.()))?messages[2]:
+        error.message==='private-storage-unavailable'?names[4]:
         error.message==='missing-or-changed'?names[5]:words[errors[error.message]] ?? words.unavailable;
     } finally {
       panel.removeAttribute('aria-busy');

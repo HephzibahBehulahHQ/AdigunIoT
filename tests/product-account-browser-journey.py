@@ -11,11 +11,15 @@ db=None
 if os.environ.get('PGLITE_MODULE'):
  db=subprocess.Popen(['node','tests/product-account-lease-pg.mjs','--exercise-bridge'],cwd=root,stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)
 def handle(route):
+ global throttle
  req=route.request
  if req.url==auth:
   d=req.post_data_json
   step=d['step']
   if step=='sign-out' or (offline and step=='guest'):return route.abort()
+  if step=='begin' and throttle:
+   throttle=False
+   return route.fulfill(status=429,json={'error':'wait-and-retry','retryAfterSeconds':37},headers={'Access-Control-Allow-Origin':base})
   if step=='workspace':
    if not cloud:return route.fulfill(status=503,json={'error':'private-storage-unavailable'},headers={'Access-Control-Allow-Origin':base})
    assert d['tickets']['session']==ticket
@@ -36,6 +40,7 @@ with sync_playwright() as pw:
  browser=pw.chromium.launch(executable_path=os.environ.get('CHROME_PATH') or shutil.which('chromium'))
  for width,height in [(1280,750),(320,568),(568,320)]:
   offline=False
+  throttle=width==320
   cloud=db is not None and width==320
   ctx=browser.new_context(viewport={'width':width,'height':height},service_workers='block')
   ctx.route('**/*',handle)
@@ -77,6 +82,9 @@ with sync_playwright() as pw:
   panel.get_by_role('button',name='Show password').click()
   assert panel.locator('[autocomplete=current-password]').get_attribute('type')=='text'
   panel.get_by_role('button',name='Hide password').click()
+  if throttle:
+   panel.locator('[type=password]').press('Enter')
+   panel.get_by_text('Try again in 37 s.',exact=True).wait_for()
   panel.locator('[type=password]').press('Enter')
   panel.locator('[autocomplete=one-time-code]').wait_for()
   if width==320:

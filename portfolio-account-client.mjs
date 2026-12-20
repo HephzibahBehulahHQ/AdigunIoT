@@ -100,7 +100,11 @@ export function createIoTAccount({fetcher = fetch, storage, state = createLoginS
       if (!response.ok) {
         const code = typeof result?.error === 'string' && /^[a-z-]{1,60}$/.test(result.error)
           ? result.error : 'account-unavailable';
-        throw new Error(code);
+        const error=new Error(code);
+        if(response.status===429 && code==='wait-and-retry' &&
+           Number.isSafeInteger(result.retryAfterSeconds) && result.retryAfterSeconds>0)
+          error.retryAfterSeconds=result.retryAfterSeconds;
+        throw error;
       }
       if (!expected.includes(result?.step)) throw new Error('account-unavailable');
       const updates = result.ticketUpdates ?? {};
