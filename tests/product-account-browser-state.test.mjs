@@ -76,3 +76,39 @@ test('closing or replacing a verification form rejects a delayed login without r
   assert.equal(state.current(),null);
   assert.equal(shared.getItem(markerKey),null);
 });
+test('pending email verification survives reopening and reload without retaining credentials or sending twice',async()=>{
+  for(const mode of ['register','sign-in','reset-password']){
+    const storage=store(),shared=store();
+    let sends=0;
+    const fetcher=async(url,request)=>{
+      const body=JSON.parse(request.body);
+      if(body.step==='begin'){
+        sends++;
+        return Response.json({step:'verify',ticketUpdates:{challenge:ticket}});
+      }
+      assert.equal(body.step,'verify');
+      assert.equal(body.tickets.challenge,ticket);
+      const base=mode==='sign-in'?await answer().json():{step:mode==='register'?'registered':'password-reset'};
+      return Response.json({...base,ticketUpdates:{challenge:null,...(mode==='sign-in'?{session:ticket}:{})}});
+    };
+    const state=createLoginState(storage,shared);
+    await createIoTAccount({state,fetcher}).begin(mode,'private@example.test','private passphrase');
+    assert.equal(createIoTAccount({state,fetcher}).pendingMode(),mode);
+    assert.doesNotMatch(JSON.stringify([...storage.values]),/private|example|passphrase/);
+    const reloaded=createLoginState(storage,shared);
+    const client=createIoTAccount({state:reloaded,fetcher});
+    assert.equal(client.pendingMode(),mode);
+    await client.verify('123456');
+    assert.equal(Boolean(reloaded.current()),mode==='sign-in');
+    assert.equal(createLoginState(storage,shared).resume(),null);
+    assert.equal(sends,1);
+  }
+});
+test('Back invalidates the pending challenge even for an older form in the same page',async()=>{
+  const storage=store(),shared=store(),state=createLoginState(storage,shared);
+  const old=createIoTAccount({state,fetcher:async()=>Response.json({step:'verify',ticketUpdates:{challenge:ticket}})});
+  await old.begin('register','fixture@example.test','fixture password');
+  createIoTAccount({state}).cancelChallenge();
+  await assert.rejects(old.verify('123456'),/invalid-email-code/);
+  assert.equal(createLoginState(storage,shared).resume(),null);
+});

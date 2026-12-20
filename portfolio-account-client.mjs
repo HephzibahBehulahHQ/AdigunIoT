@@ -1,4 +1,5 @@
 const endpoint = 'https://fqcbfnktdvqojyezxeis.supabase.co/functions/v1/adiguniot-accounts';
+const pendingKey='adiguniot.account.pending.v1';
 const sessionKey = 'adiguniot.account.session.v2';
 export const markerKey = 'adiguniot.account.active.v2';
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
@@ -19,7 +20,28 @@ export function createLoginState(storage, shared) {
       active = {id:saved.id, ticket:saved.ticket, persistent:true};
   } catch { /* No automatic restore when storage is denied. */ }
 
+  // A sealed challenge can resume this tab's verification, never grant access by itself.
+  let pending=null;
+  try {
+    const saved=JSON.parse(storage?.getItem(pendingKey)??'null');
+    if(!active && modes.has(saved?.mode) && sealed.test(saved.ticket) &&
+       Number.isSafeInteger(saved.until) && saved.until>Date.now() && saved.until<=Date.now()+600000)
+      pending=saved;
+    else storage?.removeItem(pendingKey);
+  } catch { /* Missing or blocked session storage leaves no resumable challenge. */ }
+  function setChallenge(value){
+    pending=value;
+    try {
+      if(value) storage?.setItem(pendingKey,JSON.stringify(value));
+      else storage?.removeItem(pendingKey);
+    } catch { /* Keep it in memory only. */ }
+  }
+  function resume(){
+    if(pending && pending.until<=Date.now())setChallenge(null);
+    return pending;
+  }
   function clear(notify = false) {
+    setChallenge(null);
     const old = active;
     active = null;
     generation++;
@@ -48,13 +70,13 @@ export function createLoginState(storage, shared) {
       active.persistent = Boolean(storage);
     } catch { /* A verified fresh login can continue in this document. */ }
   }
-  return {current,clear,remember,get generation(){return generation;}};
+  return {current,clear,remember,resume,setChallenge,get generation(){return generation;}};
 }
 
 export function createIoTAccount({fetcher = fetch, storage, state = createLoginState(storage), formActive = () => true} = {}) {
-  let challenge = null;
+  let challenge = state.resume();
   let pending = false;
-  let challengeGeneration = null;
+  let challengeGeneration = state.generation;
 
   async function request(body, tickets, expected) {
     if (pending) throw new Error('account-busy');
@@ -73,6 +95,7 @@ export function createIoTAccount({fetcher = fetch, storage, state = createLoginS
       const result = await response.json();
       state.current();
       if (generation !== state.generation) throw new Error('account-changed');
+      if (body.step==='verify' && state.resume()!==challenge) throw new Error('account-changed');
       if ((body.step === 'begin' || body.step === 'verify') && !formActive()) throw new Error('account-changed');
       if (!response.ok) {
         const code = typeof result?.error === 'string' && /^[a-z-]{1,60}$/.test(result.error)
@@ -102,7 +125,13 @@ export function createIoTAccount({fetcher = fetch, storage, state = createLoginS
         if(Object.keys(updates).length)throw new Error('account-changed');
         return {step:'workspace',data:result.data};
       }
-      if (Object.hasOwn(updates, 'challenge')) challenge = updates.challenge;
+      if(body.step==='begin'){
+        challenge={mode:body.mode,ticket:updates.challenge,until:Date.now()+600000};
+        state.setChallenge(challenge);
+      }else if(body.step==='verify'){
+        challenge=null;
+        state.setChallenge(null);
+      }
       if (updates.session) state.remember(updates.session);
       if (body.step === 'guest' && result.step === 'guest' && tickets.session) state.clear(true);
       if (body.step === 'guest' && body.allowStart === true && result.step === 'guest') return {step: result.step, remainingMs: result.remainingMs};
@@ -126,15 +155,22 @@ export function createIoTAccount({fetcher = fetch, storage, state = createLoginS
         ? request({step: 'guest', allowStart: false}, {session}, ['guest', 'signed-in'])
         : Promise.resolve({step: 'guest'});
     },
+    pendingMode(){ return challenge && state.resume()===challenge ? challenge.mode : null; },
+    cancelChallenge(){
+      if(challenge && state.resume()===challenge)state.setChallenge(null);
+      challenge=null;
+    },
     async begin(mode, email, password) {
+      if(pending)throw Error('account-busy');
       if (!modes.has(mode)) throw new Error('invalid-request');
       challenge = null;
+      state.setChallenge(null);
       challengeGeneration = state.generation;
       return request({step: 'begin', mode, email, password}, {}, ['verify']);
     },
     async verify(code) {
-      if (!challenge || challengeGeneration !== state.generation) throw new Error('invalid-email-code');
-      return request({step: 'verify', code}, {challenge}, ['signed-in', 'registered', 'password-reset']);
+      if (!challenge || state.resume()!==challenge || challengeGeneration !== state.generation) throw new Error('invalid-email-code');
+      return request({step: 'verify', code}, {challenge:challenge.ticket}, ['signed-in', 'registered', 'password-reset']);
     },
     async workspace(payload, marker) {
       const session=state.current();

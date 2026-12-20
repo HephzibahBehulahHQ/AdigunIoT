@@ -1,4 +1,4 @@
-import {createIoTAccount} from './portfolio-account-client.mjs?v=43eb4fa63ba12785';
+import {createIoTAccount} from './portfolio-account-client.mjs?v=1f551812b6b582f5';
 
 const translations = {
   en: {
@@ -64,6 +64,10 @@ export function createIoTAccountPanel({
   locale = 'en', account = createIoTAccount(), close, guestOptions, onSessionChange = () => {}, onLocalLogout = () => {},
 } = {}) {
   const words = translations[locale] ?? translations.en;
+  const [show,hide]=({
+    en:['Show password','Hide password'],de:['Passwort anzeigen','Passwort verbergen'],
+    yo:['Fi ọ̀rọ̀ aṣínà hàn','Fi ọ̀rọ̀ aṣínà pamọ́'],pcm:['Show password','Hide password'],
+  })[locale]??['Show password','Hide password'];
   const panel = document.createElement('section');
   const status = document.createElement('p');
   status.setAttribute('role', 'status');
@@ -141,6 +145,12 @@ export function createIoTAccountPanel({
       type: 'password', autocomplete: mode === 'sign-in' ? 'current-password' : 'new-password',
       minLength: 12, maxLength: 256,
     });
+    const toggle=button(show,()=>{
+      const visible=password.type==='password';
+      password.type=visible?'text':'password';
+      toggle.textContent=visible?hide:show;
+    });
+    form.append(toggle);
     const keep = mode === "sign-in" ? guestOptions?.(form) : null;
     form.append(button(words[labels[mode]], null, 'submit'), button(words.back, () => guest('', true)));
     form.addEventListener('submit', event => {
@@ -151,13 +161,17 @@ export function createIoTAccountPanel({
     email.focus();
   }
 
-  function verification(keep) {
+  function verification(keep, resumed = false) {
     status.textContent = words.sent;
     const form = document.createElement('form');
     const code = field(form, words.code, {
       type: 'text', inputMode: 'numeric', autocomplete: 'one-time-code', pattern: '[0-9]{6,10}', maxLength: 10,
     });
-    form.append(button(words.verify, null, 'submit'), button(words.back, () => guest('', true)));
+    if(resumed && account.pendingMode()==='sign-in')keep=guestOptions?.(form);
+    form.append(button(words.verify, null, 'submit'), button(words.back, () => {
+      account.cancelChallenge();
+      guest('', true);
+    }));
     form.addEventListener('submit', event => {
       event.preventDefault();
       run(form, () => account.verify(code.value), ({step}) => {
@@ -174,6 +188,7 @@ export function createIoTAccountPanel({
     panel,
     start: () => run(content, () => account.status(), ({step}) => {
       if (step === 'signed-in') member();
+      else if(account.pendingMode?.())verification(null,true);
       else guest('', true);
     }, () => {
       // A transport failure cannot confirm membership. Keep the local exit reachable.

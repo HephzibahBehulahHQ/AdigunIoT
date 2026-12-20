@@ -74,7 +74,17 @@ with sync_playwright() as pw:
   panel.locator('[type=email]').fill('fixture@example.test')
   panel.locator('[type=password]').fill('synthetic only')
   if width==1280:panel.get_by_role('checkbox').check()
+  panel.get_by_role('button',name='Show password').click()
+  assert panel.locator('[autocomplete=current-password]').get_attribute('type')=='text'
+  panel.get_by_role('button',name='Hide password').click()
   panel.locator('[type=password]').press('Enter')
+  panel.locator('[autocomplete=one-time-code]').wait_for()
+  if width==320:
+   panel.locator('[autocomplete=one-time-code]').press('Escape')
+   panel.wait_for(state='hidden')
+   page.locator('#account-status').click()
+   panel.locator('[autocomplete=one-time-code]').wait_for()
+
   panel.locator('[autocomplete=one-time-code]').fill('123456')
   panel.locator('[autocomplete=one-time-code]').press('Enter')
   panel.wait_for(state='hidden')

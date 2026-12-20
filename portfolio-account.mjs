@@ -1,6 +1,6 @@
 import {attachProjects} from './portfolio-account-projects.mjs?v=b9882ff2a29c20d2';
-import {createIoTAccount, createLoginState, markerKey} from './portfolio-account-client.mjs?v=43eb4fa63ba12785';
-import {createIoTAccountPanel} from './portfolio-account-panel.mjs?v=dbef2bb083544aa5';
+import {createIoTAccount, createLoginState, markerKey} from './portfolio-account-client.mjs?v=1f551812b6b582f5';
+import {createIoTAccountPanel} from './portfolio-account-panel.mjs?v=840664440a9492c8';
 
 const studio = document.getElementById('studio');
 const profile = document.getElementById('account-status');
