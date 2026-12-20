@@ -1,6 +1,6 @@
 import {attachProjects} from './portfolio-account-projects.mjs?v=5b49f84be9895999';
 import {createIoTAccount, createLoginState, markerKey} from './portfolio-account-client.mjs?v=cdf3cb64b8db6963';
-import {createIoTAccountPanel} from './portfolio-account-panel.mjs?v=038464076e64b8a5';
+import {createIoTAccountPanel} from './portfolio-account-panel.mjs?v=d4afae9de36b6337';
 
 const studio = document.getElementById('studio');
 const profile = document.getElementById('account-status');
@@ -272,6 +272,10 @@ if (location.origin === 'https://adiguniot.hephzibahbehulah.com') {
         }
       },
     });
+    accountDialog.querySelector('h2').textContent = panel.title;
+    const closeControl = accountDialog.querySelector('[data-close]');
+    closeControl.textContent = panel.closeLabel;
+    closeControl.setAttribute('aria-label', panel.closeLabel);
     accountContent.replaceChildren(panel.panel);
     accountDialog.showModal();
     void panel.start();

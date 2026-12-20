@@ -63,6 +63,8 @@ const diagnostics={
  yo:[n=>'Gbìyànjú lẹ́ẹ̀kan sí i lẹ́yìn '+n+' s.','A kò lè fi ímeèlì ìmúdájú ránṣẹ́. Jọ̀wọ́ gbìyànjú lẹ́ẹ̀kan sí i.','Àkókò ìmúdájú ti parí. Padà kí o béèrè fún kóòdù tuntun.'],
  pcm:[n=>'Try again after '+n+' s.','We no fit send di verification email. Try again.','Di verification don expire. Go back and ask for new code.'],
 };
+for (const [locale, text] of Object.entries({en:'Forgot password?',de:'Passwort vergessen?',yo:'Ṣé o gbàgbé ọ̀rọ̀ aṣínà?',pcm:'You forget password?'})) translations[locale].forgot = text;
+for (const [locale, text] of Object.entries({en:'Close',de:'Schließen',yo:'Pa á dé',pcm:'Close'})) translations[locale].close = text;
 const labels = {'sign-in': 'signIn', register: 'register', 'reset-password': 'reset'};
 const errors = {
   'invalid-email-or-password': 'credentials',
@@ -131,12 +133,8 @@ export function createIoTAccountPanel({
   }
 
   function guest(message, focus = false) {
+    credentials('sign-in', focus);
     status.textContent = message;
-    const signIn = button(words.signIn, () => credentials('sign-in'));
-    content.replaceChildren(signIn, button(words.register, () => credentials('register')),
-      button(words.reset, () => credentials('reset-password')));
-    if (close) content.append(button(words.guest, close));
-    if (focus) signIn.focus();
   }
 
   function profile(marker){
@@ -191,7 +189,7 @@ export function createIoTAccountPanel({
     signOut.focus();
   }
 
-  function credentials(mode) {
+  function credentials(mode, focus = true) {
     status.textContent = '';
     const form = document.createElement('form');
     const email = field(form, words.email, {type: 'email', autocomplete: 'email', maxLength: 254});
@@ -206,13 +204,18 @@ export function createIoTAccountPanel({
     });
     form.append(toggle);
     const keep = mode === "sign-in" ? guestOptions?.(form) : null;
-    form.append(button(words[labels[mode]], null, 'submit'), button(words.back, () => guest('', true)));
+    form.append(button(words[labels[mode]], null, 'submit'));
+    if (mode === 'sign-in') {
+      form.append(button(words.register, () => credentials('register')),
+        button(words.forgot, () => credentials('reset-password')));
+      if (close) form.append(button(words.guest, close));
+    } else form.append(button(words.back, () => guest('', true)));
     form.addEventListener('submit', event => {
       event.preventDefault();
       run(form, () => account.begin(mode, email.value, password.value), () => verification(keep));
     });
     content.replaceChildren(form);
-    email.focus();
+    if (focus) email.focus();
   }
 
   function verification(keep, resumed = false) {
@@ -238,7 +241,8 @@ export function createIoTAccountPanel({
   }
 
   return {
-    title: words.title,
+    title: 'AdigunIoT · ' + words.title,
+    closeLabel: words.close,
     panel,
     start: () => run(content, () => account.status(), ({step}) => {
       if (step === 'signed-in') member();

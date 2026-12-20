@@ -39,3 +39,9 @@ html,body{height:100%;height:100dvh;overflow:hidden}body{display:grid;grid-templ
 #studio .studio-bar{min-width:0}
 #studio .active-title small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-height:500px){#studio .active-title small{display:none}}
+
+/* Product account form stays compact within the native theme. */
+#account-availability{width:min(440px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto}
+#account-availability h2{font-size:1.25rem}
+#account-availability form input:not([type=checkbox]),#studio-account-access form input:not([type=checkbox]){width:100%}
+#account-availability button[type=submit],#studio-account-access button[type=submit]{background:var(--gold);border-color:var(--gold);color:#152030;font-weight:700}
