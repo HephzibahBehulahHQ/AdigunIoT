@@ -1,5 +1,6 @@
+import {attachProjects} from './portfolio-account-projects.mjs?v=82f755712fe060e2';
 import {createIoTAccount, createLoginState, markerKey} from './portfolio-account-client.mjs?v=0e780eb9a8007558';
-import {createIoTAccountPanel} from './portfolio-account-panel.mjs?v=9c81c6e7cab0a5e9';
+import {createIoTAccountPanel} from './portfolio-account-panel.mjs?v=b9541bbe5116bce8';
 
 const studio = document.getElementById('studio');
 const profile = document.getElementById('account-status');
@@ -66,6 +67,39 @@ function getInstallation() {
   }
   return id;
 }
+let verifiedOwner=null;
+const projects=attachProjects({
+ locale,
+ identity:()=> {
+   if(!verifiedOwner)return null;
+   if(state.current()?.id!==verifiedOwner.marker||performance.now()>=deadline)return false;
+   return verifiedOwner;
+ },
+ verify:async owner=>{
+   const result=await accountClient().status();
+   if(owner!==verifiedOwner)return false;
+   if(result.userId!==owner.uid){
+     peerLogout(owner.marker);
+     return false;
+   }
+   return true;
+ },
+});
+function resetNative() {
+  verifiedOwner=null;
+  projects.reset();
+  for(const id of ['native-tool','lesson-tool']){
+    const frame=document.getElementById(id);
+    if(frame?.hasAttribute('src')){
+      const url=frame.src;
+      frame.removeAttribute('src');
+      frame.src=url;
+    }
+  }
+}
+function afterVerification(result){
+  if(result?.step==='signed-in'&&!result.keep)resetNative();
+}
 function retireWorkspace() {
   revision++;
   checking = false;
@@ -74,8 +108,7 @@ function retireWorkspace() {
   deadline = 0;
   client = accountClient();
   studio.inert = true;
-  const frame = document.getElementById('native-tool');
-  if (frame?.hasAttribute('src')) frame.src = frame.src;
+  resetNative();
   content.replaceChildren();
   showStatus();
 }
@@ -103,19 +136,21 @@ addEventListener('storage',event => {
   else if (event.key === markerKey && event.oldValue !== event.newValue) peerLogout(event.oldValue);
 });
 function lock(index, showAccount = false) {
+  document.getElementById("iot-projects")?.close();
   heading = index;
   retry.hidden = index !== 2;
   showStatus();
   if (!dialog.open) dialog.showModal();
   studio.inert = true;
   if (showAccount && !content.childElementCount) {
-    const panel = createIoTAccountPanel({account:forPanel(() => panel.panel), locale:locale.value, onLocalLogout:localLogout, onSessionChange: refresh});
+    const panel = createIoTAccountPanel({account:forPanel(() => panel.panel), locale:locale.value, onLocalLogout:localLogout, guestOptions:projects.guest, onSessionChange: result=>{afterVerification(result);void refresh()}});
     content.append(panel.panel);
     void panel.start();
   }
 }
 async function refresh() {
   if (!inStudio()) {
+    document.getElementById("iot-projects")?.close();
     revision++;
     clearTimeout(timer);
     checking = false;
@@ -151,6 +186,9 @@ async function refresh() {
     const remaining = result.remainingMs - (performance.now() - started);
     if (remaining > 0) {
       deadline = performance.now() + remaining;
+      if(signedIn && activeMarker){
+        if(verifiedOwner?.marker!==activeMarker)verifiedOwner=Object.freeze({uid:result.userId,marker:activeMarker});
+      }else verifiedOwner=null;
       content.replaceChildren();
       studio.inert = false;
       dialog.close();
@@ -181,6 +219,7 @@ showStatus();
 if (location.origin === 'https://adiguniot.hephzibahbehulah.com') {
   addEventListener('hashchange', refresh);
   addEventListener('pagehide', () => {
+    document.getElementById('iot-projects')?.close();
     if (activeMarker) {
       studio.inert = true;
       studio.style.visibility = 'hidden';
@@ -199,7 +238,9 @@ if (location.origin === 'https://adiguniot.hephzibahbehulah.com') {
       account: forPanel(() => panel.panel),
       onLocalLogout: localLogout,
       close: () => accountDialog.close(),
+      guestOptions:projects.guest,
       onSessionChange: async result => {
+        afterVerification(result);
         activeMarker = state.current()?.id;
         if (result?.remoteConfirmed === false && inStudio()) {
           accountDialog.close();

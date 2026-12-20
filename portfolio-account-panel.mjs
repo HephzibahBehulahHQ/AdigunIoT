@@ -61,7 +61,7 @@ const errors = {
 };
 
 export function createIoTAccountPanel({
-  locale = 'en', account = createIoTAccount(), close, onSessionChange = () => {}, onLocalLogout = () => {},
+  locale = 'en', account = createIoTAccount(), close, guestOptions, onSessionChange = () => {}, onLocalLogout = () => {},
 } = {}) {
   const words = translations[locale] ?? translations.en;
   const panel = document.createElement('section');
@@ -141,16 +141,17 @@ export function createIoTAccountPanel({
       type: 'password', autocomplete: mode === 'sign-in' ? 'current-password' : 'new-password',
       minLength: 12, maxLength: 256,
     });
+    const keep = mode === "sign-in" ? guestOptions?.(form) : null;
     form.append(button(words[labels[mode]], null, 'submit'), button(words.back, () => guest('', true)));
     form.addEventListener('submit', event => {
       event.preventDefault();
-      run(form, () => account.begin(mode, email.value, password.value), verification);
+      run(form, () => account.begin(mode, email.value, password.value), () => verification(keep));
     });
     content.replaceChildren(form);
     email.focus();
   }
 
-  function verification() {
+  function verification(keep) {
     status.textContent = words.sent;
     const form = document.createElement('form');
     const code = field(form, words.code, {
@@ -160,7 +161,7 @@ export function createIoTAccountPanel({
     form.addEventListener('submit', event => {
       event.preventDefault();
       run(form, () => account.verify(code.value), ({step}) => {
-        if (step === 'signed-in') { member(); onSessionChange(); }
+        if (step === 'signed-in') { member(); onSessionChange({step,keep:keep?.() === true}); }
         else guest(step === 'registered' ? words.registered : words.resetDone, true);
       });
     });
