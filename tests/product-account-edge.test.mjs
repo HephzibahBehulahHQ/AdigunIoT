@@ -198,3 +198,26 @@ test('registration and recovery require a separate login, bounded by provider ex
     assert.deepEqual(result.data.ticketUpdates,{challenge:null});
   }
 });
+test('email delivery and code checks preserve only genuine provider retry hints',async()=>{
+  const f=fixture();
+  const begin={step:'begin',mode:'register',email:'synthetic@example.test',password:'Only synthetic product password'};
+  let hint=null;
+  const stub=mock.method(globalThis,'fetch',async()=>{
+    if(hint===null)return Response.json({});
+    const headers={Date:'Sun, 20 Dec 2026 10:00:00 GMT'};
+    if(hint)headers['Retry-After']=hint;
+    return Response.json({message:'private provider detail'},{status:429,headers});
+  });
+  try{
+    const {data}=await f.post(begin);
+    const verify={step:'verify',code:'123456',tickets:{challenge:data.ticketUpdates.challenge}};
+    for(const [header,seconds] of [['45',45],['Sun, 20 Dec 2026 10:02:01 GMT',121],['',undefined],['tomorrow',undefined],['-30',undefined],['9'.repeat(30),undefined]]){
+      hint=header;
+      for(const request of [begin,verify]){
+        const limited=await f.post(request);
+        assert.equal(limited.response.status,429);
+        assert.deepEqual(limited.data,{error:'wait-and-retry',ticketUpdates:{},...(seconds?{retryAfterSeconds:seconds}:{})});
+      }
+    }
+  }finally{stub.mock.restore()}
+});
