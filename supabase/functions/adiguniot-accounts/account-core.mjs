@@ -42,7 +42,7 @@ async function handleRequest(request, env, origin) {
       return reply(429, { error: "wait-and-retry" });
     if (body?.step === "guest") return await guestTrial(body, request, env);
     if (body?.step === "sign-out")
-      return reply(200, { step: "signed-out" }, cookie("", 0, sessionCookieName));
+      return await signOut(request,env);
     if (body?.step === "begin") {
       return await begin(body, env, origin);
     }
@@ -63,11 +63,40 @@ function readCookie(request, name) {
     ?.slice(name.length + 1);
 }
 
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function sessionStatus(lease, subject, maximum) {
+  if (!lease || lease.userId !== subject || !uuid.test(subject) || !uuid.test(lease.loginId) ||
+      !Number.isSafeInteger(lease.serverNow) || lease.serverNow <= 0 ||
+      !Number.isSafeInteger(lease.expiresAt) || !Number.isSafeInteger(maximum)) return null;
+  const expiresAt = Math.min(lease.expiresAt, maximum);
+  const remainingMs = expiresAt - lease.serverNow;
+  if (remainingMs < 1000 || remainingMs > sessionAge * 1000) return null;
+  return {step:"signed-in", userId:subject, serverNow:lease.serverNow, expiresAt, remainingMs};
+}
+
+async function signOut(request,env) {
+  const raw = readCookie(request,sessionCookieName);
+  const cleared = cookie("",0,sessionCookieName);
+  if (raw) {
+    try {
+      const session = await open(env,raw);
+      if (session?.kind !== "session" || !uuid.test(session.loginId) ||
+          await env.LOGINS.revoke(session.loginId) !== true) throw Error("unconfirmed");
+    } catch {
+      return reply(503,{error:"remote-sign-out-unconfirmed"},cleared);
+    }
+  }
+  return reply(200,{step:"signed-out"},cleared);
+}
+
 async function guestTrial(body, request, env) {
   const session = await open(env, readCookie(request, sessionCookieName));
   const now = Date.now();
-  if (session?.kind === "session" && session.expiresAt > now)
-    return reply(200, { step: "signed-in", expiresAt: session.expiresAt, serverNow: now, remainingMs: session.expiresAt - now });
+  if (session?.kind === "session" && uuid.test(session.loginId) && session.expiresAt > now) {
+    const lease = await env.LOGINS.read(session.loginId);
+    const status = sessionStatus(lease, session.userId, session.expiresAt);
+    if (status && lease.loginId === session.loginId) return reply(200,status);
+  }
   const saved = readCookie(request, guestCookieName);
   const trial = saved ? await open(env, saved) : null;
   if (!env.GUEST_TRIALS) return reply(503, { error: "account-unavailable" });
@@ -226,12 +255,14 @@ async function verify(body, request, env, origin) {
   if (!Number.isSafeInteger(session.expires_at) || !Number.isSafeInteger(providerDeadline)
       || providerDeadline < serverNow + 1000)
     return reply(503, { error: "account-unavailable" }, cleared);
-  const expiresAt = Math.min(serverNow + sessionAge * 1000, providerDeadline);
-  const remainingMs = expiresAt - serverNow;
-  const sessionValue = await seal(env, {kind: "session", expiresAt});
-  return reply(200, {step: "signed-in", expiresAt, serverNow, remainingMs}, [
+  const lease = await env.LOGINS.issue(session.access_token);
+  const status = sessionStatus(lease, session.user.id, providerDeadline);
+  if (!status) return reply(503,{error:"account-unavailable"},cleared);
+  const sessionValue = await seal(env, {kind:"session", loginId:lease.loginId,
+    userId:status.userId, expiresAt:status.expiresAt});
+  return reply(200, status, [
     cleared,
-    cookie(sessionValue, Math.floor(remainingMs / 1000), sessionCookieName),
+    cookie(sessionValue, Math.floor(status.remainingMs / 1000), sessionCookieName),
   ]);
 }
 

@@ -4,11 +4,26 @@ import core from '../supabase/functions/adiguniot-accounts/account-core.mjs';
 import {createEdgeAccountHandler, PRODUCT_ORIGIN} from '../supabase/functions/adiguniot-accounts/edge-transport.mjs';
 const endpoint='https://fqcbfnktdvqojyezxeis.supabase.co/functions/v1/adiguniot-accounts';
 const installationId='ffb7a09c-afbe-4c09-9bad-40dc2159e8ee';
+const subject = '11111111-1111-4111-8111-111111111111';
 function fixture() {
   const leases=new Map();let now=Date.now(),claims=0,reads=0;
   const env={SUPABASE_URL:'https://fqcbfnktdvqojyezxeis.supabase.co',SUPABASE_PUBLISHABLE_KEY:'test-public',ACCOUNT_SECRET:'test-only-encryption-key',ACCOUNT_RPC_PROOF:'test-only-proof',ACCOUNT_LIMITER:{limit:async()=>({success:true})},GUEST_TRIALS:{
     async claim(key){claims++;if(!leases.has(key))leases.set(key,{startedAt:now,expiresAt:now+240000});return {...leases.get(key),serverNow:now};},
     async read(key){reads++;return leases.has(key)?{...leases.get(key),serverNow:now}:null;}}};
+  let lease;
+  env.LOGINS = {
+    issue: async () => {
+      const serverNow = Date.now();
+      lease = {loginId:crypto.randomUUID(),userId:subject,serverNow,expiresAt:serverNow+28800000};
+      return lease;
+    },
+    read: async id => id === lease?.loginId ? {...lease,serverNow:Date.now()} : null,
+    revoke: async id => {
+      if(id !== lease?.loginId) return false;
+      lease = null;
+      return true;
+    }
+  };
   const handler=createEdgeAccountHandler({core,env});
   const post=async(body,origin=PRODUCT_ORIGIN)=>{
     const response=await handler(new Request(endpoint,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(body)}));
@@ -55,7 +70,7 @@ test('native product password plus email verification issues a real session; it 
   const stub=mock.method(globalThis,'fetch',async(url,init)=>{
     const payload=JSON.parse(init.body);
     if(url.pathname==='/auth/v1/otp'){sends++;return Response.json({});}
-    if(url.pathname==='/auth/v1/verify')return Response.json({expires_at:Math.floor(Date.now()/1000)+36000,access_token:'synthetic-provider-access',refresh_token:'synthetic-refresh',user:{id:'synthetic-user',email:'synthetic@example.test',email_confirmed_at:'2026-01-01'}});
+    if(url.pathname==='/auth/v1/verify')return Response.json({expires_at:Math.floor(Date.now()/1000)+36000,access_token:'synthetic-provider-access',refresh_token:'synthetic-refresh',user:{id:subject,email:'synthetic@example.test',email_confirmed_at:'2026-01-01'}});
     assert.equal(url.hostname,'fqcbfnktdvqojyezxeis.supabase.co');assert.ok(url.pathname.startsWith('/rest/v1/rpc/adiguniot_'));assert.equal(payload.worker_proof,'test-only-proof');checks++;return Response.json(true);
   });
   try{
@@ -63,6 +78,12 @@ test('native product password plus email verification issues a real session; it 
     const verified=await f.post({step:'verify',code:'123456',tickets:{challenge:begin.data.ticketUpdates.challenge}});assert.equal(verified.data.step,'signed-in');assert.equal(verified.data.ticketUpdates.challenge,null);assert.ok(verified.data.ticketUpdates.session);assert.equal(verified.data.expiresAt-verified.data.serverNow,8*60*60*1000);assert.equal(verified.data.remainingMs,8*60*60*1000);
     const tickets={session:verified.data.ticketUpdates.session,trial:first.data.ticketUpdates.trial};const active=await f.post({step:'guest',tickets});assert.equal(active.data.step,'signed-in');assert.ok(active.data.remainingMs>240000);
     const out=await f.post({step:'sign-out',tickets});assert.deepEqual(out.data.ticketUpdates,{session:null});assert.equal(sends,1);assert.equal(checks,2);
+    assert.equal((await f.post({step:'guest',tickets})).data.step,'guest');
+    f.env.LOGINS.revoke=async()=>{throw Error('offline')};
+    const unavailable=await f.post({step:'sign-out',tickets});
+    assert.equal(unavailable.response.status,503);
+    assert.deepEqual(unavailable.data.ticketUpdates,{session:null});
+    assert.equal(unavailable.data.error,'remote-sign-out-unconfirmed');
     // No requests left this process; all provider responses above are explicit fixtures.
   }finally{stub.mock.restore();}
 });
@@ -128,7 +149,7 @@ test('registration and recovery require a separate login, bounded by provider ex
     if (url.pathname === '/auth/v1/otp') return Response.json({});
     if (url.pathname === '/auth/v1/verify') return Response.json({
       access_token:'fixture', refresh_token:'fixture', expires_at:expiry,
-      user:{email, email_confirmed_at:'2026-01-01'}
+      user:{id:subject,email, email_confirmed_at:'2026-01-01'}
     });
     assert.ok(url.pathname.startsWith('/rest/v1/rpc/adiguniot_'));
     return Response.json(true);
