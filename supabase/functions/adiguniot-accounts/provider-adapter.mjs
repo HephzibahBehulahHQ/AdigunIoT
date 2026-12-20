@@ -1,7 +1,7 @@
 // Server-only adapter; no credential is returned in a browser response.
 const PROVIDER = 'https://fqcbfnktdvqojyezxeis.supabase.co';
-const ALLOWED = new Set(['adiguniot_guest_trial_status','adiguniot_account_rate_limit','adiguniot_issue_login','adiguniot_read_login','adiguniot_revoke_login']);
-export function productServerEnvironment({providerURL, publicKey, accountSecret, workerProof, fetcher=fetch}) {
+const ALLOWED = new Set(['adiguniot_guest_trial_status','adiguniot_account_rate_limit','adiguniot_issue_login','adiguniot_read_login','adiguniot_revoke_login','adiguniot_exercise_workspace']);
+export function productServerEnvironment({providerURL, publicKey, accountSecret, workerProof, privateExercises=false, fetcher=fetch}) {
   if (providerURL !== PROVIDER || typeof publicKey !== 'string' || !publicKey ||
     !/^[a-f0-9]{72}$/.test(accountSecret || '') || !/^[a-f0-9]{72}$/.test(workerProof || ''))
     throw Error('PRODUCT_ACCOUNT_SERVER_CONFIGURATION_REQUIRED');
@@ -14,6 +14,9 @@ export function productServerEnvironment({providerURL, publicKey, accountSecret,
   }
   return {SUPABASE_URL:PROVIDER,SUPABASE_PUBLISHABLE_KEY:publicKey,ACCOUNT_SECRET:accountSecret,ACCOUNT_RPC_PROOF:workerProof,
     ACCOUNT_LIMITER:{async limit({key}){return {success:(await rpc('adiguniot_account_rate_limit',{bucket_name:key}))===true};}},
+    PRIVATE_EXERCISES:privateExercises===true
+      ? (id,payload)=>rpc('adiguniot_exercise_workspace',{lease_id:id,payload})
+      : null,
     LOGINS:{
       issue:token=>rpc('adiguniot_issue_login',{},token),
       read:id=>rpc('adiguniot_read_login',{lease_id:id}),

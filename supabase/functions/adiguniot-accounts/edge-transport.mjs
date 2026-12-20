@@ -1,10 +1,10 @@
-// New static-product transport prototype. Not deployed or wired to a public page.
+// The client sends only opaque tickets to the product endpoint.
 export const PRODUCT_ORIGIN = 'https://adiguniot.hephzibahbehulah.com';
 export const PROVIDER_ORIGIN = 'https://fqcbfnktdvqojyezxeis.supabase.co';
 const SLUG = 'adiguniot-accounts';
 const COOKIE_PREFIX = '__Host-adiguniot-';
 const TICKETS = Object.freeze({challenge:'account', trial:'trial', session:'session'});
-const FIELDS = new Set(['step','mode','email','password','code','allowStart','installationId','tickets']);
+const FIELDS = new Set(['step','mode','email','password','code','allowStart','installationId','tickets','payload']);
 const SEALED = /^[0-9a-f]{24}\.(?:[0-9a-f]{2}){17,1024}$/;
 const MAX = 16384;
 async function readJSON(request) {
@@ -48,6 +48,7 @@ export function createEdgeAccountHandler({core, env}) {
     if (request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase() !== 'application/json') return reply(415,{error:'json-required'},true);
     let body;
     try { body = await readJSON(request); } catch { return reply(400,{error:'invalid-request'},true); }
+    if(Object.hasOwn(body,'payload') && body.step!=='workspace')return reply(400,{error:'invalid-request'},true);
     const tickets = body.tickets ?? {};
     if (!tickets || Array.isArray(tickets) || typeof tickets !== 'object' || Object.keys(tickets).some(k => !Object.hasOwn(TICKETS,k)))
       return reply(400,{error:'invalid-ticket-envelope'},true);

@@ -77,8 +77,25 @@ test('native product password plus email verification issues a real session; it 
     const begin=await f.post({step:'begin',mode:'sign-in',email:'synthetic@example.test',password:'Only synthetic product password'});assert.equal(begin.data.step,'verify');
     const verified=await f.post({step:'verify',code:'123456',tickets:{challenge:begin.data.ticketUpdates.challenge}});assert.equal(verified.data.step,'signed-in');assert.equal(verified.data.ticketUpdates.challenge,null);assert.ok(verified.data.ticketUpdates.session);assert.equal(verified.data.expiresAt-verified.data.serverNow,8*60*60*1000);assert.equal(verified.data.remainingMs,8*60*60*1000);
     const tickets={session:verified.data.ticketUpdates.session,trial:first.data.ticketUpdates.trial};const active=await f.post({step:'guest',tickets});assert.equal(active.data.step,'signed-in');assert.ok(active.data.remainingMs>240000);
+    const projects={step:'workspace',payload:{operation:'list'},tickets};
+    assert.equal((await f.post(projects)).response.status,503);
+    let writes=0;
+    f.env.PRIVATE_EXERCISES=async (lease,payload)=>{
+      assert.equal((await f.env.LOGINS.read(lease)).userId,subject);
+      assert.deepEqual(payload,{operation:'list'});
+      writes++;
+      return {projects:[]};
+    };
+    assert.equal((await f.post({...projects,tickets:{}})).response.status,401);
+    assert.equal((await f.post({...projects,payload:{operation:'list',ownerId:subject}})).response.status,400);
+    assert.equal((await f.post({step:'guest',payload:{operation:'list'}})).response.status,400);
+    assert.deepEqual((await f.post(projects)).data.data,{projects:[]});
+    assert.equal(writes,1);
+    f.env.PRIVATE_EXERCISES=async()=>({error:'missing-or-changed'});
+    assert.equal((await f.post(projects)).response.status,409);
     const out=await f.post({step:'sign-out',tickets});assert.deepEqual(out.data.ticketUpdates,{session:null});assert.equal(sends,1);assert.equal(checks,2);
     assert.equal((await f.post({step:'guest',tickets})).data.step,'guest');
+    assert.equal((await f.post(projects)).response.status,401);
     f.env.LOGINS.revoke=async()=>{throw Error('offline')};
     const unavailable=await f.post({step:'sign-out',tickets});
     assert.equal(unavailable.response.status,503);
