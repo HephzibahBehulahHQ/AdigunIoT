@@ -1,4 +1,4 @@
-import {attachProjects} from './portfolio-account-projects.mjs?v=861d29f8a16e417e';
+import {attachProjects} from './portfolio-account-projects.mjs?v=b9882ff2a29c20d2';
 import {createIoTAccount, createLoginState, markerKey} from './portfolio-account-client.mjs?v=43eb4fa63ba12785';
 import {createIoTAccountPanel} from './portfolio-account-panel.mjs?v=dbef2bb083544aa5';
 

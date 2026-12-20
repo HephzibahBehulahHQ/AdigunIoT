@@ -48,7 +48,7 @@ with sync_playwright() as pw:
   native=page.frame_locator('#native-tool')
   selected=lambda:native.locator('.choices [aria-pressed=true]').count()
   native.locator('.choices button').first.click()
-  page.on('dialog',lambda dialog:dialog.accept())
+  page.on('dialog',lambda d:d.accept(d.default_value+' renamed') if d.type=='prompt' else d.accept())
   projects=page.get_by_role('button',name='Projects',exact=True)
   dialog=page.locator('#iot-projects')
   def open_projects():
@@ -87,6 +87,16 @@ with sync_playwright() as pw:
   dialog.get_by_label('Project name').fill('A private exercise')
   dialog.get_by_text('Save in this browser',exact=True).click()
   dialog.get_by_text('Saved in this browser.',exact=True).wait_for()
+  first=dialog.locator('section').filter(has_text='A private exercise')
+  first.get_by_text('Rename',exact=True).click()
+  dialog.get_by_text('A private exercise renamed',exact=True).wait_for()
+  assert dialog.get_by_label('Project name').input_value()=='A private exercise renamed'
+  dialog.get_by_label('Project name').fill('Extra copy')
+  dialog.get_by_text('Save as a separate copy',exact=True).click()
+  extra=dialog.locator('section').filter(has_text='Extra copy')
+  extra.get_by_text('Delete',exact=True).click()
+  extra.wait_for(state='detached')
+  assert first.count()==1
   cloud_row=dialog.locator('section').filter(has_text='Remote A')
   if cloud:
    dialog.get_by_label('Project name').fill('Remote A')
@@ -95,6 +105,9 @@ with sync_playwright() as pw:
    dialog.get_by_label('Project name').fill('Remote A revised')
    cloud_row.get_by_text('Update',exact=True).click()
    dialog.get_by_text('Remote A revised',exact=True).wait_for()
+   cloud_row.get_by_text('Rename',exact=True).click()
+   dialog.get_by_text('Remote A revised renamed',exact=True).wait_for()
+   assert dialog.get_by_label('Project name').input_value()=='Remote A revised renamed'
    dialog.get_by_label('Display name').fill('First owner')
    dialog.get_by_text('Save name',exact=True).click()
    dialog.get_by_text('Profile saved.',exact=True).wait_for()
@@ -109,6 +122,9 @@ with sync_playwright() as pw:
   dialog.locator('section').filter(has_text='A private exercise').get_by_role('button',name='Open',exact=True).click()
   dialog.wait_for(state='hidden')
   assert native.locator('.choices button').last.get_attribute('aria-pressed')=='true'
+  open_projects()
+  assert dialog.get_by_label('Project name').input_value()=='A private exercise renamed'
+  close_projects()
   with page.expect_popup() as popup:
    other=page.evaluate("()=>{window.open('/#studio','peer');return true}")
   peer=popup.value
@@ -168,7 +184,7 @@ with sync_playwright() as pw:
   locked.locator('[autocomplete=one-time-code]').press('Enter')
   locked.wait_for(state='hidden')
   open_projects()
-  dialog.get_by_text('A private exercise',exact=True).wait_for()
+  dialog.get_by_text('A private exercise renamed',exact=True).wait_for()
   assert 'B desktop' not in dialog.inner_text()
   if cloud:
    assert dialog.get_by_label('Display name').input_value()=='First owner'
@@ -180,9 +196,9 @@ with sync_playwright() as pw:
    cloud_row.wait_for(state='detached')
    print('PASS PostgreSQL cloud create/update/list/reopen/delete and profile isolation')
   dialog.locator('section').filter(has_text='A private exercise').get_by_role('button',name='Delete',exact=True).click()
-  dialog.get_by_text('A private exercise',exact=True).wait_for(state='detached')
+  dialog.get_by_text('A private exercise renamed',exact=True).wait_for(state='detached')
   assert not errors,errors
-  print('PASS',width,'keyboard OTP, A/B/A ownership, guest consent, named save/open/delete, file picker, cancellation, offline peer logout')
+  print('PASS',width,'keyboard OTP, A/B/A ownership, guest consent, named save/rename/copy/open/delete, file picker, cancellation, offline peer logout')
   ctx.close()
  browser.close()
 if db:

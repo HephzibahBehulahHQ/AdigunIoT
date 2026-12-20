@@ -10,6 +10,12 @@ const cloudWords={
  yo:['Àwọn ìdánwò inú àwọsánmà fún ibi iṣẹ́ yìí','Fi ẹ̀dà tuntun pamọ́ sínú àwọsánmà','Ṣe àfikún','A fi pamọ́ sínú àwọsánmà.','Orúkọ ìfihàn','Fi orúkọ pamọ́','A fi àkọsílẹ̀ pamọ́.','Ẹ̀dà yìí ti yí padà tàbí a ti pa á rẹ́. Tún ṣí Àwọn iṣẹ́.','Ṣàyẹ̀wò ìsopọ̀ rẹ kí o tún gbìyànjú.','Ìdánwò 100 ni ààlà.','Dúró díẹ̀ kí o tó tún gbìyànjú.'],
  pcm:['Cloud exercises for this desk','Save new copy for cloud','Update','E don save for cloud.','Display name','Save name','Profile don save.','This copy don change or dem don delete am. Open Projects again.','Check your connection and try again.','You fit save up to 100 exercises for cloud.','Wait small before you try again.'],
 };
+const actions={
+ en:['Rename','Save as a separate copy','Use a different project name.','Cloud saving is unavailable.','Clearing site data removes browser saves. Open an IoT JSON file for this desk (32 KiB maximum).','Browser settings decide where downloads go.','Delete this cloud copy?','Project name changed.'],
+ de:['Umbenennen','Separate Kopie speichern','Anderen Projektnamen wählen.','Cloud-Speichern ist nicht verfügbar.','Beim Löschen der Websitedaten gehen Browserkopien verloren. IoT-JSON für diesen Arbeitsbereich öffnen (maximal 32 KiB).','Die Browsereinstellungen bestimmen den Downloadordner.','Diese Cloud-Kopie löschen?','Projektname geändert.'],
+ yo:['Yí orúkọ padà','Fi ẹ̀dà mìíràn pamọ́','Yan orúkọ iṣẹ́ mìíràn.','A kò lè fi pamọ́ sínú àwọsánmà báyìí.','Pípa dátà ojúlé rẹ́ yóò pa iṣẹ́ inú aṣàwákiri rẹ́. Ṣí fáìlì IoT JSON fún ibi iṣẹ́ yìí (32 KiB ní ó pọ̀ jù).','Ètò aṣàwákiri yóò yan ibi tí fáìlì yóò lọ.','Pa ẹ̀dà inú àwọsánmà yìí rẹ́?','A ti yí orúkọ iṣẹ́ padà.'],
+ pcm:['Change name','Save another copy','Pick another project name.','Cloud save no dey available.','If you clear site data, browser saves go clear too. Open IoT JSON for this desk (32 KiB max).','Na browser settings decide where download go enter.','Delete this cloud copy?','Project name don change.'],
+};
 const node=(tag,text='')=>Object.assign(document.createElement(tag),{textContent:text});
 function button(text,action){
  const el=node('button',text);
@@ -42,6 +48,8 @@ export function attachProjects({locale,identity,verify,workspace}){
  function desk(){
    try{return frame.contentWindow?.iotDeskCheckpoint}catch{return null}
  }
+ let active=null;
+ const extra=i=>(actions[locale.value]??actions.en)[i];
  const trigger=button('',open);
  trigger.hidden=true;
  trigger.setAttribute('aria-haspopup','dialog');
@@ -52,7 +60,7 @@ export function attachProjects({locale,identity,verify,workspace}){
    trigger.hidden=!desk();
    trigger.textContent=label(0);
  }
- frame.addEventListener('load',update);
+ frame.addEventListener('load',()=>{active=null;update()});
  locale.addEventListener('change',update);
  update();
  function open(){
@@ -66,7 +74,9 @@ export function attachProjects({locale,identity,verify,workspace}){
    modal.setAttribute('aria-labelledby',title.id);
    const name=node('input'),field=node('label',label(1));
    name.maxLength=96;
-   name.value=document.getElementById('active-tool-title').textContent.slice(0,96);
+   if(active && (active.owner!==owner || active.api!==api))active=null;
+   const remember=(title,id=null,raw=null,cloudId=null)=>{active={title,id,raw,owner,api,cloudId}};
+   name.value=active?.title??document.getElementById('active-tool-title').textContent.slice(0,96);
    field.append(name);
    const result=node('p'),list=node('div');
    result.setAttribute('role','status');
@@ -81,12 +91,13 @@ export function attachProjects({locale,identity,verify,workspace}){
      if(!name.value.trim()){name.focus();throw Error('missing-name')}
      return encode(name.value.trim(),api.read());
    };
-   const restore=text=>{
+   const restore=(text,id=null,cloudId=null)=>{
      check();
      const saved=decode(text,key);
      if(!confirm(label(17)))return;
      check();
      api.restore(saved.checkpoint);
+     remember(saved.name,id,text,cloudId);
      modal.close();
    };
    const file=action(label(typeof window.showSaveFilePicker==='function'?2:3),async()=>{
@@ -99,7 +110,7 @@ export function attachProjects({locale,identity,verify,workspace}){
      const writer=await handle.createWritable();
      try{check();await writer.write(text);check();await writer.close()}
      catch(error){try{await writer.abort?.()}catch{}throw error}
-     check();result.textContent=label(11);
+     check();remember(JSON.parse(text).name);result.textContent=label(11);
    });
    const input=node('input');
    input.type='file';input.accept='.json';input.hidden=true;
@@ -140,14 +151,28 @@ export function attachProjects({locale,identity,verify,workspace}){
          const stored=await workspace(owner,{operation:'read',id});
          check();
          if(stored.id!==id||stored.revision!==revision)throw Error('missing-or-changed');
-         restore(encode(stored.name,stored.checkpoint));
+         restore(encode(stored.name,stored.checkpoint),null,id);
        }),command(word(2),async()=>{
          if(confirm(label(17)))await cloudSave({operation:'update',id,revision});
+       }),command(extra(0),async()=>{
+         const next=prompt(label(1),title)?.trim();
+         if(!next||next===title)return;
+         if(next.length>96){result.textContent=extra(2);return}
+         const stored=await workspace(owner,{operation:'read',id});
+         check();
+         if(stored.id!==id||stored.revision!==revision)throw Error('missing-or-changed');
+         const renamed=await workspace(owner,{operation:'update',id,revision,name:next,checkpoint:stored.checkpoint});
+         check();
+         if(renamed.id!==id||renamed.revision!==revision+1)throw Error('missing-or-changed');
+         if(active?.cloudId===id){name.value=next;remember(next,null,null,id)}
+         result.textContent=extra(7);
+         await cloudRows();
        }),command(label(8),async()=>{
-         if(!confirm(label(18)))return;
+         if(!confirm(extra(6)))return;
          const removed=await workspace(owner,{operation:'delete',id,revision});
          check();
          if(removed.deleted!==id)throw Error('invalid-response');
+         if(active?.cloudId===id)active=null;
          await cloudRows();
        }));
        cloudList.append(row);
@@ -159,6 +184,7 @@ export function attachProjects({locale,identity,verify,workspace}){
      check();
      if(!saved.id||saved.revision!==(operation.revision??0)+1||
         (operation.id&&operation.id!==saved.id))throw Error('invalid-response');
+     remember(item.name,null,null,saved.id);
      result.textContent=word(3);
      await cloudRows();
    }
@@ -182,34 +208,63 @@ export function attachProjects({locale,identity,verify,workspace}){
      }));
      await cloudRows();
    }
+   const records=()=>Object.keys(localStorage).filter(k=>k.startsWith(prefix)).sort().map(id=>{
+     const raw=localStorage.getItem(id);
+     return {id,raw,item:decode(raw,key)};
+   });
    function refresh(){
      check();
      list.replaceChildren(node('h3',label(6)));
-     for(const id of Object.keys(localStorage).filter(k=>k.startsWith(prefix)).sort()){
-       const item=decode(localStorage.getItem(id),key);
+     for(const {id,raw,item} of records()){
        const row=node('section');
-       row.append(node('span',item.name),action(label(7),async()=>{await authorize();restore(localStorage.getItem(id))}),
-        action(label(8),async()=>{if(confirm(label(18))){await authorize();localStorage.removeItem(id);refresh()}}));
+       const unchanged=()=>{if(localStorage.getItem(id)!==raw)throw Error('changed')};
+       row.append(node('span',item.name),action(label(7),async()=>{await authorize();unchanged();restore(raw,id)}),
+        action(extra(0),async()=>{
+          const next=prompt(label(1),item.name)?.trim();
+          if(!next||next===item.name)return;
+          await authorize();unchanged();
+          if(next.length>96||records().some(r=>r.item.name===next)){result.textContent=extra(2);return}
+          const renamed=encode(next,item.checkpoint);
+          localStorage.setItem(id,renamed);
+          if(active?.id===id){remember(next,id,renamed);name.value=next}
+          refresh();result.textContent=extra(7);
+        }),
+        action(label(8),async()=>{
+          if(!confirm(label(18)))return;
+          await authorize();unchanged();localStorage.removeItem(id);
+          if(active?.id===id)active=null;
+          refresh();
+        }));
        list.append(row);
      }
    }
+   async function saveBrowser(copy){
+     const data=capture(),title=JSON.parse(data).name;
+     await authorize();
+     const currentId=copy?null:active?.id;
+     const existing=records().find(r=>r.item.name===title);
+     if(existing&&existing.id!==currentId){result.textContent=extra(2);return}
+     if(currentId&&localStorage.getItem(currentId)!==active.raw)throw Error('changed');
+     if(currentId&&!confirm(label(17)))return;
+     check();
+     const id=currentId||prefix+crypto.randomUUID();
+     localStorage.setItem(id,data);
+     remember(title,id,data);refresh();result.textContent=label(10);
+   }
    modal.replaceChildren(button(label(9),()=>modal.close()),title,field,file,input,action(label(4),()=>input.click()),result);
    if(owner){
-     result.before(action(label(5),async()=>{
-       const data=capture(),id=prefix+encodeURIComponent(name.value.trim());
-       await authorize();
-       if(localStorage.getItem(id)!==null&&!confirm(label(17)))return;
-       check();localStorage.setItem(id,data);refresh();result.textContent=label(10);
-     }));
+     result.before(action(label(5),()=>saveBrowser(false)),action(extra(1),()=>saveBrowser(true)));
      modal.append(list,cloud);
    }else modal.append(node('p',label(19)));
+   modal.append(node('p',extra(4)));
+   if(typeof window.showSaveFilePicker!=='function')modal.append(node('p',extra(5)));
    modal.showModal();
    name.select();
-   if(owner)loadCloud().catch(error=>{if(error.message!=='private-storage-unavailable')report(error)});
+   if(owner)loadCloud().catch(error=>{if(error.message==='private-storage-unavailable'&&current())cloud.textContent=extra(3);else report(error)});
    if(owner)authorize().then(refresh).catch(()=>{if(current())result.textContent=label(13)});
  }
  return {
-   reset(){modal.close();modal.replaceChildren();trigger.hidden=true},
+   reset(){active=null;modal.close();modal.replaceChildren();trigger.hidden=true},
    guest(form){
      const api=desk();
      if(!api||identity()!==null)return;
