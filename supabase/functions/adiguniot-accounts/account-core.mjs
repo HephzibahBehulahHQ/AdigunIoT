@@ -40,6 +40,7 @@ async function handleRequest(request, env, origin) {
     const bucket = body?.step === "guest" ? "guest:" : "ip:";
     if (!(await env.ACCOUNT_LIMITER.limit({ key: bucket + ip })).success)
       return reply(429, { error: "wait-and-retry" });
+    if (body?.step === "workspace") return await workspace(body, request, env);
     if (body?.step === "guest") return await guestTrial(body, request, env);
     if (body?.step === "sign-out")
       return await signOut(request,env);
@@ -72,6 +73,30 @@ function sessionStatus(lease, subject, maximum) {
   const remainingMs = expiresAt - lease.serverNow;
   if (remainingMs < 1000 || remainingMs > sessionAge * 1000) return null;
   return {step:"signed-in", userId:subject, serverNow:lease.serverNow, expiresAt, remainingMs};
+}
+
+async function workspace(body, request, env) {
+  if(typeof env.PRIVATE_EXERCISES!=='function')return reply(503,{error:'private-storage-unavailable'});
+  const session=await open(env,readCookie(request,sessionCookieName));
+  if(session?.kind!=='session'||!uuid.test(session.loginId)||session.expiresAt<=Date.now())
+    return reply(401,{error:'sign-in-required'});
+  const payload=body.payload;
+  if(!payload||typeof payload!=='object'||Array.isArray(payload)||
+     !['create','update','delete','read','list','read-profile','save-profile'].includes(payload.operation)||
+     Object.keys(payload).some(k=>!['operation','name','id','revision','checkpoint'].includes(k))||
+     textEncoder.encode(JSON.stringify(payload)).length>10000)
+    return reply(400,{error:'invalid-request'});
+  const lease=await env.LOGINS.read(session.loginId);
+  if(!sessionStatus(lease,session.userId,session.expiresAt)||lease.loginId!==session.loginId)
+    return reply(401,{error:'sign-in-required'});
+  // The SQL function independently resolves the same active lease during the operation.
+  const data=await env.PRIVATE_EXERCISES(session.loginId,payload);
+  if(data===null)return reply(401,{error:'sign-in-required'});
+  if(!data||typeof data!=='object'||Array.isArray(data))throw Error('invalid-workspace-response');
+  if(data.error==='invalid-request')return reply(400,{error:data.error});
+  if(data.error==='missing-or-changed'||data.error==='workspace-full')return reply(409,{error:data.error});
+  if(data.error)throw Error('invalid-workspace-response');
+  return reply(200,{step:'workspace',data});
 }
 
 async function signOut(request,env) {
