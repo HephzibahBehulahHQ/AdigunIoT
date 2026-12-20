@@ -33,3 +33,7 @@ jobs:
         run: deno check supabase/functions/adiguniot-accounts/index.ts
       - name: Exercise actual Deno HTTP and encrypted ticket conversion on loopback only
         run: deno test --allow-net=127.0.0.1 tests/product-account-deno-transport.test.ts
+      - name: Verify IoT login leases in an isolated PostgreSQL instance
+        run: |
+          npm install --prefix "$RUNNER_TEMP/iot-db" --ignore-scripts --no-save --package-lock=false @electric-sql/pglite@0.6.3
+          PGLITE_MODULE="$RUNNER_TEMP/iot-db/node_modules/@electric-sql/pglite/dist/index.js" node tests/product-account-lease-pg.mjs
