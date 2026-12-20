@@ -4,12 +4,16 @@ on:
     paths:
       - 'supabase/**'
       - 'tests/product-account-*'
+      - 'portfolio-account*.mjs'
+      - 'sites/play-return.js'
       - '.github/workflows/account-source.yml'
   push:
     branches: [main]
     paths:
       - 'supabase/**'
       - 'tests/product-account-*'
+      - 'portfolio-account*.mjs'
+      - 'sites/play-return.js'
       - '.github/workflows/account-source.yml'
 permissions:
   contents: read
@@ -25,7 +29,7 @@ jobs:
         with:
           node-version: 24
       - name: Verify namespace, opaque transport and native publication boundaries
-        run: node --test tests/product-account-boundary.test.mjs tests/product-account-edge.test.mjs tests/product-account-provider.test.mjs
+        run: node --test tests/product-account-boundary.test.mjs tests/product-account-edge.test.mjs tests/product-account-provider.test.mjs tests/product-account-browser-state.test.mjs scripts/shell-assets.test.mjs
       - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed
         with:
           deno-version: v2.9.9
@@ -37,3 +41,11 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/iot-db" --ignore-scripts --no-save --package-lock=false @electric-sql/pglite@0.6.3
           PGLITE_MODULE="$RUNNER_TEMP/iot-db/node_modules/@electric-sql/pglite/dist/index.js" node tests/product-account-lease-pg.mjs
+      - name: Check offline logout across duplicated tabs with intercepted provider
+        run: |
+          python3 -m venv "$RUNNER_TEMP/iot-browser"
+          source "$RUNNER_TEMP/iot-browser/bin/activate"
+          python -m pip install playwright==1.62.0
+          python -m playwright install chromium --only-shell
+          PGLITE_MODULE="$RUNNER_TEMP/iot-db/node_modules/@electric-sql/pglite/dist/index.js" python tests/product-account-browser-journey.py
+          python tests/product-account-native-desks.py
