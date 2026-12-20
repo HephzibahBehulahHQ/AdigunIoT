@@ -55,7 +55,7 @@ test('native product password plus email verification issues a real session; it 
   const stub=mock.method(globalThis,'fetch',async(url,init)=>{
     const payload=JSON.parse(init.body);
     if(url.pathname==='/auth/v1/otp'){sends++;return Response.json({});}
-    if(url.pathname==='/auth/v1/verify')return Response.json({access_token:'synthetic-provider-access',refresh_token:'synthetic-refresh',user:{id:'synthetic-user',email:'synthetic@example.test',email_confirmed_at:'2026-01-01'}});
+    if(url.pathname==='/auth/v1/verify')return Response.json({expires_at:Math.floor(Date.now()/1000)+36000,access_token:'synthetic-provider-access',refresh_token:'synthetic-refresh',user:{id:'synthetic-user',email:'synthetic@example.test',email_confirmed_at:'2026-01-01'}});
     assert.equal(url.hostname,'fqcbfnktdvqojyezxeis.supabase.co');assert.ok(url.pathname.startsWith('/rest/v1/rpc/adiguniot_'));assert.equal(payload.worker_proof,'test-only-proof');checks++;return Response.json(true);
   });
   try{
@@ -116,4 +116,47 @@ test('lookalike media types and unknown ticket fields are rejected, and browser 
  const first=await f.post({step:'guest',allowStart:true,installationId});
  const response=await f.handler(new Request(endpoint,{method:'POST',headers:{Origin:PRODUCT_ORIGIN,'Content-Type':'application/json','Cookie':'__Host-adiguniot-trial='+first.data.ticketUpdates.trial},body:JSON.stringify({step:'guest'})}));
  const body=await response.json();assert.equal(body.remainingMs,0);assert.equal(body.trialAvailable,true);assert.equal(response.headers.has('Set-Cookie'),false);assert.equal(response.headers.has('Access-Control-Allow-Credentials'),false);
+});
+
+test('registration and recovery require a separate login, bounded by provider expiry', async t => {
+  const f = fixture();
+  const email = 'learner@example.test';
+  const operations = [];
+  let expiry = Math.floor(Date.now()/1000) + 60;
+  t.mock.method(globalThis, 'fetch', async url => {
+    operations.push(url.pathname.split('/').pop());
+    if (url.pathname === '/auth/v1/otp') return Response.json({});
+    if (url.pathname === '/auth/v1/verify') return Response.json({
+      access_token:'fixture', refresh_token:'fixture', expires_at:expiry,
+      user:{email, email_confirmed_at:'2026-01-01'}
+    });
+    assert.ok(url.pathname.startsWith('/rest/v1/rpc/adiguniot_'));
+    return Response.json(true);
+  });
+  async function complete(mode) {
+    operations.length = 0;
+    const begin = await f.post({step:'begin', mode, email, password:'local synthetic only'});
+    assert.equal(begin.data.step,'verify');
+    return f.post({step:'verify', code:'123456', tickets:{challenge:begin.data.ticketUpdates.challenge}});
+  }
+  for (const [mode, step, rpc] of [
+    ['register','registered','activate_product_account'],
+    ['reset-password','password-reset','reset_product_password']
+  ]) {
+    const {data} = await complete(mode);
+    assert.equal(data.step,step);
+    assert.deepEqual(data.ticketUpdates,{challenge:null});
+    assert.deepEqual(operations,['otp','verify','adiguniot_'+rpc]);
+  }
+  const {data} = await complete('sign-in');
+  assert.equal(data.step,'signed-in');
+  assert.ok(data.ticketUpdates.session);
+  assert.equal(data.expiresAt,expiry*1000);
+  assert.equal(data.remainingMs,data.expiresAt-data.serverNow);
+  assert.deepEqual(operations,['adiguniot_check_product_password','otp','verify','adiguniot_verify_product_session']);
+  for (expiry of [undefined,0,'9999999999',Number.MAX_SAFE_INTEGER]) {
+    const result = await complete('sign-in');
+    assert.equal(result.response.status,503);
+    assert.deepEqual(result.data.ticketUpdates,{challenge:null});
+  }
 });
