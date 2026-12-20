@@ -1,8 +1,9 @@
-import {createIoTAccount} from './portfolio-account-client.mjs?v=c1846650a119c7b5';
+import {createIoTAccount} from './portfolio-account-client.mjs?v=c54cbef5cf8c65c8';
 
 const translations = {
   en: {
     title: 'Account', signIn: 'Sign in', register: 'Create account', reset: 'Reset password',
+    localOnly: 'Signed out here. Server sign-out could not be confirmed.',
     signOut: 'Sign out', guest: 'Continue without an account', email: 'Email address',
     password: 'Password', newPassword: 'New password (at least 12 characters)',
     code: 'Email verification code', verify: 'Verify code', back: 'Back',
@@ -14,6 +15,7 @@ const translations = {
   },
   de: {
     title: 'Konto', signIn: 'Anmelden', register: 'Konto erstellen', reset: 'Passwort zurücksetzen',
+    localOnly: 'Hier abgemeldet. Die Abmeldung auf dem Server konnte nicht bestätigt werden.',
     signOut: 'Abmelden', guest: 'Ohne Konto fortfahren', email: 'E-Mail-Adresse',
     password: 'Passwort', newPassword: 'Neues Passwort (mindestens 12 Zeichen)',
     code: 'Bestätigungscode aus der E-Mail', verify: 'Code bestätigen', back: 'Zurück',
@@ -25,6 +27,7 @@ const translations = {
   },
   yo: {
     title: 'Àkọọ́lẹ̀', signIn: 'Wọlé', register: 'Ṣẹ̀dá àkọọ́lẹ̀', reset: 'Tún ọ̀rọ̀ aṣínà ṣe',
+    localOnly: 'O ti jáde níbí. A kò lè fìdí jíjáde lórí ẹ̀rọ ìpèsè múlẹ̀.',
     signOut: 'Jáde', guest: 'Tẹ̀síwájú láìsí àkọọ́lẹ̀', email: 'Àdírẹ́sì ímeèlì',
     password: 'Ọ̀rọ̀ aṣínà', newPassword: 'Ọ̀rọ̀ aṣínà tuntun (ó kéré tán àmì 12)',
     code: 'Kóòdù ìmúdájú ímeèlì', verify: 'Jẹ́rìí kóòdù', back: 'Padà',
@@ -36,6 +39,7 @@ const translations = {
   },
   pcm: {
     title: 'Account', signIn: 'Sign in', register: 'Open account', reset: 'Change forgotten password',
+    localOnly: 'You don sign out here. We no fit confirm say server don sign you out.',
     signOut: 'Sign out', guest: 'Continue without account', email: 'Email address',
     password: 'Password', newPassword: 'New password (use at least 12 characters)',
     code: 'Code from your email', verify: 'Check code', back: 'Go back',
@@ -57,7 +61,7 @@ const errors = {
 };
 
 export function createIoTAccountPanel({
-  locale = 'en', account = createIoTAccount(), close, onSessionChange = () => {},
+  locale = 'en', account = createIoTAccount(), close, onSessionChange = () => {}, onLocalLogout = () => {},
 } = {}) {
   const words = translations[locale] ?? translations.en;
   const panel = document.createElement('section');
@@ -116,7 +120,14 @@ export function createIoTAccountPanel({
   function member() {
     status.textContent = words.signedIn;
     const signOut = button(words.signOut, () => {
-      run(content, () => account.signOut(), () => { guest(words.signedOut, true); onSessionChange(); });
+      run(content, () => {
+        const pending = account.signOut();
+        onLocalLogout();
+        return pending;
+      }, result => {
+        guest(result.remoteConfirmed === false ? words.localOnly : words.signedOut, true);
+        onSessionChange(result);
+      });
     });
     content.replaceChildren(signOut);
     signOut.focus();

@@ -1,10 +1,14 @@
-import {createIoTAccount} from './portfolio-account-client.mjs?v=c1846650a119c7b5';
-import {createIoTAccountPanel} from './portfolio-account-panel.mjs?v=855e659c388dd5de';
+import {createIoTAccount, createLoginState, markerKey} from './portfolio-account-client.mjs?v=c54cbef5cf8c65c8';
+import {createIoTAccountPanel} from './portfolio-account-panel.mjs?v=639b3d1abb244fe6';
 
 const studio = document.getElementById('studio');
 const profile = document.getElementById('account-status');
 const locale = document.getElementById('interface-language');
-const client = createIoTAccount();
+const state = createLoginState();
+const accountClient = () => createIoTAccount({state});
+let client = accountClient();
+let channel;
+try { channel = new BroadcastChannel('adiguniot.account.lifecycle.v2'); } catch { /* Storage events remain available. */ }
 const accountDialog = document.getElementById('account-availability');
 const accountContent = document.getElementById('account-content');
 const trialKey = 'adiguniot.trial.installation.v1';
@@ -56,6 +60,42 @@ function getInstallation() {
   }
   return id;
 }
+function retireWorkspace() {
+  revision++;
+  checking = false;
+  clearTimeout(timer);
+  signedIn = false;
+  deadline = 0;
+  client = accountClient();
+  studio.inert = true;
+  const frame = document.getElementById('native-tool');
+  if (frame?.hasAttribute('src')) frame.src = frame.src;
+  content.replaceChildren();
+  showStatus();
+}
+function localLogout() {
+  const id = activeMarker;
+  activeMarker = null;
+  retireWorkspace();
+  if (id) channel?.postMessage({type:'logout',id});
+}
+let activeMarker = state.current()?.id;
+function peerLogout(id) {
+  if (!id || id !== activeMarker) return;
+  activeMarker = null;
+  state.clear();
+  retireWorkspace();
+  accountDialog.close();
+  accountContent.replaceChildren();
+  if (inStudio()) lock(1,true);
+}
+channel?.addEventListener('message',({data}) => {
+  if (data?.type === 'logout') peerLogout(data.id);
+});
+addEventListener('storage',event => {
+  if (event.key === null) peerLogout(activeMarker);
+  else if (event.key === markerKey && event.oldValue !== event.newValue) peerLogout(event.oldValue);
+});
 function lock(index, showAccount = false) {
   heading = index;
   retry.hidden = index !== 2;
@@ -63,7 +103,7 @@ function lock(index, showAccount = false) {
   if (!dialog.open) dialog.showModal();
   studio.inert = true;
   if (showAccount && !content.childElementCount) {
-    const panel = createIoTAccountPanel({locale: locale.value, onSessionChange: refresh});
+    const panel = createIoTAccountPanel({account:accountClient(), locale:locale.value, onLocalLogout:localLogout, onSessionChange: refresh});
     content.append(panel.panel);
     void panel.start();
   }
@@ -90,7 +130,14 @@ async function refresh() {
       : getInstallation();
     const result = await client.startTrial(installationId);
     if (requestId !== revision) return;
+    if (activeMarker && result.step !== 'signed-in') {
+      activeMarker = null;
+      retireWorkspace();
+      lock(1,true);
+      return;
+    }
     signedIn = result.step === 'signed-in';
+    activeMarker = state.current()?.id;
     const max = signedIn ? 28800000 : 240000;
     if (!Number.isFinite(result.remainingMs) || result.remainingMs < 0 || result.remainingMs > max) {
       throw new Error('Invalid account status');
@@ -127,16 +174,38 @@ document.addEventListener('visibilitychange', () => {
 showStatus();
 if (location.origin === 'https://adiguniot.hephzibahbehulah.com') {
   addEventListener('hashchange', refresh);
+  addEventListener('pagehide', () => {
+    if (activeMarker) {
+      studio.inert = true;
+      studio.style.visibility = 'hidden';
+      accountDialog.close();
+    }
+  });
+  addEventListener('pageshow', async event => {
+    if (!event.persisted) return;
+    if (activeMarker && state.current()?.id !== activeMarker) peerLogout(activeMarker);
+    if (inStudio()) await refresh();
+    studio.style.removeProperty('visibility');
+  });
   profile.addEventListener('click', () => {
     const panel = createIoTAccountPanel({
       locale: locale.value,
+      account: accountClient(),
+      onLocalLogout: localLogout,
       close: () => accountDialog.close(),
-      onSessionChange: async () => {
+      onSessionChange: async result => {
+        activeMarker = state.current()?.id;
+        if (result?.remoteConfirmed === false && inStudio()) {
+          accountDialog.close();
+          lock(1);
+          content.replaceChildren(panel.panel);
+          return;
+        }
         if (inStudio()) {
           accountDialog.close();
           await refresh();
         } else {
-          signedIn = (await createIoTAccount().status().catch(() => ({}))).step === 'signed-in';
+          signedIn = (await accountClient().status().catch(() => ({}))).step === 'signed-in';
           showStatus();
         }
       },
@@ -147,7 +216,7 @@ if (location.origin === 'https://adiguniot.hephzibahbehulah.com') {
   });
   document.querySelector('#account-availability [data-close]').onclick = () => accountDialog.close();
   if (inStudio()) void refresh();
-  else void createIoTAccount().status().then(result => {
+  else void accountClient().status().then(result => {
     if (!inStudio()) { signedIn = result.step === 'signed-in'; showStatus(); }
   }).catch(() => {});
 } else {

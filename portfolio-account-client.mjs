@@ -1,33 +1,65 @@
 const endpoint = 'https://fqcbfnktdvqojyezxeis.supabase.co/functions/v1/adiguniot-accounts';
-const sessionKey = 'adiguniot.account.session.v1';
+const sessionKey = 'adiguniot.account.session.v2';
+export const markerKey = 'adiguniot.account.active.v2';
+const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const sealed = /^[0-9a-f]{24}\.(?:[0-9a-f]{2}){17,1024}$/;
 const modes = new Set(['sign-in', 'register', 'reset-password']);
 
-export function createIoTAccount({fetcher = fetch, storage} = {}) {
-  let challenge = null;
-  let session = null;
-  let pending = false;
+// Keep only a non-credential generation in shared storage. An opaque ticket
+// belongs to this tab, and only the server can confirm its current owner.
+export function createLoginState(storage, shared) {
+  let active = null;
+  let generation = 0;
   try {
     storage ??= globalThis.sessionStorage;
-    const saved = storage?.getItem(sessionKey);
-    if (typeof saved === 'string' && sealed.test(saved)) session = saved;
-  } catch {
-    // Account actions still work in memory when the browser blocks storage.
-  }
+    shared ??= globalThis.localStorage;
+    storage?.removeItem('adiguniot.account.session.v1');
+    const saved = JSON.parse(storage?.getItem(sessionKey) ?? 'null');
+    if (uuid.test(saved?.id) && sealed.test(saved?.ticket) && shared?.getItem(markerKey) === saved.id)
+      active = {id:saved.id, ticket:saved.ticket, persistent:true};
+  } catch { /* No automatic restore when storage is denied. */ }
 
-  function rememberSession(value) {
-    session = value;
-    try {
-      if (value) storage?.setItem(sessionKey, value);
-      else storage?.removeItem(sessionKey);
-    } catch {
-      // The server remains authoritative even if the storage copy is stale.
+  function clear(notify = false) {
+    const old = active;
+    active = null;
+    generation++;
+    try { storage?.removeItem(sessionKey); } catch { /* In-memory access is already gone. */ }
+    if (notify && old) {
+      try {
+        if (shared?.getItem(markerKey) === old.id) shared.removeItem(markerKey);
+      } catch { /* The shell also broadcasts sign-out independently. */ }
     }
+    return old?.ticket;
   }
+  function current() {
+    if (active?.persistent) {
+      try { if (shared.getItem(markerKey) !== active.id) clear(); }
+      catch { clear(); }
+    }
+    return active;
+  }
+  function remember(ticket) {
+    clear(true);
+    active = {id:crypto.randomUUID(),ticket,persistent:false};
+    try {
+      shared?.setItem(markerKey,active.id);
+      if (shared?.getItem(markerKey) !== active.id) return;
+      storage?.setItem(sessionKey,JSON.stringify({id:active.id,ticket}));
+      active.persistent = Boolean(storage);
+    } catch { /* A verified fresh login can continue in this document. */ }
+  }
+  return {current,clear,remember,get generation(){return generation;}};
+}
+
+export function createIoTAccount({fetcher = fetch, storage, state = createLoginState(storage)} = {}) {
+  let challenge = null;
+  let pending = false;
+  let challengeGeneration = null;
 
   async function request(body, tickets, expected) {
     if (pending) throw new Error('account-busy');
     pending = true;
+    const generation = state.generation;
     try {
       const response = await fetcher(endpoint, {
         method: 'POST',
@@ -39,6 +71,8 @@ export function createIoTAccount({fetcher = fetch, storage} = {}) {
         body: JSON.stringify({...body, tickets}),
       });
       const result = await response.json();
+      state.current();
+      if (generation !== state.generation) throw new Error('account-changed');
       if (!response.ok) {
         const code = typeof result?.error === 'string' && /^[a-z-]{1,60}$/.test(result.error)
           ? result.error : 'account-unavailable';
@@ -56,15 +90,19 @@ export function createIoTAccount({fetcher = fetch, storage} = {}) {
           (body.step === 'verify' && updates.challenge !== null) ||
           (body.step === 'verify' && result.step === 'signed-in' && !updates.session) ||
           (result.step === 'signed-out' && updates.session !== null) ||
-          (result.step === 'signed-in' && !Number.isFinite(result.expiresAt))) {
+          (result.step === 'signed-in' && (!uuid.test(result.userId) ||
+            ![result.expiresAt,result.serverNow,result.remainingMs].every(Number.isSafeInteger) ||
+            result.remainingMs <= 0 || result.remainingMs > 28800000 ||
+            result.expiresAt - result.serverNow !== result.remainingMs)) ||
+          (updates.session && (body.step !== 'verify' || result.step !== 'signed-in'))) {
         throw new Error('account-unavailable');
       }
       if (Object.hasOwn(updates, 'challenge')) challenge = updates.challenge;
-      if (Object.hasOwn(updates, 'session')) rememberSession(updates.session);
-      if (body.step === 'guest' && result.step === 'guest' && session) rememberSession(null);
-      if (body.step === 'guest' && body.allowStart === true) return {step: result.step, remainingMs: result.remainingMs};
+      if (updates.session) state.remember(updates.session);
+      if (body.step === 'guest' && result.step === 'guest' && tickets.session) state.clear(true);
+      if (body.step === 'guest' && body.allowStart === true && result.step === 'guest') return {step: result.step, remainingMs: result.remainingMs};
       return result.step === 'signed-in'
-        ? {step: result.step, expiresAt: result.expiresAt}
+        ? {step: result.step, userId: result.userId, expiresAt: result.expiresAt, remainingMs:result.remainingMs}
         : {step: result.step};
     } finally {
       pending = false;
@@ -73,29 +111,33 @@ export function createIoTAccount({fetcher = fetch, storage} = {}) {
 
   return {
     startTrial(installationId) {
-      try {
-        const saved = storage?.getItem(sessionKey);
-        session = typeof saved === 'string' && sealed.test(saved) ? saved : null;
-      } catch {
-        // Keep the in-memory session if browser storage is unavailable.
-      }
+      const session = state.current()?.ticket;
       return request({step: 'guest', allowStart: true, installationId}, session ? {session} : {}, ['guest', 'signed-in']);
     },
     status() {
+      const session = state.current()?.ticket;
       return session
         ? request({step: 'guest', allowStart: false}, {session}, ['guest', 'signed-in'])
         : Promise.resolve({step: 'guest'});
     },
     async begin(mode, email, password) {
       if (!modes.has(mode)) throw new Error('invalid-request');
+      challenge = null;
+      challengeGeneration = state.generation;
       return request({step: 'begin', mode, email, password}, {}, ['verify']);
     },
     async verify(code) {
-      if (!challenge) throw new Error('invalid-email-code');
+      if (!challenge || challengeGeneration !== state.generation) throw new Error('invalid-email-code');
       return request({step: 'verify', code}, {challenge}, ['signed-in', 'registered', 'password-reset']);
     },
-    signOut() {
-      return request({step: 'sign-out'}, session ? {session} : {}, ['signed-out']);
+    async signOut() {
+      challenge = null;
+      const session = state.clear(true);
+      try {
+        return await request({step: 'sign-out'}, session ? {session} : {}, ['signed-out']);
+      } catch {
+        return {step:'signed-out', remoteConfirmed:false};
+      }
     },
   };
 }
