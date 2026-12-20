@@ -1,11 +1,17 @@
-import {createIoTAccount, createLoginState, markerKey} from './portfolio-account-client.mjs?v=c54cbef5cf8c65c8';
-import {createIoTAccountPanel} from './portfolio-account-panel.mjs?v=639b3d1abb244fe6';
+import {createIoTAccount, createLoginState, markerKey} from './portfolio-account-client.mjs?v=0e780eb9a8007558';
+import {createIoTAccountPanel} from './portfolio-account-panel.mjs?v=9c81c6e7cab0a5e9';
 
 const studio = document.getElementById('studio');
 const profile = document.getElementById('account-status');
 const locale = document.getElementById('interface-language');
 const state = createLoginState();
-const accountClient = () => createIoTAccount({state});
+const accountClient = formActive => createIoTAccount({state, formActive});
+// Delayed code verification belongs only to the form that started it.
+const forPanel = getPanel => accountClient(() => {
+  const panel = getPanel();
+  return (accountDialog.open && accountContent.contains(panel)) ||
+    (dialog.open && content.contains(panel) && inStudio());
+});
 let client = accountClient();
 let channel;
 try { channel = new BroadcastChannel('adiguniot.account.lifecycle.v2'); } catch { /* Storage events remain available. */ }
@@ -103,7 +109,7 @@ function lock(index, showAccount = false) {
   if (!dialog.open) dialog.showModal();
   studio.inert = true;
   if (showAccount && !content.childElementCount) {
-    const panel = createIoTAccountPanel({account:accountClient(), locale:locale.value, onLocalLogout:localLogout, onSessionChange: refresh});
+    const panel = createIoTAccountPanel({account:forPanel(() => panel.panel), locale:locale.value, onLocalLogout:localLogout, onSessionChange: refresh});
     content.append(panel.panel);
     void panel.start();
   }
@@ -190,7 +196,7 @@ if (location.origin === 'https://adiguniot.hephzibahbehulah.com') {
   profile.addEventListener('click', () => {
     const panel = createIoTAccountPanel({
       locale: locale.value,
-      account: accountClient(),
+      account: forPanel(() => panel.panel),
       onLocalLogout: localLogout,
       close: () => accountDialog.close(),
       onSessionChange: async result => {

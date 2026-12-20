@@ -51,7 +51,7 @@ export function createLoginState(storage, shared) {
   return {current,clear,remember,get generation(){return generation;}};
 }
 
-export function createIoTAccount({fetcher = fetch, storage, state = createLoginState(storage)} = {}) {
+export function createIoTAccount({fetcher = fetch, storage, state = createLoginState(storage), formActive = () => true} = {}) {
   let challenge = null;
   let pending = false;
   let challengeGeneration = null;
@@ -73,6 +73,7 @@ export function createIoTAccount({fetcher = fetch, storage, state = createLoginS
       const result = await response.json();
       state.current();
       if (generation !== state.generation) throw new Error('account-changed');
+      if ((body.step === 'begin' || body.step === 'verify') && !formActive()) throw new Error('account-changed');
       if (!response.ok) {
         const code = typeof result?.error === 'string' && /^[a-z-]{1,60}$/.test(result.error)
           ? result.error : 'account-unavailable';

@@ -60,3 +60,19 @@ test('verification completing after logout cannot adopt its ticket',async()=>{
   await assert.rejects(pending,/account-changed/);
   assert.equal(state.current(),null);
 });
+test('closing or replacing a verification form rejects a delayed login without restoring the session',async()=>{
+  const storage=store(),shared=store(),state=createLoginState(storage,shared);
+  let open=true,finish;
+  const client=createIoTAccount({state,formActive:()=>open,fetcher:async(url,request)=>{
+    if(JSON.parse(request.body).step==='begin')
+      return Response.json({step:'verify',ticketUpdates:{challenge:ticket}});
+    return new Promise(resolve=>{finish=resolve});
+  }});
+  await client.begin('sign-in','fixture@example.test','synthetic only');
+  const pending=client.verify('123456');
+  open=false;
+  finish(Response.json({step:'signed-in',userId:owner,remainingMs:10000,expiresAt:20000,serverNow:10000,ticketUpdates:{challenge:null,session:ticket}}));
+  await assert.rejects(pending,/account-changed/);
+  assert.equal(state.current(),null);
+  assert.equal(shared.getItem(markerKey),null);
+});
