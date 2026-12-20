@@ -26,8 +26,8 @@ def handle(route):
  return route.abort()
 with sync_playwright() as pw:
  browser=pw.chromium.launch(executable_path=os.environ.get('CHROME_PATH') or shutil.which('chromium'))
- for width in [1280,320]:
-  ctx=browser.new_context(viewport={'width':width,'height':750},service_workers='block')
+ for width,height in [(1280,750),(320,568),(568,320)]:
+  ctx=browser.new_context(viewport={'width':width,'height':height},service_workers='block')
   ctx.route('**/*',handle)
   page=ctx.new_page()
   page.set_default_timeout(7000)
@@ -78,6 +78,9 @@ with sync_playwright() as pw:
   dialog.get_by_text('Save in this browser',exact=True).click()
   dialog.get_by_text('Saved in this browser.',exact=True).wait_for()
   close_projects()
+  for control in [page.locator('#native-tool'),native.locator('#reset'),native.locator('#check')]:
+   bounds=control.bounding_box()
+   assert bounds and bounds['x']>=0 and bounds['x']+bounds['width']<=width+1 and bounds['y']>=0 and bounds['y']+bounds['height']<=height+1,bounds
   native.locator('#reset').click()
   assert selected()==0
   open_projects()
