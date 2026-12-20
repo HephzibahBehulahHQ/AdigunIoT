@@ -76,6 +76,16 @@ try{
   assert.equal(await rpc('anon',revoke,['wrong',leases[0]]),false);
   assert.equal((await adapter.LOGINS.read(leases[0])).userId,ids[0]);
   const workspace='public.adiguniot_exercise_workspace($1,$2,$3::jsonb)';
+  if(process.argv.includes('--exercise-bridge')){
+    const {createInterface}=await import('node:readline');
+    for await(const line of createInterface({input:process.stdin})){
+      const {user,payload}=JSON.parse(line);
+      assert.ok(user===0||user===1);
+      console.log(JSON.stringify(await rpc('anon',workspace,[proof,leases[user],JSON.stringify(payload)])));
+    }
+    await db.close();
+    process.exit(0);
+  }
   const act=(i,operation,fields={})=>rpc('anon',workspace,[proof,leases[i],JSON.stringify({operation,...fields})]);
   for(const role of ['anon','authenticated']){
     for(const table of ['exercise_projects','exercise_profiles']){

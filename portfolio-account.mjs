@@ -1,6 +1,6 @@
-import {attachProjects} from './portfolio-account-projects.mjs?v=82f755712fe060e2';
-import {createIoTAccount, createLoginState, markerKey} from './portfolio-account-client.mjs?v=0e780eb9a8007558';
-import {createIoTAccountPanel} from './portfolio-account-panel.mjs?v=b9541bbe5116bce8';
+import {attachProjects} from './portfolio-account-projects.mjs?v=861d29f8a16e417e';
+import {createIoTAccount, createLoginState, markerKey} from './portfolio-account-client.mjs?v=5523874d060f66f8';
+import {createIoTAccountPanel} from './portfolio-account-panel.mjs?v=5fbba250dbeae41f';
 
 const studio = document.getElementById('studio');
 const profile = document.getElementById('account-status');
@@ -69,6 +69,17 @@ function getInstallation() {
 }
 let verifiedOwner=null;
 const projects=attachProjects({
+ workspace:async(owner,payload)=>{
+   if(!owner||verifiedOwner!==owner)throw Error('account-changed');
+   try{
+     const result=await accountClient().workspace(payload,owner.marker);
+     if(verifiedOwner!==owner)throw Error('account-changed');
+     return result;
+   }catch(error){
+     if(error.message==='sign-in-required'&&verifiedOwner===owner)peerLogout(owner.marker);
+     throw error;
+   }
+ },
  locale,
  identity:()=> {
    if(!verifiedOwner)return null;

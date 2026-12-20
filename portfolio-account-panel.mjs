@@ -1,4 +1,4 @@
-import {createIoTAccount} from './portfolio-account-client.mjs?v=0e780eb9a8007558';
+import {createIoTAccount} from './portfolio-account-client.mjs?v=5523874d060f66f8';
 
 const translations = {
   en: {

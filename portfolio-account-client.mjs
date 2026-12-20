@@ -98,6 +98,10 @@ export function createIoTAccount({fetcher = fetch, storage, state = createLoginS
           (updates.session && (body.step !== 'verify' || result.step !== 'signed-in'))) {
         throw new Error('account-unavailable');
       }
+      if(body.step==='workspace'){
+        if(Object.keys(updates).length)throw new Error('account-changed');
+        return {step:'workspace',data:result.data};
+      }
       if (Object.hasOwn(updates, 'challenge')) challenge = updates.challenge;
       if (updates.session) state.remember(updates.session);
       if (body.step === 'guest' && result.step === 'guest' && tickets.session) state.clear(true);
@@ -130,6 +134,14 @@ export function createIoTAccount({fetcher = fetch, storage, state = createLoginS
     async verify(code) {
       if (!challenge || challengeGeneration !== state.generation) throw new Error('invalid-email-code');
       return request({step: 'verify', code}, {challenge}, ['signed-in', 'registered', 'password-reset']);
+    },
+    async workspace(payload, marker) {
+      const session=state.current();
+      if(!session || marker!==session.id)throw new Error('account-changed');
+      const response=await request({step:'workspace',payload},{session:session.ticket},['workspace']);
+      if(state.current()?.id!==marker || !response.data || typeof response.data!=='object' ||
+          Array.isArray(response.data))throw new Error('account-changed');
+      return response.data;
     },
     async signOut() {
       challenge = null;

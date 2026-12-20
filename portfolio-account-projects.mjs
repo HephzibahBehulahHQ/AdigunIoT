@@ -4,6 +4,12 @@ const copy = {
  yo:['Àwọn iṣẹ́','Orúkọ iṣẹ́','Fi pamọ́ sórí ẹ̀rọ yìí…','Ṣe ìgbàsílẹ̀ ẹ̀dà','Ṣí fáìlì','Fi pamọ́ sínú aṣàwákiri yìí','Àwọn ìdánwò tí a fi pamọ́ níbí','Ṣí','Pa rẹ́','Pa àpótí','A fi pamọ́ sínú aṣàwákiri.','A fi fáìlì pamọ́.','Ṣàyẹ̀wò àwọn ìgbàsílẹ̀ rẹ.','Kò ṣeé fi pamọ́ tàbí ṣí. Ṣàyẹ̀wò fáìlì, ibi iṣẹ́ àti àyè ìpamọ́.','Pa iṣẹ́ àlejò mi mọ́ lẹ́yìn tí mo wọlé','Ṣe ìgbàsílẹ̀ iṣẹ́ àlejò','Iṣẹ́ àlejò yóò parẹ́ nígbà tí o bá wọlé bí o kò bá yàn láti pa á mọ́.','Rọ́pò àwọn ìdáhùn rẹ?','Pa ẹ̀dà inú aṣàwákiri yìí rẹ́?','Wọlé láti fi pamọ́ sínú aṣàwákiri.'],
  pcm:['Projects','Project name','Save for this device…','Download one copy','Open file','Save for this browser','Exercises wey you save for this desk','Open','Delete','Close','E don save for this browser.','File don save.','Check your downloads.','E no fit save or open. Check file, desk and browser space.','Keep my guest exercise after I sign in','Download guest exercise','Guest work go clear when you sign in unless you choose to keep am.','Replace the answers wey dey this desk?','Delete this browser copy?','Sign in to save for this browser.'],
 };
+const cloudWords={
+ en:['Cloud exercises for this desk','Save new cloud copy','Update','Saved to cloud.','Display name','Save name','Profile saved.','This cloud copy changed or was removed. Reopen Projects.','Check your connection and try again.','The cloud limit is 100 exercises.','Please wait before trying again.'],
+ de:['Cloud-Übungen für diesen Arbeitsplatz','Neue Cloud-Kopie speichern','Aktualisieren','In der Cloud gespeichert.','Anzeigename','Namen speichern','Profil gespeichert.','Diese Kopie wurde geändert oder gelöscht. Öffne Projekte erneut.','Prüfe die Verbindung und versuche es erneut.','Das Cloud-Limit beträgt 100 Übungen.','Bitte vor dem nächsten Versuch warten.'],
+ yo:['Àwọn ìdánwò inú àwọsánmà fún ibi iṣẹ́ yìí','Fi ẹ̀dà tuntun pamọ́ sínú àwọsánmà','Ṣe àfikún','A fi pamọ́ sínú àwọsánmà.','Orúkọ ìfihàn','Fi orúkọ pamọ́','A fi àkọsílẹ̀ pamọ́.','Ẹ̀dà yìí ti yí padà tàbí a ti pa á rẹ́. Tún ṣí Àwọn iṣẹ́.','Ṣàyẹ̀wò ìsopọ̀ rẹ kí o tún gbìyànjú.','Ìdánwò 100 ni ààlà.','Dúró díẹ̀ kí o tó tún gbìyànjú.'],
+ pcm:['Cloud exercises for this desk','Save new copy for cloud','Update','E don save for cloud.','Display name','Save name','Profile don save.','This copy don change or dem don delete am. Open Projects again.','Check your connection and try again.','You fit save up to 100 exercises for cloud.','Wait small before you try again.'],
+};
 const node=(tag,text='')=>Object.assign(document.createElement(tag),{textContent:text});
 function button(text,action){
  const el=node('button',text);
@@ -27,7 +33,7 @@ function download(name,text){
  link.click();
  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
 }
-export function attachProjects({locale,identity,verify}){
+export function attachProjects({locale,identity,verify,workspace}){
  const frame=document.getElementById('native-tool');
  const modal=node('dialog');
  modal.id='iot-projects';
@@ -105,6 +111,77 @@ export function attachProjects({locale,identity,verify}){
      }catch{if(current())result.textContent=label(13)}
      finally{input.value=''}
    };
+   const cloud=node('div'), cloudList=node('div');
+   const word=i=>(cloudWords[locale.value]??cloudWords.en)[i];
+   let pending=false;
+   const report=error=>{
+     if(!current())return;
+     const index={'missing-or-changed':7,'workspace-full':9,'wait-and-retry':10}[error.message]??8;
+     result.textContent=word(index);
+   };
+   function command(text,handler){
+     return action(text,async()=>{
+       if(pending)return;
+       pending=true;
+       cloud.setAttribute('aria-busy','true');
+       try{await handler()}catch(error){report(error)}
+       finally{pending=false;cloud.removeAttribute('aria-busy')}
+     });
+   }
+   async function cloudRows(){
+     const data=await workspace(owner,{operation:'list'});
+     check();
+     if(!Array.isArray(data.projects))throw Error('invalid-response');
+     cloudList.replaceChildren(node('h3',word(0)));
+     for(const {id,name:title,revision,desk} of data.projects){
+       if(desk!==key)continue;
+       const row=node('section');
+       row.append(node('span',title),command(label(7),async()=>{
+         const stored=await workspace(owner,{operation:'read',id});
+         check();
+         if(stored.id!==id||stored.revision!==revision)throw Error('missing-or-changed');
+         restore(encode(stored.name,stored.checkpoint));
+       }),command(word(2),async()=>{
+         if(confirm(label(17)))await cloudSave({operation:'update',id,revision});
+       }),command(label(8),async()=>{
+         if(!confirm(label(18)))return;
+         const removed=await workspace(owner,{operation:'delete',id,revision});
+         check();
+         if(removed.deleted!==id)throw Error('invalid-response');
+         await cloudRows();
+       }));
+       cloudList.append(row);
+     }
+   }
+   async function cloudSave(operation){
+     const item=JSON.parse(capture());
+     const saved=await workspace(owner,{...operation,name:item.name,checkpoint:item.checkpoint});
+     check();
+     if(!saved.id||saved.revision!==(operation.revision??0)+1||
+        (operation.id&&operation.id!==saved.id))throw Error('invalid-response');
+     result.textContent=word(3);
+     await cloudRows();
+   }
+   async function loadCloud(){
+     // Only authenticated servers with enabled storage can return a profile envelope.
+     const data=await workspace(owner,{operation:'read-profile'});
+     check();
+     if(!Object.hasOwn(data,'profile'))throw Error('invalid-response');
+     const profile=node('label',word(4)),display=node('input');
+     let revision=data.profile?.revision??0;
+     display.maxLength=80;
+     display.value=data.profile?.name??'';
+     profile.append(display);
+     cloud.append(command(word(1),()=>cloudSave({operation:'create'})),cloudList,profile,command(word(5),async()=>{
+       if(!display.value.trim()){display.focus();return}
+       const saved=await workspace(owner,{operation:'save-profile',name:display.value.trim(),revision});
+       check();
+       if(saved.revision!==revision+1)throw Error('invalid-response');
+       revision=saved.revision;
+       result.textContent=word(6);
+     }));
+     await cloudRows();
+   }
    function refresh(){
      check();
      list.replaceChildren(node('h3',label(6)));
@@ -124,10 +201,11 @@ export function attachProjects({locale,identity,verify}){
        if(localStorage.getItem(id)!==null&&!confirm(label(17)))return;
        check();localStorage.setItem(id,data);refresh();result.textContent=label(10);
      }));
-     modal.append(list);
+     modal.append(list,cloud);
    }else modal.append(node('p',label(19)));
    modal.showModal();
    name.select();
+   if(owner)loadCloud().catch(error=>{if(error.message!=='private-storage-unavailable')report(error)});
    if(owner)authorize().then(refresh).catch(()=>{if(current())result.textContent=label(13)});
  }
  return {

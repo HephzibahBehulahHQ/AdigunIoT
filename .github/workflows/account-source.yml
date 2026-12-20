@@ -47,5 +47,5 @@ jobs:
           source "$RUNNER_TEMP/iot-browser/bin/activate"
           python -m pip install playwright==1.62.0
           python -m playwright install chromium --only-shell
-          python tests/product-account-browser-journey.py
+          PGLITE_MODULE="$RUNNER_TEMP/iot-db/node_modules/@electric-sql/pglite/dist/index.js" python tests/product-account-browser-journey.py
           python tests/product-account-native-desks.py
