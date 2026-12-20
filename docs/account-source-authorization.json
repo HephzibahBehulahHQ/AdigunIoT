@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "product": "AdigunIoT",
+  "repository": "HephzibahBehulahHQ/AdigunIoT",
+  "scope": "native-account-browser-device-checkpoints-private-storage-uncertified",
+  "decision": {
+    "status": "pending"
+  },
+  "reviewedCommit": null,
+  "source": null,
+  "canonicalGateSHA256": "04981e77d3f7c58b20df85ebfcd68a747a2c8f12de7df70940669859d2c4af9f",
+  "limits": {
+    "canonicalReleaseGatePassed": false,
+    "privateCloudActivationCertified": false,
+    "realEmailLifecycleAccepted": false,
+    "realTwoUserPrivacyAccepted": false,
+    "allOriginalRequiredCIStillRequired": true
+  }
+}
