@@ -219,18 +219,19 @@ async function verify(body, request, env, origin) {
       cleared,
     );
   if (recovery) return reply(200, { step: "password-reset" }, cleared);
-  if (registration && !(await rpc(env, "adiguniot_verify_product_session", {
-    email_address: challenge.email,
-    password_proof: challenge.passwordProof,
-  }, session.access_token))) {
-    return reply(200, { step: "registered" }, cleared);
-  }
+  // Registration proves mailbox ownership. A fresh password and OTP are required to enter.
+  if (registration) return reply(200, { step: "registered" }, cleared);
   const serverNow = Date.now();
-  const expiresAt = serverNow + sessionAge * 1000;
+  const providerDeadline = session.expires_at * 1000;
+  if (!Number.isSafeInteger(session.expires_at) || !Number.isSafeInteger(providerDeadline)
+      || providerDeadline < serverNow + 1000)
+    return reply(503, { error: "account-unavailable" }, cleared);
+  const expiresAt = Math.min(serverNow + sessionAge * 1000, providerDeadline);
+  const remainingMs = expiresAt - serverNow;
   const sessionValue = await seal(env, {kind: "session", expiresAt});
-  return reply(200, {step: "signed-in", expiresAt, serverNow, remainingMs: sessionAge * 1000}, [
+  return reply(200, {step: "signed-in", expiresAt, serverNow, remainingMs}, [
     cleared,
-    cookie(sessionValue, sessionAge, sessionCookieName),
+    cookie(sessionValue, Math.floor(remainingMs / 1000), sessionCookieName),
   ]);
 }
 
