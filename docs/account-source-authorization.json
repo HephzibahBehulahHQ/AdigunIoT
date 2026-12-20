@@ -6,13 +6,13 @@
   "decision": {
     "status": "pending"
   },
-  "reviewedCommit": "e26d38cf6405c6797af3b16c3abee0b16327d463",
+  "reviewedCommit": "b144558623c91fa1cdc8162d1d836092e5637596",
   "source": {
     "files": [
       {
         "path": ".github/workflows/account-source-authorization.yml",
         "mode": "100644",
-        "sha256": "0515962563cbae1a23c198872ff0b4557f49d5ef346b863fbde7027f147a5e9e"
+        "sha256": "80abb9903759ecfb574b684ad10f93dbe27893dbff6f0a0dace683a5a2024e9d"
       },
       {
         "path": ".github/workflows/account-source.yml",
@@ -32,7 +32,7 @@
       {
         "path": ".github/workflows/phase-0-browser.yml",
         "mode": "100644",
-        "sha256": "f72ed7eab9e79cce17647b4f05a67cbc188d2b0155d25eab8b1573e6e78eeeb1"
+        "sha256": "c5ca01f5dc8e2aac1472d9915f345776cac6907075580e0882b617f7fb418cc7"
       },
       {
         "path": ".nojekyll",
@@ -137,7 +137,7 @@
       {
         "path": "docs/account-source-authorization-proposal.md",
         "mode": "100644",
-        "sha256": "a193aec7444ae3f45b8277d22abd38446608503bf019471675c7b37362895b17"
+        "sha256": "91e043293fc50793f3ae976e5ca6b21cd01e6fc7b6093fb1347bbf8337de526c"
       },
       {
         "path": "docs/cinematic-local-review.json",
@@ -255,6 +255,16 @@
         "sha256": "f4891b0d2d143de65ef319cec31078284882db64a470355fda6dff915f594218"
       },
       {
+        "path": "scripts/iot-publication-source.mjs",
+        "mode": "100644",
+        "sha256": "6f125b1b31aa69f1e74e1de470d8b5f5a74ed413ccc87ffe203f87aeaef8cc5b"
+      },
+      {
+        "path": "scripts/iot-publication-source.test.mjs",
+        "mode": "100644",
+        "sha256": "5a96f9641e5ddc416d49e9a8dbde09b04b59bd2ee7c5118533b1267fc5cb85a2"
+      },
+      {
         "path": "scripts/iot-reviewed-frontend-release.mjs",
         "mode": "100644",
         "sha256": "20ee01799b9b545a9b19af5705606dd40e3731a170662aea0a1b9acdac046b9b"
@@ -262,7 +272,7 @@
       {
         "path": "scripts/iot-reviewed-frontend-release.test.mjs",
         "mode": "100644",
-        "sha256": "94dbbb5f10c23c7d3a0f63277995fe5559c1f4567cce2a83ae25f7036bf120f0"
+        "sha256": "e4c745403a71dd98a5e562257340912a8b8f769aa8495b9a3bb9f628130dd5e5"
       },
       {
         "path": "scripts/package-pages.mjs",
@@ -2715,7 +2725,7 @@
         "sha256": "9f0bd0f4c315c3b754930e1e441bcb101d6dc719153184a9e997bc1fe6b8f725"
       }
     ],
-    "sha256": "6c24f93b2d1aaf5e9038d20b582a4158f1fac35f1e3e97249ffa7e6b9ad281d8"
+    "sha256": "c18365d28fd94451731a3dd10351ac0233bb65af0e9ffde23c82c636b5dbc5b4"
   },
   "canonicalGateSHA256": "04981e77d3f7c58b20df85ebfcd68a747a2c8f12de7df70940669859d2c4af9f",
   "limits": {
