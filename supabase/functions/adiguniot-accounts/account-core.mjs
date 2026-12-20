@@ -191,7 +191,7 @@ async function begin(body, env, origin) {
     email,
     create_user: mode === "register",
   });
-  if (sent.status === 429) return reply(429, { error: "wait-and-retry" });
+  if (sent.status === 429) return providerThrottle(sent);
   if (!sent.ok) {
     const detail = await sent.json().catch(() => null);
     const code = detail?.error_code ?? detail?.code;
@@ -217,6 +217,22 @@ async function begin(body, env, origin) {
   );
 }
 
+// Forward only a validated interval from the provider. A local limiter does
+// not specify an expiry, so its response intentionally carries no countdown.
+function providerThrottle(response) {
+  const hint = response.headers.get("Retry-After")?.trim() ?? "";
+  let seconds;
+  if (/^[0-9]+$/.test(hint)) {
+    seconds = Number(hint);
+  } else if (hint && new Date(hint).toUTCString() === hint) {
+    const sourceDate = Date.parse(response.headers.get("Date") ?? "");
+    seconds = Math.ceil((Date.parse(hint) - (Number.isFinite(sourceDate) ? sourceDate : Date.now())) / 1000);
+  }
+  const body = {error:"wait-and-retry"};
+  return reply(429, Number.isSafeInteger(seconds) && seconds > 0
+    ? {...body, retryAfterSeconds:seconds} : body);
+}
+
 async function verify(body, request, env, origin) {
   const saved = readCookie(request, cookieName);
   const challenge = await open(env, saved);
@@ -233,7 +249,7 @@ async function verify(body, request, env, origin) {
     token: body.code,
     type: "email",
   });
-  if (checked.status === 429) return reply(429, { error: "wait-and-retry" });
+  if (checked.status === 429) return providerThrottle(checked);
   if (checked.status >= 500)
     return reply(503, { error: "account-unavailable" });
   if (!checked.ok)
