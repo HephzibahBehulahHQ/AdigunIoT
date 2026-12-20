@@ -25,6 +25,7 @@ try{
     create function adiguniot_private.worker_is_authorized(text) returns boolean language sql as $$select $1=repeat('a',72)$$;
   `);
   await db.exec(await readFile(new URL('../supabase/migrations/DRAFT_adiguniot_login_leases.sql',import.meta.url),'utf8'));
+  await db.exec(await readFile(new URL('../supabase/migrations/DRAFT_adiguniot_private_exercises.sql',import.meta.url),'utf8'));
   for(let i=0;i<2;i++){
     await db.query('insert into auth.users values($1,now(),false)',[ids[i]]);
     await db.query("insert into auth.sessions values($1,$2,now()+interval '10 minutes')",[sessions[i],ids[i]]);
@@ -74,7 +75,43 @@ try{
   assert.equal(await rpc('anon',read,['wrong',leases[0]]),null);
   assert.equal(await rpc('anon',revoke,['wrong',leases[0]]),false);
   assert.equal((await adapter.LOGINS.read(leases[0])).userId,ids[0]);
+  const workspace='public.adiguniot_exercise_workspace($1,$2,$3::jsonb)';
+  const act=(i,operation,fields={})=>rpc('anon',workspace,[proof,leases[i],JSON.stringify({operation,...fields})]);
+  for(const role of ['anon','authenticated']){
+    for(const table of ['exercise_projects','exercise_profiles']){
+      await assert.rejects(rpc(role,'count(*) from adiguniot_private.'+table,[]),/permission denied/);
+    }
+  }
+  await assert.rejects(rpc('authenticated',workspace,[proof,leases[0],'{"operation":"list"}']),/permission denied/);
+  assert.equal(await rpc('anon',workspace,['wrong',leases[0],'{"operation":"list"}']),null);
+  const checkpoint={desk:'ohms-law-desk',exercise:0,choice:1,trace:JSON.stringify({voltage:6,target:20,resistors:[150,300,600]})};
+  const item={name:'A private exercise',checkpoint};
+  assert.deepEqual(await act(0,'create',{...item,userId:ids[1]}),{error:'invalid-request'});
+  assert.deepEqual(await act(0,'create',{...item,checkpoint:{...checkpoint,extra:true}}),{error:'invalid-request'});
+  assert.deepEqual(await act(0,'create',{...item,checkpoint:{...checkpoint,trace:'x'.repeat(8500)}}),{error:'invalid-request'});
+  const created=await act(0,'create',item);
+  assert.equal(created.revision,1);
+  assert.equal((await act(0,'list')).projects.length,1);
+  assert.deepEqual(await act(1,'list'),{projects:[]});
+  for(const op of ['read','update','delete']){
+    assert.deepEqual(await act(1,op,{...item,...created}),{error:'missing-or-changed'});
+  }
+  assert.deepEqual(await act(0,'read',{id:created.id}),{...item,...created});
+  const updated=await act(0,'update',{...created,...item,name:'Renamed'});
+  assert.equal(updated.revision,2);
+  assert.deepEqual(await act(0,'update',{...created,...item}),{error:'missing-or-changed'});
+  assert.deepEqual(await act(0,'delete',created),{error:'missing-or-changed'});
+  assert.deepEqual(await act(0,'delete',updated),{deleted:created.id});
+  assert.deepEqual(await act(0,'list'),{projects:[]});
+  assert.deepEqual(await act(0,'save-profile',{name:'Account A',revision:0}),{revision:1});
+  assert.deepEqual(await act(1,'read-profile'),{profile:null});
+  assert.deepEqual(await act(0,'save-profile',{name:'Updated A',revision:1}),{revision:2});
+  assert.deepEqual(await act(0,'read-profile'),{profile:{name:'Updated A',revision:2}});
+  assert.deepEqual(await act(0,'save-profile',{name:'Stale',revision:1}),{error:'missing-or-changed'});
   assert.equal(await adapter.LOGINS.revoke(leases[0]),true);
+  assert.equal(await act(0,'read-profile'),null);
+  assert.equal(await act(0,'create',item),null);
+  assert.deepEqual(await act(1,'list'),{projects:[]});
   assert.equal(await adapter.LOGINS.read(leases[0]),null);
   assert.equal((await adapter.LOGINS.read(leases[1])).userId,ids[1]);
   await db.query('update auth.users set is_anonymous=true where id=$1',[ids[1]]);
@@ -82,5 +119,7 @@ try{
   await db.query('update auth.users set is_anonymous=false where id=$1',[ids[1]]);
   await db.query('delete from auth.sessions where id=$1',[sessions[1]]);
   assert.equal(await adapter.LOGINS.read(leases[1]),null);
+  assert.equal(await act(1,'list'),null);
+  console.log('PASS private exercise CRUD, cross-account refusal, profile isolation, stale revisions and provider removal');
   console.log('PASS IoT provider adapter, lease limits, denied roles, login isolation, revocation and provider removal');
 }finally{await db.close();}
