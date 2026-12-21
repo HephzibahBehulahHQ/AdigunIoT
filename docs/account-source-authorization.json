@@ -6,9 +6,9 @@
   "decision": {
     "status": "approved",
     "reviewer": "/root",
-    "reviewedAt": "2026-12-20T22:28:02Z"
+    "reviewedAt": "2026-12-20T23:40:32Z"
   },
-  "reviewedCommit": "b144558623c91fa1cdc8162d1d836092e5637596",
+  "reviewedCommit": "cdaf1ae6087b547cbef5423550aa1fbc8ba7628c",
   "source": {
     "files": [
       {
@@ -25,6 +25,11 @@
         "path": ".github/workflows/diagnose-public-pages.yml",
         "mode": "100644",
         "sha256": "d2998cf4f7219f64cf5aa78d848b8bedecd6e77c71359e75d3bfa3441e11d5d6"
+      },
+      {
+        "path": ".github/workflows/isolated-native-mailpit.yml",
+        "mode": "100644",
+        "sha256": "45b95454136cac35e5d3e9cb601db53be1f6231f3023872528812a927c6ff4f8"
       },
       {
         "path": ".github/workflows/notify-public-product.yml",
@@ -2687,6 +2692,46 @@
         "sha256": "0515156bef91b8ac9d53b49705738c8739fe850bf64fb92a3c997eaf0b08be56"
       },
       {
+        "path": "tests/mailpit/README.md",
+        "mode": "100644",
+        "sha256": "e614a4e7c2a1beba1635e30a9f31406e3d1465662ac79fdf24e728e7f72eed7e"
+      },
+      {
+        "path": "tests/mailpit/config.json",
+        "mode": "100644",
+        "sha256": "1922ad03153d1da2a70cadec49e059a0cbb97679f0fe70281400ddde858351b5"
+      },
+      {
+        "path": "tests/mailpit/isolated-provider.mjs",
+        "mode": "100644",
+        "sha256": "a667c183587326cb97a3b9d2f5aff101714b8315b760ce4892a653d1b869c081"
+      },
+      {
+        "path": "tests/mailpit/native-journey.cjs",
+        "mode": "100644",
+        "sha256": "d9e09a8f586d67ff77bc32b35d6958b101fe03ea9d2253aef27fa04f3103c5be"
+      },
+      {
+        "path": "tests/mailpit/otp.html",
+        "mode": "100644",
+        "sha256": "45df2f02107965b36e710971cff62f40398c091e38f6cf3c2f1385fbd4605ed1"
+      },
+      {
+        "path": "tests/mailpit/package-lock.json",
+        "mode": "100644",
+        "sha256": "f54d17c8d4eb8a2cbf17721cdb378bdb6b3c6641dd88d1c75c97fcc1c57d97d4"
+      },
+      {
+        "path": "tests/mailpit/package.json",
+        "mode": "100644",
+        "sha256": "8179f65c46aa87e0b2f0bb7cda93a15e951b8799b8910410b9b50746619e0b79"
+      },
+      {
+        "path": "tests/mailpit/transport.test.mjs",
+        "mode": "100644",
+        "sha256": "8ad9bfbb7d6dd42b15e54508a5c5d6f29096e0fb347aa6c72bde33e10687b741"
+      },
+      {
         "path": "tests/product-account-boundary.test.mjs",
         "mode": "100644",
         "sha256": "4d2fe05028df79a120ed220966331580afcbd90c1b45d33229af8c999b05b24d"
@@ -2727,7 +2772,7 @@
         "sha256": "9f0bd0f4c315c3b754930e1e441bcb101d6dc719153184a9e997bc1fe6b8f725"
       }
     ],
-    "sha256": "c18365d28fd94451731a3dd10351ac0233bb65af0e9ffde23c82c636b5dbc5b4"
+    "sha256": "c2c2aedc94ee3b058293b9805c67708f59bc75f9d419948ce9d06a134132e7b9"
   },
   "canonicalGateSHA256": "04981e77d3f7c58b20df85ebfcd68a747a2c8f12de7df70940669859d2c4af9f",
   "limits": {
