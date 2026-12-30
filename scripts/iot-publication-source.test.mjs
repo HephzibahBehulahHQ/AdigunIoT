@@ -24,3 +24,25 @@ test('pending account source is held until an independent root decision without 
 test('foreign reviewer and changed runtime cannot use the account publication path',()=>{
  const f=fixture();f.receipt.decision={status:'approved',reviewer:'agent',reviewedAt:'2026-12-20T12:00:00Z'};f.save();assert.equal(inspectPublicationSource(f.root).publicationSourceAuthorized,false);f.receipt.decision.reviewer='/root';f.save();assert.equal(inspectPublicationSource(f.root).publicationSourceAuthorized,true);f.write('index.html','unreviewed runtime');assert.equal(inspectPublicationSource(f.root).publicationSourceAuthorized,false);
 });
+
+
+import { inspectPublicMetadataSource, publicMetadataEvidencePaths, publicMetadataSourceFiles } from "./iot-public-metadata-source.mjs";
+import { requiredGates } from "./product-release-gate.mjs";
+test("exact public metadata source is allowed without certifying canonical or account gates",()=>{
+ const root=mkdtempSync(resolve(tmpdir(),"iot-public-metadata-"));const git=args=>execFileSync("git",args,{cwd:root,encoding:"utf8",stdio:"pipe"}).trim();
+ try{
+  execFileSync("git",["init","--quiet",root],{stdio:"pipe"});git(["config","user.name","Metadata fixture"]);git(["config","user.email","metadata-fixture@example.invalid"]);
+  const write=(path,data)=>{mkdirSync(dirname(resolve(root,path)),{recursive:true});writeFileSync(resolve(root,path),data);};
+  const gate={schemaVersion:1,product:"AdigunIoT",gates:requiredGates.map(id=>({id,status:"pending",verification:"manual",note:"Public metadata scope leaves this product gate pending."}))};
+  write("docs/product-release-evidence.json",JSON.stringify(gate));write("README.md","baseline\n");git(["add","-A"]);git(["-c","user.name=Metadata fixture","-c","user.email=metadata-fixture@example.invalid","commit","-qm","baseline"]);
+  const baseCommit=git(["rev-parse","HEAD"]);for(const path of publicMetadataSourceFiles)write(path,"pinned "+path+"\n");git(["add","-A"]);git(["-c","user.name=Metadata fixture","-c","user.email=metadata-fixture@example.invalid","commit","-qm","metadata source"]);
+  const sourceHead=git(["rev-parse","HEAD"]),sourceBlobs=Object.fromEntries(publicMetadataSourceFiles.map(path=>[path,git(["rev-parse","HEAD:"+path])]));
+  const lineage={product:"AdigunIoT",repository:"HephzibahBehulahHQ/AdigunIoT",authorization:"owner-requested-public-search-chrome-install-2026-12-30",scope:"public-homepage-search-and-chrome-pwa",ownerInstruction:"finish all",baseCommit,sourceHead,sourceFiles:publicMetadataSourceFiles};
+  const changedPaths=[...new Set([...publicMetadataSourceFiles,...publicMetadataEvidencePaths])].sort();
+  const record={schemaVersion:1,kind:"adiuniot-public-metadata-source-2026-12-30",...lineage,sourceBlobs,changedPaths,canonicalReleaseGatePassed:false,liveAccountTested:false,twoUserPrivacyTested:false,pendingCanonicalGates:[...requiredGates].sort(),allOriginalRequiredCIStillRequired:true};
+  write("docs/public-metadata-source-authorization.json",JSON.stringify(record));for(const path of publicMetadataEvidencePaths.slice(1))write(path,"scope evidence\n");
+  git(["add","-A"]);git(["-c","user.name=Metadata fixture","-c","user.email=metadata-fixture@example.invalid","commit","-qm","bind public metadata scope"]);
+  const result=inspectPublicMetadataSource(root,record,{lineage});assert.equal(result.scopedPublicMetadataAllowed,true);assert.equal(result.canonicalReleaseGatePassed,false);assert.equal(result.liveAccountTested,false);assert.equal(result.pendingCanonicalGates.length,13);
+  write("index.html","changed after review\n");git(["add","index.html"]);git(["-c","user.name=Metadata fixture","-c","user.email=metadata-fixture@example.invalid","commit","-qm","tamper"]);assert.equal(inspectPublicMetadataSource(root,record,{lineage}).scopedPublicMetadataAllowed,false);
+ }finally{rmSync(root,{recursive:true,force:true});}
+});
