@@ -1,3 +1,6 @@
+Warning: truncated output (original token count: 25873)
+Total output lines: 2807
+
 {
   "schemaVersion": 1,
   "product": "AdigunIoT",
@@ -6,40 +9,40 @@
   "decision": {
     "status": "approved",
     "reviewer": "/root",
-    "reviewedAt": "2026-12-20T23:40:32Z"
+    "reviewedAt": "2026-12-30T18:36:44Z"
   },
-  "reviewedCommit": "cdaf1ae6087b547cbef5423550aa1fbc8ba7628c",
+  "reviewedCommit": "b4c0f685b3cbd952dac4e070dd741e0576013bc5",
   "source": {
     "files": [
       {
         "path": ".github/workflows/account-source-authorization.yml",
         "mode": "100644",
-        "sha256": "80abb9903759ecfb574b684ad10f93dbe27893dbff6f0a0dace683a5a2024e9d"
+        "sha256": "7c8babedffb14dba70122505c20c98b1aeaef221db88742f688d4cb317142168"
       },
       {
         "path": ".github/workflows/account-source.yml",
         "mode": "100644",
-        "sha256": "8bf24939b05946b1755a3300ecdf6b02783481d7bcfe1966ea2d1eaa4878ea36"
+        "sha256": "b787f3f4d3a497b7649e7d71986e20fceb388b437ac4a9f3568a8b635139663e"
       },
       {
         "path": ".github/workflows/diagnose-public-pages.yml",
         "mode": "100644",
-        "sha256": "d2998cf4f7219f64cf5aa78d848b8bedecd6e77c71359e75d3bfa3441e11d5d6"
+        "sha256": "1f9680efe239f7967ffb0c03c430b94d14d653d82bfdde6d85ccbe756b0edea1"
       },
       {
         "path": ".github/workflows/isolated-native-mailpit.yml",
         "mode": "100644",
-        "sha256": "45b95454136cac35e5d3e9cb601db53be1f6231f3023872528812a927c6ff4f8"
+        "sha256": "898b51c23e93f0beafdac67bd8483ce38c20c5f680b1e830c11d83642a186a6d"
       },
       {
         "path": ".github/workflows/notify-public-product.yml",
         "mode": "100644",
-        "sha256": "59d5d090636118d7bf8f15436f34fe5f2653641daef2415be29b57b3ca806b65"
+        "sha256": "8ae6b00d4d46b38d1781b3879616e61603eb7c9923bce3438361259b7bcd05c7"
       },
       {
         "path": ".github/workflows/phase-0-browser.yml",
         "mode": "100644",
-        "sha256": "c5ca01f5dc8e2aac1472d9915f345776cac6907075580e0882b617f7fb418cc7"
+        "sha256": "868d9cd3c0a32a7e28d177b96ca5f2b24cb36ab1262684ec1041f3fa073f699b"
       },
       {
         "path": ".nojekyll",
@@ -49,12 +52,12 @@
       {
         "path": ".well-known/hb-product.json",
         "mode": "100644",
-        "sha256": "b610a4c20b9c3db37512f59e287b5c214c09cbec2677aa740e784853ef1e9ca3"
+        "sha256": "2db62d610f47d7e8600d45278547357aec0049a9e27c052674b070a2b53eb550"
       },
       {
         "path": "AGENTS.md",
         "mode": "100644",
-        "sha256": "af6d81bdcbd76f6ce07bfb73f4d1da315a8502b768878ab002f114036d062900"
+        "sha256": "c086eb9eb036b807e920a59306e348fee6ca63a82d74214e377694655ba4ea99"
       },
       {
         "path": "CNAME",
@@ -64,22 +67,37 @@
       {
         "path": "COPILOT.md",
         "mode": "100644",
-        "sha256": "3392ff5ad03eff6313c3cec6cd85a13d1aa107bae1dcc18e13f5846699a500e2"
+        "sha256": "a584802e037517c9cab6420fba43a68905ecbf531eb86318f2476c8613a8535a"
       },
       {
         "path": "PROPOSED PROMPT.md",
         "mode": "100644",
-        "sha256": "f8f3a4f39a22bae9ef0a5e39e25ab5a7aef7f46707e01f990889d6e0788c64a6"
+        "sha256": "f77debc28068c018d30ccce7a2296fa05014f03ac89eacfa154f923621033d75"
       },
       {
         "path": "README.md",
         "mode": "100644",
-        "sha256": "0e3b326603f05525788cf2e7abfd9323936149d4f7d31734e9a90e75996641e9"
+        "sha256": "55fbb365092d41e6d3016e77eb3408659aeba64935b45837e93eae0eded6ff54"
+      },
+      {
+        "path": "_headers",
+        "mode": "100644",
+        "sha256": "39b77bbd2df311a44c98703a31e33e702d64ad0a1e0ed760c79f0361e770d51a"
       },
       {
         "path": "adigun-bot.config.json",
         "mode": "100644",
-        "sha256": "6ede731d05eabb5e0ac862ae593c0e88ab00bfd290e58a9f7398d0ef6d4d7c6a"
+        "sha256": "e8212065847c827fc639083c9372ea4ae7fa697cf5ccfd16c24ef9a3bdd8d646"
+      },
+      {
+        "path": "app-icon-192.png",
+        "mode": "100644",
+        "sha256": "53a28a6f8138115633eb4e9884b03443f899f7b69c3d84aa88cff42ee6715673"
+      },
+      {
+        "path": "app-icon-512.png",
+        "mode": "100644",
+        "sha256": "2382351c49c6fcb27ce19dc48f4ae590848f501808545a44fe91236e4c9b73eb"
       },
       {
         "path": "assets/brand/hephzibah-behulah-official.jpg",
@@ -89,12 +107,12 @@
       {
         "path": "assets/cinema/Pexels-license.txt",
         "mode": "100644",
-        "sha256": "44269cfab4fd1e05a579c8468c26eff024b6f313a39ac1bcc91a845aa9d39a58"
+        "sha256": "10513c5764fd42f46104760282b16b1b27ffef7b05a1c2c7becf09d9fe2cdb95"
       },
       {
         "path": "assets/cinema/components-7314028-provenance.json",
         "mode": "100644",
-        "sha256": "863c898b98ad429793cca0d6a1216625b56c867451bb10c73894347cf6a9497c"
+        "sha256": "826cd5ee89a42fbf231dd2c0c69fa6dea1513031b6984a66393e89815b859c17"
       },
       {
         "path": "assets/cinema/components-7314028.jpg",
@@ -114,7 +132,7 @@
       {
         "path": "assets/demo/iot-studio-first-circuit.en.vtt",
         "mode": "100644",
-        "sha256": "d2130206166d906d0b2221eff1f61d2a6f764d9f33547e2930466a67352ff80b"
+        "sha256": "9a769d0e098c943de79a7463f9c4309687ec8209f3dd6f4ca9f8d15400e29fd7"
       },
       {
         "path": "assets/demo/iot-studio-first-circuit.jpg",
@@ -134,2645 +152,2014 @@
       {
         "path": "docs/CI_VIEWPORT_EXECUTION.md",
         "mode": "100644",
-        "sha256": "bf5674406fb31cc0f78015b26119d54bbb3c0649fe7816339eb0c64df2bdab84"
+        "sha256": "7e5e6d0072071e45fa45a69103d53aee969cf72ff2ab223d6c515683824149a8"
       },
       {
         "path": "docs/RELEASE_STATUS.md",
         "mode": "100644",
-        "sha256": "fd56d9fc108e2096727e8779b1fc72e0f057180785f17be0bab89d333d9a5508"
+        "sha256": "38d6824fe985a0bc497b6500e0d2352cec6815f45bad8f48a403a38a7337b644"
       },
       {
         "path": "docs/account-source-authorization-proposal.md",
         "mode": "100644",
-        "sha256": "91e043293fc50793f3ae976e5ca6b21cd01e6fc7b6093fb1347bbf8337de526c"
+        "sha256": "bc40d0fbe37f3e39fb9cca2def698b37e2ab39522bcf94c246ad8fa240bab8e7"
       },
       {
         "path": "docs/cinematic-local-review.json",
         "mode": "100644",
-        "sha256": "ed44c294aaa8c6fdf10719d218dc6098ffdcde8d455a6ecda8900dcd5ce7ab13"
+        "sha256": "b2625c1e6707cbb78ab5a4e31545b12faf3c3a02fca59cfc81e602551e7dba70"
       },
       {
         "path": "docs/cinematic-purpose-audit.json",
         "mode": "100644",
-        "sha256": "88c4a3d66c821d8c0b8ea5748cb315b5cf6a34370aa59075b3ddc6fee51a30ef"
+        "sha256": "dc6e43427948a90fbbeb9c4f74566fd3620b8164543f27f836e7eb5ccc34eea6"
       },
       {
         "path": "docs/portfolio-build.md",
         "mode": "100644",
-        "sha256": "82333db3f6e4794912832a70df7d9ed40f62b57ddd884fe03aa4b3823246f072"
+        "sha256": "248b798f6084a28483c8bd25471cf9fc1291a9c6e020729a11336717dd7eb7a5"
       },
       {
         "path": "docs/preview/AdigunIoT-portfolio-preview.html",
         "mode": "100644",
-        "sha256": "571f75266a279f0a26bec239eb65f4a692301828ba01c8b9b96cfb841f3adcec"
+        "sha256": "e37b48a949b3596c160f96c91bcb4784102aeda5344790e5e2275d86501d9308"
       },
       {
         "path": "docs/product-release-evidence.json",
         "mode": "100644",
-        "sha256": "04981e77d3f7c58b20df85ebfcd68a747a2c8f12de7df70940669859d2c4af9f"
+        "sha256": "9d3105b0c355745cb2862216cb06b735e7aca513ed6f08de812eba3b3aef4f58"
       },
       {
         "path": "docs/root-reviewed-frontend-release.json",
         "mode": "100644",
-        "sha256": "307feef404cdf3f4b699ffea56b3db54fbf735157290748e94479b2dd470977a"
+        "sha256": "683836b17e26115e9e3b7a8164be845ab3a9339e5405434d560adcf3fe53c168"
       },
       {
         "path": "docs/studio-audit.md",
         "mode": "100644",
-        "sha256": "f032575d070fd158785044c888daf6f957f9325dde10cc6ef73dc01c9681ddaa"
+        "sha256": "12f6d72bbc580357046b13b5dcbea94a260e656c56b1f98681897613d3db57d2"
       },
       {
         "path": "index.html",
         "mode": "100644",
-        "sha256": "5b0b1cb4488da76506649e26be43dfe322cffec7d662f66e9903fc86fff8302a"
+        "sha256": "7c259fb6af9d3386802f6b65a651daa54ddb510ad8242f5f2c5828b48d8c1939"
+      },
+      {
+        "path": "manifest.webmanifest",
+        "mode": "100644",
+        "sha256": "c02e1cc9d78e6041532917bd200a5233f1d407a6e7f054fb1cb27a4653b4a6f4"
       },
       {
         "path": "portfolio-account-client.mjs",
         "mode": "100644",
-        "sha256": "cdf3cb64b8db6963626591db8cd244c55b456a5ea96c21039462423450887575"
+        "sha256": "732d52cd3e11208ba31fb70cb80c7b94725937f8cebd2bd16e96cc35c074e0c4"
       },
       {
         "path": "portfolio-account-panel.mjs",
         "mode": "100644",
-        "sha256": "d4afae9de36b6337f53f0ba275306721dd63d1f191b46f1a291de5e2c25a289a"
+        "sha256": "17bd9909e596229ee50ece858ace6606cc9c94539beeb6903bf29a6db607915c"
       },
       {
         "path": "portfolio-account-projects.mjs",
         "mode": "100644",
-        "sha256": "5b49f84be9895999c2ad61a3f6fec4ea02169e601841ec83db4faa940923d8b1"
+        "sha256": "9950fb19868f93090d84be931dafb878c439c320430a04c56edcdf948783c415"
       },
       {
         "path": "portfolio-account.mjs",
         "mode": "100644",
-        "sha256": "f52e32ea1b17577e008afdeac4f4e41905a0de4312901565c218e46de0fac8a6"
+        "sha256": "ecbd01464bfec7ea9eb3d19fc4ea5544442ba611b2960b68f5e46368fa64f9eb"
       },
       {
         "path": "portfolio-copilot.js",
         "mode": "100644",
-        "sha256": "7c431a05bad5ee85d708d3e874491ce4e80e026837a3e31ac2d0844e5f6e6829"
+        "sha256": "a50f79ba569aa877e721c7b8f848ff76878731abcacda8590ac289e059e25cb7"
       },
       {
         "path": "portfolio-shell.cinema.css",
         "mode": "100644",
-        "sha256": "dadf8a0d8c5cda926b9e6b950f770a419685c0de824ec547524daf03db29cc4d"
+        "sha256": "57bb7fd5d7f28d77714256d267403a050729168d3f2fd110ce0ed077466a546d"
       },
       {
         "path": "portfolio-shell.cinema.mjs",
         "mode": "100644",
-        "sha256": "e81a1a10c52e9e0c2348f35f417a92af5c516ce28b301f9876c98988dfd2fb15"
+        "sha256": "7ab72142500d61cadd6fe23f023e106fbe17590c2820302379055ca05cd80a9f"
       },
       {
         "path": "portfolio-shell.css",
         "mode": "100644",
-        "sha256": "66420bb617ef370dbd6161f0aba898634e9aa3cac14d4e7525d1150bc22e72be"
+        "sha256": "1f96dafc8976d2548771ee0ec02cf1d99a79ee3d3cb2a041fd90c1f947bacf0e"
       },
       {
         "path": "portfolio-shell.mjs",
         "mode": "100644",
-        "sha256": "a07b78808e95c11ffc33dc6a6db93c035db61c0025da88e240d9666930eaad87"
+        "sha256": "1ca4d1319aa92def18e1dfb5b7ba27782961340a204cf817a24626ed133069f9"
       },
       {
         "path": "scripts/audit-portfolio.mjs",
         "mode": "100644",
-        "sha256": "8db0fcd7cdd049cb44a8192813a2eaed103c59e0cdfb70f216ad3463d5812d24"
+        "sha256": "22409db564b7fc0da7d0448e05c11046609c29b37e3115cb5931c79480f82d2a"
       },
       {
         "path": "scripts/build-studio-catalog.mjs",
         "mode": "100644",
-        "sha256": "8b66c701355f85b853c8adcd625685e7885d6b88f2625fdd47a39a0ecc8c6f61"
+        "sha256": "442c3cdbab536a5a8a2fbbe3ae79a0534c6c9f02bf2cc70277daf6f446b74297"
       },
       {
         "path": "scripts/cinema-browser-checks.cjs",
         "mode": "100644",
-        "sha256": "7732555667e233e758ec01c36190b1439c7b417bd452d56fbe68280869dbda64"
+        "sha256": "0f9092cd620ac12074125c41640b8650df193fdc392bfd7935c3a17bc13f3bc0"
       },
       {
         "path": "scripts/copilot-browser.cjs",
         "mode": "100644",
-        "sha256": "fc6b4ee63e471952cd33203204b323f1ee110986c423493ab3b1f914c7cda6da"
+        "sha256": "69cfab078e7d8fdb56cc00884ba4332bdc374045b3544652a1c43ffd4cf189a5"
       },
       {
         "path": "scripts/iot-account-source-authorization.mjs",
         "mode": "100644",
-        "sha256": "a52fcdd9f5d36d6a6c990a834abcef9f7b4f5c67bbb04d1f2e9fb7066dcf1f7d"
+        "sha256": "8d90333906c7e7c05b39c8181ab59d8e64e0a3e6f6efebc2247e7d4a522ea26b"
       },
       {
         "path": "scripts/iot-account-source-authorization.test.mjs",
         "mode": "100644",
-        "sha256": "f4891b0d2d143de65ef319cec31078284882db64a470355fda6dff915f594218"
+        "sha256": "29b5cecbc5203c74e907903dcf7a9a2fdc63538607703c759d0fa6d55f5b9a20"
       },
       {
         "path": "scripts/iot-publication-source.mjs",
         "mode": "100644",
-        "sha256": "6f125b1b31aa69f1e74e1de470d8b5f5a74ed413ccc87ffe203f87aeaef8cc5b"
+        "sha256": "83d34aedc158c89132365bac2f4029e7e729fbd65897776dc311631739976d15"
       },
       {
         "path": "scripts/iot-publication-source.test.mjs",
         "mode": "100644",
-        "sha256": "5a96f9641e5ddc416d49e9a8dbde09b04b59bd2ee7c5118533b1267fc5cb85a2"
+        "sha256": "2792a804513ee0d83b6bea696027d442a81d85a7c004971d516a41d6c9ab7ebf"
       },
       {
         "path": "scripts/iot-reviewed-frontend-release.mjs",
         "mode": "100644",
-        "sha256": "20ee01799b9b545a9b19af5705606dd40e3731a170662aea0a1b9acdac046b9b"
+        "sha256": "4f7d49eb0b74a5b2e63f26e7dd9ea9e351403cc279efb61c8bf312da2d77133a"
       },
       {
         "path": "scripts/iot-reviewed-frontend-release.test.mjs",
         "mode": "100644",
-        "sha256": "e4c745403a71dd98a5e562257340912a8b8f769aa8495b9a3bb9f628130dd5e5"
+        "sha256": "c44f933439f091270caa4b99a7f9102bc7948728e00d2ec49b55cb705cb20ed2"
       },
       {
         "path": "scripts/package-pages.mjs",
         "mode": "100644",
-        "sha256": "38d2f107a988dcab3c99fed8b79ea436a1c121102fca88a230c32d7cd04aff2f"
+        "sha256": "6b9424ccb426ea533cf46fbfefbd815bf1835e4b61774cb47d3c39affc47779e"
       },
       {
         "path": "scripts/package-pages.test.mjs",
         "mode": "100644",
-        "sha256": "3435826008a376bc9381184e8028a54b81adac39a55555de39b2b2d819cc4563"
+        "sha256": "64ba011094ebb2b2904421c7051950852f79f27f852dc4627810daa567003070"
       },
       {
         "path": "scripts/product-release-gate.mjs",
         "mode": "100644",
-        "sha256": "cdc1db40488bc2d720bf6909b2d9de4c7e9e9cd26bedd8be5949aa0296779181"
+        "sha256": "61f06d98bef7ddc13d3beeb505e68b930231db50a473b8659dbfee0612821f34"
       },
       {
         "path": "scripts/shell-assets.test.mjs",
         "mode": "100644",
-        "sha256": "0de1ce6b5148a92ece470e34c82f5a1ba558d01a0ae75e1a66fc40e4f922313d"
+        "sha256": "0bb3a1c210bda0184301ea6e62ad5514b2202af916b5accf6bb480b2570a201a"
       },
       {
         "path": "scripts/studio-addressing-checks.cjs",
         "mode": "100644",
-        "sha256": "d5bde2292ab11f1288640733f4687bef3843dc84330cc067958e2cf976bc905f"
+        "sha256": "18cc4575a03d8ae05f38ad5b0940f293681f7e6801fb3d3adb35b867378f7311"
       },
       {
         "path": "scripts/studio-computing-checks.cjs",
         "mode": "100644",
-        "sha256": "8f3a53088dcd29b9764c5ec34f4af967d4e109ab910f3f36e1fbfe55b8e3735f"
+        "sha256": "99dbe799ddc728fd99fab0686997ae1c291575ea84b05cf60a1aa3d1a3e8b5f8"
       },
       {
         "path": "scripts/studio-dns-checks.cjs",
         "mode": "100644",
-        "sha256": "c2391a7fd1749f19ca2f7d6cb2244e9e53ece26eeadd39ac96a734c171abea20"
+        "sha256": "211691bbe94c58ae6c59b4c19393ded17884f6c32ddacc92fb46e3a85fb78e00"
       },
       {
         "path": "scripts/studio-electronics-checks.cjs",
         "mode": "100644",
-        "sha256": "babd231a1c7435865b2d3332c01e31dfbe204759bd3f878414819a2da2922b90"
+        "sha256": "7ef0d7a08edaab14e8295e19eba0fbb0cce5b39a40259ad1189ba79df8a4a25a"
       },
       {
         "path": "scripts/studio-message-checks.cjs",
         "mode": "100644",
-        "sha256": "490dc6bc9db7019a1a9f87639cb63e0d90d5b30737ad1f035c61c9ba52418b31"
+        "sha256": "b19db058eb24b220005cb8b2dc3f026c4efdf243d661f6e17d9de9cf0e4357a3"
       },
       {
         "path": "scripts/studio-navigation-checks.cjs",
         "mode": "100644",
-        "sha256": "57a38fb7d9946e104332ddbc46a4ab6365e1e9672119bc7b45cedb812aac9a58"
+        "sha256": "d9473230a39c12e19e065e2929b6ff83d21b6de9db18dbf79350524b0c00496c"
       },
       {
         "path": "scripts/studio-offline-checks.cjs",
         "mode": "100644",
-        "sha256": "4d4bfb7445683f84e0db930a66c9fdc423660567b7b350ce4dd59e3a5f23b5ac"
+        "sha256": "e63cd711e36dc15b3963739510e2df5d00b52aab6b39a989a2e0909b5b92790b"
       },
       {
         "path": "scripts/studio-request-checks.cjs",
         "mode": "100644",
-        "sha256": "238f8766cba67bd3df32686eff365c92ada5cb9f95751dbba9de1a995eb65a81"
+        "sha256": "7c2ec993bfe7761317b031e9ae09f6cea2dca55e454fb9202276732300115dad"
       },
       {
         "path": "scripts/studio-routing-checks.cjs",
         "mode": "100644",
-        "sha256": "8189ea43b89fd4a022a151aa1e9b32cf84a850813ffd6490e9c56879cd75f65a"
+        "sha256": "dce6efac941a618654076fbcc5ad07812549fea01da8951cf75b3ca510dbd457"
       },
       {
         "path": "scripts/studio-secure-connection-checks.cjs",
         "mode": "100644",
-        "sha256": "890d3b96b9af46922bb5b4dd674ccb45dd08faf751c68f6a621a0050b650a513"
+        "sha256": "f1dbabf6f4117d47a1ff0feabd19edc070a2ee1e4ea3956c75191196fc890d0c"
       },
       {
         "path": "scripts/studio-sensor-checks.cjs",
         "mode": "100644",
-        "sha256": "3246341c987c8e1765a83578a8adb0ef989d412a9804b5d2146f58fb673d7f67"
+        "sha256": "3f496608ad45613f015b08aba36ce2cfdd714dbd6421612b04cf0b1a5e5f9c66"
       },
       {
         "path": "scripts/studio-shell-checks.cjs",
         "mode": "100644",
-        "sha256": "01e6af680bb0d530235e9cf94db4de4a4113fb21533a071fc998d5d563d34425"
+        "sha256": "d0c3031e15715d5969f116152f7e5dcc3bf7263e4917c6ca312ade8d0fdece87"
       },
       {
         "path": "scripts/studio-signal-checks.cjs",
         "mode": "100644",
-        "sha256": "4be090651a27f6d96aebd4a69b53a36d1fb8255a06c57491969f8e0021f8099c"
+        "sha256": "167e4963320c7877f85550a4aa3f206353d37d1e0829664bfedfd29657f826b8"
       },
       {
         "path": "scripts/studio-streaming-checks.cjs",
         "mode": "100644",
-        "sha256": "f67dc862ca1efb90926536895fd797d289188945e5ef32579d34be7c75ede1d3"
+        "sha256": "2e9763e36195fb2b3fc48dfcde8b0cdf4f05bc970ef8c557a50cf7e6a8212064"
       },
       {
         "path": "scripts/studio-transport-checks.cjs",
         "mode": "100644",
-        "sha256": "ec3518bc1e595849c12c71d94974400dab231162def88208fdc79e321e4eafc5"
+        "sha256": "3916fa45113b33861b1f3479f8b388a733b52ddc87b85e0ddbd5d65b3a72dbc9"
       },
       {
         "path": "scripts/studio-web-cache-checks.cjs",
         "mode": "100644",
-        "sha256": "a92fdb64e257629f20f1446b1531e40c9235f9093767b8dcc1eb6bce7825742f"
+        "sha256": "1b470bfc3f3d421318899ff398cd02c121e24c7ea993dd11d99aacb10ba3d3a5"
       },
       {
         "path": "sites/access-point-capacity-desk/index.html",
         "mode": "100644",
-        "sha256": "1b3619b4bdffd71c6de8309f9f9184af8dbaabae80d6a209ee767664a4c3def8"
+        "sha256": "998b2091888dd76bbcaec00afcad69c16ee818538cb2e90935b467e14f1bf42b"
       },
       {
         "path": "sites/acknowledgment-window/index.html",
         "mode": "100644",
-        "sha256": "81c040eedba1dccc3b9bd7faeafcd4b6e70aaa15d5a3add18889253e7a46a11a"
+        "sha256": "da8fe8995aaec2dc4718643f3c90fb49c84732c060eb16437ea9c40ad45d9d23"
       },
       {
         "path": "sites/active-high-pass-desk/index.html",
         "mode": "100644",
-        "sha256": "217f10fe1ec839fcb93c99d87b7dbe0eceaaf027a5e0785ef92e1a68ad97930c"
+        "sha256": "02438ce74e3abf8b3330c11580e28678e6b6782bad8d878aa2bbc683a5d67af5"
       },
       {
         "path": "sites/active-low-pass-desk/index.html",
         "mode": "100644",
-        "sha256": "99c35b8fdac2198ac15ffe164e4acdd5a18796ace008c37fecb8ab949ed8263e"
+        "sha256": "98ae02614543529b71f67cbb45eb1733a5200c3813f67a4ccaf4fc6ab846536d"
       },
       {
         "path": "sites/adaptive-modulation-lab/index.html",
         "mode": "100644",
-        "sha256": "549abffa6a4a6a8a23e9159bda44c0b56c1bd86dfea07f7fb8d232a439e82490"
+        "sha256": "cbc89d259542079d71261ec09f5b31c21e1e5f18e3f97ffc32dcdb346f59f5f6"
       },
       {
         "path": "sites/adc-calibration-desk/index.html",
         "mode": "100644",
-        "sha256": "bad4512b5bc67a752553f900f27b2c3ef877854be08517534cf29dbc91b95c41"
+        "sha256": "d4f2b4a3b7e363eec350f4a554827ac771f3f008182ed80a3c4fbd6aa1509e52"
       },
       {
         "path": "sites/adc-code-step-desk/index.html",
         "mode": "100644",
-        "sha256": "084619ed41cd1adac63bd8e97893abd8fbcb4fab5a86405eec4322dec471ebf4"
+        "sha256": "19d71514250be534ef52116f919c836e6ba8a01899d5527ef322ab4ee39a26da"
       },
       {
         "path": "sites/adc-missing-code-desk/index.html",
         "mode": "100644",
-        "sha256": "ced97e7d9c96ab02ad889c668a8d8880dacf905c88df56359631c0f79ba8be77"
+        "sha256": "114dfce05e1e8cc17007f5605d2d10f8c1b8dfb8fbe692ad7dfda45736cbf027"
       },
       {
         "path": "sites/adc-reference-drift-desk/index.html",
         "mode": "100644",
-        "sha256": "912feaf59f3d0b51136d1206549acd08ef162ad97a07a51dc393f3a9a33d790a"
+        "sha256": "4c26da36e68ef620142b223ddcb26c1df99bf1b3373888c798ce127e192554b7"
       },
       {
         "path": "sites/adc-selection-lab/index.html",
         "mode": "100644",
-        "sha256": "eca5993eb01e21502824feb932598456055057e41f3f8b121894c8e5739923d7"
+        "sha256": "52d3f2a1b4c33f59f57bdf302f58015b3f7acffc6e2671e762c2fbac38b78af4"
       },
       {
         "path": "sites/address-block-fit/index.html",
         "mode": "100644",
-        "sha256": "68d23f483d876cb110a522109db6775abac7fd964c34e034a50acaea7d7aabef"
+        "sha256": "efff3042b0c2db9b70082845298cb886ffc14565f3d655c8b1604be9c3099906"
       },
       {
         "path": "sites/address-collision-clinic/index.html",
         "mode": "100644",
-        "sha256": "e56002b620b6432d99f6e530b8b1b809dc2e6d7d03e0c3401aacacfdaba661e3"
+        "sha256": "f726fabdf687cdf58faec33d79b6447c89c94e6bca238d820a0ddb5c5d0088d6"
       },
       {
         "path": "sites/address-encoding-desk/index.html",
         "mode": "100644",
-        "sha256": "a7a171b0ad0db6a8d98690cb0e3367e66c2bd7773c42ec8680be80424dec6422"
+        "sha256": "58098781f2a5dade24c93d45f34cd077f3e823f64aa8c4b01d6b306c7956f3f1"
       },
       {
         "path": "sites/airtime-window-scheduler/index.html",
         "mode": "100644",
-        "sha256": "ecaf02eaf452df746cfff7f922937276b7e83a9bd01cc41aaec07b5688711083"
+        "sha256": "49882002689263b5016188f819b8e84c4e166aa72c469d415f2ecbfeb0d64d20"
       },
       {
         "path": "sites/all-pass-phase-desk/index.html",
         "mode": "100644",
-        "sha256": "c41fbc938002eabcfe68281510b0cfed9c36246aadec5a840760a0679ed0157b"
+        "sha256": "ada1b5ee3a46c23b53badd513689150309f60cd2ada8613bb364e724403a65bf"
       },
       {
         "path": "sites/amplifier-bandwidth-desk/index.html",
         "mode": "100644",
-        "sha256": "8431931f4973e3ec2ddf9afe865d18790eef3839539a7a6fe628dd168fe260f3"
+        "sha256": "b5ebb2d3ffd756cd697b843ec8565e210eeb80c54ec3df978e8df4bff0793738"
       },
       {
         "path": "sites/amplifier-chain-fault-desk/index.html",
         "mode": "100644",
-        "sha256": "a1a554069e82ed6a60bebaf556f5034df36967126647b6a1d3c3469da89c5cba"
+        "sha256": "2cf7654c41ee32b2a96c8405a1981cf234a8e81fc2ce3a735324e76a82ef723a"
       },
       {
         "path": "sites/amplifier-design-lab/index.html",
         "mode": "100644",
-        "sha256": "dbf4ecb60021ace52d6d5902d395249d290427ca7118e2bbef13ae3cd2b53431"
+        "sha256": "9208eaa4c7313ccc3bd9cab15acf1bdef286e62fffa9cb85e7b6561a0178bdb3"
       },
       {
         "path": "sites/amplifier-offset-desk/index.html",
         "mode": "100644",
-        "sha256": "c5a3d6ff516089db150f1bb22676e56068368761552befaa1c0b6332d8d9b2cc"
+        "sha256": "a329ab13fef6066997554c444685f9aeb5a865d30bca79ec5a868aada5ea9e9c"
       },
       {
         "path": "sites/amplifier-rail-desk/index.html",
         "mode": "100644",
-        "sha256": "9337d0b14a79e4f327781b5805671044ccd038f76db2c9e7f33716803f9a4fb3"
+        "sha256": "99f399717e273be5795e5ed8186987a0f78a074f771545610a0179b667a05538"
       },
       {
         "path": "sites/amplifier-slew-desk/index.html",
         "mode": "100644",
-        "sha256": "326ffe06fcfc6f7cc679e085ded989796a5fcd6d060b9c58dab1af50422824ce"
+        "sha256": "fa98cc12f55ba703acfdaf3bd2b266327e7d584f0c7a01c0e2bbbc19c5d38156"
       },
       {
         "path": "sites/amplitude-keying-bench/index.html",
         "mode": "100644",
-        "sha256": "45d6e56200416c87e131d9e062592a8f31219b0f7e5c2fc534f4f189ae581c19"
+        "sha256": "108f68480bec1996e246875a7dbbafa44aca48d3f763af012f0673b74c164841"
       },
       {
         "path": "sites/analog-temperature-offset-desk/index.html",
         "mode": "100644",
-        "sha256": "6aed10b026164ec0136772c6a811f3fc620b3e229e0a6b8e4b2743a348f7f673"
+        "sha256": "3ecf7e6e2e4b6abef5c600339f35cafaac4c68b163514cfaa9b482a1b66837a9"
       },
       {
         "path": "sites/antenna-coverage-lab/index.html",
         "mode": "100644",
-        "sha256": "5560dcf4ddc7025037130222c804b94577f79da6c19ca785227c723946b92f82"
+        "sha256": "da4f5879e7ab9cf0495412393b5b3a40e61057fdf2d1f4e025980a4281805e6c"
       },
       {
         "path": "sites/antenna-diversity-desk/index.html",
         "mode": "100644",
-        "sha256": "1cf7d3a3ce71374b369d90d1725076142df6243d99ee0bf7bcb8757badd1be8f"
+        "sha256": "684e56b2544f08c4f0134916d3cee55bd2615ca0c3849db1ac42594458197995"
       },
       {
         "path": "sites/antenna-heading-desk/index.html",
         "mode": "100644",
-        "sha256": "27e9da9b95c4337b5c693c43685ced39139566791f70702a63adb9cd064dc8a7"
+        "sha256": "13afa37b0dbc6abeb11debaa99d0867cb2a10096cc2b179c60b1c70f9f20d950"
       },
       {
         "path": "sites/antenna-null-finder/index.html",
         "mode": "100644",
-        "sha256": "90dae42d8181a70827bdcb73a5db83264427f50d5b964de444183bcf6519a62a"
+        "sha256": "30410bbaf8a8125015cacdf464653b80c383b610bc3496cd74188dbc62b0f565"
       },
       {
         "path": "sites/asset-version-trail/index.html",
         "mode": "100644",
-        "sha256": "e626c248d8600276c422af15a2172950deb0c59972a7a452c76315ff2f4a7075"
+        "sha256": "ad23f369a8f44b865104351b024dddc7a0647236932a8476bd799fb0e8205009"
       },
       {
         "path": "sites/back-and-forward-tracks/index.html",
         "mode": "100644",
-        "sha256": "472c11ca80fbfcbb31f5b67c7d9719e539d33b14d954f92c4c2a3e66c35daf44"
+        "sha256": "accc77208f2c9b8777252b41102cb2c76874c7ffc6b120b1ca04f18e079d70c4"
       },
       {
         "path": "sites/background-wait-desk/index.html",
         "mode": "100644",
-        "sha256": "a8915d5c8e9e2de92f09aac0eb737a03a585d175ce3405cb15d0d73488401552"
+        "sha256": "0d417999560b64c9b3782fce7affbcbd43bbdaa613a374c2f85282ceebb301c2"
       },
       {
         "path": "sites/backup-chain-desk/index.html",
         "mode": "100644",
-        "sha256": "0e9e545e5840a9dab4949a9d81c282ac6b006f6d8e7e01eda7731aa51ea81973"
+        "sha256": "2699d82f7ca354dd2802a0f8ce53fb4b25cf3a003aafab6975980562594f9e09"
       },
       {
         "path": "sites/band-pass-filter-desk/index.html",
         "mode": "100644",
-        "sha256": "95d6c5cff4a6161203a4c10b7cf88720605dcc84b9cc3db0e81e2fd207426a73"
+        "sha256": "e0964044bc71e7b30ff80d97bcd90aff702e49d0a95ca7fc16e7150b3f238b50"
       },
       {
         "path": "sites/barrier-sync-desk/index.html",
         "mode": "100644",
-        "sha256": "f6f484c53508ffdfba82295727d115e10d91111879af969b9ea18837658e5b2a"
+        "sha256": "23c9240deab2d62e109296cc98d621d70bf4c8f680034a2d9a4cc28767550dda"
       },
       {
         "path": "sites/beamwidth-selector/index.html",
         "mode": "100644",
-        "sha256": "3377b18743ae384e53a8f6cbd658bcc3af914e6e3f6b6f383857d2d3ab862f13"
+        "sha256": "98c7833a384d28dd1d852a3b063f60715972e3057331ed1d1687da2c2d6d647e"
       },
       {
         "path": "sites/bench-supply-limit-desk/index.html",
         "mode": "100644",
-        "sha256": "0a4f59d3d82d3b804ec5ce605e18466b3f25cbe396e9e3290d3f31c747470fff"
+        "sha256": "94acfb69fa448ab33ba9da6bd42c51dd73bbba2b37bacc70b07ac78d83a07db1"
       },
       {
         "path": "sites/benchmark-speedup-desk/index.html",
         "mode": "100644",
-        "sha256": "5521d191fbdfd85f58cf999abb573a88a351dda1b7a6037bbe30a9a913f0b4b5"
+        "sha256": "46bb1df7a0ddb5ef9753d75d1f3867ea9d61ec8ede589abe781599c469cfc71d"
       },
       {
         "path": "sites/bitrate-ladder-bench/index.html",
         "mode": "100644",
-        "sha256": "4a40a79afd6f11fd5b8acc3972a4128da2c61ef278f118036c6d799923631dfb"
+        "sha256": "5f392baefe1de44e2ce076b22f46ed767c7dc63d3e9540eecba0edb2b4ea7b02"
       },
       {
         "path": "sites/bluetooth-discovery-desk/index.html",
         "mode": "100644",
-        "sha256": "a1ac96ee4bd6495a94f5cf05f7cf52ff2b25c62cb882bb9a13f57b5a3db14332"
+        "sha256": "e90b9c9f12962ec4e4fd4747f5ce060b0ff398f9434404c482c5f77076aef320"
       },
       {
         "path": "sites/bluetooth-event-batcher/index.html",
         "mode": "100644",
-        "sha256": "f0c7c23df953f00c09bb87bb13becc22aada5309a5ade60a6c24b1b5bf0422fc"
+        "sha256": "7812730fae95313730691dd8441961d02a027c1a4854323f13cac4e13f447458"
       },
       {
         "path": "sites/bluetooth-fragment-recovery/index.html",
         "mode": "100644",
-        "sha256": "3c637b48e99a920cab892590ac1406667cbb46b40ed0d1a456479e6c17d41be7"
+        "sha256": "404e708e78c1a4801a5422dfd0c773ecfc6004719b21ae4931566234341d4ff9"
       },
       {
         "path": "sites/bluetooth-indication-pacer/index.html",
         "mode": "100644",
-        "sha256": "75dd7dc082f9b9d10e119e46b6336a69f16e038a84c81c5aeef79061035a87b1"
+        "sha256": "3445372771eb470f298aec33e0264f0e4928c8dc12e57921eed4f7340595390e"
       },
       {
         "path": "sites/bluetooth-payload-budget/index.html",
         "mode": "100644",
-        "sha256": "4aa7b864b33e5553a7a81bfa14422b73b712a855689e56fd5ebad501a6255138"
+        "sha256": "b06bd7b651fff8926b0a81e8ce98855ae82155189d6a05fd57a98234b265e7b0"
       },
       {
         "path": "sites/bluetooth-scan-window/index.html",
         "mode": "100644",
-        "sha256": "2880f1258006c3e6fefc02b6f57b7f8d47ea1f889a21e16984e85e6caadc5975"
+        "sha256": "3b8235233fa22a7f40a37a7af320431918fa4bef22212de624c4e1593f761ad7"
       },
       {
         "path": "sites/bluetooth-transfer-lab/index.html",
         "mode": "100644",
-        "sha256": "b8c472d37726b3c9b11aafda009e0479ce68062f61b8442bdbaa147cd5da0c85"
+        "sha256": "136578cf98a38daf6059ee806543bffabb03164c1f782afd3b1f13c664a4af36"
       },
       {
         "path": "sites/bluetooth-transfer-mode-desk/index.html",
         "mode": "100644",
-        "sha256": "f78028c81a195f89bc73f92ec2daaf373f53965d681ec009704f9eedfee6cb44"
+        "sha256": "1d0f150b617531f5f2992274dd85ebc903f40ee065a8321ebcc40b84ba194f41"
       },
       {
         "path": "sites/bookmark-trail/index.html",
         "mode": "100644",
-        "sha256": "ddcb23911275a94a2fb3c37c1978c4fb45f9745e66971cc7c779700b03fe6298"
+        "sha256": "065442adc034812ff60d149c3271e37704efa17ba8264ae49983d0e540f41510"
       },
       {
         "path": "sites/boost-converter-desk/index.html",
         "mode": "100644",
-        "sha256": "405fb4c629fe7344e3f9bd0880f9af808de17a759a97d559bed52c0ed6988ab5"
+        "sha256": "8b4cd08e2bdc01fb828acebcfeb707004de94e5181778b05f8d1c0289e2b7261"
       },
       {
         "path": "sites/boot-log-triage/index.html",
         "mode": "100644",
-        "sha256": "82a60abdb70e5cc1ab871145efa24f96de0689d924b883497aec67dc6a009ea7"
+        "sha256": "eb07d40825bb45be2013bbe38b5b603bb2ce3e0e46f1946622a165813ab33b24"
       },
       {
         "path": "sites/boot-recovery-lab/index.html",
         "mode": "100644",
-        "sha256": "7d58fbb067f68368e48ae5cca16c871edba022164771b91b361e60fc756b7f4f"
+        "sha256": "01bc57fab4f9dc5109af4a57e18fe8dbdc4d793fe04622fad60f38109c08dc56"
       },
       {
         "path": "sites/boot-sequence-desk/index.html",
         "mode": "100644",
-        "sha256": "0146916d278a5b93bacc5994601c05de9e0ce4c8f5d1b6c3e1d7574be28686eb"
+        "sha256": "342cc0f4cffa12273b92d4526ecd362da6c49ce82fe56ed98f7d18d479168a93"
       },
       {
         "path": "sites/boot-target-desk/index.html",
         "mode": "100644",
-        "sha256": "d2b593499b5ea960129ad5b82ba0ebfe92bd6de69e710baa7074aae581432091"
+        "sha256": "b4d321da125675b2ef2c2c3b0a10eae6513e0040455377cee707a2541fb460dc"
       },
       {
         "path": "sites/bottleneck-trace-desk/index.html",
         "mode": "100644",
-        "sha256": "ae6377e0f96abbb4b845a3aa7237b59211384c2581cf788ef3f0ca60403c5e76"
+        "sha256": "844971678a46250c383324b69258084e9118d1f865a2795b048ab3c59b164f6b"
       },
       {
         "path": "sites/bridge-common-mode-desk/index.html",
         "mode": "100644",
-        "sha256": "d767baec7752765f071d2f0bf5a73b890ecf294b77d6869b24f117bfc1901496"
+        "sha256": "9d00f64e79138645dfdf74080a65275f6237a82836e25aa35258024b8ff99ca3"
       },
       {
         "path": "sites/bridge-rectifier-desk/index.html",
         "mode": "100644",
-        "sha256": "6f466884901e34099c0e32acd2957291c0533c20638eddaa5cd48a4a17f9b148"
+        "sha256": "28dc22b80146b7f2d81d59b966a61cf67167b8295a73fe42b2185850d42121f1"
       },
       {
         "path": "sites/buck-converter-desk/index.html",
         "mode": "100644",
-        "sha256": "921b43022e38b5014f69bc291689f4904884725ca1ff4cdbd026b722a5dcf55e"
+        "sha256": "a1f78e91f6ab2adf28e68d5bcd8e38c3f5f30f0f3d03ead4103c23007a18ffe6"
       },
       {
         "path": "sites/buck-power-design-lab/index.html",
         "mode": "100644",
-        "sha256": "c82c957cd30fcabd42a5c064b3fab1249567fbdfa502543dcb00b271550082d8"
+        "sha256": "6260e8a79e54a30a62d6e668bf3e71baa1ff229b6097d49c26070bd7bc1f41c6"
       },
       {
         "path": "sites/budget-builder/index.html",
         "mode": "100644",
-        "sha256": "deb20cff48aad39f32f5497a0bc3e9de57f55a6937b4814ce7f887897d2f72a1"
+        "sha256": "000ded2317107af3fff24d1d2653ea4b61a9bbbb28f4d7172bb6f08222347342"
       },
       {
         "path": "sites/burst-budget-desk/index.html",
         "mode": "100644",
-        "sha256": "850288bc31d27c7af8317652433c86a2221332fb132a99cfe57b827e59f454ff"
+        "sha256": "57c63524940f2d20f12f2322e6a44dd4ff3aa29634583a42d594700a4c5b391d"
       },
       {
         "path": "sites/burst-loss-trace/index.html",
         "mode": "100644",
-        "sha256": "4378babcb11bb1c1173d9ab34051c3d7881003a7068da8d294581d3c55934bf4"
+        "sha256": "1708fe955091c7960fecd3c245c0fd8874d8bf5b8ddc2a63091de4a763c36bd2"
       },
       {
         "path": "sites/byte-range-splicer/index.html",
         "mode": "100644",
-        "sha256": "abdf46a072abf3789934d3d9bede3ca557d9bcac111c24a9fd92c66b7e569e61"
+        "sha256": "0e4f92070a6048204d0df86e4751145125cff586d29a60a42dc0b2d56cc08847"
       },
       {
         "path": "sites/cache-directive-workshop/index.html",
         "mode": "100644",
-        "sha256": "43e5ab5d8234dd08efc3474040c42ebde2b022b187fc353ffb709817a4a63431"
+        "sha256": "a97c4f63a029e55aa94f916f97a204e7a4369e0db3128116ea23087a9e4a04b9"
       },
       {
         "path": "sites/cache-eviction-shelf/index.html",
         "mode": "100644",
-        "sha256": "bdc2b39a9149579d57d418d919503944f49fc53e77343aa8bdca3c94b2e412ea"
+        "sha256": "97d28cb509e33ead2303f8bf818b21ed0457c1839df20a9fe0115358fbfb2384"
       },
       {
         "path": "sites/cache-hit-rate-desk/index.html",
         "mode": "100644",
-        "sha256": "ddb61bdf5231eab209f0df893059d5a333294fe1716c838cf4037abccc95cf1a"
+        "sha256": "292a11ba286acc35755df56914c124decb424601a559f72afe33f36ec1ebaa48"
       },
       {
         "path": "sites/canary-rollout-desk/index.html",
         "mode": "100644",
-        "sha256": "12bdebb07ae812126798d2d605ebc6560618f5e4505d939b1260f6be1fe05bd7"
+        "sha256": "a4abf58eccb08d5702553990e7551f92b1acdfac7aae83ae81c33f5ce77ad6e8"
       },
       {
         "path": "sites/capacitor-discharge-desk/index.html",
         "mode": "100644",
-        "sha256": "dfbc18e4ee843d3e59557a7ed8198a9a970dba5d75495bf44f50f1320333ebf0"
+        "sha256": "d59f72954a4e78b0eaed60dbddda774b680af804f2c15901a0a1eb2b6ea2994d"
       },
       {
         "path": "sites/capacitor-energy-desk/index.html",
         "mode": "100644",
-        "sha256": "d7eebcc9bd33a511ac4ea28de2728ff83ee7776ae12b98efb170932aa460426f"
+        "sha256": "4abfa8e949ee5e23f517e3ad0fb018e5a8f698055fec92971176510b6b33675b"
       },
       {
         "path": "sites/capacitor-fault-desk/index.html",
         "mode": "100644",
-        "sha256": "26eb3ce1310aae9c0d4fe3ac0d71944e44f65c5716a6e1798a2921208c5c07c9"
+        "sha256": "bd4822c4e1dc67ce041874484d49f510e75766f160c3246f5302c08aacbc0e38"
       },
       {
         "path": "sites/caption-cue-track/index.html",
         "mode": "100644",
-        "sha256": "c0d84f847fd284cd2be6a0e6a61e7b66e3ac06cf01ededaeca67a082b4850ba3"
+        "sha256": "0d0b555488bce71c54a111201780ab6307f92890c286b24d63e0bcfcb4005bfa"
       },
       {
         "path": "sites/certificate-calendar/index.html",
         "mode": "100644",
-        "sha256": "ea66f9d198c3aec83cc701c9fd6712eb7b04567418b40acfa6d76ded3afc5985"
+        "sha256": "44ff6c3b57e2e8627945e81e8550140f8cf4ed6d7be77c3a62d1230843f8c8c3"
       },
       {
         "path": "sites/certificate-name-desk/index.html",
         "mode": "100644",
-        "sha256": "c2169411b323d1035bb06c940663f7192bc30e95fbc506e34ea28906b5c80671"
+        "sha256": "566e7621269bf470369ef77b49183c01b81cb1e8c4a1746d993016a0c044314c"
       },
       {
         "path": "sites/certificate-scope-gallery/index.html",
         "mode": "100644",
-        "sha256": "b17dd2ed90f53e0ef06fa4c3159e601548a5f31ec574dc8aae51636ae5cc9462"
+        "sha256": "c05fb97342c6dfb40ef5f55723886b6ed7433af9bfba9724d745d9c615c26cec"
       },
       {
         "path": "sites/channel-airtime-survey/index.html",
         "mode": "100644",
-        "sha256": "fa33c06948cb14684bcdb0490194869471d404c5861e19da658e00faa007381a"
+        "sha256": "5256a942dd7313cd0599e3f69c98987bf53c9d4fe121b17da87922bdd6504f86"
       },
       {
         "path": "sites/channel-bonding-desk/index.html",
         "mode": "100644",
-        "sha256": "94139799985125623a06c381352da73f3ce9eb34b5882eec915ca4ddac89ae00"
+        "sha256": "5f634e0bbfe3d14b02c9502cfedd5bb489247e29749b20ed6bfd6558f230ab54"
       },
       {
         "path": "sites/channel-overlap-desk/index.html",
         "mode": "100644",
-        "sha256": "804ea4eae2e3f5fede614bb2a7e6c21a5acd02b5a9540c45a76a112894218419"
+        "sha256": "cdb96cd2ae95de93feced4dd3fbc7d5953f12fc6a1c7ca1089e7ee180556ecf8"
       },
       {
         "path": "sites/channel-switch-planner/index.html",
         "mode": "100644",
-        "sha256": "eb5b40a6d99433fb2c4df513e265dbc78ffe2f211828057a00ab4d31be2ae9ba"
+        "sha256": "e9289dbaa681923b60797bf54f0e6daecb5e2e9b0f0d616b092446b89f58d2df"
       },
       {
         "path": "sites/charge-threshold-desk/index.html",
         "mode": "100644",
-        "sha256": "8b9c280132479b8a5b2dbe58115ba3434591680b923a8bcd23317e5e6f974963"
+        "sha256": "3459b55b7d76781cb1ec0abffe2a48509df3c98a98f264438dff63d6c3669e07"
       },
       {
         "path": "sites/checkpoint-recovery-desk/index.html",
         "mode": "100644",
-        "sha256": "4bc05453a756669f28ad2e44cf8e99abd5bfec025409da3d640936590038a107"
+        "sha256": "09e3a9a65ed3bbe1147551b5d535c924e862b0a33e959c114cad65fbc1bf5f99"
       },
       {
         "path": "sites/circuit-breaker-desk/index.html",
         "mode": "100644",
-        "sha256": "cdd8fe40fbc0b3b95ed17046c857657d0d7e7f2faf687a00c350e4c4ea904efa"
+        "sha256": "6466d1f332c1e7740edac6dd0e364af145ca5658f6445f24366f7d8d1a5db9ab"
       },
       {
         "path": "sites/circuit-troubleshooting-lab/index.html",
         "mode": "100644",
-        "sha256": "4dffd51e8e7cf155bb16d3c3585d0a55f5ab91c760a92fc96f2c3b56ff8f3d25"
+        "sha256": "88fd7b283c976e58f40200e31f0cdac687c1f4b0bd65a0f63666dbe486c379fb"
       },
       {
         "path": "sites/clock-replacement-desk/index.html",
         "mode": "100644",
-        "sha256": "bd3ff38dffd7660c940fb2b7b489927fa4152577d3fb57742766118289537266"
+        "sha256": "6720cabbbcfaebf42f67ca1e16add9ffa45104caa9a154a70542e1435e2df392"
       },
       {
         "path": "sites/clock-skew-mixer/index.html",
         "mode": "100644",
-        "sha256": "286f60fa5c25b57f7da6d82d69aaf653db8f17d1543384f0380851e28ed85fbb"
+        "sha256": "6c7dece05df9f066716e1daf9055667e505f00029d654d54c46b887f87d9a9a6"
       },
       {
         "path": "sites/clock-window-lab/index.html",
         "mode": "100644",
-        "sha256": "fccea7586f3b4a767e88d74e019d9aad8a975922482e8b043409fdc631fef9c1"
+        "sha256": "fee1cd7ee800d848355ff16eeafef9d68e624eb7b9ed505ee0a02b8cae5df47a"
       },
       {
         "path": "sites/coexistence-planning-lab/index.html",
         "mode": "100644",
-        "sha256": "3f631dc3d61459667bc48e5e1200b3dce1a816bd579e8a9ed751bbd5d0cca803"
+        "sha256": "c665989a4112b2a78cbddcc8fcdb86541e27bed12ea0260f3de508dd1d43887d"
       },
       {
         "path": "sites/command-lookup-desk/index.html",
         "mode": "100644",
-        "sha256": "f201a5b1a98811d94ebefb51d86b885fba81af1aa515527186c496cd17460707"
+        "sha256": "e87e5644973f5e2a800743aa60b37c585813fd66990c7b10187f360da9803104"
       },
       {
         "path": "sites/common-mode-rejection-desk/index.html",
         "mode": "100644",
-        "sha256": "440ff661803ef05d153a3dbd5b7b99d10aee11b27d74bfcefd61e9b2b4f9310f"
+        "sha256": "55837e08f9c0502f2669b8de2a6e1a6e77b7de7a88fc9a9efa172618b6a05fb9"
       },
       {
         "path": "sites/comparator-threshold-desk/index.html",
         "mode": "100644",
-        "sha256": "5d5451868e1b63d03c7e5ed777bda23e2c1c6e8c43c779759a77750b11b67ec5"
+        "sha256": "eadd7ffa5d814d1e3cacff12f0bb26627171214436288ead5c009c11f111f756"
       },
       {
         "path": "sites/condition-wait-desk/index.html",
         "mode": "100644",
-        "sha256": "67acdd4f4906269e115a5cabbcb6c0d637c677063fd5095c89856ddd6dfa87dd"
+        "sha256": "e5268abc60b91d42a2f59257075ae2ebec382b3477cb59a2b1b10da0b99e483a"
       },
       {
         "path": "sites/congestion-pacing-track/index.html",
         "mode": "100644",
-        "sha256": "5f0302a9f68ac8e4a24f37046fc2a3fa82fe9e71299d4fcd53189cfb65823c36"
+        "sha256": "42e599c6ef1e2ec68e0e5aba30b832bc7cf168f256cef118dbf6ef0bb89af233"
       },
       {
         "path": "sites/connection-backoff-track/index.html",
         "mode": "100644",
-        "sha256": "b3fb6b2a8f23d3e46613967959e8089cfdea8ffbd231da1bca6a9a82130f1934"
+        "sha256": "80514735587ebd41ba87c97ca8bfe375f45ef6acceb3997c21852edb9f872668"
       },
       {
         "path": "sites/connection-greeting/index.html",
         "mode": "100644",
-        "sha256": "b99204fad8e5ae82cb9caf7921c644e1c25ef4b8bcde10b3df214df2d202cd91"
+        "sha256": "457e3b44ea2a2240d74c6345c6a7b793a8d8fe92b766cf7bc3841e5c86f34473"
       },
       {
         "path": "sites/connection-interval-planner/index.html",
         "mode": "100644",
-        "sha256": "6a21e21e16006db17cc9057aaddff8098b85f36f3356396d865a0f9fccce759f"
+        "sha256": "b438426422e6359a45a4b0d9c4865f92f01d383d90d8359b22290ffc2bd66815"
       },
       {
         "path": "sites/connection-stage-inspector/index.html",
         "mode": "100644",
-        "sha256": "8d755fd2ddccd4fca95a67b2a8a6c7353b12c856d232a3d600abc525dc573728"
+        "sha256": "ad985a860ba81fb1396b7ec465e71a9da2bd8ccdade8e07e8129b5edd9d3bd83"
       },
       {
         "path": "sites/constellation-decoder/index.html",
         "mode": "100644",
-        "sha256": "ba7193814c73970622d5b034a0b20a12edece4a30ec92f8f739f1084249d1f95"
+        "sha256": "14bba5422d7e57bc1a1e32b120574370c65d0b6a19601b5dbfb5b256cbeacac9"
       },
       {
         "path": "sites/contiguous-allocation-desk/index.html",
         "mode": "100644",
-        "sha256": "2e71fcd646d0f743a60cfa446b655d4e446ee3b40bbce5b85f74a94f2855c650"
+        "sha256": "6e1e4955463cb8de79792671a6bbf9aa525d25d337ae3c35e0057b9aedb90069"
       },
       {
         "path": "sites/conversation-thread-loom/index.html",
         "mode": "100644",
-        "sha256": "7262c348b78bae398111213ff6c3c4f34703e62cb2d02064cc7aee2088cb6cb8"
+        "sha256": "c0e94b8b5d4dfdfa2393f29de815afd4707477c218a07d292dd6cb7b4c27caf4"
       },
       {
         "path": "sites/converter-efficiency-desk/index.html",
         "mode": "100644",
-        "sha256": "0078c8a06d7bac7226601f7e18d413e843bc4c5f180b83f99f506ce8c8639ea0"
+        "sha256": "b272137bea35785e0b267b1a5d8a34a2d414302dd167c38b4e86711286c01446"
       },
       {
         "path": "sites/coverage-handoff-lab/index.html",
         "mode": "100644",
-        "sha256": "1a2f90ed27d5fc4db7b7592e1a87a18a8ba13ce95fb9486e6c34a06807bb0ba3"
+        "sha256": "1141d73eebbb125482b48681a8e2ec9bd0f86cddaffaedd64f99400c5f865c7e"
       },
       {
         "path": "sites/coverage-survey-grid/index.html",
         "mode": "100644",
-        "sha256": "d0008fbf92ad0fde60a30631932013b6dfab0b3e661a8dc33294ca744e07dde0"
+        "sha256": "2c184bd250047f753c4e6c00e9c085c0eb6e79c3f8cbb3463f79c0f6b60d2b9b"
       },
       {
         "path": "sites/cpu-quota-desk/index.html",
         "mode": "100644",
-        "sha256": "fc20bf3e42a12cafa63d5cd89afdb9264148ab7f4724e69c957108f9876e90c4"
+        "sha256": "416e27d9f289898e3b50ce8987aabc928e88ff89ecb0dccf3e818d013e89340a"
       },
       {
         "path": "sites/cpu-utilization-trace/index.html",
         "mode": "100644",
-        "sha256": "db5355ba2ad165699d4f8bf1fa23eb537c5ba9f05b92fcd1a2fcea9cd511f611"
+        "sha256": "6a96bd1dc2cafdf73e963709821a6128153887d558c5537009afe9266549a5d0"
       },
       {
         "path": "sites/current-junction-desk/index.html",
         "mode": "100644",
-        "sha256": "af3345b0832fb98001c93b9406f84e2bfb7c2b1cee1733a990bed7f5376dd026"
+        "sha256": "4921540bcbfe0cc33fa64755d3fcc7f09325547d8b861c34aad84a1ee84bd929"
       },
       {
         "path": "sites/cycle-rate-divider/index.html",
         "mode": "100644",
-        "sha256": "baf4a8226850f8dd888e3b2c37e23dcf37763466a98a0706f5ca28561d5dd825"
+        "sha256": "5b7a8fbb061e56052df2207ec3418c088a3bda00a19fb96c22a97d55aba43f07"
       },
       {
         "path": "sites/dac-monotonicity-desk/index.html",
         "mode": "100644",
-        "sha256": "79d4076a6cfe164398dcedb809d994752df48ab375907acc3a181b2e089b5cac"
+        "sha256": "950556a4cc18f6ee48e6df9f691c68ee98b662140af13977a40feb94f1aa3f73"
       },
       {
         "path": "sites/dac-settling-trace-desk/index.html",
         "mode": "100644",
-        "sha256": "c3aaa31a769ff8fedf232c0ab883b683a1a6dfbdc44016acb35fe0d62b2ce5a7"
+        "sha256": "0c4a88bb4d13247072bcf80e24e9f3333ec4d396d4aa9e5ed2c6f9ac0388be81"
       },
       {
         "path": "sites/dead-time-switch-desk/index.html",
         "mode": "100644",
-        "sha256": "8405b4a99c8ecbd92b6f90090d4963fb1f2958ad2d82e90de06b3242f31bf73c"
+        "sha256": "f9094ecf56e5dcdd027d61ea73f6e55ea7ed7b38bd15fc4d1fbc4fe03b9dfb4d"
       },
       {
         "path": "sites/deadlock-order-desk/index.html",
         "mode": "100644",
-        "sha256": "5371f8e5ebbdd9cdf97c6250cd4ef31c8b6fae534ecfd7f16965e646acd838d7"
+        "sha256": "022ef55b27a0466a29f99a59aab05b1535e08d7912ec989bb394270d8aabd13c"
       },
       {
         "path": "sites/deferred-action-review/index.html",
         "mode": "100644",
-        "sha256": "2e2b5c6c74902a5dc3b500979af8d9cad8c2ce5d592a94053886861ed6f579d9"
+        "sha256": "0337b9beecf402b1f63aae1cb1eb468df3ceb31ddb77fe9b60f8db897e89a62a"
       },
       {
         "path": "sites/delay-variation-trace/index.html",
         "mode": "100644",
-        "sha256": "ee864a69f2ddc56b2c922e3e4b753047b2adf4a6720e9c905d4977d37aba0c3f"
+        "sha256": "4f172a0c4e043bbac2830b495e2a2ab8d271c5a2769a1399648a18765c0a6e36"
       },
       {
         "path": "sites/delegation-boundary-map/index.html",
         "mode": "100644",
-        "sha256": "570aabe0342c64e511cc972101106ecb36561cc8ef1daedf49a20c9b8c61e314"
+        "sha256": "00210dd538469711d4ae375df31d91ddde1c9d298fbbc44de873b428716135a9"
       },
       {
         "path": "sites/delivery-status-desk/index.html",
         "mode": "100644",
-        "sha256": "3f6e4303783e244ad55b7ba6fc0d616386d65f926c7f8c6a2be89888f6698e37"
+        "sha256": "efa1705044b6073916c19c1212f827f5a8c95548cf16fd3f496df5ff3b9e65f9"
       },
       {
         "path": "sites/delivery-trace-board/index.html",
         "mode": "100644",
-        "sha256": "62e62e5319c3b2f1f4d339471b7e1ead87c977bc72c3be0039c5efe4ab62f2ed"
+        "sha256": "de1bad42c4f9c997c3572034e013feea7979de7ecf9d9541b5a762e4ae703766"
       },
       {
         "path": "sites/detection-threshold-bench/index.html",
         "mode": "100644",
-        "sha256": "62ee58f32ef1432aace8c47641732cccf76512c28e89f4d122485371e295c9c5"
+        "sha256": "d06020c05cf6dc567c4058cd8070e4bd90eda405a5dc9cdb5827f8ba57c6236a"
       },
       {
         "path": "sites/detour-control-room/index.html",
         "mode": "100644",
-        "sha256": "b2ea5626808d22a9c8837a6bfc6811c3b3956db35a084d7580195894fe6f41eb"
+        "sha256": "c9691651219ae5a0b1248cd6cf9eaee47e1abb27fe6efaff849ade95dd2fc844"
       },
       {
         "path": "sites/device-io-lab/index.html",
         "mode": "100644",
-        "sha256": "caaf2f467a3a5b6f789d4b178e74bc6aede98b757acaf7051f7339457b3fa0f3"
+        "sha256": "032d8d28a487b92b1dc3a448663990711e30a2b36cd1649797192932b2385fc3"
       },
       {
         "path": "sites/device-register-desk/index.html",
         "mode": "100644",
-        "sha256": "43f59b92e2c27f2abeed9c69de909ec65117d4e8514eb57cabbf0a884828bfeb"
+        "sha256": "86da4199bfff810d820e285956c5266fc5c1023367da583c4db207a480af88ac"
       },
       {
         "path": "sites/differential-amplifier-desk/index.html",
         "mode": "100644",
-        "sha256": "d93c9adc3123647175303eda4c4c375f667ef8409ba424e63ee31cd2bcdc4208"
+        "sha256": "d8412aec03a8be30bda934c35de4dc14327978fa14017f2d004261c789e7e8cc"
       },
       {
         "path": "sites/differential-phase-encoder/index.html",
         "mode": "100644",
-        "sha256": "aed6955f66d5be26c992a0a05045b615aff5ffd2cc0f6a6db6ac56744f4eb519"
+        "sha256": "d63c7b927670906168e2897a8e15ebe0bff6fca01c2b4ba9c9f2653582303a29"
       },
       {
         "path": "sites/diode-bias-desk/index.html",
         "mode": "100644",
-        "sha256": "117d147ceba35cf90a99aab5c1403c933f82d270b9a691fe95c53d2f6d1b3a0c"
+        "sha256": "06fde7b2e7413c890e8684c823c2ebb24af0a99ecdc1f41bc81c616dc99f8d17"
       },
       {
         "path": "sites/diode-circuit-lab/index.html",
         "mode": "100644",
-        "sha256": "e9e68b0807721dc4073fe3a140feccf5c2fb200f5e6f2c4b39c9ce28ab749169"
+        "sha256": "6a71c4054e3b7533e9cf3fe5dd601bf19d2f8efeba2d88031e3e7f9a129ddaa5"
       },
       {
         "path": "sites/diode-clamper-desk/index.html",
         "mode": "100644",
-        "sha256": "abe69849bc666c99c3d7ac7776c6eacd762037d03bb243dc3f338ca7d8b69b15"
+        "sha256": "7efe42b33c83a24affe413d604de387dd394737e6eb15ea410bc168a8dce3948"
       },
       {
         "path": "sites/diode-clipper-desk/index.html",
         "mode": "100644",
-        "sha256": "9b71f806e92e87d5ca0bfad4427b56f56dfd6582364ac504a92daa2a41b0f0fc"
+        "sha256": "ed7246d7544cf133871f4252420e8ffadadd3af2ce197ba50ec56fd9ca664dee"
       },
       {
         "path": "sites/diode-steering-desk/index.html",
         "mode": "100644",
-        "sha256": "b8a09abaea311154f6eebf939c590eec804bd055e0c6db56eb047f418d298169"
+        "sha256": "95b10a942b559739537bd541be05f4bee488a67ea0191a44cf6b4ee3ed8b4cdc"
       },
       {
         "path": "sites/directional-link-test/index.html",
         "mode": "100644",
-        "sha256": "7c092d6a7e986c06643e60268824553607b271168e7d885aa2c3e250d3fae432"
+        "sha256": "7101e5477a993a5283d4b7a1f3b6f953c28ac8c5ff5c76c0abeba1b9a9bc34fc"
       },
       {
         "path": "sites/directory-lookup-desk/index.html",
         "mode": "100644",
-        "sha256": "b90beb4ea1ad1b496b7214012a1f333f073979a32a4cb90b79cc945a5aeb17f1"
+        "sha256": "1a60739cc82cbf90c21e89a87db218bb234e088a5049d0048fd847b36753fc21"
       },
       {
         "path": "sites/disk-seek-scheduler/index.html",
         "mode": "100644",
-        "sha256": "787c0292deb1db0d60e80eba922bf0d1eccff94b936a3871eebd66c2dd5266b4"
+        "sha256": "e03144fba2cd46ab6a0f5d4d0141b678e63124c0c857227acb3c338ba6695b5c"
       },
       {
         "path": "sites/distance-loss-track/index.html",
         "mode": "100644",
-        "sha256": "0a8856b93b56bfa55792ab3a88acf46e1d81845aa85e73a2a54acaa934fb5998"
+        "sha256": "a6fd6d5efc42366f6801e97fbdcc871dd2189ca420ebd06059d418fa1c143e04"
       },
       {
         "path": "sites/divider-fault-desk/index.html",
         "mode": "100644",
-        "sha256": "9b9c464ea96b067a16bf3c2000f4a1f315893ae4522334a995d813f783dc9d26"
+        "sha256": "abe07dac23b66c47105ebf4c64c9eee2a7b191ff81e4d7272bf158b07e143633"
       },
       {
         "path": "sites/divider-load-desk/index.html",
         "mode": "100644",
-        "sha256": "543405ce99e49cc0c2f9be67a7e2197e0779fd2126ea25968630beb2e9544248"
+        "sha256": "22e51028edd9dc852f4c12511d710576614d1825e164c35703881eee7a39afd9"
       },
       {
         "path": "sites/dma-transfer-desk/index.html",
         "mode": "100644",
-        "sha256": "a2e7840a72dd5699ca340617a6ff6ca927103c56a16f93418f251ab1cbd24139"
+        "sha256": "93786cb4bdde673b6a2473b3762f7ff8bf6d53fcbfc068c07d23dfef861896b5"
       },
       {
         "path": "sites/dns-record-sorter/index.html",
         "mode": "100644",
-        "sha256": "bb0c6115c6fd144b76f216412c5a7dc091284aa2d01d4e597c69d6cecece4c37"
+        "sha256": "5adbdedbecaac28a7d34fd2b07534fcd1868646dc112941a909a2e4a716c65f9"
       },
       {
         "path": "sites/dns-views-desk/index.html",
         "mode": "100644",
-        "sha256": "1e3837b6e8c8cc6e3f4157fe1bc26841328ec7c83d8931feff75bf3c9f57e75f"
+        "sha256": "faeb37947ac8853a206d0a42f5ab50f933e142b8e4d52483e76ef00d096be495"
       },
       {
         "path": "sites/download-resume-marker/index.html",
         "mode": "100644",
-        "sha256": "c31df1d21bfbf9fe2c561e8d927e88fa92e3293130883fb302c028b856175209"
+        "sha256": "eeb00fffeb235d9f8ebef1304f6154eed37d96a8c5001c25d869173df5e2f74b"
       },
       {
         "path": "sites/downtilt-footprint-desk/index.html",
         "mode": "100644",
-        "sha256": "c9c20960a1978df9784559e8136c072de4ac7571d9032e35ac817a7a1a70d5e7"
+        "sha256": "562f10841d26a754406c84b7c507489c13a573ba459545ba81bfd62621642ec9"
       },
       {
         "path": "sites/duplicate-receipt-desk/index.html",
         "mode": "100644",
-        "sha256": "feb0fcebec06cf5141123e8e959592d16c2f4f79fc076649f6e2c00d61937487"
+        "sha256": "242884c41d8dbf5626de09d92a4173a436c5a0bf5464f62fe6ac128b7cf47e68"
       },
       {
         "path": "sites/echo-distance-scope/index.html",
         "mode": "100644",
-        "sha256": "5455bb2d3e772aca4e14f32df54c8895e02e8c2288ca531382834f338130282e"
+        "sha256": "6ce503263e5e2b6ede9a05a14c6ba455bd13d3e32ba802dac3e6cceaf6ff2ddd"
       },
       {
         "path": "sites/environment-export-desk/index.html",
         "mode": "100644",
-        "sha256": "ae90011fcd31a0729a4a86899106c86359a40b227660f850e00e08010e329716"
+        "sha256": "ab5d3232e7f5ce87c3b47d75598c6369b86cf8a2d499b421a0331d92e3d933d8"
       },
       {
         "path": "sites/error-budget-desk/index.html",
         "mode": "100644",
-        "sha256": "f7b7aacabfea9eb7cc87b8709c8c6dcad88ff86535c2549439c01b5cd219985e"
+        "sha256": "e7dfd7ce750ea68df69e2438c22b06705d35bb83194766c65742496a4150d30f"
       },
       {
         "path": "sites/etag-revalidation-desk/index.html",
         "mode": "100644",
-        "sha256": "d117b96fc3dbbadb08816887b3332a211166a777fe7510f38d6c10da92ca8d5c"
+        "sha256": "61da456ef36051c48364eaa5668f17f388381c79d36a2b41337801cd5dc231a4"
       },
       {
-        "path": "sites/event-cursor-relay/index.html",
-        "mode": "100644",
-        "sha256": "76082d57c4409ffe871a0946fe655b1946801c15049f2829e6980c7bfa4849f9"
-      },
-      {
-        "path": "sites/exit-status-desk/index.html",
-        "mode": "100644",
-        "sha256": "483e82fb775f941e5cf115486d6a63eb6d5ffd801c9be28f791fa8fde2c750ae"
-      },
-      {
-        "path": "sites/fade-recovery-track/index.html",
-        "mode": "100644",
-        "sha256": "fb85267ae1c8bf5152421c9d7001561b092ef9a6f9e34a85ed990dda843b7d82"
-      },
-      {
-        "path": "sites/fair-airtime-meter/index.html",
-        "mode": "100644",
-        "sha256": "fae5bc5b8b02e4ab9f9b18571b552d3a1ad97f2f7ee5165b29c380f6aa8b754a"
-      },
-      {
-        "path": "sites/feedline-loss-planner/index.html",
-        "mode": "100644",
-        "sha256": "56f5f5fa8c6dbb8b92beba65a31a87ac5d5e7c6585fea4e5adcc5a1dab464ae9"
-      },
-      {
-        "path": "sites/file-allocation-chain/index.html",
-        "mode": "100644",
-        "sha256": "d71da11abc86f7184f0a8a45763a1ec353c3ed9efdf1d2c48cb20195690bd0bf"
-      },
-      {
-        "path": "sites/file-block-map/index.html",
-        "mode": "100644",
-        "sha256": "6251a6aab64208fe83b3889ebc7020d3ad0c2b83cb31eecd8b100ee7dfc66f6a"
-      },
-      {
-        "path": "sites/file-descriptor-desk/index.html",
-        "mode": "100644",
-        "sha256": "4f863525ce89aa4a3f3e992b4ba280fbeb8c439f89156bebd66637903825f015"
-      },
-      {
-        "path": "sites/file-permission-desk/index.html",
-        "mode": "100644",
-        "sha256": "72280234204f25a1ee6ded422c05b6deb252b8a149e0e0c231f0413b4a990281"
-      },
-      {
-        "path": "sites/filename-glob-desk/index.html",
-        "mode": "100644",
-        "sha256": "1626681d28ddd130519985ab2e410a2cb959b6a47d8c10a6a2e36ae31ceb7f32"
-      },
-      {
-        "path": "sites/filesystem-recovery-lab/index.html",
-        "mode": "100644",
-        "sha256": "aa94511ac6536291b32169513e98991b1658b46d9d05b26617bd01acdd20e74d"
-      },
-      {
-        "path": "sites/filter-design-lab/index.html",
-        "mode": "100644",
-        "sha256": "dd5b9b77be90b6b4988f190b43cfe4dc491c40bf2410d8ec7db5f303edc3e794"
-      },
-      {
-        "path": "sites/filter-group-delay-desk/index.html",
-        "mode": "100644",
-        "sha256": "596c2a3be677a6c07655bceae4d5eb2defadff934896b6029a4cfad5ba42efbb"
-      },
-      {
-        "path": "sites/filter-pressure-drop-desk/index.html",
-        "mode": "100644",
-        "sha256": "f8b07c1044369e0842719f4625540fe63bba8d816a1b1b9add45fb4cfd3828fe"
-      },
-      {
-        "path": "sites/filter-rise-time-desk/index.html",
-        "mode": "100644",
-        "sha256": "1d898f59b5c5dfd62bf0cacdfaa30293cee0f4c73a2ed57b59c2cc9fc2b05712"
-      },
-      {
-        "path": "sites/filter-roll-off-desk/index.html",
-        "mode": "100644",
-        "sha256": "7530f46baff98ebd09ead1eaef2dc1534b7c5c574ab5175abf9d00dfe989a64a"
-      },
-      {
-        "path": "sites/filter-settling-time-desk/index.html",
-        "mode": "100644",
-        "sha256": "0b9665692a165128095dc9536075dd71bbfdbfe5fdb0597aa0f81afcbe341abc"
-      },
-      {
-        "path": "sites/flash-adc-desk/index.html",
-        "mode": "100644",
-        "sha256": "f49319f85c3253c34717d9c2fb3229014d45230c0e051337ba69f1fe183836d9"
-      },
-      {
-        "path": "sites/flow-lane-balancer/index.html",
-        "mode": "100644",
-        "sha256": "b7e7b8b1b2e6da20283d5de4471827d032a11cd6e67d403cb35913c88bc8b642"
-      },
-      {
-        "path": "sites/flyback-diode-desk/index.html",
-        "mode": "100644",
-        "sha256": "3ca91e98c972f9a961f9bcf7f8520f4cd8226e7fb774b888882d90b3d92d7475"
-      },
-      {
-        "path": "sites/free-space-bitmap/index.html",
-        "mode": "100644",
-        "sha256": "5fb5db5b0fbc3a813587dc4c37c491fb0595976b160d910149b55184c497b67a"
-      },
-      {
-        "path": "sites/frequency-keying-receiver/index.html",
-        "mode": "100644",
-        "sha256": "18dc5fa6e7f99f78045a6bd5448f67c6758f3826ae4f207a31e7398a1d3c9bb7"
-      },
-      {
-        "path": "sites/freshness-clock/index.html",
-        "mode": "100644",
-        "sha256": "f2b775aa124ae79a3fa4488b241a6c49146f8fd58b27f18f5c0d371199507ed4"
-      },
-      {
-        "path": "sites/gain-and-clipping-desk/index.html",
-        "mode": "100644",
-        "sha256": "803bce20abf15abbc82247b305f4f7c76b756f0497c76fdbd1586b6fdaaf02a0"
-      },
-      {
-        "path": "sites/gauge-pressure-desk/index.html",
-        "mode": "100644",
-        "sha256": "14eb973e990c721fe9ff28bb7846a99a345c4e449be84cf441cee6c3c606605f"
-      },
-      {
-        "path": "sites/goodput-load-bench/index.html",
-        "mode": "100644",
-        "sha256": "ab9b7feaa5c983bd2debc1c19691af3781a69fc1463a2202c512f0b0a0928c63"
-      },
-      {
-        "path": "sites/gray-code-loop/index.html",
-        "mode": "100644",
-        "sha256": "cb4169f2fe3fe003532dc54297458a05dc4a0ee8fede749499c3ac3792d62921"
-      },
-      {
-        "path": "sites/ground-return-fault-desk/index.html",
-        "mode": "100644",
-        "sha256": "5d18541650c67fd74ed707f79b7f3facac1352b632c721274ab08259aaf019b4"
-      },
-      {
-        "path": "sites/guard-band-planner/index.html",
-        "mode": "100644",
-        "sha256": "49f30e21df2d36e7154a7559fa7629dc204e52ea0658b136d958b5c060b2c422"
-      },
-      {
-        "path": "sites/half-bridge-strain-desk/index.html",
-        "mode": "100644",
-        "sha256": "ec439a3ef4fe3bd80baf28b2d6d0ed456f5d3e09ac6bb90d074dc7596f0a483f"
-      },
-      {
-        "path": "sites/half-close-relay/index.html",
-        "mode": "100644",
-        "sha256": "053954debc80990f1de2ec7fca71fc8381053149679aefae2507d87a556bc875"
-      },
-      {
-        "path": "sites/half-wave-rectifier-desk/index.html",
-        "mode": "100644",
-        "sha256": "4463ca5ba7d282a4c163c0c7359f1eed839605dd9dcffb0bcb2de667df7f20ea"
-      },
-      {
-        "path": "sites/handoff-preparation-desk/index.html",
-        "mode": "100644",
-        "sha256": "9d33a7e56b5d3bae7af3d7a4e298a48d642464885a6d07158c738869ff590589"
-      },
-      {
-        "path": "sites/hard-link-lifetime-desk/index.html",
-        "mode": "100644",
-        "sha256": "4166ad7f548ca2320d813c088fc3a901e234719bf2ae36bd596ef99ce8d045f0"
-      },
-      {
-        "path": "sites/high-pass-signal-desk/index.html",
-        "mode": "100644",
-        "sha256": "93a8ccbd4125939db3fe2a41cf6536c98ca6f2dc3bf8dc86e80d49b290b8a95e"
-      },
-      {
-        "path": "sites/hold-capacitor-design-lab/index.html",
-        "mode": "100644",
-        "sha256": "5b9490cf8eae88614dc30331df2e6608a6b6461fe9ffe814ac81efc5994c9623"
-      },
-      {
-        "path": "sites/hop-limit-trail/index.html",
-        "mode": "100644",
-        "sha256": "8eb5c213fec92c9115d7eac4c0d648eff2003d2c5c44100e81c297459f6d491c"
-      },
-      {
-        "path": "sites/hydrostatic-depth-desk/index.html",
-        "mode": "100644",
-        "sha256": "957cd37800c9815c7d7061c18fe338f036e9cdb4b4e0316c6848e187fda0bad0"
-      },
-      {
-        "path": "sites/identity-role-sorter/index.html",
-        "mode": "100644",
-        "sha256": "f4d328fd4d14d22e63eafd71916661af38505832ea86ce31e6310ed6bf396d42"
-      },
-      {
-        "path": "sites/impulse-noise-filter/index.html",
-        "mode": "100644",
-        "sha256": "e333ace8fb57d67c5e8becea9f860d2614b037593d437579c36fc2d16fd21d9e"
-      },
-      {
-        "path": "sites/inbox-delivery-ledger/index.html",
-        "mode": "100644",
-        "sha256": "f2c5382899d85a99efad4efc530adb6a78ec89b01f0309161d34e3e8a4a5f3d3"
-      },
-      {
-        "path": "sites/independent-stream-mixer/index.html",
-        "mode": "100644",
-        "sha256": "9199fb89781f9fa25760413cf90d413b03ffca5e4026113211c7b36345b51e61"
-      },
-      {
-        "path": "sites/inductor-ripple-desk/index.html",
-        "mode": "100644",
-        "sha256": "680d9c10b82c67856854186f99f555dc6b61e9dd7c6f0521faf9293972bc9d00"
-      },
-      {
-        "path": "sites/input-buffer-desk/index.html",
-        "mode": "100644",
-        "sha256": "4156db0d84dd73dcd3d43d99610fcdfd6b3df7e8b787c360def82fe4879131cc"
-      },
-      {
-        "path": "sites/input-polling-desk/index.html",
-        "mode": "100644",
-        "sha256": "0a3bc7a5c1fac0585054c239bcb3f4d9711dcc89e580d332946fcf66d421ce1d"
-      },
-      {
-        "path": "sites/interrupt-coalescing-desk/index.html",
-        "mode": "100644",
-        "sha256": "cf7cdd02ff8c18481c687d31cdf3f83f59b60602f22f93d1c27be3cdca63acd1"
-      },
-      {
-        "path": "sites/interrupt-latency-trace/index.html",
-        "mode": "100644",
-        "sha256": "705ced6f1db7c05990cc1b3e34786e96ce93aad67234541f8ead0b08170e45c1"
-      },
-      {
-        "path": "sites/interrupt-mask-desk/index.html",
-        "mode": "100644",
-        "sha256": "05163edd3265bb4b91d4b368275aed245941ccc94a74bc75bf50ec2765f559db"
-      },
-      {
-        "path": "sites/interrupt-queue-desk/index.html",
-        "mode": "100644",
-        "sha256": "e1a19d583ba1d62d5e6cffe73da7b5a484ba56d9097409b54ad449aac6afd1f9"
-      },
-      {
-        "path": "sites/inverting-amplifier-desk/index.html",
-        "mode": "100644",
-        "sha256": "737c07b616e5e70ee6f8ec26cd6a440ead3186a77a920254239d1abbf65fec8b"
-      },
-      {
-        "path": "sites/inverting-buck-boost-desk/index.html",
-        "mode": "100644",
-        "sha256": "366ccd44509dbd774fb2292c6b525bb6eaa028a51ecdd1d0e74e6a8cc8d11642"
-      },
-      {
-        "path": "sites/ipv6-shorthand-press/index.html",
-        "mode": "100644",
-        "sha256": "0daee5f50ded00ae19f4d55e627a849258bae66bd0ef7c7a3dd4b25b080b822c"
-      },
-      {
-        "path": "sites/journal-replay-desk/index.html",
-        "mode": "100644",
-        "sha256": "3856d0129c7819096f9ee2792d6fe743101a2d00f99e7554affe956a1e0e189c"
-      },
-      {
-        "path": "sites/lantern-grid/index.html",
-        "mode": "100644",
-        "sha256": "048dbb495bbb5080beb2352f7f5a376472000e2cd59f24c9e6ee563da8665b33"
-      },
-      {
-        "path": "sites/latency-median-desk/index.html",
-        "mode": "100644",
-        "sha256": "fccebf8f50be7918ac7875fbb5b7888cd4a3def91c6d108a4e1654ccfe201d55"
-      },
-      {
-        "path": "sites/lease-pool-planner/index.html",
-        "mode": "100644",
-        "sha256": "cef02fe1b220ff9c4748671be0f102d0e44c039c67adcd7ec2bd47198bc84411"
-      },
-      {
-        "path": "sites/least-recently-used-desk/index.html",
-        "mode": "100644",
-        "sha256": "f5ec85af4711b2143da2a6c4ca62ba3ec493147fbb525b0d5e0b41bf5dc2f6f5"
-      },
-      {
-        "path": "sites/led-current-desk/index.html",
-        "mode": "100644",
-        "sha256": "43358849dada315f8ab3f7843c3639a6eb5fe4d8ffe63d61fc16ca4186c97455"
-      },
-      {
-        "path": "sites/led-fault-desk/index.html",
-        "mode": "100644",
-        "sha256": "e6b917780b3d947567f402e38e473877ab6004789b80560f374eeb74b5760c5b"
-      },
-      {
-        "path": "sites/link-local-interface-map/index.html",
-        "mode": "100644",
-        "sha256": "bc16ab7bbdba79481e85a95a572064473942f668eb34809056375419621ec2ee"
-      },
-      {
-        "path": "sites/link-loss-isolation/index.html",
-        "mode": "100644",
-        "sha256": "d731f9ada6a772aca327931286ffa5e1788728f8427d6d8e3364e001c14491c3"
-      },
-      {
-        "path": "sites/link-margin-meter/index.html",
-        "mode": "100644",
-        "sha256": "3d83e89e8b92a2b2f4d4f9b0fdc2c5737717973b2c426fabdaaf2cff28b95336"
-      },
-      {
-        "path": "sites/link-retest-desk/index.html",
-        "mode": "100644",
-        "sha256": "60e4d40a0f33b143462f06ef2aa748ee95d441184cc472ab5c5a13c11d8d3b80"
-      },
-      {
-        "path": "sites/live-sequence-inspector/index.html",
-        "mode": "100644",
-        "sha256": "7651134d7dff1bfbd64fa500ed00adb5a19e5526e6c1c4580066ff4f3c374dc7"
-      },
-      {
-        "path": "sites/load-cell-capacity-desk/index.html",
-        "mode": "100644",
-        "sha256": "04588e85b072740ab948b6eaa7dfd7629dc69e6ed31ebf2199e05331f9873e5e"
-      },
-      {
-        "path": "sites/load-cell-creep-desk/index.html",
-        "mode": "100644",
-        "sha256": "86729a78b1a91c259d7f2fd574b3ab1c7df610922ad65b06394e949a75ebb9ac"
-      },
-      {
-        "path": "sites/load-cell-force-desk/index.html",
-        "mode": "100644",
-        "sha256": "7361bc0cb91b568db66a16a6902411c8e507032c8f78e4bd0f0f3f84e70070d4"
-      },
-      {
-        "path": "sites/load-cell-gain-desk/index.html",
-        "mode": "100644",
-        "sha256": "eaf9a175e4f3dd016b47d2486759325f697b1f24f250adda9cc0a92ace7b805e"
-      },
-      {
-        "path": "sites/load-cell-tare-desk/index.html",
-        "mode": "100644",
-        "sha256": "9e1dfec4a07ce9bdf773cf399030fa19102dede51ced3c0c4e988e28ce003056"
-      },
-      {
-        "path": "sites/logic-gate-desk/index.html",
-        "mode": "100644",
-        "sha256": "f9be5a33f37512ea9d5e569935349c0a457344a703fa91b1ca33ff5ae4e58806"
-      },
-      {
-        "path": "sites/loop-stop-board/index.html",
-        "mode": "100644",
-        "sha256": "7442a99359ece334b627b20662cb12591477a151cac7972d93602fee116a944e"
-      },
-      {
-        "path": "sites/loopback-workshop/index.html",
-        "mode": "100644",
-        "sha256": "c6b6525685dab3ad1fcf50280ddd32d690ec36a33382d03f4bdc73bb40c927cf"
-      },
-      {
-        "path": "sites/low-pass-cutoff-desk/index.html",
-        "mode": "100644",
-        "sha256": "784eefd404a8c5e5be2a96949cf0696c61c83327da7a2a83df48bdf701714073"
-      },
-      {
-        "path": "sites/mail-envelope-table/index.html",
-        "mode": "100644",
-        "sha256": "a7142516502f5526d9505159705a944608712d4904c4d0c9eedd34fc292f6e41"
-      },
-      {
-        "path": "sites/mail-preference-queue/index.html",
-        "mode": "100644",
-        "sha256": "c7cfe80976bb9e8de380784b7bdc2a5a041b9ff1750f4da5262f9a309e4194d6"
-      },
-      {
-        "path": "sites/mail-queue-clock/index.html",
-        "mode": "100644",
-        "sha256": "24409795f17a73cb0d04aab6ca06d8296ea9bae062b77881b33734d1b2e6625c"
-      },
-      {
-        "path": "sites/mailbox-sync-desk/index.html",
-        "mode": "100644",
-        "sha256": "abb2f39fe7c104ae45fe8070e1aa3d694865953881d7518ac365669c9af72977"
-      },
-      {
-        "path": "sites/manchester-transition-bench/index.html",
-        "mode": "100644",
-        "sha256": "a0543aed20795f6f9bd570353cc58738fe999021abbdf957db2dd1cdcf346cce"
-      },
-      {
-        "path": "sites/memory-budget-desk/index.html",
-        "mode": "100644",
-        "sha256": "89d123acb9c804ad15eb09c4c3be0801a9241d0ef54a870600f7f801e9615505"
-      },
-      {
-        "path": "sites/memory-retention-desk/index.html",
-        "mode": "100644",
-        "sha256": "faf910b24b0a8a6b40d71c3f61504cd348391913c0a81c5ee62f15a5598fa7e2"
-      },
-      {
-        "path": "sites/message-parts-studio/index.html",
-        "mode": "100644",
-        "sha256": "9ab62af6084978ac2e3a20d8b21b115c0525a279580dbea6549cfb3aeb463c2f"
-      },
-      {
-        "path": "sites/mixed-resistor-lab/index.html",
-        "mode": "100644",
-        "sha256": "c8adf547459e3943d747daf90074ad9d3dae0b5d4bf6062cd53b90ca6360b1a8"
-      },
-      {
-        "path": "sites/mosfet-gate-desk/index.html",
-        "mode": "100644",
-        "sha256": "80de6b57f83da4e0762a46a8985ed68b91713e3c0f29e01e8e7677568bf4c412"
-      },
-      {
-        "path": "sites/mosfet-loss-desk/index.html",
-        "mode": "100644",
-        "sha256": "f79ad2f59e4f903c78080596147412b4025e0c677b19e81f3ed26880ce23364a"
-      },
-      {
-        "path": "sites/mosfet-switch-fault-desk/index.html",
-        "mode": "100644",
-        "sha256": "491f0a958a7cb34003bbb026cbf88a7547b25dc18ead174fddd15ae140e2432e"
-      },
-      {
-        "path": "sites/mount-namespace-desk/index.html",
-        "mode": "100644",
-        "sha256": "3704d81cd587b0c9df6338a70cea049af76c8132157f3108f846f4ad9b6e4203"
-      },
-      {
-        "path": "sites/moving-average-window/index.html",
-        "mode": "100644",
-        "sha256": "bfa66fc0a4e4f58cd299572744fd4878a66aee8109874f94036ff454eae58241"
-      },
-      {
-        "path": "sites/mutex-lock-desk/index.html",
-        "mode": "100644",
-        "sha256": "bd8c3ed8932baa9a48def495e7834a774b7107249fa610668237f5342a87ab0b"
-      },
-      {
-        "path": "sites/negative-cache-clock/index.html",
-        "mode": "100644",
-        "sha256": "a3edd19a0563a39535101c374b42573c8292ee963b54ad49afc3de5487959107"
-      },
-      {
-        "path": "sites/neighbor-discovery-beacon/index.html",
-        "mode": "100644",
-        "sha256": "3e71bb5d05d0bd932939fb1dc7cc872a39eedb3e13ae19e153197817427960e4"
-      },
-      {
-        "path": "sites/neighbor-scan-planner/index.html",
-        "mode": "100644",
-        "sha256": "0633c501904ec0ae8b43f0b061ecf99085c3af6561813986c0052fbb25f4c647"
-      },
-      {
-        "path": "sites/neighbor-table-trace/index.html",
-        "mode": "100644",
-        "sha256": "e364e3110454a78d86ff7980a762c074033017a064ebbca7a712d466fcb8b2d1"
-      },
-      {
-        "path": "sites/noise-recovery-lab/index.html",
-        "mode": "100644",
-        "sha256": "3412b709a951e0b902e0153902f877c23cd576919e0eff9cdba4f4dd0b2b2a50"
-      },
-      {
-        "path": "sites/non-inverting-amplifier-desk/index.html",
-        "mode": "100644",
-        "sha256": "d6f5818d05e017d949e78bd6a16493f33820b16f32eccbb050847d44b60555a5"
-      },
-      {
-        "path": "sites/non-retriggerable-pulse-desk/index.html",
-        "mode": "100644",
-        "sha256": "255f6c62bdef123cd5e6d5faf0caf8c97e7bab72c14d9102103039279b15bb3f"
-      },
-      {
-        "path": "sites/notch-filter-desk/index.html",
-        "mode": "100644",
-        "sha256": "e210307aab978c9c6d6ff0373b21d93532c3ac02593356a02df6fe6f1f51c524"
-      },
-      {
-        "path": "sites/notch-selectivity-lab/index.html",
-        "mode": "100644",
-        "sha256": "22f848d13e0b321cce29710e2f093872e8dd7020b8de3ee479ff11c33398e426"
-      },
-      {
-        "path": "sites/ntc-calibration-desk/index.html",
-        "mode": "100644",
-        "sha256": "1a79c9f4eaa9ef9d56d2aa261e6c6923590311472a380091cb85401d35ecc797"
-      },
-      {
-        "path": "sites/ntc-interpolation-desk/index.html",
-        "mode": "100644",
-        "sha256": "33ba15b0222948287d5440212b0fce73056fe3efd74e2dcaea70c01dcabc463e"
-      },
-      {
-        "path": "sites/number-bridge/index.html",
-        "mode": "100644",
-        "sha256": "0fdb4c08089f3a2b0da25669fe1093f054b20287d6ce0e193bc3771886eab379"
-      },
-      {
-        "path": "sites/offline-draft-queue/index.html",
-        "mode": "100644",
-        "sha256": "86ff7ca8bb16962cfc55f02c6ac9b7bb9630ddb54105ec88f373219122a5e837"
-      },
-      {
-        "path": "sites/offline-pack-selector/index.html",
-        "mode": "100644",
-        "sha256": "f65727622b0d9559892974e619d8f9d14257504621225d6bf23a422a1acbd3f9"
-      },
-      {
-        "path": "sites/offline-route-finder/index.html",
-        "mode": "100644",
-        "sha256": "1c1dbe9f80d34d0c90d27b517caaa0908eec3303dd4a1f17ebd92f6525e7cd62"
-      },
-      {
-        "path": "sites/offset-and-check/index.html",
-        "mode": "100644",
-        "sha256": "415d09fc8a9969921be36277ad36b5366232220daf1e1c9f1b59c61e6b615bce"
-      },
-      {
-        "path": "sites/ohms-law-desk/index.html",
-        "mode": "100644",
-        "sha256": "e4416ce11e966329930b934e377f7c8da8e09f8bffcea4406644b4ca21b26cc5"
-      },
-      {
-        "path": "sites/open-drain-bus-desk/index.html",
-        "mode": "100644",
-        "sha256": "c02b66189381d70cc21b5ff1b77cd1be47566d6969cfc58132f2232317b8193e"
-      },
-      {
-        "path": "sites/outbox-receipt-recovery/index.html",
-        "mode": "100644",
-        "sha256": "c00ff6a43de1d8b48c434003c399214afddd126fdbff86c9e33f97ac6970deee"
-      },
-      {
-        "path": "sites/output-batch-desk/index.html",
-        "mode": "100644",
-        "sha256": "c6db9d145980e5f549ab0d85d6abaf78b256446bc48f4e941fbb35951852f31d"
-      },
-      {
-        "path": "sites/output-ripple-desk/index.html",
-        "mode": "100644",
-        "sha256": "8c80fa867d84e90cc9899bf032f802a76602fb08df6379ddbb3cc1045e5e03ec"
-      },
-      {
-        "path": "sites/owner-group-desk/index.html",
-        "mode": "100644",
-        "sha256": "d021c955497fac99f04fab401fbd8e1bbca606e014f16476df467177f411e095"
-      },
-      {
-        "path": "sites/packet-delivery-bench/index.html",
-        "mode": "100644",
-        "sha256": "ba8ae4b7f7727fd493c92633300e577e12b4994400ed2f93d013998ac3db42c2"
-      },
-      {
-        "path": "sites/packet-size-gauge/index.html",
-        "mode": "100644",
-        "sha256": "7567b696aea58e6f27a35abbb8e7c7c1d0f98bad3284776b26351a642f5fead1"
-      },
-      {
-        "path": "sites/page-fault-budget-lab/index.html",
-        "mode": "100644",
-        "sha256": "fe2edb26c2d9c242aaab1d5e3a329c5462bf13330ff5d6287778d8dcea96ed73"
-      },
-      {
-        "path": "sites/page-table-lookup/index.html",
-        "mode": "100644",
-        "sha256": "3c39ed428c002c4df898ad3ca295d246a37e304ab00b20771987f407988a21fc"
-      },
-      {
-        "path": "sites/page-write-back-desk/index.html",
-        "mode": "100644",
-        "sha256": "7db26706fd0498375885983c6333d6f1b4b88925c28a660bb2e36976a9812e27"
-      },
-      {
-        "path": "sites/pairing-decision-bench/index.html",
-        "mode": "100644",
-        "sha256": "195bd0a960faa86cd0b0cc19aa2a68c8617cfc476274232eaade1c47e18da134"
-      },
-      {
-        "path": "sites/palette-mixer/index.html",
-        "mode": "100644",
-        "sha256": "c3dbc76a0774812b1d0f9179d7a795cee027bdfaada8c2c4e22e53e27b3d1953"
-      },
-      {
-        "path": "sites/paper-mirror/index.html",
-        "mode": "100644",
-        "sha256": "e8176064ba8f1f9f50d00ae2f40f4aa0d912a96b21aac65ebf3308dedb3279bb"
-      },
-      {
-        "path": "sites/parallel-capacitor-desk/index.html",
-        "mode": "100644",
-        "sha256": "e8882142c009f77729ebd798a8900b9416f183f7515c3ce9d8b5f9086a425225"
-      },
-      {
-        "path": "sites/parallel-resistor-desk/index.html",
-        "mode": "100644",
-        "sha256": "1e60daa77e9a64f2afc0f776339e13dfdca5b40fbb5a6e9bf0d416f7a4895b24"
-      },
-      {
-        "path": "sites/parity-repair-bench/index.html",
-        "mode": "100644",
-        "sha256": "d3526d3afa6ffb8f5a762cb0162bb21d0274affd9fcb2cdfda824c49b57decb2"
-      },
-      {
-        "path": "sites/passband-tuner/index.html",
-        "mode": "100644",
-        "sha256": "fa44514dd0bb4daf7817a7a71ab00b7a612d2abf41a3641cbf0ed0aa6a958e26"
-      },
-      {
-        "path": "sites/peak-current-limit-desk/index.html",
-        "mode": "100644",
-        "sha256": "86a8f821cc1037638f05a4f983ef957dfc5a0f4c34c19e70be3d84785ea8f904"
-      },
-      {
-        "path": "sites/pendulum-playground/index.html",
-        "mode": "100644",
-        "sha256": "8cb6c47383063c808c816116c7e6937f0ce360941d8c62369688b1de317a8049"
-      },
-      {
-        "path": "sites/performance-diagnosis-lab/index.html",
-        "mode": "100644",
-        "sha256": "c64422ae256c063c0e4822975a82432b366e78fb3bf9bfb3463b4c2268b179e1"
-      },
-      {
-        "path": "sites/phase-alignment-desk/index.html",
-        "mode": "100644",
-        "sha256": "d7e2fe0ef41eb167bb3319276d9878941b46c3013a8c4e68e3d2ef16f187f785"
-      },
-      {
-        "path": "sites/physical-address-builder/index.html",
-        "mode": "100644",
-        "sha256": "14d0507e46e7dc3b92561de78a17e54cd312a89cf4458be20d550ff72a149d48"
-      },
-      {
-        "path": "sites/pixel-sprite-studio/index.html",
-        "mode": "100644",
-        "sha256": "b14efe52c88e6bb2d5c46cf96d25268fb651275e51c0d3a9deb189f45acd8e3b"
+        "path": "sites/…5873 tokens truncated… "mode": "100644",
+        "sha256": "7e3a6bbcc87ec0b380f9ac5f1335fe932ac377d02729ba1e8739b3214f09b1bc"
       },
       {
         "path": "sites/play-return.js",
         "mode": "100644",
-        "sha256": "db84f848cdfa9aa481c1cb94ba3f03cbaadc95e32a75ae056c922176387b294d"
+        "sha256": "bc667cb3d6da9d5aa6971ae2439fd2e68f70cebe4e0eef2911fe6301c0c08236"
       },
       {
         "path": "sites/playback-buffer-dock/index.html",
         "mode": "100644",
-        "sha256": "6c82dc2305c1548ee4d3c9fbdb4e51c0e0877e0a7853d128b3269456469b2839"
+        "sha256": "56864e6266ebb11cf07d985da1614a1963244a32bc13d1b102e0f601544edad6"
       },
       {
         "path": "sites/playlist-live-edge/index.html",
         "mode": "100644",
-        "sha256": "cb18676e21bb9553318cb04ecf13357e0fff2a9f1c2d8f50687519b0aab6f6a7"
+        "sha256": "2cc425e55fbc346440ba3df43b89bc92740456e40cad6d6284802009e229190b"
       },
       {
         "path": "sites/polarization-match/index.html",
         "mode": "100644",
-        "sha256": "d99dba50fb65b1207a53d7673daeb27eaaa00312863237fab6b1687dc33c5a48"
+        "sha256": "8565beee33afc391ba0ff634d91f93850ffb2709a0aea4becc62c256a7d6021f"
       },
       {
         "path": "sites/preemption-timeline/index.html",
         "mode": "100644",
-        "sha256": "797ca861ef6cbf2a5e408279216e8ad6eda2ecadfdd2494e75b538af3dc5802a"
+        "sha256": "7c32099d3ee277cca7620a7aa27b8733117b23d653b7ed2d34338a1249744092"
       },
       {
         "path": "sites/prefix-route-bench/index.html",
         "mode": "100644",
-        "sha256": "c1432714f31e8b0971f5e4450d59163688c785b16540bea854dc4d7ea6034d3b"
+        "sha256": "d866956a33ce803896002838789e6b54b44e27e729fddf1d43e8f869c9102a55"
       },
       {
         "path": "sites/priority-aging-desk/index.html",
         "mode": "100644",
-        "sha256": "c0f8578189a425b95844e5a4adc02d32526b74a55259f52774a18285698cdd02"
+        "sha256": "6d69d352e2e3d8b2a81727d53bb213746fc1ab43867ec410e5bf3e9a199adb14"
       },
       {
         "path": "sites/priority-dispatch-desk/index.html",
         "mode": "100644",
-        "sha256": "e51cd4ffe06846f0ad1732ee7532d52b7c02d6c63a31a7d5e78ae4b644f6f823"
+        "sha256": "0d7edbe20fc28090e53bb451cbaad4798fa4525acf7cad7ba0bf8b1e60ea7526"
       },
       {
         "path": "sites/probability-bag/index.html",
         "mode": "100644",
-        "sha256": "181cfc2a20284b9bf110acf7260540f2ae794d480ff66e62e17f46d83476a43e"
+        "sha256": "329e0fb9ff09aed4bd48f06b1033da53e9ec20af66a01c7e828a792125a9e1d5"
       },
       {
         "path": "sites/process-dispatch-desk/index.html",
         "mode": "100644",
-        "sha256": "ebd484883015d0157a94fd8c5901ccd7da2240ccf1762c8c01bc78bbcd58adbb"
+        "sha256": "0f446a4c7ba9540eee8f236f1e158b58961c74f3d7d1281355932b938d48c75a"
       },
       {
         "path": "sites/process-limit-desk/index.html",
         "mode": "100644",
-        "sha256": "8a0ab0266787159365f0790fdcb8e4d94224d1ff6a4fb3a5f0f5f85a5ce7d529"
+        "sha256": "926baf9acc90d2b1e5ff2d179d2fdb9da0e168b2124625a0d1492484624b83df"
       },
       {
         "path": "sites/producer-consumer-desk/index.html",
         "mode": "100644",
-        "sha256": "bc165fd65aa75d56f422a8db49a3970ec95af1848d7d0a01cf8a0ef11a230680"
+        "sha256": "9c6c21b1c976af1261f520b4fd73cb2b3cc45f8a3e8c8dbaaa59cc1142107b9a"
       },
       {
         "path": "sites/profiler-sample-desk/index.html",
         "mode": "100644",
-        "sha256": "58e8686554c0693ba04c64b3646f6ac27ea929c29372f4315ab186c8904fd07d"
+        "sha256": "a086cb12051b24ba86c51b68d64b4f8adb6100db991617d39be1c7e7d119455f"
       },
       {
         "path": "sites/protocol-explorer/index.html",
         "mode": "100644",
-        "sha256": "696e92cb20d723dc6def887528ce04a282d2b36a7d1cc2acd2b7ab931ad4d5f1"
+        "sha256": "cd0e391b8074d3caf489d118ebf58b2a188701ae75be38e21f884fcc10112880"
       },
       {
         "path": "sites/protocol-offer-rack/index.html",
         "mode": "100644",
-        "sha256": "ee0badc433472360ef8495fa57ac1a6df661b01be097f28b99f6aa6985651c7d"
+        "sha256": "01dfaa1aa7b2a0999cda26cab2a995dbf95d2fb9f544f54710bf083da7a25e18"
       },
       {
         "path": "sites/pull-up-resistor-desk/index.html",
         "mode": "100644",
-        "sha256": "142b3536403f4db6bff8c7bd0b98d16b5d59342583e564f9c902f6151c003ec6"
+        "sha256": "a144075c6ea90a0c192111c606e1ac77c08a72131b428f2ba7b1bf7c284fd369"
       },
       {
         "path": "sites/pulley-lift-lab/index.html",
         "mode": "100644",
-        "sha256": "42d2782d617ab77e0bdc13f3bca7c62e4cc34bbd09fb4d0a7505a7974a5665ce"
+        "sha256": "4024c27fe74423b6a895b5925d679bb8a955f0ddd4c484d3e4e6e3cca874e162"
       },
       {
         "path": "sites/pulse-filter-desk/index.html",
         "mode": "100644",
-        "sha256": "2bff367fc28e2737e6b0e806d1e62ffc6bb883ce8da63eca39c6fd7268c5c681"
+        "sha256": "984445a9faf87343fcf77aa7c7328326667918556f307b757ca2ed00ef23477d"
       },
       {
         "path": "sites/pulse-timing-gate/index.html",
         "mode": "100644",
-        "sha256": "28fc10f2bad37696965a75a97f98788732f8413431752baa1219c86c7acdc87b"
+        "sha256": "df36c60cf3a0445970dabe2b10330383bb6786070f11099dbdab5c656fd3548d"
       },
       {
         "path": "sites/pulse-width-bench/index.html",
         "mode": "100644",
-        "sha256": "a2c4bb0e158322300f1f12a89a77a0e61c4901462aa75b605702d2aed6128532"
+        "sha256": "def35bcbcc156527d2d3f9b97cd2df48854c692371997d21b78fd80d610a91ef"
       },
       {
         "path": "sites/push-pull-switch-desk/index.html",
         "mode": "100644",
-        "sha256": "30673d1cb72e1c5e8700ded2605c5a47413d282c0a57d07b53180f2caab4d311"
+        "sha256": "73c5f8161b7e227ac4d79e7871bb3ff8c14c69a6efc24ae36a57377646d357f7"
       },
       {
         "path": "sites/pwm-duty-desk/index.html",
         "mode": "100644",
-        "sha256": "b8170a79355366dda6b6698a3e38895866e65562bed1e2661f04e947c07acc0b"
+        "sha256": "cb04f059597058ccfc21dec5009649b7d77b8166d84e846267631e900191bda6"
       },
       {
         "path": "sites/pwm-heating-desk/index.html",
         "mode": "100644",
-        "sha256": "ee100707f062ddf0a53711899f91cb48ab0ed3bb08235e65bb4b3c05f1006e54"
+        "sha256": "2de3c981a6a2eb575bf82112a5f47e1c30d185cecb2e57f693b726e68abed136"
       },
       {
         "path": "sites/quantization-staircase/index.html",
         "mode": "100644",
-        "sha256": "869ceeef3ce6fd114d2cbaf603f2612af463b456cbab1717a99eefa8f06b4e52"
+        "sha256": "60bc18b21e1466ef18f24fe7a4d0ab963fad87181f328e529452de28a585c5ee"
       },
       {
         "path": "sites/quarter-bridge-strain-desk/index.html",
         "mode": "100644",
-        "sha256": "74b0e7f1e773ca3e60a9fd85e2fc30076cecdb1a7dffae5cc27518620dea07a4"
+        "sha256": "a3757892c54082b9fba7f1bb12002be772ff59030984ef2d94fa25db290e772d"
       },
       {
         "path": "sites/queue-capacity-desk/index.html",
         "mode": "100644",
-        "sha256": "57929516b3e1c2386b57a2ddd9125ced825671e1b7dcbf2def95b1654e2b3549"
+        "sha256": "2adce7eb2c0881bea697d9c26c55f8a01635eda7b5b7b9afc58435326804151f"
       },
       {
         "path": "sites/r-2r-ladder-dac-desk/index.html",
         "mode": "100644",
-        "sha256": "bdccee46247542aca6829b52905a72059e27ce8baa468fbc5d79f39c66a49b20"
+        "sha256": "3b9d19233fa1cc4cdb0bb0256c6b564d5b825b1561b9cbc8d59b07f43e8b5d62"
       },
       {
         "path": "sites/radio-airtime-split/index.html",
         "mode": "100644",
-        "sha256": "8a956240a67cdbf28521c9d0caafb5fd877d1b71bc7937f8f802714d9cee16c1"
+        "sha256": "9885eb7140bcd1f14c85bcf4e5e7341a4d3535ce3fe4aae93f1d98f84f2f046c"
       },
       {
         "path": "sites/rc-time-constant-desk/index.html",
         "mode": "100644",
-        "sha256": "02d48ddf35387cd5e99d12145a494eba13fa8fe299debbb229a84aa97168dfcd"
+        "sha256": "321c7f3d4724515b6ed6406a752245a6fc00e704173b75c92800d22948393f0c"
       },
       {
         "path": "sites/read-only-mount-desk/index.html",
         "mode": "100644",
-        "sha256": "f27dca3ba2bac2d217bf25e7efba587f92bc021df321e7b9e3936e3e0697b45c"
+        "sha256": "f3ef10ed6b0ce7e12b660a6940d02d003962213d0707e66d9df2acc6632609b8"
       },
       {
         "path": "sites/reader-writer-desk/index.html",
         "mode": "100644",
-        "sha256": "b24b21bf095096588670bf3a0aae0a4f6efa50112976872bfdb2db72819ab33f"
+        "sha256": "bddc29817d4a6bab0934564d931d8b80e3d57ddba9826889fde5ae1e29ef2f9a"
       },
       {
         "path": "sites/receipt-notice-rack/index.html",
         "mode": "100644",
-        "sha256": "7bfad41f59a8cb13df06859e765318b6e0497f216ee048bd0d2604ab42b88086"
+        "sha256": "3c1ba7fce31679992305060fec3dcd8e3c88286464816bc3c74bab728bddd75a"
       },
       {
         "path": "sites/receive-credit-dock/index.html",
         "mode": "100644",
-        "sha256": "a5711365058a40f04ba5d66437ff3134a2646916a5199a75918b7b779daccbfb"
+        "sha256": "e57a56d34a4a376a9aec8442d31afd104fcef0407577368e17dbe8482416d1b6"
       },
       {
         "path": "sites/receiver-threshold-desk/index.html",
         "mode": "100644",
-        "sha256": "90dc881329a3c75a60bfeefb455873b5abe687358d1550362e747f7e672dc653"
+        "sha256": "8f13c74bdc8fc78b1cad9efbfdf92223d6f08f45ed569dbebf406e39bea87f46"
       },
       {
         "path": "sites/reconnect-conflict-desk/index.html",
         "mode": "100644",
-        "sha256": "a6faf3e029a0a1560396941c7180a031426f3446c846b1ff71d46e0132499388"
+        "sha256": "42b0f24967977c21cf671d395aae3ef092ef4aa6abb97dbf49fd155287d295a9"
       },
       {
         "path": "sites/recovery-objective-desk/index.html",
         "mode": "100644",
-        "sha256": "59c0d9c3a7bb2073e36320152e6833b2fdfc91787f33ae997b24b00b471de606"
+        "sha256": "fc8b9a97c1966a23393a50f5337330824a2a3a76967cdf27529f5904d32c376c"
       },
       {
         "path": "sites/recovery-readiness-lab/index.html",
         "mode": "100644",
-        "sha256": "52181b31a488d78d29a40cb4694d52c19938a74f9fc370a4c566f0e0121d6656"
+        "sha256": "481d6930d5592a5053f7304523bb8b8ae5969cba6bf57de67216ad02461b9a6c"
       },
       {
         "path": "sites/redirect-route-planner/index.html",
         "mode": "100644",
-        "sha256": "06ca508cfdfe7ab97f659d2248711b917b58ba9a0c22ec93c12d32d60ba67685"
+        "sha256": "3dab97af487763458230c840b7f2e52045fc8499a7df272d2ce89ee6b1376adb"
       },
       {
         "path": "sites/regulator-dropout-desk/index.html",
         "mode": "100644",
-        "sha256": "76562b4c52a5af1cb50b8c595c6d3cd943737970d03c249771f2e5c1145c9df8"
+        "sha256": "047e7dbc3246337fb227515d5a734b7cd0b868ee934aeab4dc8f34729b3f59df"
       },
       {
         "path": "sites/regulator-thermal-desk/index.html",
         "mode": "100644",
-        "sha256": "fe890e3e075caba07455532b27f3358f27298fef167b4487b3d2b6474e902fd7"
+        "sha256": "df17163474304f0331745a3ab545745efcc36d32632cdc4b9cdadbf114899aaa"
       },
       {
         "path": "sites/relative-link-compass/index.html",
         "mode": "100644",
-        "sha256": "a5827acd8134231a46d2351a324262c6f6915ce972e6b0629f91312a0f44402f"
+        "sha256": "1c16609e4118953f7e9a9cdae9720f7a8848aeec90b03638623a503a3fad426f"
       },
       {
         "path": "sites/relay-coil-fault-desk/index.html",
         "mode": "100644",
-        "sha256": "04c2e45b48c352571511daa190d95e94f14d0b8e14675575718001e5098857c1"
+        "sha256": "769b1182f40641c8f552eba3de6024cca6f313d3e90432eb67f92a42ceb2bf94"
       },
       {
         "path": "sites/relay-placement-board/index.html",
         "mode": "100644",
-        "sha256": "d1a72ff66a9ea59c99c8af65992f61a77e5d5f0efbf977cecc19f6a236a1a26e"
+        "sha256": "6fd6762d1d498d079ce33edaaa52f5bb74e5e0a7a42c5c300d67c3f82926bdcc"
       },
       {
         "path": "sites/renewal-window-planner/index.html",
         "mode": "100644",
-        "sha256": "bd08d734c45c298c7f1ee58ea06bc80d296f48359fe88f5e11e505ffa3be5a13"
+        "sha256": "22dd1d658b675959a0432eced4610a5b0e170240c7977a18ce3e3d35990477c5"
       },
       {
         "path": "sites/repeatability-meter/index.html",
         "mode": "100644",
-        "sha256": "219c8c8e5c5e92ad12457a86a308b2454c16911a27b57462e334261892695b04"
+        "sha256": "bb88b55fc8f75eb5aca59c961d0ecb1de444cbff0e9837a212543e4f1e3613b9"
       },
       {
         "path": "sites/replay-window-rack/index.html",
         "mode": "100644",
-        "sha256": "0f2cd79377efa92a2b03edfba83f835266e03b9783c000d6b76b2f7512db5a47"
+        "sha256": "64df48ede82b255ffb4e30f03c294bb244ddbc492aa1d1a439730ad7c5df73bb"
       },
       {
         "path": "sites/replica-failover-desk/index.html",
         "mode": "100644",
-        "sha256": "f28017549606483524da3e7a69071874888647e6853f9dcefa6d994361b3ebbd"
+        "sha256": "4d0e41dd74cf241c633426b042c245e898a4704c308a3255031367f41de7c48b"
       },
       {
         "path": "sites/request-envelope-bench/index.html",
         "mode": "100644",
-        "sha256": "275fc20f238d5c514ad08831402cf6bb69faa827e944617047436b7b4084e1d0"
+        "sha256": "ec37248806a7f604c5baf70a03e0e921b66c366fac8e8ecf98958ab3cba22d41"
       },
       {
         "path": "sites/request-scope-board/index.html",
         "mode": "100644",
-        "sha256": "2d1d71918ad70d52b612096eeddfe0641bae13e670c6539c149b6cd8ca9b1e65"
+        "sha256": "77cff9c009f30250f243eac1af0d20e425fe6b8da7f5b7928c95896675c4b77b"
       },
       {
         "path": "sites/resistor-power-desk/index.html",
         "mode": "100644",
-        "sha256": "bfdbe76a0294817bd3455a26aeea1579ee9d6b09763fb0fa68f91237d652c36c"
+        "sha256": "7525408f43357852cf68f5e93d59031ca3cb1efac4c663a5292308b68c992d42"
       },
       {
         "path": "sites/resolver-refresh-budget/index.html",
         "mode": "100644",
-        "sha256": "734a6e1ec2a7802c87c143f146c021d36daf6d249636cb9d889b7bc924534ad4"
+        "sha256": "b1df9e46b2d56c6e98bed7dde3a9152c6eeec5fd94c11312c2e354c01b2f2409"
       },
       {
         "path": "sites/resource-waterfall/index.html",
         "mode": "100644",
-        "sha256": "3c54aa7a63d6749a211f07be8e2c697273e12960ac300e016c39135eb6b0be36"
+        "sha256": "ebd7be1435c325aaf00a57582dc973d80fd978d1b6b6d9a525318afa2e09d64d"
       },
       {
         "path": "sites/restart-backoff-desk/index.html",
         "mode": "100644",
-        "sha256": "a52eb476ac55e97d0e2fe9327c21c92a5aee3886e47413cd64240c5e98dbcd2b"
+        "sha256": "085e0e698a7329c695fd47249ba970225cfae1b20711d2f42811086dca8fd926"
       },
       {
         "path": "sites/restore-point-desk/index.html",
         "mode": "100644",
-        "sha256": "ddec37a92daad433c6430bc326ce4e02385ae39b2b1491f109c6b049afa57e63"
+        "sha256": "7f69a5bc99a0a57c3a18a957cb5bd6d1c9405b8acf8fdc204ef61a6bf85b1917"
       },
       {
         "path": "sites/retriggerable-pulse-desk/index.html",
         "mode": "100644",
-        "sha256": "3e9d401b4d92fb5193c5569b03545dd08baf5bbf3a5b8fa99bf5cee3ce0e3eef"
+        "sha256": "795cc76d5e01ebfd1223743888054806f8be7e88e65dfc53e5681ce7bf888a82"
       },
       {
         "path": "sites/retry-after-switchboard/index.html",
         "mode": "100644",
-        "sha256": "0cabcdc6d4ab72e75febf063244545a07bab9dc1ed6c83aa604cd4527bfd9b33"
+        "sha256": "c0d292213fcdbf7127e8744d11066fd752aa04fb3b25e6e3e56c0890d5d4daa0"
       },
       {
         "path": "sites/retry-timer-bench/index.html",
         "mode": "100644",
-        "sha256": "bd629e68da70aa8694145d5032f9a7aa9fe6861c7727f498bf1b5a9b171af44a"
+        "sha256": "27e8ed1ca45caa5b90ac7a4f2733812f6e54f38c90c0b9a22d0c83fccb2845ee"
       },
       {
         "path": "sites/return-path-sketch/index.html",
         "mode": "100644",
-        "sha256": "a06d348857c2c42b4fe5d7514a2d896c6ea9a2d8d7f7bb2f0c0f45112ff4a745"
+        "sha256": "099c8d403d19ef65c2fc78f2155c5cf1fdcbae7e5c7227184b1c780a6d5301d2"
       },
       {
         "path": "sites/ripple-smoothing-desk/index.html",
         "mode": "100644",
-        "sha256": "bd4fdc557ac74c90ffe644b71e850ea68efa51dd54ea311affbd78079fea3086"
+        "sha256": "54b4622694b4b989c1abb7b11ee926b76bb15ddd21d82c1a7ec4893f58686902"
       },
       {
         "path": "sites/rising-edge-timeline/index.html",
         "mode": "100644",
-        "sha256": "1e82c2c3a846df74b3d5527310f9e51641fafe8b7cba0e6579568e8f76b92aa1"
+        "sha256": "4c3a3f4385d797f2947ddb6f7c00b49d1457c891597eb1d713ebeecdfb585070"
       },
       {
         "path": "sites/risk-dice/index.html",
         "mode": "100644",
-        "sha256": "c06195d6e77855b9d3c4f008af6f4ae2b043786b74ab8e115737a0bc1a3ed04c"
+        "sha256": "c36991c6deb84b524a262155f33d3baf1bdc679239e7daa044ae067f58bd79f9"
       },
       {
         "path": "sites/roaming-margin-desk/index.html",
         "mode": "100644",
-        "sha256": "264280142128643c19b04ff93a14fa6b019b05e836f9bb04c4cba8c1a845dfd1"
+        "sha256": "8838503b78c98967b49bca90ce40984388f0c933317f3f1346978461fb829619"
       },
       {
         "path": "sites/roaming-packet-buffer/index.html",
         "mode": "100644",
-        "sha256": "86f841c8a1205ecd4046d846b5a67d869b01d7e0dc305ff181cc2ebd30cade6b"
+        "sha256": "2599053a30f9b43f5d52fb28b3be18388607dbedeeaefb4bcce2215eb5f0aca3"
       },
       {
         "path": "sites/roaming-stability-track/index.html",
         "mode": "100644",
-        "sha256": "3c8e00b7044e9f1d7f12280c6b6c2faf8f9a43014c31bfa576aff94e2fe25969"
+        "sha256": "a1edc7b241d199ceba4acc1966d2bb25db708c825712c64a06bb12d4714060b1"
       },
       {
         "path": "sites/roof-clearance-planner/index.html",
         "mode": "100644",
-        "sha256": "7162cdbc8f790b72c82f954696050efa5f37eb65ecfe5c8bcd6b9f225737f70f"
+        "sha256": "521b72bb1917e9ac43c5b7d0a125505b37da5aff36e56c15b62087281deb22de"
       },
       {
         "path": "sites/round-robin-queue/index.html",
         "mode": "100644",
-        "sha256": "6a125b8100b4ebf647ae2b9a3156a4f080d98ee36d7292847a859e41eef08260"
+        "sha256": "d5ad9e24f01fe1896207d7f66912e7f2d7c3f6aa3deb8ea1f758f514948d5d18"
       },
       {
         "path": "sites/route-summary-press/index.html",
         "mode": "100644",
-        "sha256": "7cc0b94c570684cf74326b4b02fb424996ecc9dc1a3da355caabb93e02f57677"
+        "sha256": "ade47a52ad3b229dd99cb006915ef23c9a9ca8fcc74efc7317ab65d0133e45d0"
       },
       {
         "path": "sites/rtd-lead-compensation-desk/index.html",
         "mode": "100644",
-        "sha256": "0a9379cabc5cb5f9ba967076830687e6d1cc8e22ff6eb543148958d1d07e410d"
+        "sha256": "3d0e0b11ac692308ab37d95691f8e03d51b8d1268c1e90e77cf1ba52d688de01"
       },
       {
         "path": "sites/rtd-resistance-desk/index.html",
         "mode": "100644",
-        "sha256": "91b49d6304b51409e72edf3725a12589ed4525c0ecaa6291cf00d8a4f47ab770"
+        "sha256": "d52986d3232a3cb384d89f8ef1ba5372d7a277c7b472e1b8d5a901bec60b6a02"
       },
       {
         "path": "sites/safe-retry-desk/index.html",
         "mode": "100644",
-        "sha256": "8faca35187e78e2861d15b837a2e627634233c6c880e786c94f78bb88388cdf0"
+        "sha256": "b1b122475eeb12f942faf1974ce7d1bae52ad2f5f88558296e20dfb4d8e2ef85"
       },
       {
         "path": "sites/sample-hold-droop-desk/index.html",
         "mode": "100644",
-        "sha256": "b355a43c69b9b49aa36c745cdb459a674d386e5276ee3dc7938dda5b39fb6cfb"
+        "sha256": "a8bd0b6dd4c5985835b2553fdc308682315788992246765542c5443b8a1997fb"
       },
       {
         "path": "sites/sample-hold-timing-desk/index.html",
         "mode": "100644",
-        "sha256": "0eeb9fe5a59afac8f3b5e44f9357ccc322cf46e6339d6e6fe2448115fe1dc166"
+        "sha256": "986f4e0780dcb61f0b126c6df82c0a1fef82fbb3c863b779a2b7c9bace87bd97"
       },
       {
         "path": "sites/sampling-rate-scope/index.html",
         "mode": "100644",
-        "sha256": "120d87371a9241fb12dd092007dbc63212326bd7e19970577eaa6ea16c725ab2"
+        "sha256": "a66ed1473ccd4c4734ed1c56bb97d9827865b1acc2ba018e294d418a37d29294"
       },
       {
         "path": "sites/sar-conversion-desk/index.html",
         "mode": "100644",
-        "sha256": "c1bdfc967dad8b4170452d50e01d78d06b6b3fccba22e292dc4a5b8e96f71744"
+        "sha256": "1889a6071d68e7e04352d013776b6e9b534e37b4d903a62f0fcdb49acb7e080f"
       },
       {
         "path": "sites/saved-state-checkpoint/index.html",
         "mode": "100644",
-        "sha256": "4f26149f3d022f43af7e6922583a83f5f8a0a416405c51570f97bb8e729ef390"
+        "sha256": "a25efe69ad33e5bdc2bec6a11922cfdff855d407368fd754d268b291dba6564f"
       },
       {
         "path": "sites/scheduling-policy-lab/index.html",
         "mode": "100644",
-        "sha256": "d134648e697e9cced5957794e3bb9ddaad7cb60160ef1172ea212bd76e4867f7"
+        "sha256": "50cc737cc696902a93a698186e4d547b62568d3744f41ac639f02ad50ebbe99e"
       },
       {
         "path": "sites/schmitt-trigger-desk/index.html",
         "mode": "100644",
-        "sha256": "dbb176ad222973323845683afd7c6487a548f38ff3c66ff4178b6705f5247aca"
+        "sha256": "1fcffff7e4303f7358f7451da4e136bee4ba827b7f943e32e564ce0489702af1"
       },
       {
         "path": "sites/sealed-tank-level-desk/index.html",
         "mode": "100644",
-        "sha256": "e3c2bebbc20cdbf88fbf1dc485526e0d88783b53abb9460a7c47ee0485061e14"
+        "sha256": "1a796d3e3a44477e7e99b1af29508275cf8a45a58f31d0d2c708e250462b9e7e"
       },
       {
         "path": "sites/sector-coverage-planner/index.html",
         "mode": "100644",
-        "sha256": "f12e0b29186e69502261dcd0e91648c7becbd073da31e1ceeb6e3f0d6ff2c747"
+        "sha256": "b9b2effb245def4fa9cdb13923633dc771e99498d6462f0d95f7784ad92f972c"
       },
       {
         "path": "sites/secure-session-receipt/index.html",
         "mode": "100644",
-        "sha256": "5bf091226af6c5f2a2420a3552f22e3929d62ac4f285213fd0b65d444487ab04"
+        "sha256": "243d7c0fb4da2c417e644d50a09fe1b3898da85b4ef00e0d3fea2e39f961b7ee"
       },
       {
         "path": "sites/semaphore-permit-desk/index.html",
         "mode": "100644",
-        "sha256": "da152f57b067ec8577d71168887bf05d82f088443af062bedd60f8fc3813e982"
+        "sha256": "356badd993cd0789bf734c2691006810e1c3a474e2a2267f4e2fab1bfc046a92"
       },
       {
         "path": "sites/sensor-display-resolution-desk/index.html",
         "mode": "100644",
-        "sha256": "842e1906e9f9fba9d8f193f91fa19791c92eb973545413e0863b622d9a962805"
+        "sha256": "3cba7e5021b1bd520373f0de2b3733b003e69f7569eecc7c4b1801db3ee418a5"
       },
       {
         "path": "sites/sensor-drift-desk/index.html",
         "mode": "100644",
-        "sha256": "36c9e88ed8e1dead313abec278cc6020513853941d76488d390f252b86e5b6eb"
+        "sha256": "e26236e7cc89c827078a94a29e07b6b5d15c50c12feda3e28fd40b5b37a59589"
       },
       {
         "path": "sites/sensor-excitation-design-lab/index.html",
         "mode": "100644",
-        "sha256": "5f1909dbc7e1aacee512bfbe9448296562a70184f56ce00aa00e8e26cb61ada0"
+        "sha256": "26155a0b5cb64b030b0274e486b6514fc75632b762b3ea7a3bdec9d3757d139c"
       },
       {
         "path": "sites/sensor-hysteresis-desk/index.html",
         "mode": "100644",
-        "sha256": "f0a263dce69f9dd6e9d3cf97716b0d88502b4e8b60d9f2a73fb5081a6d73d31a"
+        "sha256": "d665b5249935224533de53b8b0d3d125c3cba6a5ff0418c7dd979aab8985b99c"
       },
       {
         "path": "sites/sensor-linearity-desk/index.html",
         "mode": "100644",
-        "sha256": "f1c4992cd46772cee13621f49ba78a26a5b77e07ec2e4e80cca51a3bb726e52f"
+        "sha256": "3e501bba3650b8007d3224326c6b4a0792229171648445534fdd709357b7d517"
       },
       {
         "path": "sites/sensor-repeatability-desk/index.html",
         "mode": "100644",
-        "sha256": "ea3b7487fc7c077275dbbfabc3d748a91ec0e9e5c00c9bbe5a1db7c7cb73e99e"
+        "sha256": "f001f788305e4c85723641f1f6dd35ecfc7b18d09aa49d0957471add8037f093"
       },
       {
         "path": "sites/sensor-response-time-desk/index.html",
         "mode": "100644",
-        "sha256": "f6cdaf9526b8c395f25ab7c3d65feb9673e4ba5b4ec5f9fc7340de992b89a21f"
+        "sha256": "25c69472bc60b54a1d962af0fd1f36636fee494471eb1ce029dfc9b0ea4e290e"
       },
       {
         "path": "sites/sensor-selection-lab/index.html",
         "mode": "100644",
-        "sha256": "0c1302594a4853e710efc7b691e75631fda45e6d3d00df09d172a5ca66bcc305"
+        "sha256": "e5ae0013993bd5f1c2c033e16c987f4e8fa8879f10dedf0496f3669352d1264e"
       },
       {
         "path": "sites/sensor-sensitivity-desk/index.html",
         "mode": "100644",
-        "sha256": "aef37674a0fac56cc49b2c73fda2fc205863beb85c971be7684ac226e7b15954"
+        "sha256": "e40288446623bc9c9b6e827b763bfab0132daa8371b209ac361c7a6c02776744"
       },
       {
         "path": "sites/sequence-post-office/index.html",
         "mode": "100644",
-        "sha256": "6d15df22d4d3810840c97fecb49eed0385360f4d8e93c01690556a049239e7ad"
+        "sha256": "d64e64504859a6dcfcd5e67e9fa49af4b8e3d6c4bb4c9904b4c93128d718d8c3"
       },
       {
         "path": "sites/series-capacitor-desk/index.html",
         "mode": "100644",
-        "sha256": "70c31f0a01527d4fed583b9f144b6e5d5a88171380a50df67b9003e45c2befd4"
+        "sha256": "3a2b3602faf9680261b19ebbea33bc842c00cd495c70c5f7757f8ae4a32d5ec6"
       },
       {
         "path": "sites/series-resistor-desk/index.html",
         "mode": "100644",
-        "sha256": "dc4838aa55a597c5f0df092be78af21ffca3a159e37ea236120fb2572855bacf"
+        "sha256": "a897b293cf37804dd0a486bc31da4dc21dbeaecf7cdbfe06416ae174a3cb4258"
       },
       {
         "path": "sites/service-dependency-desk/index.html",
         "mode": "100644",
-        "sha256": "4611d5a592a1ebd674d4be22100fdeb3e202e9975a46e1f8f80a113ef20e3611"
+        "sha256": "44746452fe3d7e63428432773c2f3c9e4d212f078e7f96df0baf3fa1e5912b95"
       },
       {
         "path": "sites/service-recovery-lab/index.html",
         "mode": "100644",
-        "sha256": "4045d74751e710f6ab77505f5a6a9a1f826360a4d57e36f19aba7274f4c55cc4"
+        "sha256": "fbfbd76438e89b05d3e47dfc8febc59de7fa4f19b7ef9046cacb585438e206e5"
       },
       {
         "path": "sites/service-restart-desk/index.html",
         "mode": "100644",
-        "sha256": "833457a9001e8d653993e533c9ecfd5418441b10a009baedc0efd84c73cedfeb"
+        "sha256": "be8874d3166e087dad09df25cea1934025d13810d2d59959ab7b738267045e69"
       },
       {
         "path": "sites/service-shutdown-desk/index.html",
         "mode": "100644",
-        "sha256": "1e6c70287a75b90232c80f1c27d07d866ee06b258b1e66029d20f00dd3130dc5"
+        "sha256": "3f5b9e357a3f3085a3925008e509f61917dd208c426e324bd93e9478e01d6978"
       },
       {
         "path": "sites/service-startup-timing/index.html",
         "mode": "100644",
-        "sha256": "2017770900f9593ae6a512ac28a1f4d908df4d31110ad572ee050466ab2311c7"
+        "sha256": "5724f02de7d18bbc2391a1ec91fa3ae5e68d3185ae7d36927c8f7bb59f5b528a"
       },
       {
         "path": "sites/service-watchdog-desk/index.html",
         "mode": "100644",
-        "sha256": "c50b100912f41f5ac5ae0d2c023a1c886579a82916d805d8f7d38ff697443ae6"
+        "sha256": "a511345758b4dab9a14daa589d54f176f63e90b488430f673e6c1d45c0e1fcf3"
       },
       {
         "path": "sites/shape-sorter/index.html",
         "mode": "100644",
-        "sha256": "3941d44bf9376402d3c7d4124678b38f2e5ab4893157710f49183c7f3c7b96f8"
+        "sha256": "42513d5c4795c24c54eb4d38711dfff6ba0f0704a4aa8a34cc52e39decec0536"
       },
       {
         "path": "sites/shared-cache-border/index.html",
         "mode": "100644",
-        "sha256": "62fed122c424581def3c9dc6a6192b949b2d2790fcc2cb9f83d51e30be160813"
+        "sha256": "faedc46854e2f5b7a00f46f379e6e83d582a96a72e6aa2f8d11b4597404f5356"
       },
       {
         "path": "sites/shell-job-control-desk/index.html",
         "mode": "100644",
-        "sha256": "93eb6482bf4ff198d51237fa9bdf80b3be5eaee6a605eb61ba76d261b0681a31"
+        "sha256": "26514f691a735119bf75f7910a44ead6e34e5fa3819a85f445c1a3133caa40a2"
       },
       {
         "path": "sites/shell-pipeline-desk/index.html",
         "mode": "100644",
-        "sha256": "f434d710afa86cdd9be80374df6058d47e36ab26bbfd7713dc46dbc416179ceb"
+        "sha256": "022ec8a5c3afc8f72aaf7041d11d08149164b214e0820b5786721a8c8601744d"
       },
       {
         "path": "sites/shell-quoting-desk/index.html",
         "mode": "100644",
-        "sha256": "483ba3bd58d17c605cec43452bfc390a720e62d111fe328ef0cd7580bed97fec"
+        "sha256": "aca387657cf3557fb796a88f6e39bfa2b03a4eb91288c2137c4ad5514d7ca884"
       },
       {
         "path": "sites/shell-workflow-lab/index.html",
         "mode": "100644",
-        "sha256": "4be70300406802bb1fd83cdc13a12c06b16dc800c06f954405d1a4b9936a58cd"
+        "sha256": "052e34fd6b0e2ccdd4cb6a5ff9f15292ba87b70e548c2256a44ab00d859cd90e"
       },
       {
         "path": "sites/short-job-scheduler/index.html",
         "mode": "100644",
-        "sha256": "bb6aa43e2ce7a24cde34cb1b2b1e2986ae9bbc4b52ced9a51460fc69b3b78849"
+        "sha256": "0ef658f212dc839530e9fbaaa8e9684a61f186fb96e08bcd36784089a8d636ea"
       },
       {
         "path": "sites/signal-noise-diagnosis/index.html",
         "mode": "100644",
-        "sha256": "8216621a2692a9e09423f3f672513345bc24e21f37cf863631784be7e08695ac"
+        "sha256": "9dd7fb28f1aa11596d10aacbff57325b2f98a3d9f85d5e62e98e8c29a72fe8bf"
       },
       {
         "path": "sites/signal-path-finder/index.html",
         "mode": "100644",
-        "sha256": "b4e7de1bbe1bd2150277aa6846ac180e327946c29fc7522acd6258a8c29c7487"
+        "sha256": "e7e74d409b964667c4f5ed66fca66e3c7beaf368da6bf30ce95d2aa0cf161bd4"
       },
       {
         "path": "sites/signal-strength-bench/index.html",
         "mode": "100644",
-        "sha256": "e8cdcf4a8835c424ebb4d6247928912eab50675c2f01c6179dba9bb14a7b71ce"
+        "sha256": "a6797a81a73e48551700365136adf0b63e9c8e55e5b8a182eb4be585b7cb41df"
       },
       {
         "path": "sites/signal-to-noise-match/index.html",
         "mode": "100644",
-        "sha256": "991faa7aba7965a6ca93f6fa01b13bcfc395d2dc1323e3f271f78564e83d0ef3"
+        "sha256": "ef5924b08e00dca9d2507466a1bbc193c9ef54839fd16eb9a88bdc00e9941da0"
       },
       {
         "path": "sites/signed-parcel-check/index.html",
         "mode": "100644",
-        "sha256": "c1420e971bbbf8af9ac8d3b685c6832572bc6a8ca8ec4944e1b8d28d02af6a85"
+        "sha256": "5beaddbbc6e34a860586d9874d25896abe30a0e5cdd6097890f66e4441e04c41"
       },
       {
         "path": "sites/signed-temperature-register-desk/index.html",
         "mode": "100644",
-        "sha256": "dff565ad806512db093fa055be66e3952bb72653a1f4d01c2162315917c65c1f"
+        "sha256": "56c792cb96ff1e128e58c7435a533847bd02682a501064f5707836e69f381e20"
       },
       {
         "path": "sites/snapshot-block-desk/index.html",
         "mode": "100644",
-        "sha256": "a4af7b79fd8a78ee2f06946ec363356437d56d3f1d017dc84dbd3fdfaafb2f08"
+        "sha256": "ca6e3ba3bbb1fc72132ac7fc0485b6f7fbe14e13f697a21fe2505bd2417c8ef1"
       },
       {
         "path": "sites/snapshot-expiry-shelf/index.html",
         "mode": "100644",
-        "sha256": "7e12d8fba64b8f30793424aacaa585ae7ad6b4213a98a2e0525acd516b5ce4ec"
+        "sha256": "bc08090af615cb8979625087fc0c902abed8b803d78f9aefad412b12a6e62156"
       },
       {
         "path": "sites/solar-storage-lab/index.html",
         "mode": "100644",
-        "sha256": "818f8956c502a0b1c2410b38d811a4569b293b9075aa5ef925b89c16e097dc51"
+        "sha256": "30a07885d965a63066c197ad8cc5a1a26606a31770dbbb0a8cf86b495f651fed"
       },
       {
         "path": "sites/source-route-policy-desk/index.html",
         "mode": "100644",
-        "sha256": "2cef97f4120bc6bf657b3d9d47e5b24511a48785f8632a3fe145ae42e949bb76"
+        "sha256": "e8400ecf71111de1615cbf90099a6e81cf9f2b16348276ada34392350cdf9d38"
       },
       {
         "path": "sites/stale-response-relay/index.html",
         "mode": "100644",
-        "sha256": "c9408eb9230682a08dbafbbdfe6fa44831acb5df056ac11f3a62676a4ea31523"
+        "sha256": "df76b09aa62d08479fe30bedc211473e326fa68274a183c9859a71b204cb7810"
       },
       {
         "path": "sites/storage-quota-desk/index.html",
         "mode": "100644",
-        "sha256": "14043250d2cf7ce1bed0923b6ba784f286b030adbcb3bb98dd5e9c66e15ac4a0"
+        "sha256": "fb8e2c37bab6941d44d008f04f8d5f07db7b6a70e9292a35dd631d9c8709bfae"
       },
       {
         "path": "sites/strain-gauge-factor-desk/index.html",
         "mode": "100644",
-        "sha256": "72ec1db4ab66a698c8a57ee43608af509aab05937b4fbf76bcfefafc0f5208b5"
+        "sha256": "b2379d28ef90eac3484fa7f40565fb88e123c2d9133307016d07a81cb3b2cce5"
       },
       {
         "path": "sites/stream-redirection-desk/index.html",
         "mode": "100644",
-        "sha256": "d730c30708f628741bd58b4a973d219177fe8b491a38ae23550e8d98dcbedf76"
+        "sha256": "3bcf75ab5d3a6be6729a4613443a28bbfd137362434847af4ed22893ddcaa49a"
       },
       {
         "path": "sites/studio-layout.css",
         "mode": "100644",
-        "sha256": "354b15406d21a4a2fb073fbbb1d764d4d4d5ecb55e761b4e5b7f4c018db0a1e0"
+        "sha256": "5ae81df2d123c6099fe7b079ed274f76e74f88e33a99ad9ab6a56879cb70934e"
       },
       {
         "path": "sites/subnet-picnic/index.html",
         "mode": "100644",
-        "sha256": "acafe65db954ab498df0aeec5d9770b71785f619e1e5ff5ca4c1e1fa18cc8b89"
+        "sha256": "7847cebf1196a19ebd097e10531aa6619e4cd2e3a652474fea9d44bea2c14c32"
       },
       {
         "path": "sites/subscriber-pace-valve/index.html",
         "mode": "100644",
-        "sha256": "4cab9d57f8df1f0f11d0102a2203b26ccef802bd84908f137de5015bdc1efadb"
+        "sha256": "a7dd88ee998eb88e30af2fd3c4f7e292b7d1485f4e8f51250db21f496f4c7ec8"
       },
       {
         "path": "sites/subscription-lane-planner/index.html",
         "mode": "100644",
-        "sha256": "60c2731402049e84e5895e73e6e1b3db7eba0ddf86ade00547f2c7c01e66e100"
+        "sha256": "c9c4deda353901d3789475e0ab108c43fa3ca181f55b8797aa7a471cc50531f2"
       },
       {
         "path": "sites/summing-amplifier-desk/index.html",
         "mode": "100644",
-        "sha256": "cce8d534bb6790153aabf616835636dd614ab114b891322c301c54c625aca2dc"
+        "sha256": "90d1aadbc11d4084d77db332bcea3d16694b1e70527cfd377b526238f4a1d085"
       },
       {
         "path": "sites/supply-sag-desk/index.html",
         "mode": "100644",
-        "sha256": "fd6f69ef8fadfa6636eea64b6650cfe2189616e68e1af77d3a7a58305c4c2610"
+        "sha256": "c2a273d0340bd0534e359148138b49822bb675adf0e46bef224fd9bc8d7fcdd9"
       },
       {
         "path": "sites/switch-debounce-desk/index.html",
         "mode": "100644",
-        "sha256": "da3e5ad9faa6a2e3a1110f5d480ce6adef12b3ec9f42d8e20d47a2166260cde9"
+        "sha256": "8c015523153010f1e1bd90c8dd93f5b3e021be4b6f90d2284caa5112c03c6ca6"
       },
       {
         "path": "sites/switch-segment-studio/index.html",
         "mode": "100644",
-        "sha256": "0d9b7ba8da783add07f899c58e08703652c1ef71c9acdafa40641131d267b691"
+        "sha256": "7e9d4c26d50a94419b852da2b915b1dd70325fef2e185b10840d4a6d1928f1ae"
       },
       {
         "path": "sites/switching-design-lab/index.html",
         "mode": "100644",
-        "sha256": "fb198a263dc340add0df0a73a204f59a3a906d7ae3bdbdda73d8186b7d91e1dd"
+        "sha256": "b703fb6022ace1301b9dc2279b51d70e429fabd07bf2adfe0b810abdd45c253e"
       },
       {
         "path": "sites/symbol-clock-recovery/index.html",
         "mode": "100644",
-        "sha256": "118fbfe8f4c90d01ad29d97ffc13437cbb40ec7ef7260a009a145014064d6d74"
+        "sha256": "da4b0baa69f7907c9adb189162f10ba494fb7d56a3161a4d6e63952451f2760a"
       },
       {
         "path": "sites/symbol-rate-planner/index.html",
         "mode": "100644",
-        "sha256": "cf79479d2394cbaed8278ed278b29a7f1ad672532bf69fff35fcb725d12f722c"
+        "sha256": "cf6d3e4c7af0ffc2d951f8708c69d6e6259cf1f5b6ef0e6db2901e4670937f62"
       },
       {
         "path": "sites/symbolic-link-resolver/index.html",
         "mode": "100644",
-        "sha256": "24def46c0e5bbaa3c8badcd0d85c3505b991d1e2668cd3f9333105dbb896a412"
+        "sha256": "e307b53fef49f2823aa610da9c34e9be1ac86e66120b768366b0d93d88c563c0"
       },
       {
         "path": "sites/synchronization-pipeline-lab/index.html",
         "mode": "100644",
-        "sha256": "d8685121dfcee3dce6bbedec49a5965be34916d37edb7d3417097992d650e54d"
+        "sha256": "f1ac0ad376b3c550f953018e11c85909651ec94c9d3f832d8741ecbe3a1a434c"
       },
       {
         "path": "sites/tail-latency-desk/index.html",
         "mode": "100644",
-        "sha256": "5e1b0af4f2085d5a02ed7a987fb4a126e419f15d1ffa38d0b47548862bc1152f"
+        "sha256": "cd8f5d0b3b5e89d60b9d647224be20da5ce6b99397ab9663d932387a33327f80"
       },
       {
         "path": "sites/telemetry-buffer-sizer/index.html",
         "mode": "100644",
-        "sha256": "67b4cf0e559fbe3120b180e3513955c3a4f32b3f6144bc9545408df0be5edc9b"
+        "sha256": "e0f51d75bd4bd2db2935eb579b3cbe0dbb67972d6538bd34be12a24a90cd91da"
       },
       {
         "path": "sites/telemetry-change-reporter/index.html",
         "mode": "100644",
-        "sha256": "1600557f0eb8076a8245bc3c7db5f30f9be7504ab65b381ea636df4d6679c973"
+        "sha256": "e1c6a2e7276035f6be55db2e38490f54252979c88fa9e53c87699228e234f27b"
       },
       {
         "path": "sites/telemetry-duplicate-filter/index.html",
         "mode": "100644",
-        "sha256": "d32d730ce0de2707d2763e908ae212803de1bdb5d8727f32a650ee40a36347ad"
+        "sha256": "8d827d58f0fcbc9706262fdf867b93f23cf41e3acc565576ac3735185989ed70"
       },
       {
         "path": "sites/telemetry-duty-cycle-desk/index.html",
         "mode": "100644",
-        "sha256": "7d01e225e6e0549342c6d5499c8597b94eab16223d3c7897998574890b43e005"
+        "sha256": "fb876097eca7eb2c88c36264bc22be529097617ee711b55b188a104d78bfe792"
       },
       {
         "path": "sites/telemetry-freshness-desk/index.html",
         "mode": "100644",
-        "sha256": "1cac46db2850d1fb797f35b96ab0850442d215fa54f99d50dfaa46f353dfe8e8"
+        "sha256": "bdccbcfacfd9aa882baad4027c3bb3641f7cc1e1f047cd27b928b6d2ac085052"
       },
       {
         "path": "sites/telemetry-outage-recovery/index.html",
         "mode": "100644",
-        "sha256": "c6eca37d3fdc0a6043574fa1938067407d08211816c7d2e95a26d3299c283d2c"
+        "sha256": "34284a00e97df4bab46e939a73afaf98401dae742355605c8a5dc023a03542c2"
       },
       {
         "path": "sites/telemetry-planning-lab/index.html",
         "mode": "100644",
-        "sha256": "be2d94026bf3b5af3cef728a154b0dead6bd75a5a2ae9fcc672dc93137a17014"
+        "sha256": "2b73bb13d9fd24da5518335e44da70422cd0b6520b21adf994180f8d58bae415"
       },
       {
         "path": "sites/telemetry-report-interval/index.html",
         "mode": "100644",
-        "sha256": "c2fada99cb953d6c8e4ac3c21058a28bb5816ef43520b85bbb00bf7543de3a35"
+        "sha256": "5a2587807cd9ee78e6a195370abf4e34cadb985acc3eac9a0141e000c3160528"
       },
       {
         "path": "sites/telemetry-retry-budget/index.html",
         "mode": "100644",
-        "sha256": "e74cab0437d46a732dae83dfdcce1da18c55a2981aedd23bc894ca968150221f"
+        "sha256": "ead126c2ed1ad02bdf0ddaf28f114faa07957eb38617565be8cfa215f33df1c0"
       },
       {
         "path": "sites/telemetry-wake-batcher/index.html",
         "mode": "100644",
-        "sha256": "feec04c5166876bab174620728bb63b96912a49110ce96d5f28e2a14a29acbac"
+        "sha256": "6760e685947fc1998435310c6f21917dea4c8ecaf9c91b7df64a0fc25efbeaa3"
       },
       {
         "path": "sites/temperature-current-loop-desk/index.html",
         "mode": "100644",
-        "sha256": "6750bdc7bb16fdc2f93a81e689cc9bbe420d786d023cd8c8a11932a9ac4f1e31"
+        "sha256": "7caef2b9ca3768589de8028ffabda9869b609ae946785d58158e53f5e1ccc12f"
       },
       {
         "path": "sites/terrain-trek/index.html",
         "mode": "100644",
-        "sha256": "41944170bf7293ef721e1d3745c1b2315fd7f2e61644e92a74380952bf54c14e"
+        "sha256": "ebcc36ccd522d84c83dacf7f5e85e4ccc9a8b369e105984cfca7b44efecf15ce"
       },
       {
         "path": "sites/thermistor-self-heating-desk/index.html",
         "mode": "100644",
-        "sha256": "c212ad53c6e76495d3b49b934968ecde9deaacb025d210cbd8437c698916f700"
+        "sha256": "e77cb7135f49125ab46be6433ea8bfb5679205e87100cdb0e00d7d25336a3154"
       },
       {
         "path": "sites/thermocouple-reference-desk/index.html",
         "mode": "100644",
-        "sha256": "2065ab9532e476a9b5d9de82c14c9b762bb4925b67a609ef2ec4228e86dd7e58"
+        "sha256": "519f41e5674423c2266801c9e968c9b491389b6aa550a3bc9c8659f201aa8b65"
       },
       {
         "path": "sites/thread-interleaving-desk/index.html",
         "mode": "100644",
-        "sha256": "377375317184dc65a0fb4ad92da14c2442bf22816b695190d6698ee8b89f66ee"
+        "sha256": "84d0cf0ae8faf2893536d0fbb8d255575b3be7756aaf43ed274fa56a469b35e9"
       },
       {
         "path": "sites/thread-join-desk/index.html",
         "mode": "100644",
-        "sha256": "8779f16885b7c67eadfe25b60a041a5761a072572c8761d6ebfabb22de9d430d"
+        "sha256": "e25697d2cfa85cc2ef6911f7881e802188925ebca9a89e976cb008f053bca44c"
       },
       {
         "path": "sites/throughput-window-desk/index.html",
         "mode": "100644",
-        "sha256": "539ed75eb2443f81b9239d713ac1ecae03c6d24e0167542b1baeed114f4db944"
+        "sha256": "add6b06b7da76ae36b426745f04cfe8fb02fbe434833721b760c2f839135e1b0"
       },
       {
         "path": "sites/tile-pattern-workshop/index.html",
         "mode": "100644",
-        "sha256": "0bb72fd3827c5bb53ffee4833a149f559129d116283f47c009601fb46e875a45"
+        "sha256": "603e58410cadceef56b37558a2502a3d4ea98a2f68be7bb1e208276f2830491d"
       },
       {
         "path": "sites/time-slice-tuner/index.html",
         "mode": "100644",
-        "sha256": "d1c4f2f091ce63d917d0f6c0f5047e494b7280c63a4c790d3cda1718f4e3678d"
+        "sha256": "9574245aa386cae6485854d44fded3369f74a65255197965bb8ff7ee47163152"
       },
       {
         "path": "sites/transistor-region-desk/index.html",
         "mode": "100644",
-        "sha256": "4ede9f0323aba64c1cf8bb0ddf893be5c28bf9f1c5725866da61bdfade5fe8eb"
+        "sha256": "ea572d2b464263f2c1b5ec0bb867753d15632a9657928011659105e537e8dbd3"
       },
       {
         "path": "sites/transistor-switch-desk/index.html",
         "mode": "100644",
-        "sha256": "e36d24ee7c0de5fd3be8b1345f191698f880b35b03846ee8e7acf9a52609bdf4"
+        "sha256": "9e5fbf363e7ddc9c54039c257dd14769ee64dfbd8d06ccecd48036b4361662c5"
       },
       {
         "path": "sites/translation-cache-desk/index.html",
         "mode": "100644",
-        "sha256": "29b0cb3454f26aa5ea4eebb2e199417da1f149cb30ba326100f868f6da5752c6"
+        "sha256": "235951ab063cb22f3a1ec7517123a54f61abb873e312d1a184b61bff478d1479"
       },
       {
         "path": "sites/trust-chain-assembly/index.html",
         "mode": "100644",
-        "sha256": "d00ca59f32371bd6368217e248e8632ccb4c593c621fb09d11e210ef98ce92c6"
+        "sha256": "3c424d07bc5f57fdc79bf03f812c49cb1d855b5e20d0ed19b7952793f0d5d49c"
       },
       {
         "path": "sites/trust-store-switchboard/index.html",
         "mode": "100644",
-        "sha256": "efdce8d9b9e268a0c6f034d1e7ca946dec600e28dadd5b6c89b3117475d28c18"
+        "sha256": "ee86d1a3f04f261626530710eeaa7f2e2774700e266caf600c591a0426d91a14"
       },
       {
         "path": "sites/two-resolver-timelines/index.html",
         "mode": "100644",
-        "sha256": "2f85ee6b8da3ac08c7adfa331ac315032abe58d6d56b73ea4c78bd1dd94d3e90"
+        "sha256": "a804702d77bda2df6d5aeec64c8a3c3de3334102de0764e23a2f6d9011d7e641"
       },
       {
         "path": "sites/two-tone-filter-lab/index.html",
         "mode": "100644",
-        "sha256": "901d569542f3e01262cdfa0bd74724626bee2729f32d3cdffcbe601013f8894e"
+        "sha256": "714a7a1bb8a876ff21d00931912cff345196c02f0f72506e8b3a782233cfb872"
       },
       {
         "path": "sites/txt-joinery/index.html",
         "mode": "100644",
-        "sha256": "aa41f86b0d755f3e65107e4b06654d6fd9498612264342781b6298fc9f7c4dfa"
+        "sha256": "e24e619c14002d80ddbecafad3355f613e7340962b185c1793530c0103e4995e"
       },
       {
         "path": "sites/update-coalescing-desk/index.html",
         "mode": "100644",
-        "sha256": "6efa9a7c66d80526ef9b9908625360363d67c471cae0fdedf174bd94a0aac29c"
+        "sha256": "31254abe14fcd516fe25eaa0144ff7de93d833cfb3884edfe291d5ceff1d69bf"
       },
       {
         "path": "sites/url-assembly-desk/index.html",
         "mode": "100644",
-        "sha256": "a227b4513c028806ba96a9fe3c66dedfb49f6d2fd7a7d7f99e23201c40924d42"
+        "sha256": "33f912ed9bfe488a88d6374df1ae7b31ff22a2fd1da4e64bf6fd254a91760571"
       },
       {
         "path": "sites/variant-match-rack/index.html",
         "mode": "100644",
-        "sha256": "48b1ff5f3b6d2d60ccb192205ca0986025472421ef1db3bef8b1664b2aeed450"
+        "sha256": "a740cb26155d16958806d44b364f14abe78a05d99fd4f4e59f87653345aa6e9b"
       },
       {
         "path": "sites/virtual-address-split/index.html",
         "mode": "100644",
-        "sha256": "4956fe899c3dc514db73cd8cc7d97f60a8539c94131821baddd14e18ce88aaed"
+        "sha256": "16b7a90feeca1665ce537e9de21ac5210dbac3d42be391076efad715310dfcfe"
       },
       {
         "path": "sites/voltage-divider-desk/index.html",
         "mode": "100644",
-        "sha256": "e55f1242dc50db90cd410da8886251a61588b0b67b1da1a2ddf6ae6876a0bccb"
+        "sha256": "f6488f77ed3e22a93e15c1951ff59a38a19a2174076ec8f6a18e9abe6368d727"
       },
       {
         "path": "sites/voltage-loop-desk/index.html",
         "mode": "100644",
-        "sha256": "ddc5e21ab879f9d7870517ffd32802f9af17a31d60eed23d5cd4dd31ccd45104"
+        "sha256": "50e49f6f741467b12d7692fefc2010b38f151ce2dfb2c483140549c0177e4e6b"
       },
       {
         "path": "sites/waiting-time-meter/index.html",
         "mode": "100644",
-        "sha256": "d4d4e0828dfed74691cdd9b22074004d826a3298eb839438668a53d515a0da27"
+        "sha256": "2947640fd04314855a8f24bc4208c3deccbe6d0cb295c302907f86f1014f3748"
       },
       {
         "path": "sites/wall-loss-mapper/index.html",
         "mode": "100644",
-        "sha256": "1e3941570f0aa4c0d4033efd38c5bed4fe6204eeaef0d9ef419c212fe9a78df9"
+        "sha256": "d2cca9150b34dd66791158d0bca25a6c5ec3a0512e9c78ab16992b86a76d0994"
       },
       {
         "path": "sites/wave-interference-mixer/index.html",
         "mode": "100644",
-        "sha256": "f397f8ab25b94cab2d0231ca0cf5181b0f9ec77d6bc090ba9cac894b9d60a8c5"
+        "sha256": "e6d39580258c46b120885fcc5d609f14a2a99a07ab65416de6af4a4aa6880632"
       },
       {
         "path": "sites/wave-period-scope/index.html",
         "mode": "100644",
-        "sha256": "f11cf4c0b3074ade37ab260e12154590e22c4e65300e7c2a49f831d2c6161131"
+        "sha256": "7cb1814d6cc098b32d7e74c94e4efa52fe3c46443f6d7fe404370927449e3d25"
       },
       {
         "path": "sites/weighing-system-design-lab/index.html",
         "mode": "100644",
-        "sha256": "678670c6fe52effbf49525e02de8ffbaf3d6945240f69936f41650d49011a77d"
+        "sha256": "a7a7f2daf01ee648bc4b9a4fa6f73f4c1694e8c5f8f5e518b05ddd722f3082e4"
       },
       {
         "path": "sites/weighted-path-workshop/index.html",
         "mode": "100644",
-        "sha256": "b6f2dfc4564e9589601801868540427289f0b1bf0678e9f079b259102056f493"
+        "sha256": "2fc4cf3e63fc66713382f455a3fbb70e7f677085800620f04248be2be586e03b"
       },
       {
         "path": "sites/wifi-association-track/index.html",
         "mode": "100644",
-        "sha256": "ee2d5eb934b08d59e4d86ab9aa9b077a8f08b366c55cfb62864f28c2fce1c5df"
+        "sha256": "bda8c88e839554e5ecaf2a90b87a006947ec7110e5609d027f37f70edf824585"
       },
       {
         "path": "sites/wifi-beacon-match/index.html",
         "mode": "100644",
-        "sha256": "ab4008cda0c392c16913c7a1dcf2e219994528d4898d4b99921aaacae6e576ba"
+        "sha256": "6a3a70892adfdf56dc96f5dcd269af39a8962dad0e2743c062396b8865893324"
       },
       {
         "path": "sites/wifi-roaming-lab/index.html",
         "mode": "100644",
-        "sha256": "f325b04089e9549864040dc702f5445dc0b9c04feea4652342b79e2b0a1f4517"
+        "sha256": "e15696df67d81fcdcede416611ffcf8393080d14884fd00f4d3c6d4b2bf15ffd"
       },
       {
         "path": "sites/wildcard-orchard/index.html",
         "mode": "100644",
-        "sha256": "61c46cb493a75eee6eff3000ef44091f4ebff8c80582a731992deee94732dc05"
+        "sha256": "bb9274ba0cc8fe93fcfa5254a2a3bcc837fe98e26736df6612ee63080ad7612d"
       },
       {
         "path": "sites/window-comparator-desk/index.html",
         "mode": "100644",
-        "sha256": "0f64e3ab0be90e3124a2fc919fcb3baed257cbf97c096a0079e7809e75c2dff4"
+        "sha256": "985afab5eaa584e4c9957d2ca242f357237fd585c2fafe2e725fc662086c5ab9"
       },
       {
         "path": "sites/wireless-acceptance-lab/index.html",
         "mode": "100644",
-        "sha256": "9ab18e5752a4d1c45acf47e3cdfedc18edd45ddc6ad2aa6e8bf4a294de0597c9"
+        "sha256": "cbedb8be4e5b0d3c95c8203cbf8ce0f540753af9b9568978412c823a0bae986b"
       },
       {
         "path": "sites/word-ladder-lab/index.html",
         "mode": "100644",
-        "sha256": "f43b97ddc82053be1f2bb7380f2fe012d2fe5aa27339864875fd66bf2f9377b0"
+        "sha256": "633ea83b9d3f49181cd3e44a29984caf53011a47eb93f049fb985fef084aa7c1"
       },
       {
         "path": "sites/working-set-desk/index.html",
         "mode": "100644",
-        "sha256": "2a89c4a05d49c6037873e51cbd14bcff8349045948fb90b001a109bd77dcdae5"
+        "sha256": "23834607750a08c263c643a3a1e5b209002337f3d3847a1d4ef8e469d16531eb"
       },
       {
         "path": "sites/workspace-policy-lab/index.html",
         "mode": "100644",
-        "sha256": "07d017b8320b942edc89b02002e464213fe88628e9ac48d97c9425b3c0ec8526"
+        "sha256": "7985aa51f86a76a109f743fe1e06742b244fc53c66892c2b218848540698b6b6"
       },
       {
         "path": "sites/write-quorum-desk/index.html",
         "mode": "100644",
-        "sha256": "7c82812be3efec4eee9dea02641fa7c5077b9b5b0683a35d4d4f030d1bc6c6ed"
+        "sha256": "4f656c21705ad73ce801d383564c15dba7ae3f38cd5b30e68e9800f075c1b646"
       },
       {
         "path": "sites/zener-regulation-desk/index.html",
         "mode": "100644",
-        "sha256": "f22fa1768b7718fde7f10efdd29de4e4272a76c8166b50a4705b4b9d6dc9296c"
+        "sha256": "f4616559811fb7ee891aeb31a277d1a11412c8c50b78573e81b05afdf8994da8"
       },
       {
         "path": "sites/zone-revision-ledger/index.html",
         "mode": "100644",
-        "sha256": "5b167ed08274e384982b39fc679b271f46d0e6fa39f0d97be69d57f28cf68c73"
+        "sha256": "9789f1e4dfd64900ad26d7872926b8cd8ec0c47c2f684dc99c4c7c4001be5eb0"
       },
       {
         "path": "studio-catalog.json",
         "mode": "100644",
-        "sha256": "3246d8dbe8fc6298db737e19f03e978b50b63c2f200cfd843f4e382a690f1eb4"
+        "sha256": "90e0f855940391d57fd51ddcb29182d44166f617d485c898384a816caaf2eab5"
       },
       {
         "path": "supabase/config.toml",
         "mode": "100644",
-        "sha256": "c3e0618c5347263fc0843bc0e6edd9462da0de4e160fd0fdd788e0e1a1e4bc87"
+        "sha256": "6e57198c7b5de6461ee874cb9bc4860d8092305c6727f73b80efcd1625793170"
       },
       {
         "path": "supabase/docs/adiguniot-accounts-candidate.md",
         "mode": "100644",
-        "sha256": "ce8d06c6ec765b82fc8c58d450f01ecb2f4c1e4b5382fcd26c9e1a26ca48d139"
+        "sha256": "2d85a47fd8d016185722c5b8a93239d1c8515ce544737a55445cb52d157a30bd"
       },
       {
         "path": "supabase/functions/adiguniot-accounts/account-core.mjs",
         "mode": "100644",
-        "sha256": "dd37ed988cc94520ecf7514393be94312f19b977412a3c4e17d017f3e579d83c"
+        "sha256": "74b01d0b83d2224b8b3f912ba419a9eaac345386e71ed7f1fc9a627485bab47f"
       },
       {
         "path": "supabase/functions/adiguniot-accounts/edge-transport.mjs",
         "mode": "100644",
-        "sha256": "a527a93dfc10d470acd1e0eea2ba986b809b4e960be90286bafffb0c9006dfca"
+        "sha256": "266e8a31a433a2ad6713a63432caa80085487a74ccf0dc906017480d70fa07c4"
       },
       {
         "path": "supabase/functions/adiguniot-accounts/index.ts",
         "mode": "100644",
-        "sha256": "b10ae7ae81fe06f0132b0af8c3819f5292f126875c1657f9b21ca1e5bb087e5c"
+        "sha256": "bd41f53c7230d070f9fab371b47e07072d0bf471d4b5f98cc4d8ac5533b76b9e"
       },
       {
         "path": "supabase/functions/adiguniot-accounts/provider-adapter.mjs",
         "mode": "100644",
-        "sha256": "6d74a51837ad7c534cd4ca1bfe0a6674561d375f5fd973218926300b8a1c18cb"
+        "sha256": "8e62c1ebc704367e04ef50ee37f35bb9d337d57dbf9ae80d6dd702c0ab97860b"
       },
       {
         "path": "supabase/migrations/DRAFT_adiguniot_login_leases.sql",
         "mode": "100644",
-        "sha256": "46491a2d9f941ec6632713c593131d6ca42a67989345ea2cbe506b3ad4234608"
+        "sha256": "c0d2eda1e6d638fefea0d91ed1d3d6c0469c9bae1409a39ee3bf9dfca28c4c2b"
       },
       {
         "path": "supabase/migrations/DRAFT_adiguniot_private_exercises.sql",
         "mode": "100644",
-        "sha256": "1788230faf9697c7fc0a6fab0d8a949f55a7a78ca45da8453841a91a5af10a29"
+        "sha256": "a0c872a621abc2ca4431dc983fc0b84f99749934e2346b4c0eda8af01565223a"
       },
       {
         "path": "supabase/migrations/DRAFT_adiguniot_product_accounts.sql",
         "mode": "100644",
-        "sha256": "e0e307dd6d32efbb2823c5ba307d927e7d0c7f21b1a05a184f2176ea12951e23"
+        "sha256": "15ceebfa59c50b2436f13b77d60c70f6ad34ce4286204d2fcd6d359d7a0c9114"
       },
       {
         "path": "supabase/tests/adiguniot_account_isolation.sql",
         "mode": "100644",
-        "sha256": "0515156bef91b8ac9d53b49705738c8739fe850bf64fb92a3c997eaf0b08be56"
+        "sha256": "b15ce26197f2345442881d2348e3ee5ea351a55f8300569cd5cc0844d7dabf06"
       },
       {
         "path": "tests/mailpit/README.md",
         "mode": "100644",
-        "sha256": "e614a4e7c2a1beba1635e30a9f31406e3d1465662ac79fdf24e728e7f72eed7e"
+        "sha256": "8f9a9d5973190ff1589b2dbe7d12f4b49bea6736271f7a59415329ba0c6b313b"
       },
       {
         "path": "tests/mailpit/config.json",
         "mode": "100644",
-        "sha256": "1922ad03153d1da2a70cadec49e059a0cbb97679f0fe70281400ddde858351b5"
+        "sha256": "99fb556099989356950f376a2475b43c5a5c51457589a0f5ba167c9a305be9a4"
       },
       {
         "path": "tests/mailpit/isolated-provider.mjs",
         "mode": "100644",
-        "sha256": "a667c183587326cb97a3b9d2f5aff101714b8315b760ce4892a653d1b869c081"
+        "sha256": "55da7384255b034b3198612515fa98967d6a870c332458a232b0b9f4be41a240"
       },
       {
         "path": "tests/mailpit/native-journey.cjs",
         "mode": "100644",
-        "sha256": "d9e09a8f586d67ff77bc32b35d6958b101fe03ea9d2253aef27fa04f3103c5be"
+        "sha256": "cddd50f3793aba6fd30f2c178013881fe7d8f53bb3e7d34c86e735a4d34575d6"
       },
       {
         "path": "tests/mailpit/otp.html",
         "mode": "100644",
-        "sha256": "45df2f02107965b36e710971cff62f40398c091e38f6cf3c2f1385fbd4605ed1"
+        "sha256": "f9dca86799a5738dde5b16f35996abc27f809529cfdbd0f6c62b5e714474f069"
       },
       {
         "path": "tests/mailpit/package-lock.json",
         "mode": "100644",
-        "sha256": "f54d17c8d4eb8a2cbf17721cdb378bdb6b3c6641dd88d1c75c97fcc1c57d97d4"
+        "sha256": "eebef5491acca796e6fdee1cbd85d1ff762ea0250bcf8fa025e52409975140e7"
       },
       {
         "path": "tests/mailpit/package.json",
         "mode": "100644",
-        "sha256": "8179f65c46aa87e0b2f0bb7cda93a15e951b8799b8910410b9b50746619e0b79"
+        "sha256": "7bc2aade8d68810232b11fa7c5739383c51f38e14094b4561ce56d0c9e4b1a53"
       },
       {
         "path": "tests/mailpit/transport.test.mjs",
         "mode": "100644",
-        "sha256": "8ad9bfbb7d6dd42b15e54508a5c5d6f29096e0fb347aa6c72bde33e10687b741"
+        "sha256": "53184ff52a7618a7b8fc1026d05a51c93b481914a20f95b820a09803247f37ad"
       },
       {
         "path": "tests/product-account-boundary.test.mjs",
         "mode": "100644",
-        "sha256": "4d2fe05028df79a120ed220966331580afcbd90c1b45d33229af8c999b05b24d"
+        "sha256": "5d3b103ac4f5f9d051e3b9b54d635d0bbff74c07d566c0c063f13131fed686dc"
       },
       {
         "path": "tests/product-account-browser-journey.py",
         "mode": "100644",
-        "sha256": "a1106c51ba4fa64f7102be31772e8433e400c6252bab979c45317e7665ee9800"
+        "sha256": "01334719ff2934004d52530ee286d6e8c181c45e1a3d1b9eddf0dda36bd038d1"
       },
       {
         "path": "tests/product-account-browser-state.test.mjs",
         "mode": "100644",
-        "sha256": "56399142d806872977788e230e38e33d3629904ede318243f7ee8cfffd5b804e"
+        "sha256": "5c45ef82de596cb991c8ec6cb8fe11ad055cb068535a6ed82c04044eac8f8ca1"
       },
       {
         "path": "tests/product-account-deno-transport.test.ts",
         "mode": "100644",
-        "sha256": "172c5ba7ca2165bcd27e0785de11723fb61226512cc646b8a4d392b52384886b"
+        "sha256": "18e9c3cbf860d63929988aa361e2c9b6b7e3029948eeebc3a21499717b3b3a31"
       },
       {
         "path": "tests/product-account-edge.test.mjs",
         "mode": "100644",
-        "sha256": "beda042a7dfbd645bc4a7ddf3569eb01b1b41d6806a4226c6c0c082063027f11"
+        "sha256": "788a7de67b683bdc97c922582b49364a484d732319521f6369b12a8392615102"
       },
       {
         "path": "tests/product-account-lease-pg.mjs",
         "mode": "100644",
-        "sha256": "33a81642e1b4641b543f4bbcb07cc3e08ddf40d7932b23855d75b255dbfbfbb3"
+        "sha256": "eb2f64a2f77754b51ceeda966eb1f45ebe8dfb25c9a240978825c8291dadfdca"
       },
       {
         "path": "tests/product-account-native-desks.py",
         "mode": "100644",
-        "sha256": "3e5a0be513cebacf9e4e5cccd101bc60dcf4b7cfa6ba4f455c3d97db3706c613"
+        "sha256": "02f8ba9feb98f85f57ed2ec5cd73ae4eed73ba872e9c5d2d4dbbfde32c3e1ef1"
       },
       {
         "path": "tests/product-account-provider.test.mjs",
         "mode": "100644",
-        "sha256": "9f0bd0f4c315c3b754930e1e441bcb101d6dc719153184a9e997bc1fe6b8f725"
+        "sha256": "55ce85cbc625b6fc9f0aee7d8332e07f24b694b893c202f7efd6ef7a01aa0f89"
       }
     ],
-    "sha256": "c2c2aedc94ee3b058293b9805c67708f59bc75f9d419948ce9d06a134132e7b9"
+    "sha256": "dd4d59fb0dcd0beecc4cd091c2c1e73de71759c730fab21e47fc45d93817cdb7"
   },
   "canonicalGateSHA256": "04981e77d3f7c58b20df85ebfcd68a747a2c8f12de7df70940669859d2c4af9f",
   "limits": {
@@ -2781,5 +2168,7 @@
     "realEmailLifecycleAccepted": false,
     "realTwoUserPrivacyAccepted": false,
     "allOriginalRequiredCIStillRequired": true
-  }
+  },
+  "reviewPurpose": "Public SEO metadata, Chrome PWA manifest/icons, and static response headers only; all account and product gates remain pending."
 }
+
