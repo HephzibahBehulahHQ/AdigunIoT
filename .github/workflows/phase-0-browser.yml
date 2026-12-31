@@ -3209,7 +3209,7 @@ jobs:
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         run: |
           mkdir -p _site/docs/preview
-          cp index.html CNAME portfolio-copilot.js portfolio-shell.css portfolio-shell.mjs portfolio-shell.cinema.css portfolio-shell.cinema.mjs portfolio-account*.mjs studio-catalog.json _site/
+          cp index.html app-icon-192.png app-icon-512.png manifest.webmanifest robots.txt sitemap.xml CNAME portfolio-copilot.js portfolio-shell.css portfolio-shell.mjs portfolio-shell.cinema.css portfolio-shell.cinema.mjs portfolio-account*.mjs studio-catalog.json _site/
           cp -r assets _site/
           cp -r .well-known _site/
           touch _site/.nojekyll

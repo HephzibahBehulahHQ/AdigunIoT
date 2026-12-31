@@ -7,6 +7,7 @@ import { inspectReleaseGate, requiredGates } from "./product-release-gate.mjs";
 export const publicMetadataRecordPath = "docs/public-metadata-source-authorization.json";
 export const publicMetadataSourceFiles = ["app-icon-192.png","app-icon-512.png","index.html","manifest.webmanifest","robots.txt","sitemap.xml"].sort();
 export const publicMetadataEvidencePaths = [
+  ".github/workflows/phase-0-browser.yml",
   "docs/public-metadata-source-authorization.json",
   "scripts/iot-public-metadata-source.mjs",
   "scripts/iot-publication-source.mjs",

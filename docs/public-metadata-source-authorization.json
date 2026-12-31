@@ -25,6 +25,7 @@
     "sitemap.xml": "902bf2c1a25f7500148bff5ca2b8a54af27a0e5d"
   },
   "changedPaths": [
+    ".github/workflows/phase-0-browser.yml",
     "app-icon-192.png",
     "app-icon-512.png",
     "docs/public-metadata-source-authorization.json",
