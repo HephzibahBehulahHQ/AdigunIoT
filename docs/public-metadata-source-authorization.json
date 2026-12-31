@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "kind": "adiuniot-public-metadata-source-2026-12-30",
+  "product": "AdigunIoT",
+  "repository": "HephzibahBehulahHQ/AdigunIoT",
+  "authorization": "owner-requested-public-search-chrome-install-2026-12-30",
+  "scope": "public-homepage-search-and-chrome-pwa",
+  "ownerInstruction": "finish all",
+  "baseCommit": "64e5d3b232c4e1076631a23acd55ca6541deb156",
+  "sourceHead": "1c6db568456f3407e53ac4af6ee38de210c920c4",
+  "sourceFiles": [
+    "app-icon-192.png",
+    "app-icon-512.png",
+    "index.html",
+    "manifest.webmanifest",
+    "robots.txt",
+    "sitemap.xml"
+  ],
+  "sourceBlobs": {
+    "app-icon-192.png": "63020d9ae593adb1878d56374049d0d7b2a31800",
+    "app-icon-512.png": "e6995708d26a19c8967d6054713ee74e506dde84",
+    "index.html": "3a6809ebfcee5dc749078832b183994e3ff61f8f",
+    "manifest.webmanifest": "9b21873f0adea625c47fc83d8e289a3d65e59235",
+    "robots.txt": "272681c8370ef92f57c454fde5954d21c3a26aeb",
+    "sitemap.xml": "902bf2c1a25f7500148bff5ca2b8a54af27a0e5d"
+  },
+  "changedPaths": [
+    "app-icon-192.png",
+    "app-icon-512.png",
+    "docs/public-metadata-source-authorization.json",
+    "index.html",
+    "manifest.webmanifest",
+    "robots.txt",
+    "scripts/iot-public-metadata-source.mjs",
+    "scripts/iot-publication-source.mjs",
+    "scripts/iot-publication-source.test.mjs",
+    "sitemap.xml"
+  ],
+  "canonicalReleaseGatePassed": false,
+  "liveAccountTested": false,
+  "twoUserPrivacyTested": false,
+  "pendingCanonicalGates": [
+    "backend-ownership",
+    "cinematic-clean",
+    "educational-product-truth",
+    "four-languages-themes",
+    "free-services",
+    "functional-controls",
+    "interactive-owner-review",
+    "licensed-media",
+    "native-learning",
+    "native-studio-data",
+    "privacy-auth",
+    "responsive-accessibility-motion",
+    "standalone-files-build"
+  ],
+  "allOriginalRequiredCIStillRequired": true
+}
