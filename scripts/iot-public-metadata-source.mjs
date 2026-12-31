@@ -8,6 +8,7 @@ export const publicMetadataRecordPath = "docs/public-metadata-source-authorizati
 export const publicMetadataSourceFiles = ["app-icon-192.png","app-icon-512.png","index.html","manifest.webmanifest","robots.txt","sitemap.xml"].sort();
 export const publicMetadataEvidencePaths = [
   "docs/public-metadata-source-authorization.json",
+  ".github/workflows/phase-0-browser.yml",
   "scripts/iot-public-metadata-source.mjs",
   "scripts/iot-publication-source.mjs",
   "scripts/iot-publication-source.test.mjs",
